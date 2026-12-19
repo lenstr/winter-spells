@@ -280,6 +280,11 @@ function underArch(x: number, z: number, padding = 0) {
   );
 }
 
+const gateHalfWidth = 2.88;
+function outsideCastle(ax: number, z: number) {
+  return z > 19.65 || (ax > 37 && z > -11) || (ax > 46 && z > -35) || ax > 58;
+}
+
 // The three interiors, the courtyard, stairs and grounds share the same coordinates.
 export function onFloor(x: number, z: number) {
   const ax = Math.abs(x);
@@ -304,11 +309,11 @@ export function onFloor(x: number, z: number) {
       (sideways < 2.31 && forward > -1.02 && forward < 2.36)
     );
   }
-  if (z > 19.65 || (ax > 37 && z > -11) || (ax > 46 && z > -35) || ax > 58) {
+  if (outsideCastle(ax, z)) {
     return true;
   }
   if (z > 17.75) {
-    return ax < 2.88;
+    return ax < gateHalfWidth;
   }
   if (Math.abs(z - 1.5) < 1.15 && ax < 20 && ax > 12) {
     return true;
@@ -416,14 +421,152 @@ export function clearance(x: number, z: number) {
   );
 }
 
+// A conservative rectangle containing every centre and all four 4.5 cm
+// side probes. Only the central lane runs uninterrupted through the gate,
+// station and arches. Elsewhere leave every doorway and pier to onFloor.
+function openStrip(x: number, z: number, dx: number, dz: number) {
+  const edge = 0.046;
+  const north = z + Math.min(0, dz) - edge;
+  const south = z + Math.max(0, dz) + edge;
+  const left = x + Math.min(0, dx) - edge;
+  const right = x + Math.max(0, dx) + edge;
+  const extent = Math.max(-left, right);
+  if (extent > 68 || north < -52 || south > flightLimit.south) {
+    return false;
+  }
+  if (extent < gateHalfWidth && north > 0.38) {
+    return true;
+  }
+  if (south > southMeadow) {
+    return north > railway.radius + railway.centre + 3;
+  }
+  const cabin = left < -19 && right > -28 && north < 47 && south > 37;
+  const mill =
+    right >= millCentre.x - 4 &&
+    left <= millCentre.x + 4 &&
+    south >= millCentre.z - 4 &&
+    north <= millCentre.z + 4;
+  return !cabin && !mill && outsideCastle(Math.max(left, -right), north);
+}
+
+function snapped(point: Point) {
+  return { x: Math.round(point.x * 2) / 2, z: Math.round(point.z * 2) / 2 };
+}
+
+function walkingGrid(free: (x: number, z: number, margin: number) => boolean) {
+  // A half-metre grid fits the narrow passage under the clock. Keep
+  // a blocked cell on every side so neighbours never wrap at the edges.
+  const offsetX = flightLimit.east * 2 + 1;
+  const offsetZ = 52 * 2 + 1;
+  const width = 2 * offsetX + 1;
+  const length = offsetZ + flightLimit.south * 2 + 2;
+  const encode = (x: number, z: number) =>
+    (Math.round(z * 2) + offsetZ) * width + Math.round(x * 2) + offsetX;
+  const decode = (index: number) => ({
+    x: ((index % width) - offsetX) / 2,
+    z: (Math.floor(index / width) - offsetZ) / 2,
+  });
+  const walkable = new Int8Array(width * length);
+  function open(index: number) {
+    if (!walkable[index]) {
+      const x = ((index % width) - offsetX) / 2;
+      const z = (Math.floor(index / width) - offsetZ) / 2;
+      // Two adjacent grid points can straddle the corner of a rotated
+      // pier. Keep half a cell in reserve around each support.
+      const clear =
+        free(x, z, 0.34) && (z <= southMeadow || underArch(x, z, 0.25));
+      walkable[index] = clear ? 1 : -1;
+    }
+    return walkable[index] > 0;
+  }
+
+  // The order decides which of two equally short paths to take. Store one
+  // direction per cell and retain only two frontiers of the breadth-first search.
+  const offsets = [1, -1, width, -width];
+  const previous = new Uint8Array(walkable.length);
+  let layer: number[] = [];
+  let next: number[] = [];
+
+  function search(start: number, end: number, goal: Point, remaining: number) {
+    const limited = Number.isFinite(remaining);
+    const column = end % width;
+    const row = Math.floor(end / width);
+    previous.fill(0);
+    previous[start] = offsets.length + 1;
+    layer[0] = start;
+    let count = 1;
+    let best = start;
+    let closest = Infinity;
+    while (count) {
+      let found = 0;
+      for (let i = 0; i < count; i++) {
+        const here = layer[i];
+        const x = here % width;
+        const z = Math.floor(here / width);
+        if (limited) {
+          if (Math.abs(x - column) + Math.abs(z - row) > remaining) {
+            continue;
+          }
+        } else {
+          const gap =
+            ((x - offsetX) / 2 - goal.x) ** 2 +
+            ((z - offsetZ) / 2 - goal.z) ** 2;
+          if (gap < closest) {
+            closest = gap;
+            best = here;
+          }
+        }
+        if (here === end) {
+          return limited ? end : best;
+        }
+        for (let direction = 0; direction < offsets.length; direction++) {
+          const neighbour = here + offsets[direction];
+          if (!previous[neighbour] && open(neighbour)) {
+            previous[neighbour] = direction + 1;
+            next[found++] = neighbour;
+          }
+        }
+      }
+      const swap = layer;
+      layer = next;
+      next = swap;
+      count = found;
+      remaining--;
+    }
+    return limited ? undefined : best;
+  }
+
+  return (from: Point, goal: Point) => {
+    const start = encode(from.x, from.z);
+    const end = encode(goal.x, goal.z);
+    const shortest =
+      Math.abs((start % width) - (end % width)) +
+      Math.abs(Math.floor(start / width) - Math.floor(end / width));
+    // First allow a four-metre detour. The Manhattan lower bound cannot
+    // exclude a shorter path. For a larger detour, an unreachable cell or
+    // a tie on a grid boundary, keep the full search and its nearest point.
+    const cell = snapped(goal);
+    const tie =
+      Math.abs(cell.x - goal.x) === 0.25 || Math.abs(cell.z - goal.z) === 0.25;
+    const direct = tie ? undefined : search(start, end, goal, shortest + 8);
+    const best = direct ?? search(start, end, goal, Infinity)!;
+    const path: Point[] = [];
+    for (let i = best; i !== start; i -= offsets[previous[i] - 1]) {
+      path.push(decode(i));
+    }
+    return path.reverse();
+  };
+}
+
 export function pathways(obstacles: number[][]) {
   // Bucket the colliders once so walking and routing use identical tests.
+  const bucketPadding = 2.6;
   const buckets = new Map<number, number[][]>();
   const hash = (x: number, z: number) =>
     Math.floor(x / 4) + 64 * Math.floor(z / 4);
   for (const obstacle of obstacles) {
     const [x, z, r] = obstacle;
-    const reach = r + 2.6;
+    const reach = r + bucketPadding;
     for (let i = x - reach; i < x + reach + 4; i += 4) {
       for (let j = z - reach; j < z + reach + 4; j += 4) {
         const id = hash(i, j);
@@ -433,29 +576,58 @@ export function pathways(obstacles: number[][]) {
       }
     }
   }
-  function free(x: number, z: number, margin = 0.28, height = 0) {
-    if (!onFloor(x, z)) {
-      return false;
-    }
+  function clearOfObstacles(
+    x: number,
+    z: number,
+    margin: number,
+    height: number,
+  ) {
     const near = buckets.get(hash(x, z));
-    return !near?.some((block) => {
+    if (!near) return true;
+    for (let j = 0; j < near.length; j++) {
+      const block = near[j];
       // The ground radius can be followed by pairs of height and radius.
       let radius = block[2];
       for (let i = 3; i < block.length && height > block[i]; i += 2) {
         radius = block[i + 1];
       }
-      return (
+      if (
         radius > 0 &&
         (block[0] - x) ** 2 + (block[1] - z) ** 2 < (radius + margin) ** 2
-      );
-    });
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+  function free(x: number, z: number, margin = 0.28, height = 0) {
+    return onFloor(x, z) && clearOfObstacles(x, z, margin, height);
   }
   function clearLine(from: Point, to: Point, margin = 0.31) {
-    const steps = Math.ceil(distance(from, to) / 0.07);
+    const spacing = 0.07;
+    const steps = Math.ceil(distance(from, to) / spacing);
+    if (!steps) {
+      return true;
+    }
+    const skip = 16;
+    const spanX = ((to.x - from.x) * skip) / steps;
+    const spanZ = ((to.z - from.z) * skip) / steps;
+    // The inflated circle encloses all skipped samples and must fit the
+    // bucket padding. A failed shortcut falls through to the exact probes.
+    const reach = margin + (skip + 1) * spacing;
+    const canSkip = margin >= 0 && reach <= bucketPadding;
     for (let i = 1; i <= steps; i++) {
       const u = i / steps;
       const x = from.x + (to.x - from.x) * u;
       const z = from.z + (to.z - from.z) * u;
+      if (
+        canSkip &&
+        openStrip(x, z, spanX, spanZ) &&
+        clearOfObstacles(x, z, reach, 0)
+      ) {
+        i += skip;
+        continue;
+      }
       if (
         !free(x, z, margin) ||
         !onFloor(x - 0.045, z) ||
@@ -531,30 +703,7 @@ export function pathways(obstacles: number[][]) {
     return { x: landing.x, z: landing.z };
   }
 
-  // A half-metre grid fits the narrow passage under the clock. Keep
-  // a blocked cell on every side so neighbours never wrap at the edges.
-  const offsetX = flightLimit.east * 2 + 1;
-  const offsetZ = 52 * 2 + 1;
-  const width = 2 * offsetX + 1;
-  const length = offsetZ + flightLimit.south * 2 + 2;
-  const encode = (x: number, z: number) =>
-    (Math.round(z * 2) + offsetZ) * width + Math.round(x * 2) + offsetX;
-  const decode = (index: number) => ({
-    x: ((index % width) - offsetX) / 2,
-    z: (Math.floor(index / width) - offsetZ) / 2,
-  });
-  const walkable = new Int8Array(width * length);
-  function open(index: number) {
-    if (!walkable[index]) {
-      const { x, z } = decode(index);
-      // Two adjacent grid points can straddle the corner of a rotated
-      // pier. Keep half a cell in reserve around each support.
-      const clear =
-        free(x, z, 0.34) && (z <= southMeadow || underArch(x, z, 0.25));
-      walkable[index] = clear ? 1 : -1;
-    }
-    return walkable[index] > 0;
-  }
+  let find: ReturnType<typeof walkingGrid> | undefined;
   // A diagonal shortcut technically fits through the arcade, but runs along
   // the lantern plinths and puts them between the camera and the player.
   function route(from: Point, destination: Point): Point[] {
@@ -598,40 +747,9 @@ export function pathways(obstacles: number[][]) {
     if (clearLine(from, goal)) {
       return [goal];
     }
-    const queue = new Int32Array(width * length);
-    const previous = new Int32Array(queue.length);
-    const start = encode(from.x, from.z);
-    const end = encode(goal.x, goal.z);
-    let first = 0;
-    let last = 1;
-    queue[0] = start;
-    previous[start] = -1;
-    let best = start;
-    let closest = Infinity;
-    while (first < last) {
-      const here = queue[first++];
-      const p = decode(here);
-      const gap = (p.x - goal.x) ** 2 + (p.z - goal.z) ** 2;
-      if (gap < closest) {
-        closest = gap;
-        best = here;
-      }
-      if (here === end) {
-        break;
-      }
-      for (const next of [here + 1, here - 1, here + width, here - width]) {
-        if (previous[next] === 0 && open(next)) {
-          previous[next] = here;
-          queue[last++] = next;
-        }
-      }
-    }
-    const path: Point[] = [];
-    for (let i = best; i !== start; i = previous[i]) {
-      path.push(decode(i));
-    }
-    path.reverse();
-    if (clearLine(decode(best), goal)) {
+    find ??= walkingGrid(free);
+    const path = find(from, goal);
+    if (clearLine(path.at(-1) ?? snapped(from), goal)) {
       path.push(goal);
     }
     const corners: Point[] = [];
@@ -644,5 +762,25 @@ export function pathways(obstacles: number[][]) {
     }
     return corners;
   }
-  return { free, slide, clearLine, route, nearest, dismount };
+
+  // Picking a destination and beginning the guided walk can request the
+  // same route twice. Both the traveller and the companion consume points.
+  let last: { from: Point; to: Point; points: Point[] } | undefined;
+  function itinerary(from: Point, to: Point) {
+    if (
+      !last ||
+      last.from.x !== from.x ||
+      last.from.z !== from.z ||
+      last.to.x !== to.x ||
+      last.to.z !== to.z
+    ) {
+      last = {
+        from: { x: from.x, z: from.z },
+        to: { x: to.x, z: to.z },
+        points: route(from, to),
+      };
+    }
+    return last.points.map(({ x, z }) => ({ x, z }));
+  }
+  return { free, slide, clearLine, route: itinerary, nearest, dismount };
 }

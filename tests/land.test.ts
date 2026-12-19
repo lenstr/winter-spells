@@ -1,6 +1,7 @@
 import { nextLandmark } from "../src/focus";
 import { pins } from "../src/cartography";
 import { describe, expect, test } from "bun:test";
+import { randomSequence } from "../src/random";
 import {
   canSummon,
   chambers,
@@ -241,6 +242,78 @@ describe("Маршруты по карте", () => {
     expect(woods.free(6.1, 34)).toBe(false);
     expect(woods.free(6.1, 34, 0)).toBe(true);
     expect(firstBlocked(woods, from, to)).toBeNull();
+  });
+});
+
+describe("Прокладка пути", () => {
+  test("короткий и длинный обход сохраняют сторону и порядок поворотов", () => {
+    const start = { x: 12, z: 34 };
+    const end = { x: -2, z: 34 };
+    const woods = pathways([[5, 34, 4]]);
+    const turns = [
+      { x: 6.5, z: 38.5 },
+      { x: -2, z: 38 },
+    ];
+    expect(woods.route(start, end)).toEqual([...turns, end]);
+    const edge = { x: -2.25, z: 34.25 };
+    expect(woods.route(start, edge)).toEqual([...turns, edge]);
+    const tree = pathways([[5, 34, 1]]);
+    const walk = tree.route(start, { x: 2, z: 34 });
+    expect(walk[0]).toEqual({ x: 4.5, z: 35.5 });
+    walk.shift();
+    walk[0].x = 0;
+    expect(tree.route(start, { x: 2, z: 34 })).toEqual([
+      { x: 4.5, z: 35.5 },
+      { x: 2, z: 34 },
+    ]);
+    start.z = 40;
+    expect(tree.route(start, { x: 2, z: 34 })).toEqual([{ x: 2, z: 34 }]);
+  });
+
+  test("вдоль открытых полос проверка совпадает с шагом в семь сантиметров", () => {
+    const terrain = pathways([
+      [0, 152.48, 0.06],
+      [2, 20, 0.13],
+      [-25, 30, 2],
+    ]);
+    const random = randomSequence(190);
+    function precise(a: Point, b: Point, margin: number) {
+      const count = Math.ceil(distance(a, b) / 0.07);
+      for (let i = 1; i <= count; i++) {
+        const x = a.x + (b.x - a.x) * (i / count);
+        const z = a.z + (b.z - a.z) * (i / count);
+        if (
+          !terrain.free(x, z, margin) ||
+          !onFloor(x - 0.045, z) ||
+          !onFloor(x + 0.045, z) ||
+          !onFloor(x, z - 0.045) ||
+          !onFloor(x, z + 0.045)
+        ) {
+          return false;
+        }
+      }
+      return true;
+    }
+    for (const [x, z] of [
+      [0, 20],
+      [-24, 42],
+      [53, -25],
+      [2, 94],
+      [0, 103],
+      [0, 153],
+      [68, 40],
+    ]) {
+      for (let i = 0; i < 96; i++) {
+        const point = () => ({
+          x: x + random() * 14 - 7,
+          z: z + random() * 14 - 7,
+        });
+        const a = point();
+        const b = point();
+        const margin = [0, 0.27, 0.31, 1.5][i % 4];
+        expect(terrain.clearLine(a, b, margin)).toBe(precise(a, b, margin));
+      }
+    }
   });
 });
 
