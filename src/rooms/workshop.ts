@@ -41,8 +41,8 @@ export function surface(color: number, metalness = 0, roughness = 0.6) {
   return new T.MeshStandardMaterial({ color, metalness, roughness });
 }
 
-export function radial(color: number, opacity: number, shadow = false) {
-  const map = painting(128, 128, (ctx) => {
+function radialMap(shadow: boolean) {
+  return painting(128, 128, (ctx) => {
     const glow = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
     glow.addColorStop(0, "#fff");
     glow.addColorStop(0.42, shadow ? "#ffffffa0" : "#ffffff54");
@@ -50,8 +50,16 @@ export function radial(color: number, opacity: number, shadow = false) {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 128, 128);
   });
+}
+
+// Colour and opacity belong to the material. The falloff is identical
+// for every lantern, spell and platform that uses the same kind of glow.
+const lightMap = radialMap(false);
+const shadowMap = radialMap(true);
+
+export function radial(color: number, opacity: number, shadow = false) {
   return new T.MeshBasicMaterial({
-    map,
+    map: shadow ? shadowMap : lightMap,
     color,
     opacity,
     transparent: true,
@@ -86,6 +94,20 @@ export function mesh(
 const smallBead = new T.SphereGeometry(1, 6, 4);
 const bead = new T.SphereGeometry(1, 10, 7);
 const tube = new T.CylinderGeometry(1, 1, 1, 8);
+
+// A single room or street often repeats hundreds of identical ornaments.
+// Share only the local shape. Each placement keeps its own transform,
+// material and lifetime. bake() releases these temporary references.
+const shapes = new Map<string, T.BufferGeometry>();
+
+function shapeFor(key: string, create: () => T.BufferGeometry) {
+  let geometry = shapes.get(key);
+  if (!geometry) {
+    geometry = create();
+    shapes.set(key, geometry);
+  }
+  return geometry;
+}
 
 export function block(
   parent: T.Object3D,
@@ -149,14 +171,11 @@ export function cylinder(
   h: number,
   segments = 16,
 ) {
-  return mesh(
-    parent,
-    new T.CylinderGeometry(top, bottom, h, segments),
-    mat,
-    x,
-    y,
-    z,
+  const shape = shapeFor(
+    `cylinder:${top},${bottom},${h},${segments}`,
+    () => new T.CylinderGeometry(top, bottom, h, segments),
   );
+  return mesh(parent, shape, mat, x, y, z);
 }
 
 export function lathe(
@@ -180,19 +199,13 @@ export function ring(
   flat = false,
   segments = 48,
 ) {
-  const obj = mesh(
-    parent,
-    new T.TorusGeometry(
-      radius,
-      thickness,
-      thickness < 0.043 ? 5 : 8,
-      radius < 0.22 ? Math.min(segments, 16) : segments,
-    ),
-    mat,
-    x,
-    y,
-    z,
+  const sides = thickness < 0.043 ? 5 : 8;
+  const steps = radius < 0.22 ? Math.min(segments, 16) : segments;
+  const shape = shapeFor(
+    `ring:${radius},${thickness},${steps}`,
+    () => new T.TorusGeometry(radius, thickness, sides, steps),
   );
+  const obj = mesh(parent, shape, mat, x, y, z);
   if (flat) {
     obj.rotation.x = Math.PI / 2;
   }
@@ -222,28 +235,17 @@ export function curve(
   radius: number,
   segments = 20,
 ) {
-  const path = new T.CatmullRomCurve3(
-    points.map((point) => new T.Vector3(...point)),
-  );
-  return mesh(
-    parent,
-    new T.TubeGeometry(path, segments, radius, 6),
-    mat,
-    0,
-    0,
-    0,
-  );
+  const key = `curve:${segments},${radius},${points.join(",")}`;
+  const shape = shapeFor(key, () => {
+    const path = new T.CatmullRomCurve3(
+      points.map((point) => new T.Vector3(...point)),
+    );
+    return new T.TubeGeometry(path, segments, radius, 6);
+  });
+  return mesh(parent, shape, mat, 0, 0, 0);
 }
 
-export function star(
-  parent: T.Object3D,
-  mat: Surface,
-  x: number,
-  y: number,
-  z: number,
-  radius: number,
-  n = 8,
-) {
+function starGeometry(n: number) {
   const shape = new T.Shape();
   for (let i = 0; i < 2 * n; i++) {
     const angle = (Math.PI * i) / n;
@@ -257,19 +259,25 @@ export function star(
     }
   }
   shape.closePath();
-  const obj = mesh(
-    parent,
-    new T.ExtrudeGeometry(shape, {
-      bevelSegments: 1,
-      bevelThickness: 0.065,
-      bevelSize: 0.04,
-      depth: 0.03,
-    }),
-    mat,
-    x,
-    y,
-    z,
-  );
+  return new T.ExtrudeGeometry(shape, {
+    bevelSegments: 1,
+    bevelThickness: 0.065,
+    bevelSize: 0.04,
+    depth: 0.03,
+  });
+}
+
+export function star(
+  parent: T.Object3D,
+  mat: Surface,
+  x: number,
+  y: number,
+  z: number,
+  radius: number,
+  n = 8,
+) {
+  const shape = shapeFor(`star:${n}`, () => starGeometry(n));
+  const obj = mesh(parent, shape, mat, x, y, z);
   obj.scale.setScalar(radius);
   return obj;
 }
@@ -281,6 +289,7 @@ type Finish = (material: T.MeshStandardMaterial) => {
 
 // Collapse the static hierarchy while retaining a separate mesh for each material.
 export function bake(root: T.Group, exterior?: T.Group, finish?: Finish) {
+  shapes.clear();
   root.updateWorldMatrix(true, true);
   const inverse = root.matrixWorld.clone().invert();
   const byMaterial = new Map<T.Material, Piece[]>();

@@ -1,4 +1,4 @@
-import { Raycaster } from "three";
+import { Group, Raycaster } from "three";
 import { vec } from "../src/art";
 import { firstDayOfSeason, seasons } from "../src/calendar";
 import { paintFloor, resolution } from "../src/estate/forestPaint";
@@ -21,7 +21,62 @@ import {
 } from "../src/land";
 import { loadSave } from "../src/rules";
 import { townX } from "../src/rail/journey";
+import {
+  bake,
+  curve,
+  cylinder,
+  radial,
+  ring,
+  star,
+} from "../src/rooms/workshop";
 import { createWorld } from "../src/world";
+
+function checkWorkshop() {
+  const street = new Group();
+  const amber = radial(0xffcc88, 0.6);
+  const blue = radial(0x66ccff, 0.8);
+  const shade = radial(0x000000, 0.5, true);
+  if (amber === blue || amber.map !== blue.map || amber.map === shade.map) {
+    throw new Error("У огней должны совпадать только карты свечения");
+  }
+  const column = (x: number, height = 3) =>
+    cylinder(street, amber, x, 1, 0, 0.3, 0.4, height);
+  const first = column(0);
+  const other = column(5);
+  if (
+    first.geometry !== other.geometry ||
+    first.geometry === column(8, 3.001).geometry ||
+    first.position.x !== 0 ||
+    other.position.x !== 5
+  ) {
+    throw new Error("Перепутаны размеры или положения колонн");
+  }
+  const arch = (y: number) =>
+    curve(
+      street,
+      blue,
+      [
+        [0, 0, 0],
+        [1, y, 0],
+        [2, 0, 0],
+      ],
+      0.1,
+    );
+  const sign = star(street, amber, 0, 0, 0, 1);
+  const halo = ring(street, amber, 0, 0, 0, 1, 0.03);
+  if (
+    arch(2).geometry !== arch(2).geometry ||
+    arch(2).geometry === arch(1).geometry ||
+    sign.geometry !== star(street, blue, 0, 0, 0, 2).geometry ||
+    halo.geometry !== ring(street, blue, 0, 0, 0, 1, 0.03, true).geometry
+  ) {
+    throw new Error("Неверно выбрана форма украшения");
+  }
+  bake(street);
+  if (column(0).geometry === first.geometry) {
+    throw new Error("Заготовки остались в памяти после сборки улицы");
+  }
+}
 
 // Walking in gives the worker time to finish. A teleport uses the main
 // thread instead. Check the texture before lighting or colour conversion.
@@ -64,6 +119,7 @@ async function checkForestFloor() {
 }
 
 async function fly() {
+  checkWorkshop();
   await checkForestFloor();
   const save = loadSave(null);
   const { traveler, view, update, syncCalendar, neighbours } =

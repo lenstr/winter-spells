@@ -18,12 +18,15 @@ function oval(
   tilt = 0,
   detail = 7,
 ) {
-  const shape = new T.SphereGeometry(1, detail, Math.ceil(detail / 2));
-  shape
-    .scale(...radii)
-    .rotateZ(tilt)
-    .translate(...centre);
-  return parts.add(shape, tint);
+  return parts.oval(
+    centre,
+    radii,
+    tint,
+    "satin",
+    tilt,
+    detail,
+    Math.ceil(detail / 2),
+  );
 }
 
 // Each prototype is baked once, then reused by every pasture on the route.

@@ -147,16 +147,13 @@ function strand(path: Point[], radii: number[], sides: number, steps: number) {
 
 // The same handful of tessellations is used for hundreds of faces, buttons
 // and locks of hair. Only positions and normals change when shaping an oval.
-const spheres = new Map<number, SphereGeometry>();
-function sphere(resolution: number) {
-  let unit = spheres.get(resolution);
+const spheres = new Map<string, SphereGeometry>();
+function sphere(resolution: number, rows: number) {
+  const key = `${resolution}x${rows}`;
+  let unit = spheres.get(key);
   if (!unit) {
-    unit = new SphereGeometry(
-      1,
-      resolution,
-      Math.max(6, Math.floor(resolution * 0.68)),
-    );
-    spheres.set(resolution, unit);
+    unit = new SphereGeometry(1, resolution, rows);
+    spheres.set(key, unit);
   }
   const shape = new BufferGeometry();
   shape.setIndex(unit.index);
@@ -197,8 +194,9 @@ export class Parts<Slot extends string = never> {
     finish: Finish = "satin",
     tilt = 0,
     resolution = 14,
+    rows = Math.max(6, Math.floor(resolution * 0.68)),
   ) {
-    const shape = sphere(resolution);
+    const shape = sphere(resolution, rows);
     shape
       .scale(...size)
       .rotateZ(tilt)
