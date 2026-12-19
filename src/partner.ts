@@ -2,6 +2,7 @@ import * as T from "three";
 import { firstNames, secondNames } from "./duo";
 import { inSchool } from "./academic/plan";
 import { shadow } from "./art";
+import { tiltOnHills } from "./imprints";
 import { schoolDate } from "./calendar";
 import { createFox, createWizard } from "./characters";
 import { createKitten } from "./kitten";
@@ -31,6 +32,7 @@ function snapshot() {
     run: 0,
     glide: 0,
     swim: 0,
+    sitting: 0,
     jump: 0,
     compression: 0,
     height: 0,
@@ -60,6 +62,12 @@ function readPose(object: T.Object3D, pose: Float32Array) {
 
 function zone({ traveler, quarters }: World) {
   const pos = traveler.pos;
+  if (traveler.journey.abroad) {
+    const rail = traveler.journey;
+    return rail.zone === "village"
+      ? 50 + rail.town
+      : 60 + 3 * (rail.town + 1) + (rail.to ?? rail.town);
+  }
   if (traveler.flight.active) {
     return 0;
   }
@@ -109,6 +117,11 @@ function publish(
   out.pace = pace;
   out.glide = glide;
   out.swim = swimming;
+  out.sitting = world.traveler.journey.sitting
+    ? world.traveler.journey.seatProgress
+    : world.traveler.ride.active
+      ? world.traveler.ride.seated
+      : 0;
   out.jump = jumpProgress;
   out.compression = compression;
   out.height = jumpHeight;
@@ -297,7 +310,12 @@ export function partner(world: World, save: Save, second: boolean) {
       remote.compression,
       remote.swim,
     );
+    if (remote.sitting > 0) {
+      hero.sit(remote.sitting);
+    }
     feet.position.copy(hero.root.position);
+    feet.rotation.set(-Math.PI / 2, 0, 0);
+    tiltOnHills(feet);
     feet.position.y += 0.024 - remote.height;
     feet.material.opacity = 0.82 / (1 + remote.height * 2.3);
     if (remote.pet[7] && clear(remote.pet, false, true)) {
@@ -313,6 +331,8 @@ export function partner(world: World, save: Save, second: boolean) {
       paws.visible = paddling === 0;
       paws.position.copy(pet.root.position);
       paws.position.y += 0.024;
+      paws.rotation.set(-Math.PI / 2, 0, 0);
+      tiltOnHills(paws);
     }
   }
 

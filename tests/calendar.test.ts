@@ -30,18 +30,23 @@ describe("Учебный год", () => {
     }
   });
 
-  test("календарь только показывает дату и объясняет, как начать новый день", () => {
+  test("календарь выделяет сегодняшний день и позволяет выбрать все 84 даты", () => {
     for (let day = 0; day < daysPerYear; day++) {
       const { month, number, label } = schoolDate(day);
       const html = almanac(day);
-      expect(html).not.toMatch(/<button|data-action=|tabindex=/);
+      expect(html.match(/data-month="/g)).toHaveLength(12);
+      expect(html.match(/data-day="/g)).toHaveLength(7);
+      expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
       expect(html).toContain(`data-month="${month}" aria-current="true"`);
       expect(html).toContain(
-        `aria-label="${label}" aria-current="date">${number}</li>`,
+        `aria-label="${label}" aria-current="date" aria-pressed="true">${number}</button>`,
       );
       expect(html.match(/aria-current="date"/g)).toHaveLength(1);
-      expect(html.match(/<li /g)).toHaveLength(7);
-      expect(html).toContain("в своей кровати");
+      expect(html).toContain('type="button" disabled');
+      const draft = almanac(nextDay(day), day);
+      expect(draft).toContain("Перейти · " + label);
+      expect(draft).not.toContain("disabled");
+      expect(draft).toContain(`data-day="${number - 1}" aria-label="${label}"`);
     }
   });
 

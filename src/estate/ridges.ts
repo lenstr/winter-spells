@@ -1,5 +1,5 @@
 import * as T from "three";
-import { beyondRail } from "../land";
+import { beyondRail, flightHalfWidth } from "../land";
 import { tau } from "../art";
 
 // Continue the mountain range past the playable valley. Its tallest tops
@@ -40,8 +40,28 @@ function skyline(angle: number, progress: number, layer: number) {
   };
 }
 
+// Keep the northern half of the skyline around the castle. In the south,
+// run the range along both banks before rounding the end of the meadow.
+// Stretching the old circle along Z cuts across the walkable corners.
+function ridgePoint(angle: number, radius: number) {
+  const north = Math.PI / 2;
+  const bearing = angle > Math.PI ? angle - tau : angle;
+  if (Math.abs(bearing) >= north) {
+    return [radius * Math.sin(angle), 11 + radius * Math.cos(angle)];
+  }
+  const arc = north / (1 + beyondRail / 260);
+  const bend = Math.min(arc, Math.abs(bearing));
+  const sweep = (north * bend) / arc;
+  const bank = 1 - (Math.abs(bearing) - bend) / (north - arc);
+  const corner = 10 * Math.sin(2 * sweep) ** 2;
+  const z = 11 + beyondRail * bank + (radius + corner) * Math.cos(sweep);
+  const flare = (flightHalfWidth(z) - flightHalfWidth(11)) * 0.6;
+  const x = Math.sign(bearing) * (radius + flare + corner) * Math.sin(sweep);
+  return [x, z];
+}
+
 function range(layer: number, material: T.Material) {
-  const sectors = 628;
+  const sectors = 896;
   const bands = 12;
   const positions: number[] = [];
   const tones: number[] = [];
@@ -61,9 +81,8 @@ function range(layer: number, material: T.Material) {
         layer,
       );
       const radius = floor + progression * depth + 5.9 * variation - 8.6 * horn;
-      const z = 11 + radius * Math.cos(angle);
-      const extension = beyondRail * T.MathUtils.smoothstep(z, 64, 130);
-      positions.push(radius * Math.sin(angle), height, z + extension);
+      const [x, z] = ridgePoint(angle, radius);
+      positions.push(x, height, z);
       const crest = T.MathUtils.smoothstep(
         progression + 0.245 * folds + 0.1 * horn,
         0.807,

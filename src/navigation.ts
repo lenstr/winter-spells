@@ -7,15 +7,21 @@ import {
   schoolFloor,
   schoolMove,
   schoolRoute,
+  playRoom,
+  playIndex,
+  byFireflies,
   subjects,
 } from "./academic/plan";
 import { second, split } from "./duo";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
+import { parasols, parkCentre } from "./aqua/plan";
+import { Excursion, slidePoint } from "./aqua/play";
+import { Journey, type Arrival } from "./rail/journey";
 import { frostTrails } from "./estate/skating";
 import { lookouts } from "./stargazing";
 import { footpath } from "./guidance";
-import { printTrail } from "./imprints";
+import { printTrail, tiltOnHills } from "./imprints";
 import { vec, shadow } from "./art";
 import { courtLanterns, outsideBlocks } from "./grounds";
 import type { Season } from "./calendar";
@@ -33,6 +39,8 @@ import {
   onPier,
   immersion,
   onLake,
+  poolDepth,
+  parkDistance,
   pathways,
   placeAt,
   sites,
@@ -66,6 +74,10 @@ export function travelers(
   // The hero, wand and photo camera follow the physical jump above it.
   const pos = vec();
   const jump = new Jump();
+  const journey = new Journey(second);
+  const ride = new Excursion();
+  const indoorTrail: T.Vector3[] = [];
+  let indoors = false;
   const underFoot = shadow(1.41, 0.84, 0.83),
     paw = shadow(1.03, 0.68, 0.86);
   const wizardGroup = new T.Group();
@@ -82,6 +94,7 @@ export function travelers(
   let shelf: Door | undefined;
   let route: Point[] = [];
   let lesson: number | undefined;
+  let chute: number | undefined;
   const guideLight = footpath(scene);
   let metresLeft = 0;
   let guidedStar = -1;
@@ -108,6 +121,11 @@ export function travelers(
   }
   function reset(place: Place, at?: T.Vector3, angle?: number) {
     quarters.reset();
+    journey.reset();
+    ride.reset();
+    chute = undefined;
+    indoorTrail.length = 0;
+    indoors = false;
     shelf = undefined;
     lesson = undefined;
     const outdoors = place === "yard";
@@ -157,17 +175,28 @@ export function travelers(
     route = [];
     shelf = undefined;
     lesson = undefined;
+    chute = undefined;
     destination = undefined;
   }
   let lastPlan = 0;
   let following = false;
   function walkTarget(site: Site) {
+    if (chute !== undefined) {
+      return slidePoint(chute);
+    }
+    if (journey.locked) {
+      return journey.target;
+    }
     if (lesson !== undefined) {
-      return subjects[lesson].desk;
+      return lesson === playIndex ? playRoom.desk : subjects[lesson].desk;
     }
     return shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
   }
   function planWalk(site: Site) {
+    if (journey.locked) {
+      route = journey.route(pos);
+      return;
+    }
     const inside = inSchool(pos);
     if (lesson !== undefined && inside) {
       route = schoolRoute(pos, lesson);
@@ -186,7 +215,20 @@ export function travelers(
     const goal = walkTarget(site);
     route = [...wayOut, ...paths.route(origin, goal)];
   }
-  function guide(site: Site, star = -1, book?: Door, subject?: number) {
+  function guide(
+    site: Site,
+    star = -1,
+    book?: Door,
+    subject?: number,
+    slide?: number,
+  ) {
+    chute = slide;
+    if (journey.locked) {
+      site = "station";
+      star = -1;
+      book = undefined;
+      subject = undefined;
+    }
     lesson = subject;
     shelf = book;
     resetInputs();
@@ -213,7 +255,7 @@ export function travelers(
     }
     if (t - lastPlan > 0.42 && !quarters.inside(pos)) {
       lastPlan = t;
-      if (inSchool(pos)) {
+      if (inSchool(pos) || journey.locked) {
         planWalk(site);
         return;
       }
@@ -243,6 +285,8 @@ export function travelers(
   }
   function leap() {
     return (
+      !ride.active &&
+      !journey.sitting &&
       swimming < 0.4 &&
       !flight.active &&
       !flight.dismounting &&
@@ -257,6 +301,8 @@ export function travelers(
       return true;
     }
     if (
+      journey.locked ||
+      ride.active ||
       inSchool(pos) ||
       quarters.inside(pos) ||
       jump.airborne ||
@@ -270,10 +316,27 @@ export function travelers(
     return true;
   }
   function blocked(point: T.Vector3) {
+    const railBlock = journey.blocks(point);
+    if (railBlock !== undefined) {
+      return railBlock;
+    }
     const { x, y, z } = point;
     const inClass = schoolCamera(point);
     if (inClass !== undefined) {
       return inClass;
+    }
+    if (
+      y > parkCentre.y + 2.18 &&
+      y < parkCentre.y + 3.68 &&
+      parkDistance(point) < 28
+    ) {
+      const dx = x - parkCentre.x;
+      const dz = z - parkCentre.z;
+      if (
+        parasols.some((shade) => Math.hypot(dx - shade.x, dz - shade.z) < 2.57)
+      ) {
+        return true;
+      }
     }
     const inWing = quarters.blocksCamera(point);
     if (inWing !== undefined) {
@@ -322,6 +385,12 @@ export function travelers(
   }
   let arm = 1;
   function follow(place: Place, dt: number) {
+    if (journey.sitting) {
+      camera.position.set(journey.seatX + 1.24 * journey.seatSide, 2.14, -2.62);
+      camera.lookAt(journey.seatX - 0.8 * journey.seatSide, 1.19, 1.54);
+      camera.updateMatrixWorld();
+      return;
+    }
     const yard = place === "yard";
     const passage = inPassage(pos.x, pos.z);
     const opening = Math.min(
@@ -376,35 +445,42 @@ export function travelers(
     const pivot = vec(0, 1.63 + jump.height - swimming * 0.61, 0).add(pos);
     const lateral = vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const backward = vec(Math.sin(yaw), 0, Math.cos(yaw));
-    const interior = wing
-      ? 1
-      : 1 -
-        T.MathUtils.smoothstep(
-          Math.min(
-            Math.hypot(pos.x + 24, pos.z - 42),
-            Math.hypot(pos.x - millCentre.x, pos.z - millCentre.z),
-          ),
-          2.65,
-          5.25,
-        );
-    const runback = walk * walk * 0.58;
+    // Keep the lens above the flume's exit while the swimmer surfaces.
+    const pool = swimming > 0 && parkDistance(pos) < 28 ? swimming : 0;
+    const interior =
+      wing || journey.zone === "coach"
+        ? 1
+        : 1 -
+          T.MathUtils.smoothstep(
+            Math.min(
+              Math.hypot(pos.x + 24, pos.z - 42),
+              Math.hypot(pos.x - millCentre.x, pos.z - millCentre.z),
+            ),
+            2.65,
+            5.25,
+          );
+    const garden = byFireflies(pos);
+    const runback =
+      walk * walk * 0.58 + (garden && camera.aspect < 1.17 ? 0.76 : 0);
     const desiredRange = T.MathUtils.lerp(
       range + runback,
       Math.min(3.368, range),
       interior,
     );
-    const distance = desiredRange * Math.cos(tilt);
+    const distance =
+      T.MathUtils.lerp(desiredRange, 2.92, pool) * Math.cos(tilt);
     const desired = pivot
       .clone()
       .addScaledVector(backward, distance)
-      .addScaledVector(lateral, offset);
+      .addScaledVector(lateral, offset * (1 - 0.64 * pool));
     desired.y =
       pos.y +
       jump.height * 0.21 -
       swimming * 0.53 +
       (yard ? 2.16 : 2.06) -
       Math.sin(tilt) * (desiredRange - 1) +
-      interior * 0.49;
+      interior * 0.49 +
+      pool * 0.68;
     // Centre the boom before it reaches the side arch. At the edge of the
     // corridor a shoulder offset would otherwise point through the wall.
     const arch = Math.abs(Math.abs(pos.x) - 15.8);
@@ -415,6 +491,19 @@ export function travelers(
         (1 - T.MathUtils.smoothstep(cross, 1.15, 3)) *
         T.MathUtils.smoothstep(Math.abs(Math.sin(yaw)), 0.65, 0.9);
       desired.z = T.MathUtils.lerp(desired.z, 1.5, through);
+    }
+    // Keep the lens on the room side of the window as the player
+    // approaches a shopkeeper. Leave a little room to see past the hero.
+    const shop = journey.shopAt(pos);
+    if (shop) {
+      desired
+        .copy(pivot)
+        .addScaledVector(backward, 2.1)
+        .addScaledVector(lateral, 0.79);
+      desired.y = pos.y + 2.09 + jump.height * 0.32;
+    }
+    if (journey.atStation && pos.y > 0.1 && pos.y < 18.7) {
+      desired.y += Math.min(3.21, Math.max(0, pos.x - desired.x));
     }
     const lift = clearLanterns(desired);
     desired.y += lift;
@@ -434,6 +523,12 @@ export function travelers(
     view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
     if (!jump.airborne) {
       view.y += 0.027 * walk * Math.sin(wizard.stride * 2 + 0.4);
+    }
+    if (journey.zone === "coach") {
+      view.y = Math.min(3.96, view.y);
+    }
+    if (shop) {
+      view.y = Math.min(2.94, view.y);
     }
     if (inSchool(view)) {
       view.y = Math.min(view.y, schoolFloor(view) + 4.04);
@@ -481,29 +576,161 @@ export function travelers(
     const portraitAssist = yard
       ? 0
       : 1 - T.MathUtils.smoothstep(camera.aspect, 0.6, 1.17);
-    camera.rotation.y = yaw - portraitAssist * 0.085 * arm;
+    camera.rotation.y = yaw - (garden ? 0 : portraitAssist * 0.085 * arm);
     const lookDown = -Math.atan2(
-      view.y - pos.y - jump.height - 1.17 + swimming * 0.67,
+      view.y -
+        pos.y -
+        jump.height -
+        (journey.abroad ? 0.98 : 1.17) +
+        swimming * 0.67,
       Math.max(0.22, groundDistance),
     );
     camera.rotation.x = T.MathUtils.lerp(
       tilt * 0.62 - Math.atan2(lift + 0.31 * swimming, distance),
       lookDown,
-      Math.max(close, interior * 0.62),
+      Math.max(
+        close,
+        interior * 0.62,
+        journey.atStation ? 0.91 : 0,
+        pool * 0.85,
+      ),
     );
+    if (shop) {
+      camera.rotation.y += 0.21 * arm;
+      camera.rotation.x = T.MathUtils.lerp(lookDown, -0.23 + tilt * 0.6, arm);
+    }
     camera.updateMatrixWorld();
   }
+  function relocate(at: Arrival) {
+    stop();
+    resetInputs();
+    jump.reset();
+    pos.set(at.x, at.y, at.z);
+    view.copy(pos);
+    velocity.setScalar(0);
+    yaw = bodyYaw = wizardGroup.rotation.y = at.angle;
+    wizardGroup.position.copy(pos);
+    arm = 1;
+    tilt = -0.08;
+    aim = walk = glide = swimming = wandPose = 0;
+    indoorTrail.length = 0;
+    const pet = fox.root.position;
+    pet.copy(pos);
+    pet.x += journey.sitting ? 1.27 * journey.seatSide : 0.92;
+    pet.z += journey.sitting ? -0.46 : 0;
+    fox.root.rotation.y = yaw + 1.93;
+    indoors = true;
+  }
+
+  // Follow the footsteps in order. A direct line to the player could cut
+  // through a bookcase or leave the animal a floor below its owner.
+  function followInside(friend: T.Vector3, dt: number) {
+    const last = indoorTrail.at(-1);
+    if (!last || last.distanceTo(pos) > 0.135) {
+      indoorTrail.push(pos.clone());
+    }
+    if (!indoors && friend.distanceTo(pos) > 2.35) {
+      friend.copy(pos);
+    }
+    indoors = true;
+    if (journey.sitting || indoorTrail.length <= 6) {
+      return 0;
+    }
+    const before = friend.clone();
+    const speed = Math.min(
+      13,
+      5.3 + Math.max(0, indoorTrail.length - 8) * 0.84,
+    );
+    let remaining = speed * dt;
+    while (remaining > 0 && indoorTrail.length > 6) {
+      const target = indoorTrail[0];
+      const gap = friend.distanceTo(target);
+      if (gap <= remaining) {
+        friend.copy(target);
+        remaining -= gap;
+        indoorTrail.shift();
+      } else {
+        friend.lerp(target, remaining / gap);
+        remaining = 0;
+      }
+    }
+    const moved = before.distanceTo(friend);
+    if (moved > 0.001) {
+      const angle = Math.atan2(before.x - friend.x, before.z - friend.z);
+      const turn = angle - fox.root.rotation.y;
+      fox.root.rotation.y +=
+        Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 17));
+    }
+    return Math.min(1, moved / Math.max(0.001, dt * 5.36));
+  }
+  function beginRide() {
+    if (
+      flight.active ||
+      jump.airborne ||
+      journey.sitting ||
+      ride.active ||
+      !ride.start(pos)
+    ) {
+      return false;
+    }
+    stop();
+    resetInputs();
+    velocity.setScalar(0);
+    aim = walk = glide = swimming = wandPose = 0;
+    jump.reset();
+    return true;
+  }
+  function enjoyRide(t: number, dt: number) {
+    ride.tick(dt, camera);
+    pos.copy(ride.position);
+    wizardGroup.position.copy(pos);
+    wizardGroup.rotation.y = yaw = bodyYaw = ride.yaw;
+    wizard.update(t, ride.stride, 0);
+    if (ride.seated) {
+      wizard.sit(ride.seated);
+    }
+    fox.root.position.copy(ride.friend);
+    fox.root.rotation.y = yaw;
+    fox.update(t, ride.stride);
+    paw.visible = underFoot.visible = false;
+    guideLight(t, pos, []);
+    if (!ride.active) {
+      tilt = -0.08;
+      arm = 1;
+      resetInputs();
+      indoorTrail.length = 0;
+      if (journey.inFlowerTown) {
+        fox.root.position.copy(pos);
+        fox.root.position.x += 1.17;
+        indoors = true;
+      } else {
+        pup.reset(fox.root.position, pos, yaw);
+        swimming = poolDepth(pos);
+        indoors = false;
+      }
+    }
+  }
+
   function walkFrame(
     t: number,
     dt: number,
     channel: boolean,
     ringGoal?: T.Vector3,
   ) {
+    const riding = journey.to !== undefined;
+    journey.update(dt, pos);
+    if (riding && journey.arrived) {
+      relocate(journey.boardView());
+    }
     print.root.visible = false;
     underFoot.visible =
       paw.visible =
       fox.root.visible =
         wizardGroup.visible && !flight.active;
+    if (ride.active) {
+      enjoyRide(t, dt);
+      return false;
+    }
     if (flight.active) {
       glide = swimming = 0;
       trace(t, feet, 0);
@@ -545,6 +772,10 @@ export function travelers(
       0,
       held("KeyS", "ArrowDown") - held("KeyW", "ArrowUp") + stick.y,
     );
+    if (journey.sitting) {
+      move.setScalar(0);
+      velocity.setScalar(0);
+    }
     if (move.lengthSq() > 1) {
       move.normalize();
     }
@@ -552,7 +783,9 @@ export function travelers(
     if (steering && !destination) {
       guidedStar = -1;
     }
-    const walkingByCompass = !!destination && keys.has("KeyG") && !steering;
+    const openingDoor = journey.atStation && journey.opening < 0.92;
+    const walkingByCompass =
+      !!destination && keys.has("KeyG") && !steering && !openingDoor;
     if (following && !walkingByCompass) {
       velocity.setScalar(0);
     }
@@ -592,6 +825,10 @@ export function travelers(
           turnTo(Math.atan2(-velocity.x, -velocity.z), 6);
         }
         tilt = T.MathUtils.damp(tilt, lookout?.tilt ?? 0.036, 4, dt);
+      } else if (journey.inFlowerTown && distance(pos, site) > 0.72) {
+        // A discontinued path must never become a straight line through a house.
+        stop();
+        velocity.setScalar(0);
       } else {
         turnTo(site.angle, 10);
         velocity.setScalar(0);
@@ -622,14 +859,28 @@ export function travelers(
       ) {
         next.x = T.MathUtils.damp(next.x, 0, 8, dt);
       }
-      if (!schoolMove(pos, next) && !quarters.move(pos, next)) {
+      if (
+        !journey.move(pos, next) &&
+        !schoolMove(pos, next) &&
+        !quarters.move(pos, next)
+      ) {
         paths.slide(next, pos);
       }
     }
+    if (
+      journey.atStation &&
+      next.z < 90.55 &&
+      !journey.ascending &&
+      walkingByCompass
+    ) {
+      journey.reset();
+    }
     const studying = inSchool(next);
-    next.y = studying
-      ? schoolFloor(next)
-      : (quarters.floor(next, pos) ?? floorHeight(next.x, next.z));
+    next.y =
+      journey.height(next) ??
+      (studying
+        ? schoolFloor(next)
+        : (quarters.floor(next, pos) ?? floorHeight(next.x, next.z)));
     jump.update(dt, next.y);
     const wing = quarters.inside(next);
     const place = wing || studying ? "hall" : placeAt(next);
@@ -649,7 +900,11 @@ export function travelers(
     const delta = bodyYaw - wizardGroup.rotation.y;
     wizardGroup.rotation.y +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16));
-    const depth = snowCovered || jump.airborne ? 0 : immersion(pos);
+    const depth = jump.airborne
+      ? 0
+      : snowCovered
+        ? poolDepth(pos)
+        : immersion(pos);
     // Keep the navigation plane at y=0. Only the rendered body and the
     // camera settle into the water when the ice thaws under a stationary hero.
     swimming = T.MathUtils.damp(swimming, depth, 12, dt);
@@ -683,6 +938,9 @@ export function travelers(
       jump.compression,
       swimming,
     );
+    if (journey.sitting) {
+      wizard.sit(journey.seatProgress);
+    }
     const footfall = depth === 0 && (jump.landed || (!jump.airborne && step));
     if (footfall || (frozen && glide > 0.15)) {
       wizard.boots(feet[0], feet[1]);
@@ -697,21 +955,25 @@ export function travelers(
       );
     }
     const friend = fox.root.position;
-    // The fox waits by the book while its owner is in a private wing.
-    const book = quarters.door?.approach;
-    const waiting = studying
-      ? vec(entrance.x, entrance.y, entrance.z)
-      : wing && book
-        ? vec(book.x, book.y, book.z)
-        : pos;
-    const run = pup.follow(friend, waiting, yaw, dt);
-    fox.root.rotation.y = pup.heading;
-    const paddling = snowCovered ? 0 : immersion(friend);
-    const foxDeck = !snowCovered && onPier(friend) ? 0.027 : 0;
-    friend.y =
-      floorHeight(friend.x, friend.z) +
-      foxDeck -
-      paddling * (0.215 + 0.012 * Math.sin(t * 5));
+    let run: number;
+    let paddling = 0;
+    if (studying || wing || journey.locked) {
+      run = followInside(friend, dt);
+    } else {
+      if (indoors) {
+        indoorTrail.length = 0;
+        pup.reset(friend, pos, yaw);
+        indoors = false;
+      }
+      run = pup.follow(friend, pos, yaw, dt);
+      fox.root.rotation.y = pup.heading;
+      paddling = snowCovered ? poolDepth(friend) : immersion(friend);
+      const foxDeck = !snowCovered && onPier(friend) ? 0.027 : 0;
+      friend.y =
+        floorHeight(friend.x, friend.z) +
+        foxDeck -
+        paddling * (0.215 + 0.012 * Math.sin(t * 5));
+    }
     fox.update(t, run, paddling);
     paw.visible &&= paddling === 0;
     underFoot.visible &&= depth === 0;
@@ -720,19 +982,27 @@ export function travelers(
     paw.position.copy(friend);
     for (const mark of [underFoot, paw]) {
       mark.position.y += !snowCovered && onPier(mark.position) ? 0.051 : 0.023;
-      mark.rotation.x =
+      mark.rotation.set(
         -Math.PI / 2 +
-        (mark.position.y > 0.03 && mark.position.y < 4 && !onPier(mark.position)
-          ? 0.322
-          : 0);
+          (!indoors &&
+          mark.position.y > 0.03 &&
+          mark.position.y < 4 &&
+          !onPier(mark.position) &&
+          mark.position.z < 0
+            ? 0.322
+            : 0),
+        0,
+        0,
+      );
+      tiltOnHills(mark);
     }
-    if (snowCovered) {
+    if (snowCovered && !journey.locked && parkDistance(pos) > 28) {
       print.update(
         t,
         footfall ? contact : undefined,
         wizardGroup.rotation.y,
         friend,
-        pup.heading,
+        fox.root.rotation.y,
         run,
         jump.landed ? feet : undefined,
       );
@@ -744,6 +1014,13 @@ export function travelers(
   }
   return {
     pos,
+    journey,
+    ride,
+    beginRide,
+    get slide() {
+      return chute;
+    },
+    relocate,
     keys,
     stick,
     hero,
@@ -784,7 +1061,11 @@ export function travelers(
     stop,
     leap,
     get subject() {
-      return lesson === undefined ? undefined : subjects[lesson];
+      return lesson === playIndex
+        ? playRoom
+        : lesson === undefined
+          ? undefined
+          : subjects[lesson];
     },
     get seekingShelf() {
       return !!shelf;
@@ -833,6 +1114,8 @@ export function travelers(
     },
     get openSky() {
       return (
+        !journey.locked &&
+        !ride.active &&
         !inSchool(pos) &&
         !quarters.inside(pos) &&
         canSummon(pos.x, pos.z) &&
@@ -844,7 +1127,7 @@ export function travelers(
     setSeason(season: Season) {
       snowCovered = season === "winter";
       if (snowCovered) {
-        swimming = 0;
+        swimming = poolDepth(pos);
       }
       for (const actor of heroes) {
         actor.setSeason(season);

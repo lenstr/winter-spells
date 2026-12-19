@@ -104,7 +104,7 @@ describe("Непрерывная территория замка", () => {
     expect(meadow.z).toBeCloseTo(60);
     expect(inCourtyard(meadow)).toBe(false);
     expect(onFloor(5, 19)).toBe(false);
-    const edge = { x: 0, z: 222 };
+    const edge = { x: 0, z: flightLimit.south + 35 };
     paths.slide(edge, meadow);
     expect(edge.z).toBeCloseTo(flightLimit.south, 0);
     expect(trackOffset(edge.x, edge.z)).toBeGreaterThan(75);

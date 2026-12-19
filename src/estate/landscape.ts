@@ -1,6 +1,7 @@
 import * as T from "three";
 import {
   beyondRail,
+  flightLimit,
   shoreline,
   southMeadow,
   trackOffset,
@@ -21,11 +22,26 @@ import {
   trees,
 } from "./layout";
 
-const mapWidth = 172;
 const terrainWidth = 314;
 const terrainDepth = terrainWidth + beyondRail;
-const mapPixels = 2048;
-const mapDepth = mapWidth + beyondRail;
+const northBank = 11 - terrainWidth / 2;
+const southBank = northBank + terrainDepth;
+const tile = 43;
+const columns = 6 * tile;
+const rows = Math.ceil(terrainDepth / (terrainWidth / 6)) * tile;
+const splitRow =
+  Math.round(((113 - northBank) * rows) / terrainDepth / tile) * tile;
+const splitZ = northBank + (splitRow / rows) * terrainDepth;
+
+// Keep the fine paving at the castle's original texel density. A separate
+// meadow atlas covers the wider valley. Both include the shared border.
+const castle = { width: 172, north: -75, south: splitZ + 10, pixels: 2048 };
+const highlands = {
+  width: 2 * (flightLimit.east + 22),
+  north: splitZ - 10,
+  south: flightLimit.south + 22,
+  pixels: 1536,
+};
 
 const fieldPalette = {
   autumn: {
@@ -58,17 +74,49 @@ const fieldPalette = {
   },
 };
 
-function groundMap(season: Season) {
+// Paint broken tufts into the ground itself. They remain visible as the
+// individual grass meshes recede, and blend into wind-blown snow in winter.
+function stipple(ctx: CanvasRenderingContext2D, season: Season) {
+  const rand = randomSequence(38141);
+  const palette = fieldPalette[season];
+  const colors = [palette.light, palette.shade, ...palette.scatter];
+  const start = splitZ + 3;
+  const end = highlands.south + 3;
+  const count = ((end - start) * highlands.width) / 18;
+  for (let i = 0; i < count; i++) {
+    const x = (rand() - 0.5) * highlands.width;
+    const z = start + rand() * (end - start);
+    const spread = 0.8 + rand() * 3.4;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha =
+      T.MathUtils.smoothstep(z, splitZ + 3, splitZ + 32) *
+      (season === "winter" ? 0.36 : 0.48);
+    for (let j = 0; j < 17; j++) {
+      const along = (rand() - 0.5) * spread * 1.8;
+      const across = (rand() - 0.5) * spread + along * 0.28;
+      const width = 0.105 + rand() * 0.32;
+      ctx.fillRect(x + along, z + across, width, width * 0.61);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function groundMap(season: Season, atlas: typeof castle) {
+  const { width, north, south, pixels } = atlas;
+  const depth = south - north;
   const rand = randomSequence(49713);
   const winter = season === "winter";
   const palette = fieldPalette[season];
-  const texture = paint(mapPixels, (ctx) => {
-    ctx.canvas.height = Math.round((mapPixels * mapDepth) / mapWidth);
+  const texture = paint(pixels, (ctx) => {
+    ctx.canvas.height = Math.round((pixels * depth) / width);
     ctx.fillStyle = palette.grass;
-    ctx.fillRect(0, 0, mapPixels, ctx.canvas.height);
-    ctx.scale(mapPixels / mapWidth, mapPixels / mapWidth);
-    ctx.translate(mapWidth / 2, mapWidth / 2 - 11);
+    ctx.fillRect(0, 0, pixels, ctx.canvas.height);
+    ctx.scale(pixels / width, ctx.canvas.height / depth);
+    ctx.translate(width / 2, -north);
     function wash(x: number, z: number, r: number, d: number, tint: string) {
+      if (z + d < north || z - d > south) {
+        return;
+      }
       ctx.save();
       ctx.translate(x, z);
       ctx.scale(r, d);
@@ -90,11 +138,23 @@ function groundMap(season: Season) {
         i % 2 ? palette.shade : palette.light,
       );
     }
-    // Continue the meadow under the arches without moving any of the roads.
+    // Use the same seed and world coordinates in both atlases: even
+    // individual patches of light continue across the tile boundary.
     const extra = randomSequence(57294);
-    for (let i = 0; i < 1450; i++) {
-      const x = extra() * mapWidth - mapWidth / 2;
-      const z = 88 + extra() * (beyondRail + 9);
+    const length = highlands.south - 88;
+    const count = (length * highlands.width) / 14;
+    for (let i = 0; i < count; i++) {
+      const x = (extra() - 0.5) * highlands.width;
+      const z = 88 + extra() * length;
+      // Beyond the width of the castle map the edge colour is clamped.
+      // Fade to plain grass on both sides of that part of the seam.
+      const fringe = T.MathUtils.smoothstep(
+        Math.abs(x),
+        73,
+        castle.width / 2 - 8,
+      );
+      const widen = T.MathUtils.smoothstep(z, splitZ + 5, splitZ + 20);
+      ctx.globalAlpha = 1 - fringe * (1 - widen);
       wash(
         x,
         z,
@@ -102,6 +162,11 @@ function groundMap(season: Season) {
         0.6 + extra() * 4,
         i % 2 ? palette.shade : palette.light,
       );
+    }
+    ctx.globalAlpha = 1;
+    if (atlas === highlands) {
+      stipple(ctx, season);
+      return;
     }
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
@@ -200,13 +265,13 @@ function groundMap(season: Season) {
       wash(x, z, 2 * r, 2 * r, "#61ffffce");
     }
   });
-  // The added terrain is entirely south of the painted roads. Anchor the
-  // northern edge of the map so the paths still meet the castle gates.
-  texture.repeat.set(terrainWidth / mapWidth, terrainDepth / mapDepth);
-  texture.offset.set(
-    (1 - texture.repeat.x) / 2,
-    (mapWidth - terrainWidth) / (2 * mapDepth),
-  );
+  // PlaneGeometry stores the south edge at V=0. Translate each texture
+  // from that shared origin to keep the lanes directly under the gates.
+  if (atlas === highlands) {
+    texture.wrapS = texture.wrapT = T.MirroredRepeatWrapping;
+  }
+  texture.repeat.set(terrainWidth / width, terrainDepth / depth);
+  texture.offset.set((1 - texture.repeat.x) / 2, (south - southBank) / depth);
   return texture;
 }
 
@@ -228,9 +293,6 @@ function frost() {
 }
 
 export function terrain() {
-  const step = 43;
-  const columns = 6 * step;
-  const rows = 8 * step;
   const field = new T.PlaneGeometry(terrainWidth, terrainDepth, columns, rows);
   field.rotateX(-Math.PI / 2);
   field.translate(0, 0, 11 + beyondRail / 2);
@@ -261,6 +323,12 @@ export function terrain() {
       const shade = Math.cos(z * 0.25 + turn + wash * 1.5);
       const grain = Math.sin(x * 1.07 + z * 0.45) * Math.cos(z * 1.13);
       const strength = T.MathUtils.smoothstep(z, 89, 119);
+      const bank = Math.max(
+        Math.abs(x) - valleyHalfWidth(z),
+        z - flightLimit.south,
+      );
+      const ledge = T.MathUtils.smoothstep(bank, 5, 23) * strength;
+      tint.lerp(rock, ledge * 0.37);
       tint.multiplyScalar(
         1 + strength * (0.13 * wash + 0.09 * shade + 0.065 * grain),
       );
@@ -269,31 +337,36 @@ export function terrain() {
   }
   field.setAttribute("color", colors);
   field.computeVertexNormals();
-  const surface = new T.MeshStandardMaterial({
-    map: groundMap("autumn"),
-    vertexColors: true,
-    bumpMap: frost(),
-    bumpScale: 0.022,
-    roughness: 0.76,
+  const bumpMap = frost();
+  const surfaces = [castle, highlands].map((atlas) => {
+    const material = new T.MeshStandardMaterial({
+      map: groundMap("autumn", atlas),
+      vertexColors: true,
+      bumpMap,
+      bumpScale: 0.022,
+      roughness: 0.76,
+    });
+    material.userData.snowField = true;
+    return { material, atlas };
   });
-  surface.userData.snowField = true;
   // Share the vertex data and normals at tile seams. Separate index ranges
   // allow both the main view and the water pass to skip invisible mountains.
   const chunks = new T.Group();
   const point = new T.Vector3();
-  for (let row = 0; row < rows; row += step) {
-    for (let column = 0; column < columns; column += step) {
+  for (let row = 0; row < rows; row += tile) {
+    const surface = surfaces[row < splitRow ? 0 : 1].material;
+    for (let column = 0; column < columns; column += tile) {
       const shape = new T.BufferGeometry();
       for (const [name, attribute] of Object.entries(field.attributes)) {
         shape.setAttribute(name, attribute);
       }
       const faces: number[] = [];
       const bounds = new T.Box3();
-      for (let j = 0; j <= step; j++) {
-        for (let i = 0; i <= step; i++) {
+      for (let j = 0; j <= tile; j++) {
+        for (let i = 0; i <= tile; i++) {
           const index = (row + j) * (columns + 1) + column + i;
           bounds.expandByPoint(point.fromBufferAttribute(positions, index));
-          if (i < step && j < step) {
+          if (i < tile && j < tile) {
             const next = index + columns + 1;
             faces.push(index, next, index + 1, next, next + 1, index + 1);
           }
@@ -302,17 +375,19 @@ export function terrain() {
       shape.setIndex(faces);
       shape.boundingBox = bounds;
       shape.boundingSphere = bounds.getBoundingSphere(new T.Sphere());
-      const tile = new T.Mesh(shape, surface);
-      tile.receiveShadow = true;
-      chunks.add(tile);
+      const patch = new T.Mesh(shape, surface);
+      patch.receiveShadow = true;
+      chunks.add(patch);
     }
   }
   let current: Season = "autumn";
   function setSeason(season: Season) {
     if (season !== current) {
-      const previous = surface.map;
-      surface.map = groundMap(season);
-      previous?.dispose();
+      for (const { material, atlas } of surfaces) {
+        const previous = material.map;
+        material.map = groundMap(season, atlas);
+        previous?.dispose();
+      }
       current = season;
     }
   }
@@ -377,6 +452,41 @@ function distantSpruce() {
   return geometry;
 }
 
+// Group the upper forest in irregular stands separated by exposed rock.
+// The nearest branches stay beyond the longest trailing camera arm, even
+// while landing at the wide end of the valley in split screen.
+function hillsideTrees() {
+  const rand = randomSequence(763081);
+  const forest: number[][] = [];
+  const start = 112;
+  const edge = flightLimit.south;
+  const span = flightLimit.east + 34;
+  function stand(x: number, z: number) {
+    const count = 4 + Math.floor(7 * rand());
+    for (let i = 0; i < count; i++) {
+      const angle = rand() * tau;
+      const radius = Math.sqrt(rand()) * 10.5;
+      const px = x + radius * Math.cos(angle);
+      const pz = z + radius * Math.sin(angle);
+      const height = 5.2 + 9.8 * rand();
+      const outside = Math.max(Math.abs(px) - valleyHalfWidth(pz), pz - edge);
+      if (outside < 19 + height * 0.41 || Math.abs(px) > terrainWidth / 2 - 4) {
+        continue;
+      }
+      forest.push([px, pz, height]);
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let z = start; z < edge + 27; z += 8 + rand() * 8) {
+      stand(side * (valleyHalfWidth(z) + 22 + rand() * 13), z);
+    }
+  }
+  for (let x = -span; x < span; x += 8 + rand() * 8) {
+    stand(x, edge + 22 + rand() * 16);
+  }
+  return forest;
+}
+
 export function woodland(root: T.Group) {
   const rand = randomSequence(32819);
   const distant: number[][] = [];
@@ -394,6 +504,7 @@ export function woodland(root: T.Group) {
       }
     }
   }
+  distant.push(...hillsideTrees());
   const material = new T.MeshLambertMaterial({
     vertexColors: true,
     side: T.DoubleSide,
@@ -413,7 +524,7 @@ export function woodland(root: T.Group) {
   nearbyTrees(winter, Array.from(broadleaf));
   const copses = new Map<number, number[][]>();
   function plant(x: number, z: number, height: number, y: number) {
-    const cell = Math.floor((x + 107) / 72) + 4 * Math.floor((z + 96) / 72);
+    const cell = Math.floor((x + 107) / 72) + 6 * Math.floor((z + 96) / 72);
     const batch = copses.get(cell) ?? [];
     batch.push([x, z, height, y]);
     copses.set(cell, batch);
@@ -439,7 +550,8 @@ export function woodland(root: T.Group) {
     color.setHSL(0.6 + rand() * 0.11, 0.41, 0.86 + rand() * 0.14);
     const cell = Math.floor((x + 120) / 54) + 8 * Math.floor((z + 120) / 54);
     const batch = sectors.get(cell) ?? [];
-    const winterOnly = base < 7 && choose() < 0.19;
+    const deciduousLine = z > 118 ? 20 : 7;
+    const winterOnly = base < deciduousLine && choose() < 0.19;
     if (winterOnly) {
       plant(x, z, h, base - h * 0.1);
     }

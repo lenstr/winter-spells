@@ -1,6 +1,13 @@
 import * as T from "three";
 import { paint, vec } from "./art";
-import { floorHeight, inCottage, inPassage, onLake, placeAt } from "./land";
+import {
+  floorHeight,
+  meadowStart,
+  inCottage,
+  inPassage,
+  onLake,
+  placeAt,
+} from "./land";
 
 function snowMarks() {
   return paint(256, (ctx) => {
@@ -61,12 +68,31 @@ function snowMarks() {
 
 function onSnow(point: T.Vector3) {
   return (
-    floorHeight(point.x, point.z) < 0.01 &&
+    (point.z > meadowStart || floorHeight(point.x, point.z) < 0.01) &&
     placeAt(point) === "yard" &&
     !inCottage(point) &&
     !inPassage(point.x, point.z) &&
     !onLake(point)
   );
+}
+
+// Align both the footprints and the contact shadows to the local slope.
+const normal = new T.Vector3();
+const vertical = new T.Vector3(0, 1, 0);
+const slope = new T.Quaternion();
+export function tiltOnHills(mark: T.Object3D) {
+  const { x, z } = mark.position;
+  if (z <= meadowStart) {
+    return;
+  }
+  normal
+    .set(
+      floorHeight(x - 0.5, z) - floorHeight(x + 0.5, z),
+      1,
+      floorHeight(x, z - 0.5) - floorHeight(x, z + 0.5),
+    )
+    .normalize();
+  mark.quaternion.premultiply(slope.setFromUnitVectors(vertical, normal));
 }
 
 // Both sets of prints share one draw call. Fade values live on the GPU so
@@ -128,8 +154,10 @@ export function printTrail() {
     lastTime = now.value;
     const slot = index % count;
     index++;
-    pose.position.set(point.x, animal ? 0.008 : 0.007, point.z);
-    pose.rotation.y = yaw;
+    const ground = floorHeight(point.x, point.z);
+    pose.position.set(point.x, ground + (animal ? 0.008 : 0.007), point.z);
+    pose.rotation.set(-Math.PI / 2, yaw, 0);
+    tiltOnHills(pose);
     if (animal) {
       pose.scale.set(0.165, 0.33, 1);
     } else {

@@ -1,8 +1,12 @@
+import { Mesh, Raycaster } from "three";
 import { vec } from "../src/art";
+import { firstDayOfSeason, seasons } from "../src/calendar";
+import { parkCentre, pools, slides } from "../src/aqua/plan";
 import { elevation } from "../src/estate/layout";
 import {
   distance,
   flightLimit,
+  floorHeight,
   sites,
   southMeadow,
   trackOffset,
@@ -11,9 +15,10 @@ import { loadSave } from "../src/rules";
 import { createWorld } from "../src/world";
 
 async function fly() {
-  const { traveler, view, update } = await createWorld(
+  const save = loadSave(null);
+  const { traveler, view, update, syncCalendar } = await createWorld(
     document.querySelector("canvas")!,
-    loadSave(null),
+    save,
   );
   const { pos, flight, keys } = traveler;
   const previous = pos.clone();
@@ -22,6 +27,9 @@ async function fly() {
   let walks = 0;
   let farthest = 0;
   let minAltitude = Infinity;
+  const oldSouth = 187;
+  let hillLanding = 0;
+  let highestFootstep = 0;
 
   function tick() {
     previous.copy(pos);
@@ -57,17 +65,50 @@ async function fly() {
     if (pos.z > southMeadow && elevation(pos.x, pos.z) > pos.y) {
       throw new Error("Герой под землёй " + pos.toArray());
     }
+    if (!flight.active && pos.z > oldSouth) {
+      const ground = floorHeight(pos.x, pos.z);
+      if (Math.abs(ground - pos.y) > 0.001) {
+        throw new Error("Ноги не касаются склона " + pos.toArray());
+      }
+      highestFootstep = Math.max(highestFootstep, pos.y);
+    }
     farthest = Math.max(farthest, after);
   }
 
-  function until(done: () => boolean) {
-    for (let frame = 0; frame < 38 / dt; frame++) {
+  function until(done: () => boolean, seconds = 38) {
+    for (let frame = 0; frame < seconds / dt; frame++) {
       if (done()) {
         return;
       }
       tick();
     }
     throw new Error("Маршрут прервался в точке " + pos.toArray());
+  }
+
+  function landHere() {
+    traveler.resetInputs();
+    const target = pos.clone();
+    traveler.takeOff(); // Same landing command as B.
+    if (!flight.landing) {
+      throw new Error("Не началась посадка");
+    }
+    until(() => !flight.active && !flight.dismounting);
+    if (!traveler.openSky || distance(pos, target) > 2) {
+      throw new Error("Посадка вдали от выбранной поляны " + pos.toArray());
+    }
+    const mount = flight.body.position;
+    if (Math.abs(mount.y - floorHeight(mount.x, mount.z)) > 0.001) {
+      throw new Error("Грифон не касается земли " + mount.toArray());
+    }
+  }
+
+  function followRoute() {
+    keys.add("KeyG");
+    until(
+      () => !flight.active && !flight.dismounting && !traveler.destination,
+      54,
+    );
+    traveler.resetInputs();
   }
 
   // The stones face the middle of the bridge. Two diagonal runs cross
@@ -91,6 +132,23 @@ async function fly() {
     keys.add("KeyW");
     keys.add("ShiftLeft");
     keys.add("KeyC");
+    if (turn === 0) {
+      // Land on a hill, away from the flat margins. The dismount puts
+      // the rider and the griffin on two different patches of ground.
+      until(() => pos.z > oldSouth + 10 && floorHeight(pos.x, pos.z) > 1);
+      landHere();
+      hillLanding = pos.y;
+      const start = pos.z;
+      keys.add("KeyW");
+      keys.add("ShiftLeft");
+      until(() => pos.z > start + 16);
+      if (!traveler.takeOff()) {
+        throw new Error("Не удалось взлететь со склона " + pos.toArray());
+      }
+      keys.add("KeyW");
+      keys.add("ShiftLeft");
+      keys.add("KeyC");
+    }
     if (turn < 0) {
       // Regression: a low reverse view from the west edge put the long
       // portrait camera arm inside the ridge at x = -93, z = 149.
@@ -100,19 +158,11 @@ async function fly() {
       traveler.orbit(-659, 180);
     }
     until(() => pos.z === flightLimit.south);
-    if (Math.abs(pos.x) < 65 && turn !== 0) {
+    const corner = turn < 0 ? flightLimit.west : flightLimit.east;
+    if (turn !== 0 && Math.abs(pos.x - corner) > 0.01) {
       throw new Error("Иней не долетел до края долины");
     }
-    traveler.resetInputs();
-    const target = pos.clone();
-    traveler.takeOff(); // Same landing command as B.
-    if (!flight.landing) {
-      throw new Error("Не началась посадка");
-    }
-    until(() => !flight.active && !flight.dismounting);
-    if (!traveler.openSky || pos.y !== 0 || distance(pos, target) > 2) {
-      throw new Error("Посадка вдали от выбранной поляны " + pos.toArray());
-    }
+    landHere();
     // Return from the western corner on foot. Take off again from the
     // other sites and return by map or manual flight.
     if (turn >= 0) {
@@ -128,14 +178,66 @@ async function fly() {
       }
     }
     traveler.guide("yard");
-    traveler.keys.add("KeyG");
-    until(() => !flight.active && !flight.dismounting && !traveler.destination);
+    followRoute();
     if (distance(pos, sites.yard) > 0.1) {
       throw new Error("Не удалось вернуться к замку " + pos.toArray());
     }
   }
+  // Reach the new map pin from the courtyard without ever mounting.
+  traveler.guide("meadow");
+  followRoute();
+  if (distance(pos, sites.meadow) > 0.1 || pos.z <= oldSouth) {
+    throw new Error("Не удалось дойти от замка до лугов " + pos.toArray());
+  }
+  // The park should stay covered when the calendar changes in place.
+  // Raycast the actual glass after instancing and geometry batching.
+  const park = view.scene.getObjectByName("Аквапарк");
+  if (!park) {
+    throw new Error("На лугах нет аквапарка");
+  }
+  const points = pools.map((pool) => vec(pool.x, 1, pool.z));
+  for (const slide of slides) {
+    points.push(...slide.curve.getSpacedPoints(12));
+  }
+  const ray = new Raycaster();
+  ray.ray.direction.set(0, 1, 0);
+  let covered = 0;
+  for (const season of seasons) {
+    save.day = firstDayOfSeason(season);
+    syncCalendar();
+    tick();
+    park.updateWorldMatrix(true, true);
+    const glass: Mesh[] = [];
+    park.traverseVisible((node) => {
+      if (
+        node instanceof Mesh &&
+        node.material.name === "Стекло купола" &&
+        node.material.visible &&
+        node.material.opacity > 0
+      ) {
+        glass.push(node);
+      }
+    });
+    for (const point of points) {
+      ray.ray.origin.copy(point).add(parkCentre);
+      if (!ray.intersectObjects(glass, false).length) {
+        throw new Error(
+          "Нет стекла над точкой " + point.toArray() + " в сезон " + season,
+        );
+      }
+      covered++;
+    }
+  }
   view.draw();
-  return { flights, walks, farthest, minAltitude };
+  return {
+    covered,
+    flights,
+    walks,
+    farthest,
+    minAltitude,
+    hillLanding,
+    highestFootstep,
+  };
 }
 
 declare global {

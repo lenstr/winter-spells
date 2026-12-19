@@ -3,7 +3,16 @@ import { Scenery, paint, randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { mapleLeaf, type GrowingSeason } from "../courtyardTrees";
 import { flowerBeds } from "../courtyardFlowers";
-import { onLake, shoreline } from "../land";
+import {
+  floorHeight,
+  flightLimit,
+  meadowStart,
+  onLake,
+  shoreline,
+  sites,
+  valleyHalfWidth,
+  parkDistance,
+} from "../land";
 import { crystals, roads, stones, trees } from "./layout";
 
 const colors = {
@@ -203,6 +212,42 @@ export function meadow(root: T.Group) {
     }
   }
 
+  set.bake(patch);
+  // Keep the valley and hillside batches separate for frustum culling.
+  const drifts = randomSequence(8844);
+  const reach = flightLimit.south - meadowStart;
+  for (let strip = 0; strip < 4; strip++) {
+    for (let i = 0; i < 190; i++) {
+      const z = meadowStart + (reach * (strip + drifts())) / 4;
+      const x = (drifts() * 2 - 1) * (valleyHalfWidth(z) - 2);
+      const bloom = drifts() < 0.28;
+      for (let j = 0; j < 8; j++) {
+        const px = x + (drifts() - 0.5) * 6.7;
+        const pz = z + (drifts() - 0.5) * 3.2;
+        if (parkDistance({ x: px, z: pz }) < 29) {
+          continue;
+        }
+        const y = floorHeight(px, pz) - 0.073;
+        tuft(px, pz, 0.27 + drifts() * 0.48, bloom && j % 2 === 0, y);
+      }
+    }
+    set.bake(patch);
+  }
+  for (let j = 0; j < 295; j++) {
+    const a = drifts() * tau;
+    const r = 2.4 + drifts() * 14;
+    const x = sites.meadow.x + r * Math.sin(a);
+    const z = sites.meadow.z + r * Math.cos(a);
+    if (parkDistance({ x, z }) >= 29) {
+      tuft(
+        x,
+        z,
+        0.33 + drifts() * 0.48,
+        j % 4 === 0,
+        floorHeight(x, z) - 0.062,
+      );
+    }
+  }
   set.bake(patch);
   for (const mesh of patch.children) {
     mesh.layers.set(1);

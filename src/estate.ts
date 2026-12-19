@@ -20,6 +20,8 @@ import {
 } from "./art";
 import { wildlife } from "./estate/wildlife";
 import { viaduct } from "./estate/viaduct";
+import { Journey } from "./rail/journey";
+import { platform } from "./rail/platform";
 import { verge } from "./estate/greenery";
 import { apothecary } from "./estate/apothecary";
 import { cottage } from "./estate/buildings";
@@ -251,6 +253,7 @@ function motes(root: T.Group) {
 export function createEstate(
   clear: Parameters<typeof wildlife>[1],
   eye?: T.Vector3,
+  service = new Journey(),
 ) {
   const root = new T.Group();
   root.name = "Долина";
@@ -262,6 +265,8 @@ export function createEstate(
   const lodge = cottage(root);
   const { room, hearth } = apothecary(lodge.cabin);
   const train = viaduct(root);
+  const station = platform();
+  root.add(station.root);
   const animals = wildlife(root, clear);
   const turn = windmill(root);
   const set = new Scenery();
@@ -300,7 +305,8 @@ export function createEstate(
     setLake.update(time, pos);
     animals(time, dt, pos);
     turn(time, dt, pos, eye);
-    train(time);
+    train(time, service);
+    station.update(time, service.opening, service.docked);
   }
   update(0, 0, new T.Vector3());
   return { root, update, hearth, setSeason };

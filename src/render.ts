@@ -2,7 +2,12 @@ import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { contactPass, constellations } from "./atmosphere";
 import * as T from "three";
-import { inSchool, schoolRoom, schoolFloor } from "./academic/plan";
+import {
+  inSchool,
+  schoolRoom,
+  schoolFloor,
+  byFireflies,
+} from "./academic/plan";
 import type { Door } from "./quarters";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -246,7 +251,11 @@ export function createView(canvas: HTMLCanvasElement) {
       : 0.016;
     fog.density = T.MathUtils.lerp(fog.density, haze, mix);
     if (outside) {
-      origin.set(pos.x * 0.83, Math.min(pos.y, 8), pos.z * 0.83);
+      if (pos.x > 400 || pos.z > 85) {
+        origin.copy(pos);
+      } else {
+        origin.set(pos.x * 0.83, Math.min(pos.y, 8), pos.z * 0.83);
+      }
     } else {
       const room = chambers[kind];
       origin.set(room.x, room.y, room.z);
@@ -261,6 +270,9 @@ export function createView(canvas: HTMLCanvasElement) {
       } else {
         origin.copy(pos);
       }
+    }
+    if (key.target.position.distanceToSquared(origin) > 150 * 150) {
+      key.target.position.copy(origin);
     }
     key.target.position.lerp(origin, mix);
     key.position.copy(key.target.position).add(destination.set(-19, 24, 7));
@@ -308,6 +320,16 @@ export function createView(canvas: HTMLCanvasElement) {
                 : outsideLamps
               : insideLamps;
     sconces.forEach((lamp, i) => {
+      if (Math.abs(pos.x - 600) < 12) {
+        lamp.position.set(
+          i === 3 ? 600 : 594 + 6 * i,
+          3.42,
+          i === 3 ? -2 : 1.5,
+        );
+        lamp.intensity = i === 3 ? 8 : 16;
+        lamp.color.set(0xffbf79);
+        return;
+      }
       const [x, y, z, power] = sources[i];
       if (i === 1) {
         fade(lamp.color, classroom?.tint ?? wing?.layout.colour ?? 0xff963a);
@@ -342,20 +364,22 @@ export function createView(canvas: HTMLCanvasElement) {
       lamp.position.lerp(destination, academic ? Math.max(mix, 0.54) : mix);
       lamp.intensity = T.MathUtils.lerp(
         lamp.intensity,
-        academic
-          ? classroom
-            ? i === 2
-              ? 14
-              : power * 0.76
-            : 18
-          : (hut || wing) && i === 0
-            ? power *
-              (1 +
-                0.14 * Math.sin(clock * 9.71) +
-                0.085 * Math.sin(clock * 13.4))
-            : hall && !wing && i === 2
-              ? 34
-              : power,
+        byFireflies(pos)
+          ? 5
+          : academic
+            ? classroom
+              ? i === 2
+                ? 14
+                : power * 0.76
+              : 18
+            : (hut || wing) && i === 0
+              ? power *
+                (1 +
+                  0.14 * Math.sin(clock * 9.71) +
+                  0.085 * Math.sin(clock * 13.4))
+              : hall && !wing && i === 2
+                ? 34
+                : power,
         mix,
       );
     });

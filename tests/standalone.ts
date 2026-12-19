@@ -51,7 +51,7 @@ try {
   await page.keyboard.press("KeyC");
   await page.locator("#score").filter({ hasText: "1" }).waitFor();
   await page.keyboard.press("m");
-  assert.equal(await page.locator(".pin").count(), 13);
+  assert.equal(await page.locator(".pin").count(), 16);
   await page.reload();
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
   assert.equal(await page.locator("#score").innerText(), "1");

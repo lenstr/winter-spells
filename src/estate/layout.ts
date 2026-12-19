@@ -1,6 +1,9 @@
 import * as T from "three";
+import { parkBlocks } from "../aqua/plan";
 import {
   flightLimit,
+  stationLane,
+  floorHeight,
   southMeadow,
   railway,
   trackOffset,
@@ -30,6 +33,7 @@ export const roads = [
   road([8, 36], [19, 28], [37, 25], [48, 20], [55, 6], [50, -9], [53, -22]),
   road([-47, 22], [-49, 37], [-41, 52], [-23, 58], [-12, 64], [0, 63]),
   road([48, 20], [52, 33], [54, 46], [42, 59], [27, 62], [15, 59], [0, 63]),
+  road(...stationLane),
 ];
 
 export function border(x: number, z: number) {
@@ -48,7 +52,7 @@ export function elevation(x: number, z: number) {
     z - flightLimit.south,
   );
   if (outside <= 1.8) {
-    return -0.04;
+    return floorHeight(x, z) - 0.04;
   }
   const slope = T.MathUtils.smoothstep(outside, 1.8, 27);
   const approach = T.MathUtils.smoothstep(z, southMeadow - 12, southMeadow);
@@ -181,6 +185,9 @@ function woodland() {
     const x = (rand() - 0.5) * 131;
     const z = southMeadow + 1 + rand() * 18;
     const height = 4.7 + rand() * 5.7;
+    if ((x > 1 && x < 33 && z > 80) || (x > 18 && x < 30)) {
+      continue;
+    }
     if (Math.abs(x) < 6.5 || trackOffset(x, z) > -12) {
       continue;
     }
@@ -193,7 +200,9 @@ function woodland() {
 
 export const trees = woodland();
 export const estateBlocks: number[][] = [
+  ...parkBlocks,
   ...stones,
+  [2.77, 51.25, 0.24],
   ...crystals,
   ...lamps,
   ...trees.map(([x, z, h]) => [x, z, h * 0.112]),

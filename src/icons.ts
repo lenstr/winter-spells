@@ -1,4 +1,10 @@
 const artwork: Record<string, string> = {
+  drops:
+    '<path d="M3 19q2-3 5 0t5 0 5 0 4 0M3 14q2-3 5 0t5 0 5 0 4 0M6 4c10 0 6 9 15 7M3 12V3q1-2 3 0v9m-3-3h3M3 6h3"/><circle cx="16" cy="4" r="2"/>',
+  meadow:
+    '<path d="M1 18Q6 10 12 16Q17 12 23 16M2 21H22M12 16V9M12 13q-4 0-5-3M12 11l5-3"/><path d="M10 4q2-5 4 0q6-1 2 3q2 5-4 2q-6 3-4-2Q4 3 10 4Z" fill="currentColor" fill-opacity=".4"/>',
+  express:
+    '<rect x="4" y="2" width="16" height="16" rx="4"/><path d="M5 11h14M5 6h14m-7 0v5M8 18l-4 4m12-4 4 4M6 21h12"/><circle cx="8" cy="14.5" r=".7"/><circle cx="16" cy="14.5" r=".7"/>',
   academy:
     '<path d="M1 8 12 3 23 8 12 13Z" fill="currentColor" fill-opacity=".26"/><path d="M5 10v6q7 5 14 0v-6M22 9v7m-1 3 1-3 1 3" />',
   sleep:

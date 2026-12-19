@@ -4,7 +4,9 @@ import { elevation } from "./estate/layout";
 import {
   canSummon,
   clearance,
+  flightHalfWidth,
   flightLimit,
+  floorHeight,
   trackOffset,
   distance,
   type pathways,
@@ -78,7 +80,7 @@ export function createFlight(
     lift = 0;
     yaw = heading;
     pitch = 0.37;
-    targetHeight = 17;
+    targetHeight = pos.y + 17;
     velocity.setScalar(0);
     landing = undefined;
     startView.copy(camera.position);
@@ -197,26 +199,24 @@ export function createFlight(
       top,
       clearance(pos.x + velocity.x * 0.5, pos.z + velocity.z * 0.5),
     );
-    const aim = approach ? 0 : Math.max(targetHeight, minHeight);
+    const base = floorHeight(pos.x, pos.z);
+    const aim = approach ? base : Math.max(targetHeight, minHeight);
     const launchPower = T.MathUtils.smootherstep(age, 0.35, 0.77);
     const step = clamp((aim - pos.y) * 3, -13, 23 * launchPower) * dt;
-    pos.y = Math.max(0, pos.y + step);
+    pos.y = Math.max(base, pos.y + step);
     if (pos.y > top - 0.8 && age > 0.4 && !approach) {
-      pos.x = clamp(
-        pos.x + velocity.x * dt,
-        flightLimit.west,
-        flightLimit.east,
-      );
       pos.z = clamp(
         pos.z + velocity.z * dt,
         flightLimit.north,
         flightLimit.south,
       );
+      const reach = flightHalfWidth(pos.z);
+      pos.x = clamp(pos.x + velocity.x * dt, -reach, reach);
     }
     const mounting = T.MathUtils.smootherstep(age, 0, 0.61);
     const spread = T.MathUtils.smootherstep(age, 0.21, 0.8);
     lift = Math.max(
-      T.MathUtils.smoothstep(pos.y, 0, 3.8),
+      T.MathUtils.smoothstep(pos.y - base, 0, 3.8),
       age < 0.92 && !approach ? spread * 0.74 : 0,
     );
     speed = Math.min(1, velocity.length() / 25);
@@ -277,7 +277,7 @@ export function createFlight(
     camera.position.z += bank * 1.711 * Math.sin(yaw);
     // The wings can clear a spire while the trailing camera is still below it.
     // Blend in this constraint after take-off so the launch remains at eye level.
-    const airborne = T.MathUtils.smoothstep(pos.y, 7, 17);
+    const airborne = T.MathUtils.smoothstep(pos.y - base, 7, 17);
     const eye = camera.position;
     const ground = elevation(eye.x, eye.z);
     const roof = Math.max(clearance(eye.x, eye.z) - 1.4, ground + 3.5);
@@ -290,17 +290,21 @@ export function createFlight(
     const ease = 1 - T.MathUtils.smoothstep(age, 0, 1.18);
     // Keep the rider in frame while the camera pulls back to reveal the wings.
     camera.position.lerp(startView, ease);
-    camera.position.y += ease * pos.y;
+    camera.position.y += ease * (pos.y - mountingFrom.y);
     camera.quaternion.slerp(startRotation, ease);
     camera.updateMatrixWorld();
-    if (landing && approach && pos.y < 0.12) {
-      body.position.set(landing.x, 0, landing.z);
+    if (landing && approach && pos.y - base < 0.12) {
+      body.position.set(
+        landing.x,
+        floorHeight(landing.x, landing.z),
+        landing.z,
+      );
       body.rotation.set(0, yaw, 0);
       body.scale.setScalar(1);
       hero.scale.setScalar(1);
       hero.getWorldPosition(dismountFrom);
       const next = paths.dismount(landing, yaw);
-      pos.set(next.x, 0, next.z);
+      pos.set(next.x, floorHeight(next.x, next.z), next.z);
       scene.add(hero);
       hero.position.copy(pos);
       hero.rotation.set(0, yaw, 0);

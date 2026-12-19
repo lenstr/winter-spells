@@ -186,6 +186,12 @@ for (const touch of [false, true]) {
       await page.keyboard.press("KeyM");
       await page.waitForTimeout(345);
       await capture("map", "#paper");
+      await page.locator("[data-action=atlas-rail]").click();
+      await page.waitForTimeout(335);
+      await capture("rail", "#paper");
+      await page.locator("[data-action=atlas-castle]").click();
+      await page.waitForTimeout(335);
+      await capture("castle", "#paper");
       await page.locator("#paper .school-link").click();
       await page.waitForTimeout(335);
       await capture("schedule", "#paper");

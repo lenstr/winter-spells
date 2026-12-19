@@ -1,12 +1,23 @@
 import { partner } from "./partner";
+import { tickets } from "./rail/tickets";
+import { activityAt } from "./aqua/play";
+import { slides } from "./aqua/plan";
+import { towns } from "./rail/journey";
+import { townStops } from "./rail/townPlan";
 import { split, second, toggleDuo, twoScreens } from "./duo";
 import { houseActions } from "./houseActions";
 import { secretDoors, type Door } from "./quarters";
 import { sorting } from "./sorting";
-import { inSchool, nearbyProfessor } from "./academic/plan";
+import {
+  inSchool,
+  nearbyProfessor,
+  byFireflies,
+  playIndex,
+} from "./academic/plan";
 import { lesson, schedule } from "./academic/lessons";
 import { nextDay, schoolDate } from "./calendar";
 import { dream } from "./dream";
+import { sharedBedtime } from "./bedtime";
 import { icon } from "./icons";
 import { wandFocus } from "./aim";
 import { mixer, volumeScreen } from "./mixer";
@@ -60,7 +71,7 @@ async function start() {
   await preparing;
   const refreshPartner = split ? partner(world, save, second) : undefined;
   const { view, traveler } = world;
-  const { flight, pos } = traveler;
+  const { flight, pos, journey, ride } = traveler;
   const { quests, welcome } = world;
   const ui = gameUI(world, save);
   const aim = wandFocus(canvas, el("hud"), world);
@@ -68,6 +79,11 @@ async function start() {
   const ceremony = finale(world, music);
   const night = dream();
   const sortingDay = sorting(world, music, save, store, () => command("book"));
+  const bedtime = sharedBedtime({
+    atBed: canSleep,
+    sleep: startDream,
+    notify: ui.notify,
+  });
   const lodging = houseActions(world, save, music, store, ui.notify, settleIn);
   let attending = false;
   const hasProgress =
@@ -126,6 +142,38 @@ async function start() {
     trial = null;
     showResultAt = 0;
     quests.cancel();
+    if (ride.active) {
+      ui.notify("Сначала закончи прогулку");
+      return;
+    }
+    if (journey.sitting) {
+      if (journey.to === undefined) {
+        showTimetable();
+      } else {
+        ui.notify("Скоро остановка · " + journey.departure);
+      }
+      return;
+    }
+    if (journey.locked) {
+      if (journey.atStation) {
+        journey.ascending = to === "station";
+        if (!journey.ascending && pos.z < 90.55) {
+          journey.reset();
+          traveler.guide(to, star, shelf, subject);
+          return;
+        }
+      }
+      if (to !== "station") {
+        ui.notify(
+          journey.abroad
+            ? "Сначала вернись на поезде к замку"
+            : "Сначала спустись с платформы",
+        );
+      }
+      journey.landmark = "platform";
+      traveler.guide("station");
+      return;
+    }
     traveler.guide(to, star, shelf, subject);
   }
   function hunt() {
@@ -252,6 +300,26 @@ async function start() {
     if (flight.active) {
       return "Начать гонку";
     }
+    if (ride.active) {
+      return ride.hint;
+    }
+    if (journey.hint(pos)) {
+      return journey.hint(pos);
+    }
+    const play = activityAt(pos);
+    if (play) {
+      return play;
+    }
+    if (distance(pos, sites.aqua) < 3.54) {
+      return "Выбрать горку";
+    }
+    const neighbour = world.neighbours.nearby();
+    if (neighbour) {
+      return "Поговорить · " + neighbour.name;
+    }
+    if (journey.locked) {
+      return "";
+    }
     if (inCottage(pos)) {
       return "Сварить зелье";
     }
@@ -268,6 +336,9 @@ async function start() {
       return letter;
     }
     if (place === "hall" && inSchool(pos)) {
+      if (byFireflies(pos)) {
+        return world.bloom === 5 ? "Ещё раз" : "Поймать светлячка";
+      }
       const course = nearbyProfessor(pos);
       if (!course) {
         return "";
@@ -277,6 +348,9 @@ async function start() {
         : "Начать урок";
     }
     if (place === "hall") {
+      if (bedtime?.waiting) {
+        return "Отменить ожидание";
+      }
       const offer = lodging.hint();
       if (offer !== undefined) {
         return offer;
@@ -294,7 +368,24 @@ async function start() {
     }
     return "";
   }
+  function playLight(x?: number, y?: number) {
+    traveler.stop();
+    const count = world.catchLight(x, y);
+    if (count === undefined) {
+      return;
+    }
+    if (count === 5) {
+      music.play("seal");
+      ui.notify("Все цветы проснулись!", 2200);
+    } else {
+      music.play("star", [0.72, 0.84, 0.95, 1.08, 1.27][count]);
+    }
+  }
   function beginLesson() {
+    if (byFireflies(pos)) {
+      playLight();
+      return;
+    }
     const course = nearbyProfessor(pos);
     if (!course || traveler.airborne || trial || flight.active) {
       return;
@@ -317,9 +408,87 @@ async function start() {
     ui.show("lesson", course.title, practice.html);
     practice.bind(el("paper"));
   }
+  function showTimetable() {
+    journey.ask();
+    traveler.rest();
+    ui.show("train", "Куда поедем?", tickets(journey));
+  }
+
+  function trainAction(action: string) {
+    if (ui.mode() !== "train" || !journey.sitting || journey.to !== undefined) {
+      return;
+    }
+    ui.close();
+    if (action === "rail-stand") {
+      journey.stand();
+      traveler.relocate({ ...journey.boardView(), x: journey.seatX });
+      return;
+    }
+    const stop = action === "rail-home" ? -1 : action === "rail-0" ? 0 : 1;
+    journey.depart(stop);
+    music.play("seal");
+  }
+
+  function useStation() {
+    traveler.rest();
+    if (journey.zone === "grounds") {
+      journey.enterDoor();
+      traveler.guide("station");
+      ui.notify("Вверх по лестнице · Держи " + (second ? "L" : "G"));
+      music.play("pages");
+    } else if (journey.atStation && !journey.docked) {
+      journey.wait();
+      ui.notify("Поезд подходит к платформе");
+    } else if (journey.zone !== "coach") {
+      traveler.relocate(journey.board());
+      music.play("star");
+      ui.notify("Займи любое из трёх купе");
+    } else if (journey.to !== undefined) {
+      journey.arrive();
+      traveler.relocate(journey.boardView());
+    } else if (journey.sitting) {
+      showTimetable();
+    } else if (journey.canAlight(pos)) {
+      traveler.relocate(journey.alight());
+      if (journey.atStation) {
+        traveler.guide("station");
+        ui.notify("К замку · Спустись по лестнице");
+      }
+      music.play("pages");
+    } else {
+      traveler.relocate(journey.sit(pos));
+    }
+  }
+
   function interact() {
     if (!context()) {
       return;
+    }
+    if (ride.active) {
+      ride.finish();
+      return;
+    }
+    if (!flight.active && activityAt(pos)) {
+      if (traveler.beginRide()) {
+        music.play("lift", ride.balloon ? 0.79 : 1.04, -3);
+      }
+      return;
+    }
+    if (!flight.active && distance(pos, sites.aqua) < 3.54) {
+      ui.park();
+      return;
+    }
+    if (!flight.active && journey.hint(pos)) {
+      useStation();
+      return;
+    }
+    if (!flight.active) {
+      const friend = world.neighbours.nearby(true);
+      if (friend) {
+        ui.notify(friend.name + " · " + friend.text, 5000);
+        music.play("pages", 1.14, -8);
+        return;
+      }
     }
     if (place === "hall" && inSchool(pos)) {
       beginLesson();
@@ -375,21 +544,42 @@ async function start() {
     }
     ui.cast.classList.remove("casting");
   }
+  function canSleep() {
+    return (
+      !night.active &&
+      !paused() &&
+      !document.hidden &&
+      !traveler.airborne &&
+      world.quarters.bed !== undefined &&
+      world.quarters.bedAt(pos) === world.quarters.bed
+    );
+  }
   function settleIn() {
-    if (
-      night.active ||
-      traveler.airborne ||
-      world.quarters.bed === undefined ||
-      world.quarters.bedAt(pos) !== world.quarters.bed
-    ) {
+    if (!canSleep()) {
       return;
     }
+    if (bedtime) {
+      bedtime.request();
+      return;
+    }
+    startDream();
+  }
+  function startDream() {
     traveler.rest();
     cancelCast();
     el("message").hidden = true;
     el("hud").hidden = true;
     music.play("lift", 0.72, -6);
     night.start(schoolDate(nextDay(save.day)).label, heroes[save.hero]);
+  }
+  function changeDay(day: number) {
+    save.day = day;
+    save.lessons = [];
+    world.syncCalendar();
+    store();
+    music.release();
+    music.play("star", 0.86, -5);
+    previous = performance.now();
   }
   function restart() {
     ui.close();
@@ -420,6 +610,77 @@ async function start() {
       return;
     }
     if (showResultAt && (action === "context" || action === "start")) {
+      return;
+    }
+    if (ui.mode() === "calendar") {
+      if (/^(month|day)-\d+$/.test(action)) {
+        ui.chooseDate(action);
+        return;
+      }
+      if (action === "time-travel" && ui.chosenDay !== save.day) {
+        ui.close();
+        changeDay(ui.chosenDay);
+        ui.notify("Сегодня · " + schoolDate(save.day).label);
+        return;
+      }
+    }
+    if (/^slide-[0-2]$/.test(action) && ui.mode() === "park") {
+      const index = Number(action.at(-1));
+      if (slides[index] && !journey.locked && !flight.active && !ride.active) {
+        ui.close();
+        traveler.guide("aqua", -1, undefined, undefined, index);
+        return;
+      }
+      travel("aqua");
+      return;
+    }
+    if (action === "atlas-town") {
+      ui.map("town");
+      return;
+    }
+    if (action.startsWith("town-") && journey.inFlowerTown && !ride.active) {
+      const point = townStops.find((id) => action === "town-" + id);
+      if (point) {
+        ui.close();
+        journey.landmark = point;
+        traveler.guide("station");
+      }
+      return;
+    }
+    if (
+      action === "atlas-valley" ||
+      action === "atlas-castle" ||
+      action === "atlas-rail"
+    ) {
+      ui.map(
+        action === "atlas-valley"
+          ? "valley"
+          : action === "atlas-castle"
+            ? "castle"
+            : "rail",
+      );
+      return;
+    }
+    if (action === "route-0" || action === "route-1") {
+      const town = action === "route-0" ? 0 : 1;
+      if (journey.inFlowerTown && town === 0) {
+        ui.map("town");
+        return;
+      }
+      travel("station");
+      ui.notify(
+        journey.town === town
+          ? "Ты уже здесь"
+          : "Сначала к поезду · " + towns[town],
+      );
+      return;
+    }
+    if (action.startsWith("rail-")) {
+      trainAction(action);
+      return;
+    }
+    if (action === "fireflies") {
+      travel("hall", -1, undefined, playIndex);
       return;
     }
     if (/^class-[0-3]$/.test(action)) {
@@ -680,6 +941,9 @@ async function start() {
     }
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
+    if (journey.sitting || ride.active) {
+      return;
+    }
     if (paused() || showResultAt || night.active || welcome.active) {
       return;
     }
@@ -687,6 +951,10 @@ async function start() {
       return;
     }
     if (place === "hall" && !trial) {
+      if (byFireflies(pos)) {
+        playLight(clientX, clientY);
+        return;
+      }
       if (inSchool(pos) && nearbyProfessor(pos)) {
         beginLesson();
         return;
@@ -840,17 +1108,12 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
+    bedtime?.update();
     refreshPartner?.(dt, night.active || ceremony.active || studio.active);
     if (night.active) {
       const transition = night.update(dt);
       if (transition === "day") {
-        save.day = nextDay(save.day);
-        save.lessons = [];
-        world.syncCalendar();
-        store();
-        music.release();
-        music.play("star", 0.86, -5);
-        previous = performance.now();
+        changeDay(nextDay(save.day));
       } else if (transition === "end") {
         traveler.resetInputs();
         el("hud").hidden = false;
@@ -888,7 +1151,14 @@ async function start() {
           resolve(signal);
         }
       }
+      const descending = ride.active && !ride.balloon;
       const frame = world.update(dt, trial);
+      if (descending && !ride.active) {
+        music.play("star", 0.9, -4);
+      }
+      if (journey.pendingChoice) {
+        showTimetable();
+      }
       if (frame.place !== place) {
         place = frame.place;
         music.release();

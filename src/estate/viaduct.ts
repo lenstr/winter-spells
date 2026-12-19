@@ -1,5 +1,6 @@
 import * as T from "three";
 import { railway, viaductPiers } from "../land";
+import type { Journey } from "../rail/journey";
 import {
   Scenery,
   bronze,
@@ -12,6 +13,7 @@ import {
   lit,
   masonry,
   mist,
+  paint,
   pebble,
   plane,
   rod,
@@ -145,6 +147,10 @@ function arcade(root: T.Group) {
     }
     for (let j = 0; j < 5; j++) {
       const x = -4.81 + j * 2.412;
+      const station = viaductPiers[i].station - span / 2 + x;
+      if (station > 1 && station < 26) {
+        continue;
+      }
       set.put(cube, ivory, x, 17.927, -2.106, 0.291, 0.566, 0.275);
       set.put(pebble, windows, x, 18.386, -2.113, 0.167);
     }
@@ -153,6 +159,41 @@ function arcade(root: T.Group) {
   tunnel(set, 1);
   set.bake(root);
 }
+
+// At platform distance the seats, curtains and mullions are visible against
+// the warm light. Paint them once for the small exterior windows.
+const carriageGlass = new T.MeshBasicMaterial({
+  map: paint(256, (ctx) => {
+    const tint = ctx.createLinearGradient(0, 0, 0, 256);
+    tint.addColorStop(0, "#ca6e36");
+    tint.addColorStop(0.47, "#ffdf89");
+    tint.addColorStop(1, "#e68642");
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, 256, 256);
+    for (const side of [1, -1]) {
+      ctx.save();
+      ctx.translate(side === 1 ? 0 : 256, 0);
+      ctx.scale(side, 1);
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.fillStyle = ["#933532", "#c45538", "#6b2632"][layer];
+        ctx.fill(new Path2D("M0 0H107 Q98 78 39 145L75 256H0Z"));
+        ctx.translate(-18, 0);
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = "#4a2836";
+    ctx.fillRect(0, 49, 256, 10);
+    ctx.fillRect(123, 0, 10, 53);
+    ctx.fillRect(0, 222, 256, 34);
+    ctx.fillStyle = "#ffeec1";
+    ctx.fill(
+      new Path2D(
+        "M128 74L138 111L161 117L138 123L128 160L118 123L95 117L118 111Z",
+      ),
+    );
+  }),
+});
+carriageGlass.color.multiplyScalar(1.47);
 
 function carriage(engine: boolean) {
   const group = new T.Group();
@@ -187,11 +228,47 @@ function carriage(engine: boolean) {
     set.put(cube, iron, 0, 3.446, 0, 6.329, 0.281, 2.872);
     set.put(cube, snow, 0, 3.59, 0, 6.226, 0.128, 2.738);
   }
+  if (!engine) {
+    const cabin = lit(0xffb05c, 1.12);
+    set.put(cube, iron, 0, 1.99, -1.34, 1.75, 2.52, 0.12);
+    set.put(cube, cabin, 0, 2.06, -1.409, 1.4, 2.21, 0.02);
+    for (let i = 0; i < 4; i++) {
+      set.put(cube, timber, 0, 0.91 + i * 0.137, -1.422, 1.35, 0.108, 0.012);
+    }
+    set.put(cube, iron, 0, 1.83, -1.422, 0.56, 0.56, 0.015, 0, 0, Math.PI / 4);
+    set.put(star, candle, 0, 1.83, -1.445, 0.185, 0.238, 0.185, 0, Math.PI);
+    for (const y of [0.96, 1.28, 3.151]) {
+      set.put(cube, gold, 0, y, -1.288, 5.98, 0.047, 0.07);
+    }
+    set.put(cube, gold, 0, 0.74, -1.44, 1.81, 0.13, 0.58);
+    for (const side of [-1, 1]) {
+      set.put(cube, bronze, side * 0.79, 1.98, -1.508, 0.074, 2.39, 0.09);
+      const leaf = new T.Group();
+      leaf.name = side < 0 ? "left-door" : "right-door";
+      const door = new Scenery();
+      door.put(cube, enamel, 0, 0, 0, 0.728, 2.37, 0.075);
+      door.put(cube, bronze, 0, 0.42, -0.05, 0.587, 1.14, 0.045);
+      door.put(cube, carriageGlass, 0, 0.42, -0.074, 0.45, 0.997, 0.032);
+      door.put(cube, bronze, 0, -0.86, -0.047, 0.6, 0.42, 0.038);
+      door.put(cube, timber, 0, -0.86, -0.069, 0.51, 0.35, 0.011);
+      door.put(cube, gold, -side * 0.28, -0.38, -0.079, 0.055, 0.305, 0.06);
+      door.bake(leaf);
+      leaf.position.set(side * 0.366, 2.01, -1.46);
+      group.add(leaf);
+    }
+  }
   for (const side of [-1, 1]) {
     for (let i = 0; i < (engine ? 1 : 5); i++) {
-      const x = engine ? -1.925 : i * 1.117 - 2.234;
+      if (!engine && side === -1 && i === 2) {
+        continue;
+      }
+      const x = engine ? -1.925 : (i - 2) * 1.046 + Math.sign(i - 2) * 0.342;
       set.put(cube, gold, x, 2.372, side * 1.251, 0.848, 1.218, 0.138);
-      set.put(cube, windows, x, 2.381, side * 1.333, 0.69, 1.031, 0.049);
+      set.put(cube, carriageGlass, x, 2.381, side * 1.333, 0.69, 1.031, 0.049);
+      if (!engine) {
+        set.put(cube, bronze, x, 1.091, side * 1.272, 0.77, 0.213, 0.039);
+        set.put(cube, timber, x, 1.091, side * 1.296, 0.69, 0.155, 0.029);
+      }
     }
     for (const x of [-2.085, -1.236, 1.236, 2.085]) {
       set.put(
@@ -209,6 +286,27 @@ function carriage(engine: boolean) {
   }
   set.bake(group);
   return group;
+}
+
+function slideDoors(car: T.Group, opening: number) {
+  for (const leaf of car.children) {
+    if (leaf.name === "left-door" || leaf.name === "right-door") {
+      const side = leaf.name === "left-door" ? -1 : 1;
+      leaf.position.x = side * (0.366 + 0.74 * opening);
+    }
+  }
+}
+
+export function villageTrain() {
+  const root = new T.Group();
+  const coach = carriage(false);
+  const cars = [carriage(true), coach, coach.clone(), coach.clone()];
+  for (const [index, car] of cars.entries()) {
+    car.position.set((2 - index) * 6.57, -0.79, 18.64);
+    slideDoors(car, 1);
+    root.add(car);
+  }
+  return root;
 }
 
 export function viaduct(root: T.Group) {
@@ -240,8 +338,8 @@ export function viaduct(root: T.Group) {
   });
   root.add(scenery);
 
-  return (time: number) => {
-    const lead = ((time * 7.65 + 173) % 336) - 152;
+  return (time: number, service: Journey) => {
+    const lead = service.lead;
     for (const [i, car] of train.entries()) {
       const position = lead - 6.57 * i;
       car.visible = Math.abs(position) < 128.2;
@@ -252,10 +350,13 @@ export function viaduct(root: T.Group) {
         centre + radius * Math.cos(a),
       );
       car.rotation.y = a;
+      if (i) {
+        slideDoors(car, service.trainDoors);
+      }
     }
     for (let i = 0; i < positions.count; i++) {
       const u = (time * 0.39 + i / positions.count) % 1;
-      const x = 2.09 - 19.85 * u;
+      const x = 2.09 - (service.docked ? 2.16 : 19.85) * u;
       const y = 3.53 + 6.85 * Math.sqrt(u) + u * Math.sin(i + time);
       positions.setXYZ(i, x, y, 0.918 * u * Math.cos(i - time));
     }

@@ -2,6 +2,7 @@ import * as T from "three";
 import { professor } from "../people";
 import type { Season } from "../calendar";
 import { gallery } from "./gallery";
+import { playhouse } from "./fireflies";
 import { classroom } from "./classes";
 import { subjects, northDoor } from "./plan";
 
@@ -27,6 +28,7 @@ export function teachingWing(scene: T.Scene) {
   root.name = "Учебное крыло";
   scene.add(root);
   let stairs: ReturnType<typeof gallery> | undefined;
+  let play: ReturnType<typeof playhouse> | undefined;
   const rooms = new Map<number, ReturnType<typeof teachingRoom>>();
   let season: Season = "autumn";
   function setSeason(next: Season) {
@@ -46,6 +48,16 @@ export function teachingWing(scene: T.Scene) {
       root.add(stairs.root);
     }
     stairs.update(time);
+    if (position.z < northDoor - 27 && !play) {
+      play = playhouse();
+      root.add(play.root);
+    }
+    if (play) {
+      play.root.visible = position.z < northDoor - 27;
+      if (play.root.visible) {
+        play.update(time);
+      }
+    }
     for (const subject of subjects) {
       const inSight =
         Math.abs(subject.z - position.z) < 13.4 &&
@@ -68,5 +80,11 @@ export function teachingWing(scene: T.Scene) {
       room.teacher.update(time, position, -1);
     }
   }
-  return { update, setSeason };
+  return {
+    update,
+    setSeason,
+    get play() {
+      return play;
+    },
+  };
 }

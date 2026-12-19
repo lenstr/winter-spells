@@ -1,6 +1,10 @@
 import { second, steed } from "./duo";
 import { schoolDate } from "./calendar";
-import { mapPosition, pins, relief } from "./cartography";
+import { castlePlan, mapPosition, pins, railPlan, relief } from "./cartography";
+import { subjects, inSchool } from "./academic/plan";
+import { houseById, crest } from "./houses";
+import { townMap } from "./rail/townMap";
+import { home, towns, coachX, townX } from "./rail/journey";
 import { icon } from "./icons";
 import {
   beacons,
@@ -207,10 +211,14 @@ export function dialogue(actor: Speaker, save: Save) {
   return say(line[room], cta("start", trials[room]));
 }
 
-export function atlas(pos: Point, heading: number, save: Save) {
-  const [x, y] = mapPosition(pos);
-  const legend =
-    pos.z > southMeadow
+function valley(pos: Point, heading: number, save: Save) {
+  const aboard = pos.x > coachX - 20;
+  const [x, y] = mapPosition(
+    aboard ? sites.station : inSchool(pos) ? sites.hall : pos,
+  );
+  const legend = aboard
+    ? "К поезду ведёт указатель на перроне. Для возвращения выбери «Звёздный мост»."
+    : pos.z > southMeadow
       ? "Вы к югу от Круга камней. Выберите место для обратного пути."
       : "Выберите цель и идите по стрелке. Крестик рядом со стрелкой убирает маршрут.";
   let nearest = Infinity;
@@ -237,16 +245,129 @@ export function atlas(pos: Point, heading: number, save: Save) {
     })
     .join("");
   const shift = offset * Math.max(0, 1 - nearest / 6);
-  return `<div class="summary">
-      <span class="map-score">Печати · ${save.seals.length} / 3</span>
-      <button type="button" class="school-link" data-action="schedule">${icon("academy")} Учебное крыло ${icon("right")}</button>
-      <span class="map-score">Награды · ${save.medals.length} / ${entries(save).length}</span>
-    </div>
-    <div class="atlas" data-season="${schoolDate(save.day).season}">
+  return `<div class="atlas" data-season="${schoolDate(save.day).season}">
       ${relief()}
       <i class="rose">${icon("compass")}</i>
       ${stops}
       <i class="you" style="left:${x}%;top:${y}%;--shift:${shift};rotate:${-heading}rad" title="Вы здесь"></i>
     </div>
     <div class="legend">${legend}</div>`;
+}
+
+export type AtlasSection = "valley" | "castle" | "rail" | "town";
+
+function mapTabs(active: AtlasSection, save: Save, inTown: boolean) {
+  const sections: [AtlasSection, string, string][] = [
+    ["valley", "Долина", "map"],
+    ["castle", "Замок", "yard"],
+    ["rail", "Поезд", "express"],
+  ];
+  if (inTown) {
+    sections.unshift(["town", "Город", "spring"]);
+  }
+  const tabs = sections
+    .map(([key, title, sign]) => {
+      return `<button type="button" data-action="atlas-${key}" aria-pressed="${active === key}">
+      ${icon(sign)}${title}
+    </button>`;
+    })
+    .join("");
+  return `<div class="summary">
+      <span class="map-score">Печати · ${save.seals.length} / 3</span>
+      <nav aria-label="Раздел карты" class="atlas-tabs${inTown ? " local-tabs" : ""}">${tabs}</nav>
+      <span class="map-score">Награды · ${save.medals.length} / ${entries(save).length}</span>
+    </div>`;
+}
+
+function mapStop(action: string, symbol: string, title: string, hint: string) {
+  return `<button type="button" data-action="${action}" class="atlas-stop">
+    <i>${symbol}</i><span><b>${title}</b><small>${hint}</small></span>
+  </button>`;
+}
+
+function castleMap(save: Save) {
+  const motifs = ["spring", "wand", "stars", "wind"];
+  function room(id: number) {
+    const subject = subjects[id];
+    const done = save.lessons.includes(id);
+    return mapStop(
+      "class-" + id,
+      icon(done ? "done" : motifs[id]),
+      subject.title,
+      subject.teacher,
+    );
+  }
+  const house = houseById(save.house);
+  const study = mapStop("hall", icon("hall"), "Большой зал", "Под часами");
+  const homeward = house
+    ? mapStop("book", crest(house), house.name, "За стеллажом")
+    : save.day === 0
+      ? mapStop("school", icon("academy"), "Факультет", "Распределение")
+      : mapStop("yard", icon("yard"), "Двор замка", "Главный вход");
+  function floor(number: string, left: string, right: string) {
+    return `<div class="floor-row">${left}<strong>${number} <small>этаж</small></strong>${right}</div>`;
+  }
+  return `<div class="atlas atlas-castle" data-season="${schoolDate(save.day).season}">
+      ${castlePlan()}
+      <div class="map-floors">
+        ${floor("III", room(2), room(3))}
+        ${floor("II", room(0), room(1))}
+        ${floor("I", study, homeward)}
+      </div>
+    </div>
+    <div class="legend castle-legend">
+      <button type="button" class="atlas-stop garden-link" data-action="fireflies">${icon("spark")} Сад светлячков · III этаж ${icon("right")}</button>
+      <button type="button" class="atlas-stop school-link" data-action="schedule">${icon("academy")} Учебное крыло ${icon("right")}</button>
+    </div>`;
+}
+
+function railwayMap(pos: Point, save: Save) {
+  const atVillage = towns.findIndex(
+    (_, index) => Math.abs(pos.x - townX(index)) < (index === 0 ? 54 : 25),
+  );
+  const guide =
+    atVillage >= 0
+      ? "Чтобы вернуться, иди к табличке «К поезду». В вагоне выбери «Звёздный мост»."
+      : "Выбери место. Стрелка приведёт на станцию. Садись в купе и выбери, куда поедешь.";
+  const destinations = towns
+    .map((town, index) => {
+      const hint =
+        atVillage === index
+          ? "Ты здесь"
+          : index === 0
+            ? "Цветущие холмы"
+            : "Морской берег";
+      return mapStop(
+        "route-" + index,
+        icon(index === 0 ? "spring" : "waves"),
+        town,
+        hint,
+      );
+    })
+    .join("");
+  return `<div class="atlas atlas-rail" data-season="${schoolDate(save.day).season}">
+      ${railPlan()}
+      ${mapStop("station", icon("express"), home, "Станция у замка")}
+      ${destinations}
+    </div>
+    <div class="legend">${guide}</div>`;
+}
+
+export function atlas(
+  pos: Point,
+  heading: number,
+  save: Save,
+  section: AtlasSection = "valley",
+) {
+  const tabs = mapTabs(section, save, Math.abs(pos.x - townX(0)) < 54);
+  switch (section) {
+    case "town":
+      return tabs + townMap(pos, heading);
+    case "valley":
+      return tabs + valley(pos, heading, save);
+    case "castle":
+      return tabs + castleMap(save);
+    case "rail":
+      return tabs + railwayMap(pos, save);
+  }
 }

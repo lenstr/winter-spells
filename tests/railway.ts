@@ -13,9 +13,12 @@ try {
     content: await bundleGame("tests/railwayScene.ts"),
   });
   const result = await page.evaluate(() => window.railwayFlight);
+  assert.ok(result.covered >= 4 * 3, "Проверить купол во все сезоны");
   assert.equal(result.flights, 5);
-  assert.equal(result.walks, 3);
-  assert.ok(result.farthest > 75, "Мало места за виадуком");
+  assert.equal(result.walks, 4);
+  assert.ok(result.farthest > 230, "Мало места за виадуком");
+  assert.ok(result.hillLanding > 0.5, "Не проверена посадка на склоне");
+  assert.ok(result.highestFootstep > 1, "Не удалось подняться на холм");
   // The engine's chimney and snow on its roof reach 22 m.
   assert.ok(result.minAltitude > 23 && Number.isFinite(result.minAltitude));
   console.log("Полёт и пеший путь за виадук", result);

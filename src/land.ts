@@ -1,4 +1,5 @@
 import { steed } from "./duo";
+import { parkCentre, parkEntry, parkRadius, pools } from "./aqua/plan";
 import { canWalkMill, millCentre, millDoor } from "./mill";
 import type { Place, Room } from "./rules";
 
@@ -44,6 +45,20 @@ export const sites = {
     angle: Math.PI / 2,
   },
   lake: { x: 21, z: 39.5, title: "Лунное озеро", icon: "waves", angle: -1.86 },
+  aqua: {
+    x: parkCentre.x + parkEntry.x,
+    z: parkCentre.z + parkEntry.z,
+    title: "Аквапарк",
+    icon: "drops",
+    angle: Math.PI,
+  },
+  station: {
+    x: 25.5,
+    z: 89.4,
+    title: "Станция",
+    icon: "express",
+    angle: Math.PI,
+  },
   stones: {
     x: 0,
     z: 58.5,
@@ -51,9 +66,27 @@ export const sites = {
     icon: "crest",
     angle: Math.PI,
   },
+  meadow: {
+    x: 0,
+    z: 265,
+    title: "Дальние луга",
+    icon: "meadow",
+    angle: Math.PI,
+  },
   crystals: { x: -52, z: -20, title: "Кристаллы", icon: "spark", angle: 0 },
   mill: { x: 53, z: -14, title: "Мельница", icon: "wind", angle: 0 },
 } as const;
+// Lead visitors along the west bank and the lit fork at the stone circle.
+export const stationLane: [number, number][] = [
+  [2, 44],
+  [5, 51],
+  [10, 56.5],
+  [15, 59],
+  [20, 65],
+  [24.8, 77],
+  [25.5, 89.4],
+  [25.5, 91.35],
+];
 export type Site = keyof typeof sites;
 export const siteIds = Object.keys(sites) as Site[];
 export const beacons = ["stones", "crystals", "mill"] as const;
@@ -76,6 +109,9 @@ export function staircase(z: number) {
   return Math.max(0, Math.min(4, -z / 3));
 }
 export function floorHeight(x: number, z: number) {
+  if (z > meadowStart) {
+    return meadowHeight(x, z);
+  }
   if (Math.abs(x) < 32 && z >= -17 && z <= -12.72) {
     return 4;
   }
@@ -121,7 +157,27 @@ export function onPier({ x, z }: Point) {
 }
 
 // Ease from wading to swimming at the bank and over the sides of the jetty.
+export function parkDistance(point: Point) {
+  return Math.hypot(point.x - parkCentre.x, point.z - parkCentre.z);
+}
+export function poolDepth(point: Point) {
+  if (parkDistance(point) > parkRadius) {
+    return 0;
+  }
+  const x = point.x - parkCentre.x;
+  const z = point.z - parkCentre.z;
+  for (const pool of pools) {
+    const depth = pool.radius - Math.hypot(x - pool.x, z - pool.z);
+    if (depth > 0) {
+      return smooth(depth / 1.26);
+    }
+  }
+  return 0;
+}
 export function immersion(point: Point) {
+  if (point.z > meadowStart) {
+    return poolDepth(point);
+  }
   const fromShore = shoreDistance(point);
   if (fromShore <= 0) {
     return 0;
@@ -152,10 +208,11 @@ export function inPassage(x: number, z: number) {
 // The railway crosses the valley on a circular viaduct. Use the same
 // stations for the piers, the walkable arches and flight clearance.
 export const southMeadow = 74;
-export const beyondRail = 105;
+export const meadowStart = 180;
+export const beyondRail = 255;
 export const flightLimit = {
-  west: -78,
-  east: 78,
+  west: -112,
+  east: 112,
   north: -68,
   south: 82 + beyondRail,
 };
@@ -170,8 +227,35 @@ export function trackOffset(x: number, z: number) {
   return Math.hypot(x, z - railway.centre) - railway.radius;
 }
 
+function smooth(value: number) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+}
+
+// Keep both mouths of the railway tunnel outside the flight envelope.
+// The valley opens out after the last bend of the viaduct.
+export function flightHalfWidth(z: number) {
+  return 78 + (flightLimit.east - 78) * smooth((z - 140) / 85);
+}
+
 export function valleyHalfWidth(z: number) {
-  return Math.min(flightLimit.east, 68 + Math.max(0, z - southMeadow) * 0.5);
+  return Math.min(flightHalfWidth(z), 68 + Math.max(0, z - southMeadow) * 0.5);
+}
+
+// The terrain, walker, pets and griffins share one smooth height field.
+// Ease into the existing plain at the track and back down at the tree line.
+function meadowHeight(x: number, z: number) {
+  const edge = Math.min(
+    valleyHalfWidth(z) - Math.abs(x),
+    flightLimit.south - z,
+  );
+  const fade = smooth((z - meadowStart) / 44) * smooth(edge / 27);
+  const across = Math.cos(x * 0.059 + Math.sin(z * 0.043));
+  const along = Math.cos((z - sites.meadow.z) * 0.07 + x * 0.027);
+  const ripples = Math.sin(z * 0.115 - x * 0.098);
+  const slope = fade * (2.65 + 1.18 * across + 0.98 * along + 0.46 * ripples);
+  const blend = smooth((parkDistance({ x, z }) - 32) / 16);
+  return parkCentre.y + (slope - parkCentre.y) * blend;
 }
 
 const pierCount = 22;
@@ -225,6 +309,9 @@ export function onFloor(x: number, z: number) {
     return false;
   }
   if (z > southMeadow) {
+    if (atStationWall(x, z)) {
+      return false;
+    }
     return underArch(x, z);
   }
   if (!canWalkMill(x, z)) {
@@ -273,7 +360,29 @@ export function onFloor(x: number, z: number) {
   return (ax < 0.82 && z > -30.4) || Math.hypot(x, z + 37.4) < 8.26;
 }
 
+// At ground level walkers may pass under the high end of the stairway.
+function atStationWall(x: number, z: number) {
+  if (z < 91.23 || z > 96.46) {
+    return false;
+  }
+  if (x >= 22.76 && x <= 28.26) {
+    return true;
+  }
+  if (Math.abs(z - 94) > 1.93) {
+    return false;
+  }
+  return (
+    (x > 19.2 && x < 23) || Math.abs(x - 14) < 0.82 || Math.abs(x - 8) < 0.82
+  );
+}
+
 export function canSummon(x: number, z: number) {
+  if (parkDistance({ x, z }) < parkRadius + 5) {
+    return false;
+  }
+  if (x > -1 && x < 32 && z > 86 && z < 104) {
+    return false;
+  }
   // Walk underneath the viaduct, but leave enough sky to open both wings
   // before taking off. Allow a little more room for the watchtowers.
   if (
@@ -308,8 +417,10 @@ export function clearance(x: number, z: number) {
     }
   }
   return Math.max(
-    14,
+    z > meadowStart ? floorHeight(x, z) + 14 : 14,
     towerLimit,
+    33 - Math.max(0, parkDistance({ x, z }) - 17) * 0.71,
+    28 - 0.6 * Math.hypot(Math.max(0, Math.abs(x - 14) - 12), z - 97),
     44 - spires * 0.94,
     30 - facade * 0.85,
     23 - halls * 0.7,
@@ -466,7 +577,7 @@ export function pathways(obstacles: number[][]) {
   }
   // A diagonal shortcut technically fits through the arcade, but runs along
   // the lantern plinths and puts them between the camera and the player.
-  function route(from: Point, destination: Point) {
+  function route(from: Point, destination: Point): Point[] {
     const goal = nearest(destination);
     const outer = { x: 0, z: -17.76 };
     const inner = { x: 0, z: -29.62 };
@@ -474,6 +585,26 @@ export function pathways(obstacles: number[][]) {
       outside.z > outer.z &&
       inside.z < inner.z &&
       Math.hypot(inside.x, inside.z + 37.4) < 8.26;
+    if (goal.z > 180 && from.z < 74) {
+      const arch = { x: 0, z: 113 };
+      return [...route(from, arch), ...between(arch, goal)];
+    }
+    if (distance(goal, sites.station) < 0.2 && from.z < 56 && from.x < 14) {
+      const road: Point[] = [];
+      if (from.z < 31) {
+        road.push({ x: 0, z: 32 });
+      }
+      for (const [x, z] of stationLane) {
+        if (z > from.z + 1 && z < goal.z) {
+          road.push({ x, z });
+        }
+      }
+      const result: Point[] = [];
+      for (const point of [...road, goal]) {
+        result.push(...route(result.at(-1) ?? from, point));
+      }
+      return result;
+    }
     if (crosses(from, goal)) {
       return [...between(from, outer), inner, ...between(inner, goal)];
     }

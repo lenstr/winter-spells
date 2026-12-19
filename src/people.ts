@@ -540,7 +540,7 @@ function settleOnSeat(
   }
 }
 
-function resident(info: Resident, index: number) {
+export function resident(info: Resident, index: number) {
   const root = new Group();
   const { look, scale, home } = info;
   let path = info.path;

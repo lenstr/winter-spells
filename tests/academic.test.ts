@@ -9,6 +9,9 @@ import {
   schoolLocation,
   schoolMove,
   schoolRoute,
+  byFireflies,
+  playRoom,
+  playIndex,
   subjects,
 } from "../src/academic/plan";
 import { floorHeight, onFloor, type Point } from "../src/land";
@@ -51,7 +54,11 @@ describe("Учебное крыло", () => {
         subject.title +
         "»",
       () => {
-        for (const from of [entrance, ...subjects.map((other) => other.desk)]) {
+        for (const from of [
+          entrance,
+          playRoom.desk,
+          ...subjects.map((other) => other.desk),
+        ]) {
           const seat = walk(from, subject.index);
           expect(nearbyProfessor(seat)).toBe(subject);
           expect(schoolLocation(seat)).toBe(subject.title);
@@ -65,6 +72,17 @@ describe("Учебное крыло", () => {
       },
     );
   }
+
+  test("из классов и библиотеки можно пройти в сад светлячков и обратно", () => {
+    for (const from of [entrance, ...subjects.map((subject) => subject.desk)]) {
+      const room = walk(from, playIndex);
+      expect(byFireflies(room)).toBe(true);
+      expect(schoolLocation(room)).toBe(playRoom.title);
+      expect(height(room)).toBe(playRoom.desk.y);
+      expect(nearbyProfessor(room)).toBeUndefined();
+      expect(walk(room).z).toBeCloseTo(entrance.z);
+    }
+  });
 
   test("по пути обратно от края прохода стрелка обходит косяки", () => {
     for (const side of [-1, 1]) {

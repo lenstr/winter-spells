@@ -28,6 +28,20 @@ export const subjects = [
   };
 });
 
+export const playIndex = 4;
+export const playRoom = {
+  title: "Сад светлячков",
+  teacher: "Игровая",
+  floor: 3,
+  side: 0,
+  index: playIndex,
+  z: northDoor - 47.4,
+  desk: { x: 0, y: 14, z: northDoor - 47.4, angle: 0 },
+};
+export function byFireflies(p: Point) {
+  return Math.abs(p.x) < 5.92 && p.z < northDoor - 43 && p.z > northDoor - 51;
+}
+
 // d is measured in metres past the north arch of the library, along -Z.
 // The staircase collision surface passes through the middle of each tread.
 export function schoolFloor(p: Point) {
@@ -44,6 +58,9 @@ export function schoolFloor(p: Point) {
 
 export function inSchool(p: Point) {
   const d = northDoor - p.z;
+  if (d > 41.4 && d < 54.9 && Math.abs(p.x) < 6.27) {
+    return true;
+  }
   if (d < -1.65 || d > 44.6) {
     return false;
   }
@@ -76,6 +93,9 @@ export function nearbyProfessor(p: Point) {
 }
 export function schoolLocation(p: Point) {
   const d = northDoor - p.z;
+  if (d > 41.73 && Math.abs(p.x) < 6.27) {
+    return playRoom.title;
+  }
   const room = schoolRoom(p);
   if (room) {
     return room.title;
@@ -98,6 +118,16 @@ function open(p: Point, lens = false) {
   }
   if (d < 0.7) {
     return x < 1.6 - inset;
+  }
+  if (
+    d > 41.5 + inset &&
+    x < 6.12 - inset &&
+    d < (lens ? 54.61 : 50.52) - inset
+  ) {
+    return true;
+  }
+  if (d >= 41.5 - inset && d <= 41.5 + inset && x < 1.82 - inset) {
+    return true;
   }
   if (d < 41.5 - inset && x < 2.4 - inset) {
     return true;
@@ -159,14 +189,21 @@ export function schoolCamera(p: Point & { y: number }) {
   }
   const h = p.y - schoolFloor(p);
   const arch =
-    Math.abs(northDoor - p.z) < 0.56 || Math.abs(Math.abs(p.x) - 11) < 0.52;
+    Math.abs(northDoor - p.z) < 0.56 ||
+    Math.abs(northDoor - p.z - 41.5) < 0.56 ||
+    Math.abs(Math.abs(p.x) - 11) < 0.52;
   return !open(p, true) || h < 0.37 || h > (arch ? 4.05 : 5.74);
 }
 
 // A small spine with two junctions is sufficient: the side corridors never
 // cross one another. Keep a waypoint at each change of slope for the lights.
 export function schoolRoute(from: Point, index?: number) {
-  const destination = index === undefined ? undefined : subjects[index];
+  const destination =
+    index === playIndex
+      ? playRoom
+      : index === undefined
+        ? undefined
+        : subjects[index];
   const points: { x: number; y: number; z: number }[] = [];
   function add(x: number, z: number) {
     const y = schoolFloor({ x, z });
@@ -176,7 +213,9 @@ export function schoolRoute(from: Point, index?: number) {
     }
   }
   let start = from.z;
-  if (Math.abs(from.x) > 1.94) {
+  if (start < northDoor - 41.5 && Math.abs(from.x) < 6.27) {
+    add(0, start);
+  } else if (Math.abs(from.x) > 1.94) {
     const branch = northDoor - (northDoor - start < 31 ? 23 : 39);
     if (Math.abs(from.x) > 9) {
       add(from.x, branch);
@@ -196,7 +235,7 @@ export function schoolRoute(from: Point, index?: number) {
   }
   const end = destination?.z ?? entrance.z;
   const rising = start > end;
-  const stops = [0, 4, 14, 26, 36];
+  const stops = [0, 4, 14, 26, 36, 39, 41.5];
   for (const d of rising ? stops : stops.reverse()) {
     const z = northDoor - d;
     if ((z - start) * (z - end) < 0) {

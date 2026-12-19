@@ -8,18 +8,21 @@ declare global {
   }
 }
 
-// Capture one continuous trip using the ordinary controls of the offline game.
-// Slow only the in-game clock while moving so both signs can be read.
+// Capture continuous trips using the ordinary controls of the offline game.
+// Change only the in-game clock so visitors have time to read each sign.
+const train = Bun.argv.includes("--train");
 const fps = 25;
-const scheduleAt = 72;
+const scheduleAt = train ? 42 : 72;
 const highlightAt = 108;
-const walkAt = 166;
-const lessonAt = 790;
-const frames = 877;
+const walkAt = train ? 159 : 166;
+const lessonAt = train ? 606 : 790;
+const frames = train ? 966 : 877;
 const duration = frames / fps;
 const preview = process.env.TOUR_CUTS === "1";
-const output = "dist/WinterSpells-Classes.mp4";
-const shots = "test-results/academy-tour";
+const output = train
+  ? "dist/WinterSpells-Train.mp4"
+  : "dist/WinterSpells-Classes.mp4";
+const shots = train ? "test-results/train-tour" : "test-results/academy-tour";
 
 function createMovie() {
   const titleChime = (1000 * walkAt) / fps;
@@ -85,22 +88,40 @@ function createMovie() {
   );
 }
 
-const captions: [number, string][] = [
-  [0, "Нажми «Уроки» или клавишу <kbd>T</kbd>"],
-  [scheduleAt, "Выбери урок «Башня звёзд»"],
-  [walkAt, "Держи <kbd>G</kbd> и беги под большие часы"],
-  [315, "Иди прямо через Большой зал"],
-  [374, "Пройди под аркой «Учебное крыло»"],
-  [438, "Поднимись по красной дорожке"],
-  [495, "II этаж   ← Травология   ·   Чары →"],
-  [560, "К башням ведёт ещё одна лестница"],
-  [608, "III этаж   ← Башня звёзд   ·   Башня ветров →"],
-  [716, "Нажми <kbd>F</kbd> рядом с профессором Астрой"],
-  [
-    lessonAt,
-    "Второй игрок · <kbd>Z</kbd> уроки   <kbd>L</kbd> бежать   <kbd>Enter</kbd> начать",
-  ],
-];
+const captions: [number, string][] = train
+  ? [
+      [0, "Открой карту · <kbd>M</kbd>"],
+      [scheduleAt, "Вверху карты нажми «Поезд»"],
+      [highlightAt, "Выбери станцию «Звёздный мост»"],
+      [walkAt, "Иди по стрелке или держи <kbd>G</kbd>"],
+      [265, "Дверь находится под арками виадука"],
+      [352, "У двери станции нажми <kbd>F</kbd>"],
+      [417, "Держи <kbd>G</kbd> до перрона"],
+      [553, "Подойди к светящейся звезде"],
+      [578, "Нажми <kbd>F</kbd>, чтобы войти в поезд"],
+      [615, "Пройди вдоль вагона и выбери купе"],
+      [673, "Сядь на диван · <kbd>F</kbd>"],
+      [735, "Выбери, куда поедешь"],
+      [805, "Лисёнок и котёнок могут ехать с тобой"],
+      [870, "На остановке нажми <kbd>F</kbd> для выхода"],
+      [906, "Для обратной поездки выбери «Звёздный мост»"],
+    ]
+  : [
+      [0, "Нажми «Уроки» или клавишу <kbd>T</kbd>"],
+      [scheduleAt, "Выбери урок «Башня звёзд»"],
+      [walkAt, "Держи <kbd>G</kbd> и беги под большие часы"],
+      [315, "Иди прямо через Большой зал"],
+      [374, "Пройди под аркой «Учебное крыло»"],
+      [438, "Поднимись по красной дорожке"],
+      [495, "II этаж   ← Травология   ·   Чары →"],
+      [560, "К башням ведёт ещё одна лестница"],
+      [608, "III этаж   ← Башня звёзд   ·   Башня ветров →"],
+      [716, "Нажми <kbd>F</kbd> рядом с профессором Астрой"],
+      [
+        lessonAt,
+        "Второй игрок · <kbd>Z</kbd> уроки   <kbd>L</kbd> бежать   <kbd>Enter</kbd> начать",
+      ],
+    ];
 
 await mkdir(shots, { recursive: true });
 const { page, browser, errors } = await openGame(1280, 720);
@@ -148,7 +169,7 @@ try {
       #hints {
         visibility: hidden;
       }
-      .day-plan .row:focus {
+      .day-plan .row:focus,.atlas-stop:focus,.atlas-tabs button:focus {
         outline: 3px solid #ffd36d;
         outline-offset: 2px;
       }
@@ -174,10 +195,12 @@ try {
     encoder = createMovie();
   }
   for (let frame = 0; frame < frames; frame++) {
-    if (frame === scheduleAt) {
+    if (train) {
+      await stationTour(frame);
+    } else if (frame === scheduleAt) {
       await keyboard.press("KeyT");
     }
-    if (frame === highlightAt) {
+    if (!train && frame === highlightAt) {
       await keyboard.press("ArrowDown");
       await keyboard.press("ArrowDown");
       assert.equal(
@@ -185,11 +208,11 @@ try {
         "2",
       );
     }
-    if (frame === walkAt) {
+    if (!train && frame === walkAt) {
       await keyboard.press("Enter");
       await keyboard.down("KeyG");
     }
-    if (frame === lessonAt) {
+    if (!train && frame === lessonAt) {
       await keyboard.up("KeyG");
       assert.match(
         (await page.locator("#context").textContent()) ?? "",
@@ -203,7 +226,12 @@ try {
         node.innerHTML = html;
       }, label[1]);
     }
-    await clock.fastForward(frame >= walkAt && frame < lessonAt ? 25 : 40);
+    const interval = train
+      ? trainInterval(frame)
+      : frame >= walkAt && frame < lessonAt
+        ? 25
+        : 40;
+    await clock.fastForward(interval);
     await page.evaluate((t) => window.advanceArt(t), frame * (1000 / fps));
     if (frame % 25 === 0) {
       console.log(
@@ -224,12 +252,86 @@ try {
       }
     }
   }
-  assert.ok(await page.locator(".practice[data-course='2']").isVisible());
+  if (train) {
+    assert.equal(await page.locator("#place").textContent(), "Лунная Гавань");
+  } else {
+    assert.ok(await page.locator(".practice[data-course='2']").isVisible());
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
   if (encoder) {
     await encoder.stdin.end();
     assert.equal(await encoder.exited, 0);
+  }
+}
+
+function trainInterval(frame: number) {
+  if (frame >= walkAt && frame < 352) {
+    return 69;
+  }
+  if (frame >= 785 && frame < 870) {
+    return 88;
+  }
+  return 40;
+}
+
+async function stationTour(frame: number) {
+  const button = (name: string) =>
+    page.locator('#paper [data-action="' + name + '"]');
+  const use = async (expected: RegExp) => {
+    assert.match(await page.locator("#context").innerText(), expected);
+    await keyboard.press("KeyF");
+  };
+  switch (frame) {
+    case scheduleAt:
+      await keyboard.press("KeyM");
+      break;
+    case 60:
+      await button("atlas-rail").focus();
+      break;
+    case 99:
+      await keyboard.press("Enter");
+      break;
+    case highlightAt:
+      await button("station").focus();
+      break;
+    case walkAt:
+      await keyboard.press("Enter");
+      await keyboard.down("KeyG");
+      break;
+    case 352:
+      await keyboard.up("KeyG");
+      break;
+    case 393:
+      await use(/Открыть дверь/);
+      break;
+    case 417:
+      await keyboard.down("KeyG");
+      break;
+    case 553:
+      await keyboard.up("KeyG");
+      break;
+    case lessonAt:
+      await use(/Войти в поезд/);
+      break;
+    case 632:
+      await keyboard.down("KeyA");
+      break;
+    case 668:
+      await keyboard.up("KeyA");
+      break;
+    case 700:
+      await use(/Сесть в купе №3/);
+      break;
+    case 746:
+      await button("rail-1").focus();
+      break;
+    case 785:
+      await keyboard.press("Enter");
+      break;
+    case 899:
+      await use(/Выйти/);
+      break;
   }
 }

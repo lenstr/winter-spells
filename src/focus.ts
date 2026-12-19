@@ -64,15 +64,44 @@ export function nextLandmark(origin: [number, number], code: string) {
 }
 
 function navigateAtlas(page: HTMLElement, code: string) {
+  const tabs = Array.from(
+    page.querySelectorAll<HTMLButtonElement>(".atlas-tabs button"),
+  );
+  const stops = Array.from(
+    page.querySelectorAll<HTMLButtonElement>(".atlas-stop"),
+  );
+  const tab = tabs.findIndex((item) => item === document.activeElement);
+  const selected = tabs.find(
+    (item) => item.getAttribute("aria-pressed") === "true",
+  );
+  if (tab >= 0) {
+    if (code === "ArrowDown") {
+      (stops[0] ?? page.querySelector<HTMLButtonElement>(".pin-hall"))?.focus();
+    } else if (code !== "ArrowUp") {
+      const delta = code === "ArrowLeft" ? -1 : 1;
+      tabs[(tab + delta + tabs.length) % tabs.length].focus();
+    }
+    return;
+  }
+  if (stops.length) {
+    const current = stops.findIndex((item) => item === document.activeElement);
+    const step = code === "ArrowUp" || code === "ArrowLeft" ? -1 : 1;
+    (stops[current + step] ?? selected)?.focus();
+    return;
+  }
   if (code === "ArrowUp" && page.querySelector(".pin-hall:focus")) {
-    page.querySelector<HTMLButtonElement>(".school-link")?.focus();
+    page
+      .querySelector<HTMLButtonElement>("[data-action=atlas-castle]")
+      ?.focus();
     return;
   }
-  if (code === "ArrowDown" && page.querySelector(".school-link:focus")) {
-    page.querySelector<HTMLButtonElement>(".pin-hall")?.focus();
+  const marker =
+    page.querySelector<HTMLElement>(".pin:focus") ??
+    page.querySelector<HTMLElement>(".you");
+  if (!marker) {
+    selected?.focus();
     return;
   }
-  const marker = page.querySelector<HTMLElement>(".pin:focus, .you")!;
   const origin: [number, number] = [
     parseFloat(marker.style.left),
     parseFloat(marker.style.top),
@@ -117,6 +146,38 @@ function practiceKey(page: HTMLElement, event: KeyboardEvent) {
   return true;
 }
 
+function navigateCalendar(page: HTMLElement, code: string) {
+  const [dx, dy] = directions[code];
+  const focused = page.querySelector<HTMLButtonElement>("button:focus");
+  if (!focused) {
+    page
+      .querySelector<HTMLButtonElement>("[data-month][aria-pressed=true]")
+      ?.focus();
+    return;
+  }
+  const origin = focused.getBoundingClientRect();
+  let best = Infinity;
+  let next: HTMLButtonElement | undefined;
+  for (const candidate of page.querySelectorAll<HTMLButtonElement>(
+    "button:enabled",
+  )) {
+    const rect = candidate.getBoundingClientRect();
+    const x = rect.left + rect.width / 2 - origin.left - origin.width / 2;
+    const y = rect.top + rect.height / 2 - origin.top - origin.height / 2;
+    const ahead = dx * x + dy * y;
+    if (ahead < 1) {
+      continue;
+    }
+    const lateral = Math.abs(x * dy - y * dx);
+    const score = ahead + lateral + lateral ** 2 / ahead;
+    if (score < best) {
+      best = score;
+      next = candidate;
+    }
+  }
+  next?.focus();
+}
+
 export function panelKey(event: KeyboardEvent) {
   const key = event.code;
   if (key === "Tab") {
@@ -147,6 +208,10 @@ export function panelKey(event: KeyboardEvent) {
   if (page?.dataset.view === "lesson" && practiceKey(page, event)) {
     return true;
   }
+  if (page?.dataset.view === "calendar") {
+    navigateCalendar(page, key);
+    return true;
+  }
   if (page?.dataset.view === "map") {
     navigateAtlas(page, key);
     return true;
@@ -155,6 +220,8 @@ export function panelKey(event: KeyboardEvent) {
     (page?.dataset.view === "journal" ||
       page?.dataset.view === "schedule" ||
       page?.dataset.view === "lesson" ||
+      page?.dataset.view === "train" ||
+      page?.dataset.view === "park" ||
       (split && page)) &&
     (key === "ArrowUp" || key === "ArrowDown")
   ) {

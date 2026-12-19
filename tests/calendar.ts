@@ -2,74 +2,109 @@ import { strict as assert } from "node:assert";
 import { mkdir } from "node:fs/promises";
 import { accelerateWalks, openGame } from "./browser";
 import { loadSave } from "../src/rules";
-import { daysPerYear, months, schoolDate } from "../src/calendar";
+import { daysPerMonth, daysPerYear, months, schoolDate } from "../src/calendar";
 
 const { browser, page, errors, travel } = await openGame(1280, 720, true);
 const key = (name: string) => page.keyboard.press(name);
 const toggle = page.locator("#calendar");
 const calendar = page.locator("#paper[data-view=calendar]");
+const confirmDate = calendar.locator('button[data-action="time-travel"]');
 const storageKey = "winter-spells.v1";
+
+async function savedGame() {
+  const raw = await page.evaluate((id) => localStorage.getItem(id), storageKey);
+  return loadSave(raw);
+}
 
 async function checkDate(day: number) {
   const date = schoolDate(day);
   assert.equal(await toggle.getAttribute("data-season"), date.season);
   assert.equal(await page.locator("#date").textContent(), date.label);
   assert.equal(await page.locator("#modal").isHidden(), true);
-  const raw = await page.evaluate((id) => localStorage.getItem(id), storageKey);
-  const save = loadSave(raw);
+  const save = await savedGame();
   assert.equal(save.day, day);
   assert.equal(save.caught.length, 1);
 }
 
-// Changing the date is only possible through a night's sleep. Exercise
-// seasonal scenes here by resuming real saves at different dates.
 async function resume(day: number) {
-  const raw = await page.evaluate((id) => localStorage.getItem(id), storageKey);
-  const save = loadSave(raw);
-  save.day = day;
-  await page.evaluate(
-    ({ id, data }) => localStorage.setItem(id, JSON.stringify(data)),
-    { id: storageKey, data: save },
-  );
   await page.reload();
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
   await checkDate(day);
   await page.evaluate(accelerateWalks);
 }
 
-async function checkCalendar(day: number, close: "Escape" | "KeyK") {
-  const date = schoolDate(day);
-  const before = await page.evaluate(
-    (id) => localStorage.getItem(id),
-    storageKey,
-  );
-  const activeDate = calendar.locator('[aria-current="date"]');
-  assert.equal(await calendar.locator(".vignette").count(), 4);
-  assert.equal(await calendar.locator("[data-month]").count(), 12);
+async function checkCalendar(today: number, selection: number) {
+  const current = schoolDate(today);
+  const chosen = schoolDate(selection);
+  assert.equal(await calendar.locator("button[data-month]").count(), 12);
+  assert.equal(await calendar.locator("button[data-day]").count(), 7);
   assert.equal(
-    await calendar.locator("[data-month][aria-current]").textContent(),
-    months[date.month][0],
+    await calendar.locator("[data-month][aria-current=true]").textContent(),
+    months[current.month][0],
   );
-  assert.equal(await calendar.locator(".calendar-days li").count(), 7);
-  assert.equal(await activeDate.getAttribute("aria-label"), date.label);
-  assert.equal(await calendar.locator("button").count(), 1);
+  const currentDate = calendar.locator('[aria-current="date"]');
+  if (current.month === chosen.month) {
+    assert.equal(
+      await currentDate.getAttribute("data-day"),
+      String(today % daysPerMonth),
+    );
+  } else {
+    assert.equal(await currentDate.count(), 0);
+  }
   assert.equal(
-    await calendar.locator("button").getAttribute("data-action"),
-    "close",
+    await calendar
+      .locator("[data-month][aria-pressed=true]")
+      .getAttribute("data-month"),
+    String(chosen.month),
   );
-  await calendar.locator(".vignette").last().tap();
-  await calendar.locator('[data-month="5"]').tap();
-  await calendar.locator(".calendar-days li").nth(3).tap();
-  await key("ArrowRight");
-  await key("ArrowDown");
-  assert.equal(await activeDate.isVisible(), true);
-  assert.equal(await activeDate.getAttribute("aria-label"), date.label);
+  assert.equal(
+    await calendar
+      .locator("[data-day][aria-pressed=true]")
+      .getAttribute("data-day"),
+    String(selection % daysPerMonth),
+  );
+}
+
+async function chooseDate(today: number, selection: number) {
+  await checkCalendar(today, today);
+  const date = schoolDate(selection);
+  if (schoolDate(today).month !== date.month) {
+    await calendar.locator('button[data-month="' + date.month + '"]').tap();
+  }
+  await calendar
+    .locator('button[data-day="' + (selection % daysPerMonth) + '"]')
+    .tap();
+  await checkCalendar(today, selection);
+  assert.equal(await confirmDate.innerText(), "Перейти · " + date.label);
+  assert.equal((await savedGame()).day, today);
+  assert.equal(
+    await page.locator("#date").textContent(),
+    schoolDate(today).label,
+  );
+}
+
+async function cancelChoice(
+  today: number,
+  selection: number,
+  close: "Escape" | "KeyK",
+) {
+  const before = await savedGame();
+  await chooseDate(today, selection);
   await key(close);
-  await checkDate(day);
-  assert.equal(
-    await page.evaluate((id) => localStorage.getItem(id), storageKey),
-    before,
-  );
+  await checkDate(today);
+  assert.deepEqual(await savedGame(), before);
+}
+
+async function changeDate(today: number, selection: number) {
+  await key("KeyK");
+  await chooseDate(today, selection);
+  await confirmDate.tap();
+  await page.locator("#modal").waitFor({ state: "hidden" });
+  await page
+    .locator("#date")
+    .filter({ hasText: schoolDate(selection).label })
+    .waitFor({ state: "attached" });
+  await checkDate(selection);
 }
 
 async function leavePier() {
@@ -101,18 +136,29 @@ try {
   await key("Escape");
   await page.locator("#paper [data-action=calendar]").click();
   await picture("almanac");
-  await checkCalendar(0, "KeyK");
+  await cancelChoice(0, daysPerYear - 1, "KeyK");
 
+  const september2 = 1;
+  const december4 = 3 * daysPerMonth + 3;
+  await changeDate(0, september2);
+  await key("KeyK");
+  await cancelChoice(september2, december4, "Escape");
+  await changeDate(september2, december4);
+  await resume(december4);
+  await picture("december-4");
+
+  await changeDate(december4, 29);
   await resume(29);
   await picture("winter");
   await toggle.tap();
-  await checkCalendar(29, "Escape");
+  await cancelChoice(29, 49, "Escape");
   await travel("lake");
   await picture("frozen");
   await leavePier();
   const jump = page.locator("#jump");
   assert.equal(await jump.getAttribute("aria-disabled"), "false");
 
+  await changeDate(29, 49);
   await resume(49);
   await picture("spring");
   await travel("lake");
@@ -120,10 +166,12 @@ try {
   await page.locator("#jump[aria-disabled=true]").waitFor();
   await picture("thaw");
 
+  await changeDate(49, daysPerYear - 1);
   await resume(daysPerYear - 1);
   await picture("summer");
   await key("KeyK");
-  await checkCalendar(daysPerYear - 1, "KeyK");
+  await cancelChoice(daysPerYear - 1, 0, "KeyK");
+  await changeDate(daysPerYear - 1, 0);
   await resume(0);
   await travel("lake");
   await picture("pier");
@@ -137,7 +185,7 @@ try {
   assert.match(await page.locator("#objective").innerText(), /Поймано/);
   assert.deepEqual(errors, []);
   console.log(
-    "Проверены календарь без выбора даты, четыре сезона, сохранение, лёд, вода и задание Тима",
+    "Проверены переход со 2 сентября на 4 декабря, отмена, четыре сезона, сохранение, лёд, вода и задание Тима",
   );
 } finally {
   await browser.close();

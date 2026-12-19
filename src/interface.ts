@@ -1,15 +1,42 @@
 import { houseById, crest } from "./houses";
+import { slides, parkRadius } from "./aqua/plan";
 import { inMill } from "./mill";
-import { atlas, dialogue, journal, type Speaker } from "./journal";
+import {
+  atlas,
+  dialogue,
+  journal,
+  type Speaker,
+  type AtlasSection,
+} from "./journal";
 import type { createWorld } from "./world";
-import { distance, inCourtyard, inCottage, sites, trackOffset } from "./land";
+import {
+  distance,
+  parkDistance,
+  floorHeight,
+  inCourtyard,
+  inCottage,
+  meadowStart,
+  sites,
+  trackOffset,
+} from "./land";
 import { course, iceLimit, raceLimit, spirits } from "./adventure";
 import * as T from "three";
 import { createWizard } from "./characters";
-import { inSchool, schoolRoom, schoolLocation } from "./academic/plan";
+import {
+  inSchool,
+  schoolRoom,
+  schoolLocation,
+  byFireflies,
+} from "./academic/plan";
 import { split, second, steed } from "./duo";
 import { compass } from "./compass";
-import { schoolDate, seasonNames, type Season } from "./calendar";
+import {
+  schoolDate,
+  seasonNames,
+  daysPerMonth,
+  months,
+  type Season,
+} from "./calendar";
 import { almanac, seasonSign } from "./almanac";
 import { icon } from "./icons";
 import {
@@ -208,7 +235,7 @@ export function gameUI(
       .querySelectorAll<HTMLInputElement>("input[type=range]")
       .forEach(paintLevel);
     const primary = paper.querySelector<HTMLElement>(
-      '#paper[data-view="calendar"] [data-action="close"], .cta, .row',
+      "[data-month][aria-pressed=true], .cta:enabled, .row",
     );
     primary?.focus({ preventScroll: true });
   }
@@ -332,11 +359,78 @@ export function gameUI(
     `,
     );
   }
-  function map() {
-    show("map", "Карта долины", atlas(pos, traveler.heading, save));
+  function map(section?: AtlasSection) {
+    if (
+      section === undefined &&
+      parkDistance(pos) < parkRadius + 2 &&
+      !traveler.flight.active &&
+      !traveler.ride.active
+    ) {
+      park();
+      return;
+    }
+    const chosen =
+      section ??
+      (traveler.journey.inFlowerTown
+        ? "town"
+        : traveler.journey.abroad
+          ? "rail"
+          : "valley");
+    show(
+      "map",
+      chosen === "town" ? "Цветогорье" : "Карта мира",
+      atlas(pos, traveler.heading, save, chosen),
+    );
+    if (section) {
+      paper
+        .querySelector<HTMLButtonElement>(".atlas-tabs [aria-pressed=true]")
+        ?.focus({ preventScroll: true });
+    }
   }
+  function park() {
+    traveler.resetInputs();
+    const descriptions = [
+      "Плавные повороты",
+      "По спирали над водой",
+      "Крутой спуск с трамплином",
+    ];
+    const choices = slides.map((slide, index) => {
+      return `<button class="row" data-action="slide-${index}"><i class="medal" style="color:#${slide.color.toString(16).padStart(6, "0")}">${icon("drops")}</i><span><strong>${slide.title}</strong><small>${descriptions[index]}</small></span>${icon("right")}</button>`;
+    });
+    show(
+      "park",
+      "Выбери горку",
+      choices.join("") +
+        `<button class="cta secondary" data-action="atlas-valley">Карта мира</button>`,
+    );
+  }
+  let chosenDay = save.day;
   function calendar() {
+    chosenDay = save.day;
     show("calendar", "Времена года", almanac(save.day));
+  }
+  function chooseDate(action: string) {
+    const [part, id] = action.split("-");
+    const index = Number(id);
+    const limit = part === "month" ? months.length : daysPerMonth;
+    if (!Number.isInteger(index) || index < 0 || index >= limit) {
+      return;
+    }
+    const current = schoolDate(chosenDay);
+    chosenDay =
+      part === "month"
+        ? index * daysPerMonth + current.number - 1
+        : current.month * daysPerMonth + index;
+    const top = modal.scrollTop;
+    show("calendar", "Времена года", almanac(save.day, chosenDay));
+    modal.scrollTop = top;
+    const selector =
+      part === "day" && chosenDay !== save.day
+        ? ".time-travel"
+        : "[data-day][aria-pressed=true]";
+    paper
+      .querySelector<HTMLButtonElement>(selector)
+      ?.focus({ preventScroll: true });
   }
   function diary() {
     show("journal", "Дневник заданий", journal(save));
@@ -428,7 +522,9 @@ export function gameUI(
     const outside = place === "yard";
     const casting = !!trial && !trial.finished;
     let location = names[place];
-    if (flight.active) {
+    if (pos.z > meadowStart) {
+      location = sites.meadow.title;
+    } else if (flight.active) {
       location = trackOffset(pos.x, pos.z) > 0 ? "За виадуком" : "Над долиной";
     } else if (trackOffset(pos.x, pos.z) > 0) {
       location = "За виадуком";
@@ -472,6 +568,7 @@ export function gameUI(
       outside &&
       save.letter &&
       !save.medals.includes("letter") &&
+      pos.z <= meadowStart &&
       pos.y > 3.9
     ) {
       title = "Совиная почта";
@@ -492,7 +589,8 @@ export function gameUI(
     }
     if (flight.active) {
       title = flight.landing ? "Приземление" : steed;
-      objective = `Высота · ${Math.round(pos.y)} м`;
+      const ground = pos.z > meadowStart ? floorHeight(pos.x, pos.z) : 0;
+      objective = `Высота · ${Math.round(pos.y - ground)} м`;
     }
     const quarters = world.quarters;
     const spot = quarters.inside(pos);
@@ -561,6 +659,11 @@ export function gameUI(
         traveler.subject?.title ??
         (traveler.seekingShelf ? "Книга факультета" : sites[route].title);
       objective = "В пути · Иди по стрелке";
+      if (route === "meadow") {
+        objective = flight.active
+          ? "За поезд · " + (second ? "N" : "B") + " для посадки"
+          : "Иди за виадук по стрелке";
+      }
       if (traveler.subject) {
         if (studying) {
           objective =
@@ -587,6 +690,59 @@ export function gameUI(
     if (quests.mode === "lake") {
       title = "Озёрные светлячки";
       objective = `Поймано · ${quests.count} / ${spirits}`;
+    }
+    if (byFireflies(pos) && !route) {
+      title = world.bloom === 5 ? "Радуга зажглась!" : "Разбуди цветы";
+      objective =
+        world.bloom === 5
+          ? "Все 5 цветов раскрылись"
+          : "Светлячки · " + world.bloom + " из 5";
+    }
+    if (parkDistance(pos) < parkRadius + 1 && !flight.active && !route) {
+      location = "Аквапарк";
+      title = "Водные горки";
+      const mapKey = second ? "O" : "M";
+      objective =
+        traveler.swimming > 0.3
+          ? "Плыви к лестнице · Горки " + mapKey
+          : "Выбери горку · " + mapKey;
+    }
+    if (route === "aqua") {
+      title =
+        traveler.slide === undefined
+          ? "Аквапарк"
+          : slides[traveler.slide].title;
+      objective = "Иди по стрелке · " + (second ? "L" : "G");
+    }
+    const trip = traveler.journey.status;
+    if (trip) {
+      [location, title, objective] = trip;
+      const shop = traveler.journey.shopAt(pos);
+      if (shop) {
+        title = shop.title;
+      }
+      if (route) {
+        if (traveler.journey.inFlowerTown) {
+          title = traveler.journey.townTarget.title;
+          objective = "Иди за искрами · " + (second ? "L" : "G");
+        } else if (traveler.journey.atStation) {
+          objective = traveler.journey.ascending
+            ? "Вверх по лестнице"
+            : "Спустись к замку";
+        } else {
+          objective =
+            traveler.journey.zone === "coach" ? "К двери вагона" : "К поезду";
+        }
+      }
+    } else if (route === "station") {
+      title = "Станция · Звёздный мост";
+      objective = flight.active
+        ? "Спустись перед арками"
+        : "Иди к двери под арками";
+    }
+    if (traveler.ride.active) {
+      title = traveler.ride.title;
+      objective = traveler.ride.stage;
     }
     setCaption("place", location);
     announce(location, performance.now());
@@ -623,10 +779,13 @@ export function gameUI(
       cast.setAttribute("aria-label", mounted ? "Подняться" : "Заклинание");
       cast.classList.toggle("rise", mounted);
       el("lower").hidden = !mounted;
-      jump.hidden = mounted;
+
       el("wings").title =
         (mounted ? "Приземлиться · " : "Взлететь · ") + (second ? "N" : "B");
     }
+    const passenger = traveler.ride.active || traveler.journey.sitting;
+    jump.hidden = mounted || passenger;
+    cast.hidden = passenger;
     const unavailable = String(
       traveler.airborne || flight.dismounting || traveler.swimming >= 0.4,
     );
@@ -641,7 +800,8 @@ export function gameUI(
       context.hidden = !hint;
       context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${hint === "Спать" ? icon("sleep") : ""} ${hint}`;
     }
-    el("hints").hidden = !!hint || casting || !!quests.mode || flight.active;
+    el("hints").hidden =
+      passenger || !!hint || casting || !!quests.mode || flight.active;
     meter.hidden = !casting && !quests.mode;
     const gauge = quests.mode || (casting ? trial.place : "");
     if (meter.dataset.mode !== gauge) {
@@ -749,10 +909,15 @@ export function gameUI(
     mix,
     diary,
     calendar,
+    chooseDate,
+    get chosenDay() {
+      return chosenDay;
+    },
     finale,
     talk,
     help,
     map,
+    park,
     close,
     result,
     cast,

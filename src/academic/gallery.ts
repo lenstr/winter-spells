@@ -405,8 +405,15 @@ function walls(room: T.Group) {
   span(10, 41.2, 41.5);
   junction(5, 23, "II", "Травология", "Чары");
   junction(10, 39, "III", "Башня звёзд", "Башня ветров");
-  block(room, stone, 0, 13.15, -41.63, 4.8, 6.3, 0.26);
-  panel(room, glass, 0, 12.41, -41.467, 1.83, 3.6);
+  for (const side of [-1, 1]) {
+    block(room, stone, side * 2.08, 12.21, -41.54, 0.64, 4.42, 0.26);
+    block(room, gold, side * 1.78, 12.19, -41.353, 0.097, 4.38, 0.079);
+    for (let i = 0; i < 5; i++) {
+      star(room, wick, side * 2.06, 10.64 + i * 0.75, -41.32, 0.144);
+    }
+  }
+  block(room, stone, 0, 15.31, -41.56, 4.8, 1.98, 0.3);
+  panel(room, inscription("Сад светлячков"), 0, 13.89, -41.36, 3.54, 0.639);
   panel(
     room,
     inscription("Большой зал"),

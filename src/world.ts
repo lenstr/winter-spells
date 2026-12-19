@@ -13,10 +13,16 @@ import { createFireworks } from "./fireworks";
 import { createWalks } from "./castle/walks";
 import { skyline } from "./castle/skyline";
 import { createEstate } from "./estate";
+import { destinations } from "./rail/destinations";
+import { locals } from "./locals";
+import { waterPark } from "./aqua/park";
+import { parkCentre, parkRadius } from "./aqua/plan";
 import { createPeople } from "./people";
 import { challenges } from "./adventure";
 import {
   chambers,
+  meadowStart,
+  parkDistance,
   distance,
   inCourtyard,
   inCottage,
@@ -63,8 +69,30 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const effects = magic(scene);
   const post = owlPost(save);
   const walks = createWalks();
-  const estate = createEstate(traveler.free, camera.position);
+  const estate = createEstate(traveler.free, camera.position, traveler.journey);
+  const resorts = destinations(scene, traveler.journey);
   const people = createPeople();
+  const neighbours = locals(scene);
+  let park: ReturnType<typeof waterPark> | undefined;
+  function neighbourhood(time: number, pos: T.Vector3, season: Season) {
+    const range = parkDistance(pos);
+    if (!park && range < 249) {
+      park = waterPark();
+      park.root.position.copy(parkCentre);
+      scene.add(park.root);
+    }
+    if (park) {
+      park.root.visible = range < 249;
+      if (park.root.visible) {
+        park.update(time);
+      }
+    }
+    neighbours.update(time, pos, season);
+    if (traveler.ride.splash) {
+      traveler.ride.splash = false;
+      effects.burst(pos, 0x68dfff, 105, 1.56, 1.38);
+    }
+  }
   const welcome = assembly(view, traveler, people, effects, (active) => {
     setAssemblyGrounds(grounds, active);
     garden.root.visible = !active;
@@ -211,7 +239,11 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     );
   }
   function getTargets(): T.Object3D[] {
-    if (inSchool(traveler.pos) || quarters.inside(traveler.pos)) {
+    if (
+      traveler.journey.locked ||
+      inSchool(traveler.pos) ||
+      quarters.inside(traveler.pos)
+    ) {
       return [];
     }
     if (quests.mode === "lake") {
@@ -291,6 +323,22 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     if (place !== "hall" && place !== "yard") {
       activity[index] = 1;
     }
+  }
+  function catchLight(x?: number, y?: number) {
+    const hit = school.play?.catchLight(traveler.pos, camera, x, y);
+    if (!hit) {
+      return;
+    }
+    if (hit.restart || !hit.at) {
+      return 0;
+    }
+    traveler.face(hit.at);
+    effects.fire(hit.at, (hit.count ?? 0) % 3, 0.34, 77);
+    effects.burst(hit.at, 0xffd972, 38, 0.79, 0.56);
+    if (hit.count === 5) {
+      celebrate();
+    }
+    return hit.count;
   }
   function enchant(at: T.Vector3) {
     traveler.face(at);
@@ -444,6 +492,8 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     walks.update(time);
     post.update(time, dt, pos, traveler.heading, flight.active);
     estate.update(time, dt, pos);
+    resorts.update(time, season ?? "autumn", pos, traveler.ride);
+    neighbourhood(time, pos, season ?? "autumn");
     const wing = quarters.door;
     rooms.hall.secrets(time, wing?.house.id, quarters.amount);
     lodging.update(time);
@@ -466,6 +516,9 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       fireworks.update(time - victoryStart);
     }
     garden.update(time, camera, save.caught, traveler.guidedStar);
+    snow.flakes.visible =
+      traveler.journey.zone !== "coach" &&
+      !(parkDistance(pos) < parkRadius && pos.y < 25);
     snow.update(time, pos);
     if (path.flakes.visible) {
       path.update(time);
@@ -516,6 +569,8 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       season === "winter" &&
       place === "yard" &&
       !cottage &&
+      !traveler.journey.locked &&
+      parkDistance(pos) > parkRadius &&
       !inMill(pos) &&
       !ice &&
       !inPassage(pos.x, pos.z);
@@ -523,7 +578,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       const colour =
         ice || traveler.swimming > 0 ? 0x71eaff : snowy ? 0xd7e9ff : 0xffcf80;
       effects.burst(pos, colour, snowy ? 34 : 18, 0.8, 0.5);
-    } else if (footfall && snowy && pos.y < 0.1) {
+    } else if (footfall && snowy && (pos.y < 0.1 || pos.z > meadowStart)) {
       effects.burst(traveler.contact, 0xc3ddff, 13, 0.41, 0.4);
     } else if (footfall && ice) {
       effects.burst(traveler.contact, 0x71eaff, 9, 0.24, 0.531);
@@ -557,6 +612,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     traveler,
     pose,
     nearby,
+    neighbours,
     post,
     quarters,
     actors: people.actors,
@@ -569,6 +625,10 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     converse,
     miss,
     enchant,
+    catchLight,
+    get bloom() {
+      return school.play?.count ?? 0;
+    },
     celebrate,
     showWand: effects.showWand,
     update,
