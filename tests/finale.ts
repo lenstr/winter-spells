@@ -35,7 +35,7 @@ async function resolveLastLetter() {
     .locator("#context")
     .filter({ hasText: "Разбудить цветок" })
     .waitFor();
-  await keyboard.press("Space");
+  await keyboard.press("KeyC");
   await page.locator("#message").filter({ hasText: "Семь наград" }).waitFor();
   await keyboard.press("KeyJ");
 }

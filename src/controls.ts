@@ -71,6 +71,7 @@ export function controls(
     const commands: Record<string, string> = {
       Tab: "hero",
       KeyB: "fly",
+      Space: "jump",
       KeyV: "sound",
       KeyP: "photo",
       KeyF: "context",
@@ -79,7 +80,7 @@ export function controls(
     if (commands[code]) {
       command(commands[code]);
     }
-    if (code === "Space") {
+    if (code === "KeyC" && !player.flight.active) {
       cast();
     }
     if (/^Digit[123]$/.test(code)) {
@@ -88,7 +89,7 @@ export function controls(
   });
   window.addEventListener("keyup", (event) => {
     keys.delete(event.code);
-    if (event.code === "Space") {
+    if (event.code === "KeyC" && !player.flight.active) {
       release();
     }
   });
@@ -140,6 +141,19 @@ export function controls(
     };
     button.onpointerup = button.onpointercancel = () => keys.delete(code);
   }
+  // A second finger can jump while the first still holds the stick.
+  // Some touch browsers only generate a click for the primary pointer.
+  const jump = el("jump");
+  jump.onpointerdown = (event) => {
+    if (event.button === 0) {
+      command("jump");
+    }
+  };
+  jump.onclick = (event) => {
+    if (event.detail === 0) {
+      command("jump");
+    }
+  };
   hold(el("lower"), "KeyC");
   const button = el("magic");
   button.onpointerdown = (event) => {

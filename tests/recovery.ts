@@ -104,14 +104,17 @@ try {
     (value) => document.getElementById("meter")!.textContent !== value,
     clock,
   );
-  await keyboard.press("Space");
+  await keyboard.press("KeyC");
   await page.locator("#objective").filter({ hasText: "1 / 5" }).waitFor();
   await travel("stars");
   await keyboard.press("KeyF");
-  await keyboard.down("Space");
+  await keyboard.down("KeyC");
   await page.locator("#magic.casting").waitFor();
+  await keyboard.press("Space");
+  await page.locator('#jump[aria-disabled="true"]').waitFor();
+  assert.equal(await page.locator("#magic.casting").count(), 1);
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await keyboard.up("Space");
+  await keyboard.up("KeyC");
   assert.equal(await page.locator("#magic.casting").count(), 0);
   assert.doesNotMatch(
     (await page.locator("#message").textContent()) ?? "",

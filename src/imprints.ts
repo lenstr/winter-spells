@@ -162,9 +162,14 @@ export function printTrail() {
     friend: T.Vector3,
     angle: number,
     moving: number,
+    landing?: T.Vector3[],
   ) {
     now.value = time;
-    if (boot) {
+    if (landing) {
+      for (const foot of landing) {
+        stamp(foot, yaw, false);
+      }
+    } else if (boot) {
       stamp(boot, yaw, false);
     }
     if (moving > 0.15 && lastPaw.distanceToSquared(friend) > 0.236) {

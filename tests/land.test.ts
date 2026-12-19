@@ -155,6 +155,15 @@ describe("Маршруты по карте", () => {
     expect(firstBlocked(paths, sites.stars, sites.bells)).toBeNull();
   });
 
+  test("камера в прыжке проходит над основанием фонаря", () => {
+    const lights = pathways([[6, 14, 0.67, 1.3, 0.32, 2.19, 0.15, 2.48, 0]]);
+    expect(lights.free(6.5, 14)).toBe(false);
+    expect(lights.free(6.5, 14, 0.07, 1.8)).toBe(true);
+    expect(lights.free(6.3, 14, 0.07, 1.8)).toBe(false);
+    expect(lights.free(6.3, 14, 0.07, 2.3)).toBe(true);
+    expect(lights.free(6, 14, 0.07, 2.5)).toBe(true);
+  });
+
   test("даже длинный шаг упирается в дерево, а маршрут огибает его", () => {
     const woods = pathways([[5, 34, 1]]);
     const from = { x: 8, z: 34 };

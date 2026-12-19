@@ -33,6 +33,7 @@
     "sounds": "bun run scripts/generate-sound.ts",
     "tour": "bun run build && bun run scripts/tour.ts",
     "record": "bun run scripts/record.ts",
+    "jump": "bun run build && bun run tests/jump.ts",
     "touch": "bun run build && bun run tests/touch.ts"
   },
   "dependencies": {

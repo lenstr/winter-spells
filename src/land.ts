@@ -218,14 +218,22 @@ export function pathways(obstacles: number[][]) {
       }
     }
   }
-  function free(x: number, z: number, margin = 0.28) {
+  function free(x: number, z: number, margin = 0.28, height = 0) {
     if (!onFloor(x, z)) {
       return false;
     }
     const near = buckets.get(hash(x, z));
-    return !near?.some(
-      ([cx, cz, r]) => (cx - x) ** 2 + (cz - z) ** 2 < (r + margin) ** 2,
-    );
+    return !near?.some((block) => {
+      // The ground radius can be followed by pairs of height and radius.
+      let radius = block[2];
+      for (let i = 3; i < block.length && height > block[i]; i += 2) {
+        radius = block[i + 1];
+      }
+      return (
+        radius > 0 &&
+        (block[0] - x) ** 2 + (block[1] - z) ** 2 < (radius + margin) ** 2
+      );
+    });
   }
   function clearLine(from: Point, to: Point, margin = 0.31) {
     const steps = Math.ceil(distance(from, to) / 0.07);

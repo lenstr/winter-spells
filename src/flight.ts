@@ -284,6 +284,9 @@ export function createFlight(
     get active() {
       return active;
     },
+    get dismounting() {
+      return returnTime > 0;
+    },
     get landing() {
       return !!landing;
     },

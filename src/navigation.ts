@@ -5,7 +5,7 @@ import { lookouts } from "./stargazing";
 import { footpath } from "./guidance";
 import { printTrail } from "./imprints";
 import { vec, shadow } from "./art";
-import { outsideBlocks } from "./grounds";
+import { courtLanterns, outsideBlocks } from "./grounds";
 import type { Place } from "./rules";
 import {
   canSummon,
@@ -23,6 +23,7 @@ import {
 import { speakerBlocks } from "./people";
 import { estateBlocks } from "./estate";
 import { createFlight } from "./flight";
+import { Jump } from "./jump";
 import { createWizard, createFox } from "./characters";
 
 export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
@@ -34,7 +35,10 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   const contact = vec();
   let glide = 0;
   let wizard = heroes[0];
+  // Path finding, the fox and the contact shadow use the floor projection.
+  // The hero, wand and photo camera follow the physical jump above it.
   const pos = vec();
+  const jump = new Jump();
   const underFoot = shadow(1.41, 0.84, 0.83),
     paw = shadow(1.03, 0.68, 0.86);
   const wizardGroup = new T.Group();
@@ -80,6 +84,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     guidedStar = -1;
     route = [];
     pos.copy(at ?? vec(start.x, floorHeight(start.x, start.z), start.z));
+    jump.reset();
     yaw = bodyYaw = angle ?? start.angle;
     tilt = outdoors ? 0.207 : 0.02;
     range = outdoors ? 4.814 : 4.97;
@@ -129,6 +134,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     }
     route = paths.route(pos, lookouts[guidedStar] ?? sites[site]);
   }
+  function leap() {
+    return !flight.active && !flight.dismounting && jump.start(pos.y);
+  }
   function takeOff() {
     if (flight.active) {
       if (!flight.landing) {
@@ -137,9 +145,10 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       }
       return true;
     }
-    if (!flight.launch(yaw)) {
+    if (jump.airborne || !flight.launch(yaw)) {
       return false;
     }
+    jump.reset();
     stop();
     resetInputs();
     velocity.setScalar(0);
@@ -158,7 +167,26 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     if (inPassage(x, z) && y > floorHeight(x, z) + 3.19) {
       return true;
     }
-    return !paths.free(x, z, 0.07) || floorHeight(x, z) > y - 0.31;
+    return !paths.free(x, z, 0.07, y) || floorHeight(x, z) > y - 0.31;
+  }
+  // Raise the lens gradually as a courtyard light crosses the sightline.
+  // Its glow is wider than its collision volume, especially in a jump.
+  function clearLanterns(eye: T.Vector3) {
+    if (pos.z < 0 || pos.z > 23 || Math.abs(pos.x) > 15) {
+      return 0;
+    }
+    const dx = eye.x - pos.x;
+    const dz = eye.z - pos.z;
+    let lift = 0;
+    for (const [x, z] of courtLanterns) {
+      const along = ((x - pos.x) * dx + (z - pos.z) * dz) / (dx * dx + dz * dz);
+      const u = clamp(along, 0, 1);
+      const gap = Math.hypot(pos.x + u * dx - x, pos.z + u * dz - z);
+      const near = 1 - T.MathUtils.smoothstep(gap, 0.3, 1.8);
+      const ahead = T.MathUtils.smoothstep(along, 0, 0.4);
+      lift = Math.max(lift, near * ahead * 1.73);
+    }
+    return lift;
   }
   let arm = 1;
   function follow(place: Place, dt: number) {
@@ -186,7 +214,8 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       T.MathUtils.lerp(shoulder, 0.31, terrace) *
         T.MathUtils.smoothstep(opening, 1.3, 6.3) -
       easternDoor * 2.113;
-    const pivot = vec(0, 1.63, 0).add(pos);
+    // Keep the horizon steady at a distance and lift the lens near walls.
+    const pivot = vec(0, 1.63 + jump.height, 0).add(pos);
     const lateral = vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const backward = vec(Math.sin(yaw), 0, Math.cos(yaw));
     const interior =
@@ -205,9 +234,23 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       .addScaledVector(lateral, offset);
     desired.y =
       pos.y +
+      jump.height * 0.21 +
       (yard ? 2.16 : 2.06) -
       Math.sin(tilt) * (desiredRange - 1) +
       interior * 0.49;
+    // Centre the boom before it reaches the side arch. At the edge of the
+    // corridor a shoulder offset would otherwise point through the wall.
+    const arch = Math.abs(Math.abs(pos.x) - 15.8);
+    const cross = Math.abs(pos.z - 1.5);
+    if (arch < 5.3 && cross < 3) {
+      const through =
+        (1 - T.MathUtils.smoothstep(arch, 3.1, 5.3)) *
+        (1 - T.MathUtils.smoothstep(cross, 1.15, 3)) *
+        T.MathUtils.smoothstep(Math.abs(Math.sin(yaw)), 0.65, 0.9);
+      desired.z = T.MathUtils.lerp(desired.z, 1.5, through);
+    }
+    const lift = clearLanterns(desired);
+    desired.y += lift;
     let reach = 1;
     const probe = vec();
     for (let step = 1; step <= 40; step++) {
@@ -222,7 +265,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     view.lerpVectors(pivot, desired, arm);
     const close = 1 - T.MathUtils.smoothstep(arm * distance, 1, 4.78);
     view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
-    view.y += 0.027 * walk * Math.sin(wizard.stride * 2 + 0.4);
+    if (!jump.airborne) {
+      view.y += 0.027 * walk * Math.sin(wizard.stride * 2 + 0.4);
+    }
     if (inCottage(pos)) {
       const doorway =
         -21.44 + T.MathUtils.smoothstep(pos.x, -23.39, -21.49) * 5.5;
@@ -255,11 +300,11 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       : 1 - T.MathUtils.smoothstep(camera.aspect, 0.6, 1.17);
     camera.rotation.y = yaw - portraitAssist * 0.085 * arm;
     const lookDown = -Math.atan2(
-      view.y - pos.y - 1.17,
+      view.y - pos.y - jump.height - 1.17,
       Math.max(0.22, groundDistance),
     );
     camera.rotation.x = T.MathUtils.lerp(
-      tilt * 0.62,
+      tilt * 0.62 - Math.atan2(lift, distance),
       lookDown,
       Math.max(close, interior * 0.62),
     );
@@ -357,7 +402,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
         }
       }
     } else {
-      const traction = 14 - 10.43 * glide;
+      const traction = jump.airborne ? 3.4 : 14 - 10.43 * glide;
       velocity.lerp(move, 1 - Math.exp(-dt * traction));
       next.addScaledVector(velocity, dt);
       // Guide the last metre into the narrow arch without changing the camera.
@@ -373,6 +418,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       paths.slide(next, pos);
     }
     next.y = floorHeight(next.x, next.z);
+    jump.update(dt, next.y);
     const place = placeAt(next);
     const speed = Math.min(
       1,
@@ -391,6 +437,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     wizardGroup.rotation.y +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16));
     wizardGroup.position.copy(pos);
+    wizardGroup.position.y += jump.height;
     wandPose = T.MathUtils.damp(
       wandPose,
       channel || aim > 0.27 ? 1 : 0,
@@ -399,8 +446,21 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     );
     const frozen = onIce(pos);
     const skating = frozen && (top > 6 || destination) ? speed : 0;
-    glide = T.MathUtils.damp(glide, skating, frozen ? 5.8 : 15, dt);
-    const footfall = wizard.update(t, walk, wandPose, false, 0, 0, glide);
+    glide = jump.airborne
+      ? 0
+      : T.MathUtils.damp(glide, skating, frozen ? 5.8 : 15, dt);
+    const step = wizard.update(
+      t,
+      walk,
+      wandPose,
+      false,
+      0,
+      0,
+      glide,
+      jump.progress,
+      jump.compression,
+    );
+    const footfall = jump.landed || (!jump.airborne && step);
     if (footfall || (frozen && glide > 0.15)) {
       wizard.boots(feet[0], feet[1]);
       contact.copy(feet[0].y < feet[1].y ? feet[0] : feet[1]);
@@ -419,6 +479,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     friend.y = floorHeight(friend.x, friend.z);
     fox.update(t, run);
     underFoot.position.copy(pos);
+    underFoot.material.opacity = 0.83 / (1 + jump.height * 2.3);
     paw.position.copy(friend);
     for (const mark of [underFoot, paw]) {
       mark.position.y += 0.023;
@@ -433,6 +494,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       friend,
       pup.heading,
       run,
+      jump.landed ? feet : undefined,
     );
     metresLeft = guideLight(t, pos, route);
     follow(place, dt);
@@ -453,6 +515,16 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     walkFrame,
     guide,
     stop,
+    leap,
+    get jumpHeight() {
+      return jump.height;
+    },
+    get airborne() {
+      return jump.airborne;
+    },
+    get landed() {
+      return jump.landed;
+    },
     takeOff,
     flight,
     get heading() {

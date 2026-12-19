@@ -12,8 +12,9 @@ const folder = "test-results/tour";
 const destination = "dist/WinterSpells-UI.mp4";
 const duration = frames / fps;
 const moments = new Set([
-  5, 37, 48, 57, 79, 98, 143, 191, 202, 252, 282, 312, 346, 359, 399, 431, 455,
-  474, 482, 499, 517, 530, 554, 571, 604, 634, 659, 682, 699,
+  5, 20, 30, 37, 48, 57, 79, 98, 143, 191, 202, 252, 282, 312, 346, 359, 376,
+  386, 399, 431, 455, 474, 482, 499, 517, 530, 554, 571, 604, 634, 659, 682,
+  699,
 ]);
 
 async function action(page: Page, frame: number) {
@@ -26,6 +27,10 @@ async function action(page: Page, frame: number) {
     );
   }
   switch (frame) {
+    case 13:
+    case 369:
+      await page.keyboard.press("Space");
+      break;
     case 35:
       await page.mouse.move(823, 475);
       break;
@@ -50,10 +55,10 @@ async function action(page: Page, frame: number) {
       await page.keyboard.press("f");
       break;
     case 485:
-      await page.keyboard.down("Space");
+      await page.keyboard.down("KeyC");
       break;
     case 511:
-      await page.keyboard.up("Space");
+      await page.keyboard.up("KeyC");
       break;
     case 554:
       assert.match(await page.locator("#objective").innerText(), /2\s*\/\s*3/);
@@ -173,9 +178,11 @@ async function score() {
   const cues: [string, number, number][] = [
     ["theme", 0, -5.7],
     ["wind", 0, -14],
+    ["snow", 29, -4],
     ["star", 53, 0],
     ["pages", 192, -8],
     ["pages", 275, -10],
+    ["snow", 385, -4],
     ["wand", 468, -7],
     ["lift", 485, -10],
     ["star", 511, -2],

@@ -182,7 +182,7 @@ async function start() {
     ui.talk(actor);
   }
   function flightAction() {
-    if (flight.landing || quests.mode === "lake") {
+    if (flight.landing || traveler.airborne || quests.mode === "lake") {
       return;
     }
     if (!traveler.takeOff()) {
@@ -385,6 +385,11 @@ async function start() {
           ui.close();
         } else {
           ui.diary();
+        }
+        break;
+      case "jump":
+        if (!paused() && !brewing.active && !ceremony.active && !showResultAt) {
+          traveler.leap();
         }
         break;
       case "fly":
@@ -671,7 +676,7 @@ async function start() {
             !!showResultAt ||
             !!traveler.destination,
         );
-        if (wantsFinale && !traveler.destination) {
+        if (wantsFinale && !traveler.destination && !traveler.airborne) {
           wantsFinale = false;
           if (!flight.active && distance(pos, sites.yard) < 0.39) {
             ceremony.start(save.hero);

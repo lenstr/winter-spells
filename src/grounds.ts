@@ -527,6 +527,15 @@ function snowman(set: Scenery, x: number, z: number) {
   set.frame.identity();
 }
 
+// The lantern narrows above its plinth and again at the roof. Test the
+// camera against the part at eye level, leaving the full base for walkers.
+const lanternProfile = [0.67, 1.3, 0.32, 2.19, 0.15, 2.48, 0];
+export const courtLanterns = [
+  [-5.9, 8.5, ...lanternProfile],
+  [5.9, 8.5, ...lanternProfile],
+  [-6, 14, ...lanternProfile],
+  [6, 14, ...lanternProfile],
+];
 export const outsideBlocks = [
   ...seats.flatMap((z) =>
     [-12.33, 12.33].flatMap((x) =>
@@ -539,10 +548,7 @@ export const outsideBlocks = [
   [8, -7, 1.45],
   [-9.74, 10.66, 1.75],
   [10.23, 12.1, 1.91],
-  [-5.9, 8.5, 0.67],
-  [5.9, 8.5, 0.67],
-  [-6, 14, 0.67],
-  [6, 14, 0.67],
+  ...courtLanterns,
 ];
 
 export function createGrounds() {

@@ -35,7 +35,7 @@ async function beacons() {
   for (const [i, stop] of stops.entries()) {
     await travel(stop);
     await waitText("#context", "Зажечь маяк");
-    await keys.press(i === 1 ? "Space" : "KeyF");
+    await keys.press(i === 1 ? "KeyC" : "KeyF");
     const objective = i === 2 ? "Вернитесь к Руну" : `Маяки · ${i + 1} / 3`;
     await waitText("#objective", objective);
     console.log("Зажжён маяк", stop);
@@ -59,7 +59,7 @@ async function lake() {
   // The fireflies circle the lake. Cast at the one nearest the middle of
   // the view, then give the others time to come into range.
   for (let i = 0; i < 120 && (await meter.isVisible()); i++) {
-    await keys.press("Space");
+    await keys.press("KeyC");
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(resolve)),
     );
@@ -95,7 +95,7 @@ async function owlPost() {
     undefined,
     { timeout: 35000 },
   );
-  await keys.press("Space");
+  await keys.press("KeyC");
   await waitText("#message", "Награда · Совиная почта");
   console.log(
     "Письмо сохранилось после перезагрузки, лунная роза распустилась",

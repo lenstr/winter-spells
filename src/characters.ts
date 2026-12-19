@@ -29,10 +29,15 @@ function stepLeg(
   speed: number,
   cast: number,
   side: number,
+  landing: number,
 ) {
   const flex = Math.max(0, side * Math.cos(phase));
-  const thigh = speed * (0.786 * side * Math.sin(phase) + 0.382 * flex);
-  const knee = -speed * (0.175 + flex * 1.245);
+  const swing = speed * (0.786 * side * Math.sin(phase) + 0.382 * flex);
+  const bend = -speed * (0.175 + flex * 1.245);
+  // Absorb the impact with both legs. Roll onto the toes only after
+  // flexing the knees so that the boots stay planted during compression.
+  const thigh = MathUtils.lerp(swing, 1.08, landing);
+  const knee = MathUtils.lerp(bend, -1.08 - 0.62 * landing, landing);
   const shin = thigh + knee;
   const splay = side * (0.063 + cast * 0.083);
   limb.hip.rotation.set(thigh, -side * 0.078, splay);
@@ -40,6 +45,18 @@ function stepLeg(
   const edge = shin < 0 ? -0.184 : 0.095;
   const legLength = 0.251 * Math.cos(thigh) + 0.292 * Math.cos(shin);
   return legLength * Math.cos(splay) + edge * Math.sin(shin);
+}
+
+function tuckLeg(
+  limb: ReturnType<typeof leg>,
+  thigh: number,
+  knee: number,
+  weight: number,
+) {
+  const hip = limb.hip.rotation;
+  const shin = limb.knee.rotation;
+  hip.x = MathUtils.lerp(hip.x, thigh, weight);
+  shin.x = MathUtils.lerp(shin.x, knee, weight);
 }
 
 export function createWizard(variant = 0) {
@@ -83,6 +100,38 @@ export function createWizard(variant = 0) {
     pointing.setFromUnitVectors(axis, local.normalize());
     wrist.quaternion.slerp(pointing, strength);
   }
+  // Keep the leading knee from take-off as the running cycle continues.
+  let lead = leftLeg;
+  let trail = rightLeg;
+  function jumpPose(
+    progress: number,
+    tuck: number,
+    landing: number,
+    speed: number,
+    cast: number,
+  ) {
+    const rising = 1 - 2 * progress;
+    tuckLeg(lead, 1.14 + 0.16 * speed, -1.71, tuck);
+    tuckLeg(trail, 0.22 - 0.35 * speed, -1.63, tuck);
+    pelvis.position.y = MathUtils.lerp(pelvis.position.y, 0.546, tuck);
+    waist.rotation.x -= 0.08 * tuck + 0.23 * landing;
+    head.rotation.x += (0.08 + 0.29 * rising) * tuck + 0.13 * landing;
+
+    // Let the free hand balance the body even during a mid-air spell.
+    const spread = tuck + 0.34 * landing;
+    leftArm.shoulder.rotation.z -= spread * 0.92;
+    leftArm.shoulder.rotation.x += 0.43 * rising * tuck;
+    rightArm.shoulder.rotation.z += spread * 0.65 * (1 - cast);
+    rightArm.shoulder.rotation.x += (0.62 + 0.47 * rising) * tuck * (1 - cast);
+
+    // The scarf trails underneath on the way up, then lifts as we fall.
+    // Let the heavier hem swing forward as the shoulders pitch on impact.
+    cape.rotation.x += (0.13 * rising - 0.05) * tuck + 0.19 * landing;
+    for (const end of ends) {
+      end.rotation.x += (0.61 * rising - 0.19) * tuck - 0.09 * landing;
+    }
+  }
+
   let previousStep = 0;
   let stride = 0;
   function update(
@@ -93,6 +142,8 @@ export function createWizard(variant = 0) {
     wind = 0,
     bank = 0,
     glide = 0,
+    jumpProgress = 0,
+    landing = 0,
   ) {
     const idle = time + variant * 2.8;
     const breath = Math.sin(idle * 2.51);
@@ -100,12 +151,20 @@ export function createWizard(variant = 0) {
     stride = phase;
     const step = Math.sin(phase);
     const lift = Math.sin(2 * phase - 1.1);
-    const walk = step * speed;
-    fabric(time, speed, phase, riding ? 0.34 + wind : 0);
+    if (!jumpProgress) {
+      lead = step > 0 ? rightLeg : leftLeg;
+      trail = step > 0 ? leftLeg : rightLeg;
+    }
+    const tuck =
+      MathUtils.smoothstep(jumpProgress, 0, 0.29) *
+      (1 - MathUtils.smoothstep(jumpProgress, 0.61, 1));
+    const walk = step * speed * (1 - tuck);
+    fabric(time, speed, phase, riding ? 0.34 + wind : 0.62 * tuck);
+    glide *= 1 - tuck;
     const stepping = speed * (1 - 0.83 * glide);
-    const left = stepLeg(leftLeg, phase, stepping, cast, -1);
-    const right = stepLeg(rightLeg, phase, stepping, cast, 1);
-    const flight = stepping ** 3 * step ** 4;
+    const left = stepLeg(leftLeg, phase, stepping, cast, -1, landing);
+    const right = stepLeg(rightLeg, phase, stepping, cast, 1, landing);
+    const flight = stepping ** 3 * step ** 4 * (1 - landing);
     pelvis.position.y = Math.max(left, right) + 0.003 + flight * 0.071;
     torso.position.y = -0.546 + 0.009 * breath;
     waist.rotation.set(
@@ -180,13 +239,15 @@ export function createWizard(variant = 0) {
       for (const end of ends) {
         end.rotation.x -= 0.47 + wind * 0.31 + Math.sin(time * 9) * 0.12;
       }
+    } else if (tuck || landing) {
+      jumpPose(jumpProgress, tuck, landing, speed, cast);
     }
 
     // At each half-stride the supporting foot changes.
     const stepNumber = Math.floor((phase + 0.36) / Math.PI);
     const footfall = speed > 0.18 && stepNumber !== previousStep;
     previousStep = stepNumber;
-    return footfall;
+    return !jumpProgress && !landing && footfall;
   }
   update(0, 0, 0);
   function boots(left: Vector3, right: Vector3) {

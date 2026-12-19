@@ -309,6 +309,7 @@ export class Music {
   update({
     place,
     footfall,
+    landed = false,
     airspeed = 0,
     cottage = false,
     downstroke = 0,
@@ -318,6 +319,7 @@ export class Music {
   }: {
     place: Place;
     footfall: boolean;
+    landed?: boolean;
     airspeed?: number;
     cottage?: boolean;
     downstroke?: number;
@@ -364,7 +366,9 @@ export class Music {
       this.edgePressure?.setTargetAtTime(sliding * 2.7, this.now, 0.083);
       this.glideLevel = sliding;
     }
-    if (footfall) {
+    if (landed) {
+      this.play(snowy ? "snow" : "floor", ice ? 1.05 : 0.84, ice ? -2 : 0);
+    } else if (footfall) {
       const rate = [0.96, 1.08, 1.01, 1.05, 0.92, 1.03][this.step % 6];
       this.play(
         snowy ? "snow" : "floor",

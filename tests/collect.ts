@@ -29,7 +29,7 @@ try {
     if (touch) {
       await next.tap();
     } else {
-      await keyboard.press(i % 2 ? "KeyF" : "Space");
+      await keyboard.press(i % 2 ? "KeyF" : "KeyC");
     }
     const save = await saved();
     assert.equal(save.caught.length, i + 1);

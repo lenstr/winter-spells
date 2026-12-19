@@ -2,10 +2,12 @@ import { headroom } from "./clearance";
 import * as T from "three";
 import { createWorld } from "../src/world";
 import { vec } from "../src/art";
-import { floorHeight, sites, type Site, placeAt } from "../src/land";
+import { distance, floorHeight, sites, type Site, placeAt } from "../src/land";
 import { loadSave } from "../src/rules";
 
 const shots = {
+  jump: [sites.yard.x, sites.yard.z, sites.yard.angle],
+  arch: [sites.yard.x, sites.yard.z, sites.yard.angle],
   wandSide: [-1.78, 11.02, 0],
   bellsSide: [22.46, 0.01, -Math.PI / 2],
   seaside: [-22.46, 2.99, Math.PI / 2],
@@ -102,6 +104,26 @@ async function makeCameras() {
       tick();
     }
     traveler.showParty(!["brewView", "hares", "owls"].includes(name));
+    if (name === "jump" || name === "arch") {
+      // Reproduce the approach to the lantern and side doorway in the tour.
+      traveler.guide("stars");
+      const last = name === "jump" ? 23 : 51;
+      for (let frame = 0; frame <= last; frame++) {
+        if (frame === 16) {
+          traveler.leap();
+        }
+        const { footfall } = game.update(1 / 25, null);
+        const gap = distance(camera.position, traveler.pos);
+        if (gap < 3 || (traveler.airborne && footfall)) {
+          throw new Error(
+            `Сбой прыжка у обсерватории на кадре ${frame}, камера в ${gap.toFixed(2)} м`,
+          );
+        }
+      }
+      if (name === "jump" && traveler.jumpHeight < 0.8) {
+        throw new Error("Герой не оторвался от земли");
+      }
+    }
     if (name === "hares") {
       camera.position.set(-11.21, 0.69, 40.5);
       camera.lookAt(-13.46, 0.41, 38.62);

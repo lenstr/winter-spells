@@ -122,8 +122,7 @@ kbd {
 .cta::before,
 .formula::before,
 .lenses::before,
-#wings::before,
-#lower::before {
+:is(#wings, #jump, #lower)::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -492,6 +491,7 @@ body:has(#epilogue:not([hidden])) #shade {
   animation: tick 1.6s linear infinite;
 }
 #wings,
+#jump,
 #lower {
   --r: 50%;
   position: absolute;
@@ -508,25 +508,33 @@ body:has(#epilogue:not([hidden])) #shade {
   right: calc(var(--gap) + 1em);
   bottom: calc(var(--gap) + 6.9em);
 }
-#wings::before,
-#lower::before {
+:is(#wings, #jump, #lower)::before {
   border-radius: 50%;
 }
+#jump,
 #lower {
   right: calc(var(--gap) + 5.3em);
 }
-#wings svg,
-#lower svg {
+:is(#wings, #jump, #lower) svg {
   width: 1.6em;
   height: 1.6em;
 }
-#wings:hover,
-#lower:hover {
+:is(#wings, #jump, #lower):hover {
   color: var(--thread-strong);
   border-color: var(--thread);
 }
-#wings:after {
+#jump[aria-disabled="true"] {
+  color: var(--thread-strong);
+  border-color: var(--thread);
+  box-shadow: 0 0 18px rgb(246 173 76 / 0.48);
+}
+#wings::after {
   content: "B";
+}
+#lower::after {
+  content: "C";
+}
+:is(#wings, #jump, #lower)::after {
   position: absolute;
   right: -0.35em;
   bottom: -0.2em;
@@ -540,6 +548,14 @@ body:has(#epilogue:not([hidden])) #shade {
   border: 1px solid var(--thread-faint);
   border-bottom-width: 2px;
   border-radius: 5px;
+}
+#jump::after {
+  content: "Пробел";
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  bottom: -0.75em;
+  padding-inline: 0.44em;
 }
 
 #hints {
@@ -2432,7 +2448,7 @@ body:has(#paper[data-view="dialogue"]):has(#modal:not([hidden])) #hud {
 @media (pointer: coarse), (max-width: 720px) {
   #hints,
   #castKey,
-  #wings:after,
+  :is(#wings, #jump, #lower)::after,
   #context kbd {
     display: none;
   }

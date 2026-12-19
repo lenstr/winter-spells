@@ -47,7 +47,7 @@ try {
   await page.screenshot({
     path: `test-results/${testEngine}-offline.png`,
   });
-  await page.keyboard.press("Space");
+  await page.keyboard.press("KeyC");
   await page.locator("#score").filter({ hasText: "1" }).waitFor();
   await page.keyboard.press("m");
   assert.equal(await page.locator(".pin").count(), 13);

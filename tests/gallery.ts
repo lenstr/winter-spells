@@ -10,7 +10,7 @@ try {
       return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : "unknown";
     }),
   );
-  await page.keyboard.press("Space");
+  await page.keyboard.press("KeyC");
   await snapshot("magic");
   await page.keyboard.press("KeyM");
   await page.waitForTimeout(380);

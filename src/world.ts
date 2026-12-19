@@ -426,10 +426,12 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     const ice = !flight.active && onIce(pos);
     const snowy =
       place === "yard" && !cottage && !ice && !inPassage(pos.x, pos.z);
-    if (footfall && snowy && pos.y < 0.1) {
+    if (traveler.landed) {
+      const colour = ice ? 0x71eaff : snowy ? 0xd7e9ff : 0xffcf80;
+      effects.burst(pos, colour, snowy ? 34 : 18, 0.8, 0.5);
+    } else if (footfall && snowy && pos.y < 0.1) {
       effects.burst(traveler.contact, 0xc3ddff, 13, 0.41, 0.4);
-    }
-    if (footfall && ice) {
+    } else if (footfall && ice) {
       effects.burst(traveler.contact, 0x71eaff, 9, 0.24, 0.531);
     }
     effects.callSteed(pos, flight.active ? pos.y : Infinity);
@@ -437,6 +439,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     return {
       place,
       footfall,
+      landed: traveler.landed,
       cottage,
       ice,
       snowy,

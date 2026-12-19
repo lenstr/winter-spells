@@ -77,6 +77,14 @@
         aria-label="Взлететь или приземлиться"
       ></button>
       <button
+        id="jump"
+        class="round"
+        title="Прыжок · Пробел"
+        aria-label="Прыжок"
+        aria-keyshortcuts="Space"
+        data-icon="jump"
+      ></button>
+      <button
         id="lower"
         class="round"
         hidden
@@ -90,13 +98,15 @@
           id="magic"
           data-icon="wand"
           aria-label="Применить заклинание"
-          title="Заклинание · Пробел"
+          title="Заклинание · C"
+          aria-keyshortcuts="C"
         ></button>
         <span id="spell">Заклинание</span>
-        <kbd id="castKey">Пробел</kbd>
+        <kbd id="castKey">C</kbd>
       </div>
       <div id="hints">
         <span><kbd>WASD</kbd> Ходьба</span><span><kbd>Shift</kbd> Бег</span
+        ><span><kbd>Пробел</kbd> Прыжок</span
         ><span><i data-icon="mouse"></i> Обзор</span>
       </div>
       <div id="touch"><span></span></div>

@@ -12,6 +12,8 @@ const cameras: CameraName[] = chosen.length
   : [
       ...siteIds,
       "hero",
+      "jump",
+      "arch",
       "spell",
       "threshold",
       "west",

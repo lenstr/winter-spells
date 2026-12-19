@@ -91,6 +91,7 @@ export function gameUI(
   const message = el("message");
   const meter = el("meter");
   const cast = el("magic");
+  const jump = el("jump");
   const markers = actors.map((actor) => {
     const node = document.createElement("button");
     node.title = actor.name;
@@ -180,11 +181,12 @@ export function gameUI(
       keymap("Прогулка", [
         ["W A S D", "Ходьба"],
         ["Shift", "Бег"],
+        ["Пробел", "Прыжок с места или на бегу"],
         ["Q E", "Поворот камеры"],
         ["Колесо", "Расстояние до героя"],
       ]),
       keymap("Волшебство", [
-        ["Пробел", "Заклинание или щелчок по цели"],
+        ["C", "Заклинание в центре кадра или щелчок по цели"],
         ["F", "Разговор и испытание"],
         ["1 2 3", "Колокола"],
         ["R", "Послушать мелодию снова"],
@@ -210,6 +212,7 @@ export function gameUI(
       "Сенсорный экран",
       [
         ["Стик", "Двигайтесь левым стиком"],
+        ["Стрелка", "Нажмите ↑ над палочкой для прыжка"],
         ["Жест", "Проведите по экрану для обзора"],
         ["Касание", "Коснитесь цели, чтобы колдовать"],
       ],
@@ -421,11 +424,18 @@ export function gameUI(
     if (mounted !== flight.active) {
       mounted = flight.active;
       cast.innerHTML = icon(mounted ? "ascend" : "wand");
-      cast.title = mounted ? "Набрать высоту · Пробел" : "Заклинание · Пробел";
+      cast.title = mounted ? "Набрать высоту · Пробел" : "Заклинание · C";
+      cast.setAttribute("aria-keyshortcuts", mounted ? "Space" : "C");
+      setCaption("castKey", mounted ? "Пробел" : "C");
       cast.setAttribute("aria-label", mounted ? "Подняться" : "Заклинание");
       cast.classList.toggle("rise", mounted);
       el("lower").hidden = !mounted;
+      jump.hidden = mounted;
       el("wings").title = mounted ? "Приземлиться · B" : "Взлететь · B";
+    }
+    const unavailable = String(traveler.airborne || flight.dismounting);
+    if (jump.getAttribute("aria-disabled") !== unavailable) {
+      jump.setAttribute("aria-disabled", unavailable);
     }
     el("wings").hidden =
       (!flight.active && (!traveler.openSky || !!quests.mode)) ||

@@ -4,6 +4,7 @@ const artwork: Record<string, string> = {
   aperture:
     '<circle cx="12" cy="12" r="10"/><path d="M9 2.5 16 15M2.2 10H16M5.2 19.3 12 7M15 21.5 8 9M21.8 14H8M18.8 4.7 12 17"/>',
   grid: '<rect x="2" y="2" width="20" height="20" rx="3"/><path d="M8.66 2v20M15.33 2v20M2 8.66h20M2 15.33h20"/>',
+  jump: '<path d="M5 10 12 3l7 7M12 3v12M4 19q8 3 16 0" stroke-width="2.1"/><path d="M6 14v1m12-2v2"/>',
   ascend: '<path d="M4 13 12 4l8 9M6 19l6-6 6 6" stroke-width="2.3"/>',
   descend: '<path d="M4 11 12 20l8-9M6 5l6 6 6-6" stroke-width="2.3"/>',
   letter: '<path d="M2 5h20v14H2zM2 5l10 9L22 5M2 19l7-7m6 0 7 7"/>',

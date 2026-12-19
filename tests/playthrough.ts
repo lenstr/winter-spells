@@ -21,7 +21,7 @@ async function result() {
 try {
   await keys.press("Tab");
   await waitText("#name", "Лев");
-  await keys.press("Space");
+  await keys.press("KeyC");
   await waitText("#score", "1");
   await keys.down("Shift");
   await keys.down("KeyW");
@@ -36,7 +36,7 @@ try {
   await keys.press("KeyF");
   await waitText("#meter", "книги");
   for (let i = 0; i < 90; i++) {
-    await keys.press("Space");
+    await keys.press("KeyC");
     await page.waitForTimeout(170);
     if (await page.locator("#modal").isVisible()) {
       break;
@@ -48,12 +48,12 @@ try {
   await keys.press("KeyF");
   await waitText("#meter", "Удерживайте");
   for (let i = 0; i < 3; i++) {
-    await keys.down("Space");
+    await keys.down("KeyC");
     await waitText("#meter", "Отпустите сейчас");
     if (i === 0) {
       await snapshot("lift");
     }
-    await keys.up("Space");
+    await keys.up("KeyC");
     if (i === 2) {
       break;
     }
