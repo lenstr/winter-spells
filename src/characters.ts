@@ -61,15 +61,15 @@ function tuckLeg(
   shin.x = MathUtils.lerp(shin.x, knee, weight);
 }
 
-export function createWizard(variant = 0) {
+export function createWizard(variant = 0, second = false) {
   const root = new Group();
   const pelvis = bone(root, [0, 0.546, 0]);
   const waist = bone(pelvis, [0, 0, 0]);
   const torso = bone(waist, [0, -0.546, 0]);
   const lowerBody = bone(pelvis, [0, -0.546, 0]);
   const wardrobe = new Wardrobe();
-  const palette = outfit(variant);
-  const { head, eyes } = portrait(torso, variant, wardrobe);
+  const palette = outfit(variant, second);
+  const { head, eyes } = portrait(torso, variant, wardrobe, second);
   const cape = cloak(torso, palette, variant, wardrobe);
   const ends = collar(wardrobe.layer(torso, ["winter"]), palette);
   const fabric = animateFabric(cape, ends, head);

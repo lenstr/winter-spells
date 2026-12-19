@@ -9,6 +9,8 @@
     "format": "prettier --write src tests scripts *.ts *.html",
     "test": "bun test",
     "assembly": "bun run build && bun run tests/assembly.ts",
+    "duo": "bun run build && bun run tests/duo.ts",
+    "quarters": "bun run build && bun run tests/quarters.ts",
     "railway": "bun run tests/railway.ts",
     "calendar": "bun run build && bun run tests/calendar.ts",
     "postcards": "POSTCARDS=1 WIDTH=420 bun run tests/survey.ts postcard",

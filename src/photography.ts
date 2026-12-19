@@ -1,3 +1,4 @@
+import { second } from "./duo";
 import * as T from "three";
 import { vec } from "./art";
 import { icon } from "./icons";
@@ -35,7 +36,7 @@ function compose() {
     <div class="exposure" aria-hidden="true"></div>
     <div class="studio-head">
       <span>${icon("camera")} Фоторежим</span>
-      <button class="round" data-shot="exit" title="В игру · Esc" aria-label="Закрыть">${icon("cross")}</button>
+      <button class="round" data-shot="exit" title="В игру · ${second ? "H" : "Esc"}" aria-label="Закрыть">${icon("cross")}</button>
     </div>
     <div class="studio-bar">
       <div class="studio-caption" aria-live="polite">Проведите по экрану, чтобы повернуть камеру</div>
@@ -45,7 +46,7 @@ function compose() {
         <button data-shot="grid" aria-pressed="false" title="Сетка" aria-label="Сетка">${icon("grid")}</button>
         <input aria-label="Приближение" title="Приближение" type="range" min="0.62" max="2.64" step="0.01" value="1">
         <button data-shot="reset" title="Исходный ракурс" aria-label="Исходный ракурс">${icon("switch")}</button>
-        <button data-shot="capture" title="Сохранить PNG · Пробел" aria-label="Сохранить фотографию">${icon("camera")} <span>Снимок</span></button>
+        <button data-shot="capture" title="Сохранить PNG · ${second ? "правый Shift" : "Пробел"}" aria-label="Сохранить фотографию">${icon("camera")} <span>Снимок</span></button>
       </div>
     </div>`;
   document.body.append(screen);

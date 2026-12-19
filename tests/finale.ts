@@ -2,7 +2,10 @@ import { strict as assert } from "node:assert";
 import { awards, loadSave, stars } from "../src/rules";
 import { campaignProfile, openGame, accelerateWalks } from "./browser";
 
-const { browser, page, errors, travel } = await openGame(1280, 720);
+const { browser, page, errors, travel, followRoute } = await openGame(
+  1280,
+  720,
+);
 const keyboard = page.keyboard;
 const ending = page.locator("#epilogue");
 const journal = page.locator("#paper");
@@ -70,6 +73,7 @@ try {
   }
   await journal.locator(".summary").filter({ hasText: "7 / 7" }).waitFor();
   await journal.locator("[data-action=finale]").click();
+  await followRoute();
   await ending.waitFor({ timeout: 26000 });
   for (const [i, delay] of [16, 25, 26].entries()) {
     await page.evaluate(async (count) => {
@@ -97,6 +101,7 @@ try {
   assert.equal(await page.locator("#name").textContent(), "Ива");
   await keyboard.press("Escape");
   await journal.locator("[data-action=finale]").click();
+  await followRoute();
   await ending.waitFor();
   await page.locator("#skip").click();
   await keyboard.press("Escape");

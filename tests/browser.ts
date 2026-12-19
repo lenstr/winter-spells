@@ -90,21 +90,37 @@ export async function openGame(
     await page.screenshot({ path: `test-results/${id}.png` });
     console.log(id, await page.locator("#hud").innerText());
   }
+  async function followRoute() {
+    await page.keyboard.down("KeyG");
+    try {
+      // Even at the current destination, give the game a frame to turn
+      // towards the requested viewpoint before checking the HUD.
+      await page.evaluate(async () => {
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+      });
+      await page.waitForFunction(
+        () => {
+          const compass = document.getElementById("routeCompass");
+          const objective = document.getElementById("objective");
+          return compass?.hidden && !objective?.textContent?.includes("В пути");
+        },
+        undefined,
+        { timeout: 42000 },
+      );
+    } finally {
+      await page.keyboard.up("KeyG");
+    }
+  }
   async function travel(place: string) {
     await page.evaluate(() => document.getElementById("map")!.click());
     await page
       .locator(`[data-action="${place}"]`)
       .evaluate((button: HTMLElement) => button.click());
-    await page.waitForTimeout(320);
-    await page.waitForFunction(
-      () =>
-        !document.getElementById("objective")?.textContent?.includes("В пути"),
-      undefined,
-      { timeout: 42000 },
-    );
+    await followRoute();
     await page.waitForTimeout(330);
   }
-  return { page, browser, snapshot, travel, errors };
+  return { page, browser, snapshot, travel, followRoute, errors };
 }
 
 // Advance the game's clock by a fixed amount per rendered frame. Other

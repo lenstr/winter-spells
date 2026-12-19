@@ -1,4 +1,4 @@
-import { monthsPerSeason, seasons } from "./calendar";
+import { split } from "./duo";
 import { pins } from "./cartography";
 import { siteIds, type Site } from "./land";
 
@@ -75,20 +75,6 @@ function navigateAtlas(page: HTMLElement, code: string) {
   }
 }
 
-function navigateMonths(page: HTMLElement, key: string) {
-  const focused = page.querySelector<HTMLElement>("[data-month]:focus");
-  const current =
-    focused ?? page.querySelector<HTMLElement>('[aria-current="date"]')!;
-  const month = Number(current.dataset.month);
-  const [horizontal, vertical] = directions[key];
-  const season = Math.floor(month / monthsPerSeason);
-  const offset = month % monthsPerSeason;
-  const nextSeason = (season + horizontal + seasons.length) % seasons.length;
-  const nextOffset = (offset + vertical + monthsPerSeason) % monthsPerSeason;
-  const next = nextSeason * monthsPerSeason + nextOffset;
-  page.querySelector<HTMLElement>(`[data-month="${next}"]`)?.focus();
-}
-
 export function panelKey(event: KeyboardEvent) {
   const key = event.code;
   if (key === "Tab") {
@@ -100,8 +86,20 @@ export function panelKey(event: KeyboardEvent) {
   const page = document.querySelector<HTMLElement>(
     "#modal:not([hidden]) #paper",
   );
-  if (page?.dataset.view === "calendar") {
-    navigateMonths(page, key);
+  if (
+    split &&
+    page &&
+    document.activeElement instanceof HTMLInputElement &&
+    document.activeElement.type === "range" &&
+    (key === "ArrowLeft" || key === "ArrowRight")
+  ) {
+    const range = document.activeElement;
+    if (key === "ArrowRight") {
+      range.stepUp();
+    } else {
+      range.stepDown();
+    }
+    range.dispatchEvent(new Event("input", { bubbles: true }));
     return true;
   }
   if (page?.dataset.view === "map") {
@@ -109,7 +107,7 @@ export function panelKey(event: KeyboardEvent) {
     return true;
   }
   if (
-    page?.dataset.view === "journal" &&
+    (page?.dataset.view === "journal" || (split && page)) &&
     (key === "ArrowUp" || key === "ArrowDown")
   ) {
     return moveFocus(key === "ArrowUp");

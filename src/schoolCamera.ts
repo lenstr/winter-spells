@@ -25,8 +25,15 @@ export function schoolCamera(view: ReturnType<typeof createView>) {
     const desktop = camera.aspect > 1.15;
     const tangent = Math.tan((camera.fov * Math.PI) / 360);
     const angle = 0.42 * Math.sin(t * 0.28);
-    wideEye.set(angle, desktop ? 4.77 : 6.82, 19.37);
-    wideTarget.set(0, desktop ? 1.16 : 1.53, 7.13);
+    // Keep the near pair of house names inside the horizontal field of
+    // view, including when a second player shares the same screen.
+    const halfWidth = tangent * camera.aspect;
+    const reach = T.MathUtils.clamp(7.72 / halfWidth, 9.12, 19.5);
+    // Raise the angle on a phone instead of backing into the meadow.
+    const lift = Math.max(0, reach - 13.5);
+    const wideZ = 10.25 + reach - 0.72 * lift;
+    wideEye.set(angle, desktop ? 4.77 : 6.82 + 1.3 * lift, wideZ);
+    wideTarget.set(0, desktop ? 1.16 : 1.53 + 0.79 * lift, 7.13);
     const span = desktop ? 3.28 : Math.max(5.85, 2.7 / camera.aspect);
     const focal = span / (2 * tangent);
     const offset = player && desktop ? span * camera.aspect * 0.202 : 0;

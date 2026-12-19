@@ -128,6 +128,7 @@ async function fly() {
       }
     }
     traveler.guide("yard");
+    traveler.keys.add("KeyG");
     until(() => !flight.active && !flight.dismounting && !traveler.destination);
     if (distance(pos, sites.yard) > 0.1) {
       throw new Error("Не удалось вернуться к замку " + pos.toArray());

@@ -1,3 +1,4 @@
+import { second, steed } from "./duo";
 import { schoolDate } from "./calendar";
 import { mapPosition, pins, relief } from "./cartography";
 import { icon } from "./icons";
@@ -86,7 +87,9 @@ export function entries(save: Save): Entry[] {
       action: "perch",
       detail: save.raceBest
         ? `Лучший полёт · ${raceTime(save.raceBest)}`
-        : "Взлетите на Инее и начните гонку",
+        : second
+          ? "Взлетите на Сумраке и начните гонку"
+          : "Взлетите на Инее и начните гонку",
     },
     {
       id: "stars",
@@ -160,13 +163,16 @@ export function dialogue(actor: Speaker, save: Save) {
   if (id === "keeper") {
     if (!save.errands) {
       return say(
-        "Иней возвращается по свету маяков. Они погасли у древних камней, на поляне кристаллов и у мельницы. Коснись каждого светом палочки, а потом загляни ко мне.",
+        steed +
+          " возвращается по свету маяков. Они погасли у древних камней, на поляне кристаллов и у мельницы. Коснись каждого светом палочки, а потом загляни ко мне.",
         cta("accept", "Взять задание"),
       );
     }
     if (save.beacons.length === 3) {
       return say(
-        "Смотри, как светится долина! Теперь даже в метель Иней найдёт дорогу домой.",
+        "Смотри, как светится долина! Теперь даже в метель " +
+          steed +
+          " найдёт дорогу домой.",
         finished
           ? cta("close", "До встречи")
           : cta("claim", "Получить знак лесничего"),
@@ -206,7 +212,7 @@ export function atlas(pos: Point, heading: number, save: Save) {
   const legend =
     pos.z > southMeadow
       ? "Вы к югу от Круга камней. Выберите место для обратного пути."
-      : "Выберите место на карте. Чтобы сойти с маршрута, начните двигаться.";
+      : "Выберите цель и идите по стрелке. Крестик рядом со стрелкой убирает маршрут.";
   let nearest = Infinity;
   let offset = 0;
   const stops = siteIds

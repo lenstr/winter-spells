@@ -1,4 +1,7 @@
 import * as T from "three";
+import type { House } from "./houses";
+import { secretDoors } from "./quarters";
+import { secretShelf } from "./secretShelf";
 import {
   Scenery,
   ball,
@@ -23,6 +26,8 @@ import {
   vec,
 } from "./art";
 
+export { secretBookPosition } from "./secretShelf";
+
 const indigo = standard(0x212348, 0.52);
 const coverColors = [
   0xa22237, 0x214788, 0x14746a, 0x522655, 0x983f1e, 0x392136,
@@ -33,31 +38,60 @@ const flame = lit(0xffb533, 6);
 const brassRing = new T.TorusGeometry(1, 0.012, 8, 90);
 const clearGlass = new T.CylinderGeometry(0.3, 0.2, 1, 7);
 
-function library(set: Scenery, rand: () => number) {
-  set.put(cube, inset, 0, 3, -0.08, 4.6, 6, 0.35);
+function bookRow(
+  set: Scenery,
+  rand: () => number,
+  y: number,
+  left: number,
+  right: number,
+) {
+  let edge = left;
+  while (edge < right - 0.06) {
+    const w = Math.min(0.08 + 0.2 * rand(), right - edge);
+    const x = edge + w * 0.5;
+    const h = 0.29 + rand() * 0.27;
+    const color = coverColors[Math.floor(rand() * coverColors.length)];
+    set.put(cube, color, x, y + 0.05 + h * 0.5, 0.34, w, h, 0.32);
+    for (const row of [0.22, 0.84]) {
+      set.put(cube, gold, x, y + 0.05 + h * row, 0.509, w * 0.86, 0.019, 0.012);
+    }
+    edge += w + 0.036;
+  }
+}
+
+function library(set: Scenery, rand: () => number, sliding?: Scenery) {
+  if (sliding) {
+    set.put(cube, inset, 0, 4.6, -0.08, 4.6, 2.8, 0.35);
+    for (const side of [-1, 1]) {
+      set.put(cube, inset, side * 1.77, 1.6, -0.08, 1.06, 3.2, 0.35);
+      set.put(block, timber, side * 1.31, 1.6, 0.32, 0.13, 3.2, 0.56);
+    }
+  } else {
+    set.put(cube, inset, 0, 3, -0.08, 4.6, 6, 0.35);
+  }
+
   for (let i = 0; i < 8; i++) {
     const y = 0.39 + i * 0.68;
-    set.put(cube, timber, 0, y, 0.28, 4.4, 0.11, 0.52);
-    set.put(cube, gold, 0, y, 0.556, 4.4, 0.018, 0.02);
-    let x = -2;
-    while (x < 1.9) {
-      const w = 0.08 + 0.2 * rand();
-      const h = 0.29 + rand() * 0.31;
-      const color = coverColors[Math.floor(rand() * 6)];
-      set.put(cube, color, x, y + 0.05 + h * 0.5, 0.34, w, h, 0.32);
-      for (const row of [0.22, 0.84]) {
-        set.put(
-          cube,
-          gold,
-          x,
-          y + 0.05 + h * row,
-          0.509,
-          w * 0.86,
-          0.019,
-          0.012,
-        );
+    if (sliding && i < 4) {
+      for (const side of [-1, 1]) {
+        const x = side * 1.75;
+        set.put(cube, timber, x, y, 0.28, 0.84, 0.11, 0.52);
+        set.put(cube, gold, x, y, 0.556, 0.84, 0.018, 0.02);
+        bookRow(set, rand, y, x - 0.36, x + 0.36);
       }
-      x += w + 0.036;
+      sliding.put(cube, timber, 0, y, 0.28, 2.45, 0.11, 0.52);
+      sliding.put(cube, gold, 0, y, 0.556, 2.45, 0.018, 0.02);
+      if (i === 1) {
+        bookRow(sliding, rand, y, -1.17, -0.26);
+        bookRow(sliding, rand, y, 0.26, 1.17);
+      } else {
+        bookRow(sliding, rand, y, -1.17, 1.17);
+      }
+    } else {
+      const height = sliding ? y + 0.15 : y;
+      set.put(cube, timber, 0, height, 0.28, 4.4, 0.11, 0.52);
+      set.put(cube, gold, 0, height, 0.556, 4.4, 0.018, 0.02);
+      bookRow(set, rand, height, -2.05, 2.05);
     }
   }
   for (const a of [-1, 1]) {
@@ -154,13 +188,19 @@ export function createHall() {
   const root = new T.Group();
   const set = new Scenery();
   const wall = masonry(1.38, 2.84);
+  const shelves: ReturnType<typeof secretShelf>[] = [];
   for (let i = 0; i < 12; i++) {
     const a = (tau * i) / 12;
     set.frame
       .makeRotationY(-a)
       .setPosition(9.56 * Math.sin(a), 0, -9.56 * Math.cos(a));
 
-    if (i === 6) {
+    const door = secretDoors.find((entry) => entry.section === i);
+    if (door) {
+      const sliding = new Scenery();
+      library(set, rand, sliding);
+      shelves.push(secretShelf(root, set, wall, sliding, door.house));
+    } else if (i === 6) {
       set.put(cube, wall, 0, 8.06, -0.38, 5.24, 7.88, 0.64);
       set.put(star, candle, 0, 4.95, 0.38, 0.62);
       for (const sign of [-1, 1]) {
@@ -238,6 +278,11 @@ export function createHall() {
   return {
     root,
     targets,
+    secrets(time: number, active: House["id"] | undefined, amount: number) {
+      for (const shelf of shelves) {
+        shelf.update(time, shelf.id === active ? amount : 0);
+      }
+    },
     update(time: number, activity: number[]) {
       books.forEach((book, i) => book.update(time, activity[i] ?? 0));
     },

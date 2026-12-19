@@ -1,12 +1,12 @@
 import { Group, MathUtils, Mesh, Vector3 } from "three";
 import { bone, Parts, type Point } from "../character/model";
-import { azure, ice, indigo, ivory, plume, teal } from "./plumage";
+import { plume, type Dyes } from "./plumage";
 
 const up: Point = [0, 1, 0];
 export const outerTip = new Vector3(3.21, 0.025, 0.24);
 
 // The outer quills radiate from the hand, the inner row fans from the arm.
-function flightFeathers(parts: Parts) {
+function flightFeathers(parts: Parts, dyes: Dyes) {
   for (let i = 0; i < 10; i++) {
     const t = i / 9;
     const reach =
@@ -20,10 +20,11 @@ function flightFeathers(parts: Parts) {
       [1.32 + (1 - t) * 0.34, 0.028, -0.22 + 0.36 * t],
       [reach, 0.031 - 0.18 * t, sweep],
       0.145 + 0.056 * t,
-      [indigo, 0x355792, 0x316a98][i % 3],
+      dyes.outer[i % 3],
       up,
       -0.026 + 0.05 * t,
       true,
+      dyes.tip,
     );
   }
   for (let i = 0; i < 11; i++) {
@@ -37,15 +38,16 @@ function flightFeathers(parts: Parts) {
         1.22 + 0.29 * Math.sin(t * 2.45) + 0.061 * Math.cos(i * 4.37),
       ],
       0.168,
-      [0x439cba, 0x418ba5, 0x5076aa][i % 3],
+      dyes.inner[i % 3],
       up,
       0.025,
       true,
+      dyes.tip,
     );
   }
 }
 
-function coverts(parts: Parts, face: number) {
+function coverts(parts: Parts, face: number, dyes: Dyes) {
   // Overlapping rows of short, pale down hide the roots of the long quills.
   const normal: Point = [0, face, 0];
   for (let row = 0; row < 3; row++) {
@@ -58,7 +60,9 @@ function coverts(parts: Parts, face: number) {
       const base = 0.106 - 0.084 * t + face * 0.067;
       const reach = 1 - row * 0.273;
       const tip = 0.75 + 0.67 * Math.sin(t * Math.PI) - 0.625 * t;
-      const tone = [teal, azure, ice, ivory][row + (i % 3 === 0 ? 1 : 0)];
+      const tone = [dyes.accent, dyes.light, dyes.soft, dyes.pearl][
+        row + (i % 3 === 0 ? 1 : 0)
+      ];
       plume(
         parts,
         [x - 0.1, base, z + 0.05],
@@ -76,12 +80,12 @@ function coverts(parts: Parts, face: number) {
   }
 }
 
-function wingGeometry() {
+function wingGeometry(dyes: Dyes) {
   const parts = new Parts();
   const wing = new Group();
-  flightFeathers(parts);
-  coverts(parts, 1);
-  coverts(parts, -1);
+  flightFeathers(parts, dyes);
+  coverts(parts, 1, dyes);
+  coverts(parts, -1, dyes);
   parts.cord(
     [
       [-0.09, 0, 0.02],
@@ -91,7 +95,7 @@ function wingGeometry() {
       [2.67, 0.05, 0.19],
     ],
     [0.21, 0.188, 0.146, 0.086, 0.002],
-    ice,
+    dyes.soft,
     "satin",
     12,
     22,
@@ -103,12 +107,12 @@ function wingGeometry() {
       [1.33 * t, 0.174 - 0.09 * t, -0.18 - 0.26 * t],
       [0.47 + 1.59 * t, 0.238 - 0.19 * t, 0.136 - 0.34 * t],
       0.114,
-      i % 2 ? ivory : 0xe4f6fd,
+      i % 2 ? dyes.pearl : dyes.shoulder,
       up,
       0.068,
     );
   }
-  parts.oval([0.031, 0.014, -0.009], [0.284, 0.224, 0.25], ice);
+  parts.oval([0.031, 0.014, -0.009], [0.284, 0.224, 0.25], dyes.soft);
   parts.attach(wing);
   const mesh = wing.children[0] as Mesh;
 
@@ -135,8 +139,8 @@ function wingGeometry() {
   return mesh;
 }
 
-export function wings(body: Group) {
-  const source = wingGeometry();
+export function wings(body: Group, dyes: Dyes) {
+  const source = wingGeometry(dyes);
   return [-1, 1].map((side) => {
     const shoulder = bone(body, [0.32 * side, 1.335, -0.46]);
     shoulder.scale.x = side;

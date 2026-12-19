@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
 import { openGame } from "./browser";
 
-const { browser, page, errors } = await openGame(1280, 720);
+// The six-entry menu hides the introduction on short screens.
+const { browser, page, errors } = await openGame(1280, 900);
 const session = await page.context().newCDPSession(page);
 const key = (name: string) => page.keyboard.press(name);
 const focusIs = (selector: string) =>

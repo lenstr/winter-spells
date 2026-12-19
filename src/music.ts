@@ -1,3 +1,4 @@
+import { second, split } from "./duo";
 import type { House } from "./houses";
 import {
   channels,
@@ -10,6 +11,26 @@ import {
 type SoundName = keyof typeof SOUND_FILES;
 type Background = "theme" | "wind" | "hearth";
 type Effect = Exclude<SoundName, Background>;
+
+// Both views use the same audio clock and loop sources. Each still has its
+// own room filters, effects, pause state and saved channel settings.
+interface Duet {
+  context?: AudioContext;
+  ready?: Promise<void>;
+  buffers: Map<SoundName, AudioBuffer>;
+  loops: Map<Background, AudioBufferSourceNode>;
+  players: Set<Music>;
+  call?: { house: House["id"]; until: number; source: AudioBufferSourceNode };
+}
+
+function sharedMix(): Duet {
+  const shell = window.parent as Window & { winterSpellsAudio?: Duet };
+  return (shell.winterSpellsAudio ??= {
+    buffers: new Map(),
+    loops: new Map(),
+    players: new Set(),
+  });
+}
 
 // Trim in dB relative to each recording. The quiet floor and snow recordings
 // need more gain than the close-up wand and harp.
@@ -99,21 +120,50 @@ export class Music {
   constructor(
     private recording?: OfflineAudioContext,
     private clock?: () => number,
-  ) {}
+  ) {
+    if (split && !recording) {
+      this.duet = sharedMix();
+      this.buffers = this.duet.buffers;
+    }
+  }
 
+  private duet?: Duet;
   private master?: GainNode;
   private levels = loadLevels();
   private buses?: Record<Channel, GainNode>;
 
   setLevels(levels: Levels) {
     this.levels = { ...levels };
+    this.balance();
+  }
+
+  private balance() {
+    const players = this.duet?.players;
+    if (!players) {
+      this.applyLevels(1);
+      return;
+    }
+    let active = 0;
+    for (const player of players) {
+      if (!player.muted && !player.paused) {
+        active++;
+      }
+    }
+    for (const player of players) {
+      player.applyLevels(Math.max(1, active));
+    }
+  }
+
+  private applyLevels(active: number) {
     if (!this.buses) {
       return;
     }
     for (const channel of channels) {
       const amount = this.levels[channel] / 100;
+      // The loops add in phase. Independent footsteps and spells do not.
+      const divisor = channel === "effects" ? Math.sqrt(active) : active;
       this.buses[channel].gain.setTargetAtTime(
-        amount * amount,
+        (amount * amount) / divisor,
         this.now,
         0.026,
       );
@@ -136,6 +186,13 @@ export class Music {
   private voice?: AudioBufferSourceNode;
 
   async prepare() {
+    if (this.duet) {
+      return (this.duet.ready ??= this.load());
+    }
+    return this.load();
+  }
+
+  private async load() {
     // Decode before the first gesture without opening the speakers.
     const decoder = this.recording ?? new OfflineAudioContext(1, 1, 44100);
     await Promise.all(
@@ -153,7 +210,12 @@ export class Music {
 
   unlock() {
     if (!this.master && this.buffers.size) {
-      const ctx = this.recording ?? new AudioContext();
+      const duet = this.duet;
+      if (duet) {
+        const shell = window.parent as typeof window;
+        duet.context ??= new shell.AudioContext();
+      }
+      const ctx = this.recording ?? duet?.context ?? new AudioContext();
       this.master = ctx.createGain();
       this.master.gain.value = this.muted || this.paused ? 0 : 1;
       const compressor = ctx.createDynamicsCompressor();
@@ -177,9 +239,26 @@ export class Music {
       this.loop("theme");
       this.loop("wind");
       this.loop("hearth");
+      if (duet) {
+        duet.players.add(this);
+        this.balance();
+        window.addEventListener("pagehide", (event) => {
+          if (event.persisted) {
+            return;
+          }
+          this.stopCall();
+          this.master?.disconnect();
+          duet.players.delete(this);
+          this.balance();
+        });
+      }
     }
-    const ctx = this.master?.context;
-    if (ctx && ctx instanceof AudioContext && ctx.state === "suspended") {
+    // A parent-window AudioContext has a different instanceof identity.
+    const local = this.master?.context;
+    const ctx =
+      this.duet?.context ??
+      (local && local instanceof AudioContext ? local : undefined);
+    if (ctx?.state === "suspended") {
       void ctx.resume();
     }
   }
@@ -190,12 +269,17 @@ export class Music {
       return;
     }
     const ctx = this.master.context;
-    const source = ctx.createBufferSource();
+    let source = this.duet?.loops.get(name);
+    if (!source) {
+      source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.start(this.now);
+      this.duet?.loops.set(name, source);
+    }
     const level = ctx.createGain();
     level.gain.value = 0;
     this.ambience.set(name, level.gain);
-    source.buffer = buffer;
-    source.loop = true;
     source
       .connect(level)
       .connect(name === "theme" ? this.buses.score : this.buses.environment);
@@ -219,10 +303,15 @@ export class Music {
       this.edgePressure = skate.gain;
       source.connect(blade).connect(skate).connect(this.buses.effects);
     }
-    source.start(this.now);
   }
 
   private fadeMaster() {
+    if (this.duet) {
+      if (this.muted || this.paused) {
+        this.stopCall();
+      }
+      this.balance();
+    }
     this.master?.gain.setTargetAtTime(
       this.muted || this.paused ? 0 : 1,
       this.now,
@@ -244,19 +333,43 @@ export class Music {
 
   announce(house: House) {
     this.stopCall();
-    this.voice = this.play(`voice-${house.id}`);
+    const name = `voice-${house.id}` as const;
+    if (!this.duet) {
+      this.voice = this.play(name);
+      return;
+    }
+    if (this.paused || this.muted || !this.levels.effects) {
+      return;
+    }
+    const call = this.duet.call;
+    if (call && call.until > this.now && call.house === house.id) {
+      return;
+    }
+    // Let different house names finish in turn, even when both players
+    // confirm their choices on the same frame.
+    const at = Math.max(this.now, call?.until ?? 0);
+    this.voice = this.play(name, 1, 0, second ? 0.21 : -0.21, at);
+    if (this.voice?.buffer) {
+      this.duet.call = {
+        house: house.id,
+        until: at + this.voice.buffer.duration + 0.04,
+        source: this.voice,
+      };
+    }
   }
   stopCall() {
+    if (this.duet?.call && this.duet.call.source === this.voice) {
+      this.duet.call = undefined;
+    }
     this.voice?.stop();
     this.voice = undefined;
   }
 
-  play(name: Effect, rate = 1, offsetDb = 0, pan = 0) {
+  play(name: Effect, rate = 1, offsetDb = 0, pan = 0, at = this.now) {
     const buffer = this.buffers.get(name);
     if (!buffer || !this.master || !this.buses || this.muted) {
       return;
     }
-    const at = this.now;
     const last = this.lastPlayed.get(name) ?? -Infinity;
     if (at - last < (name === "bell" ? 0.045 : 0.095)) {
       return;
@@ -278,6 +391,9 @@ export class Music {
       level.gain.setTargetAtTime(0, at + 0.25, 0.22);
     } else {
       source.connect(level);
+    }
+    if (this.duet && !name.startsWith("voice-")) {
+      pan = pan * 0.8 + (second ? 0.22 : -0.22);
     }
     if (pan !== 0) {
       const panNode = ctx.createStereoPanner();

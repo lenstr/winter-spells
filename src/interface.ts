@@ -6,6 +6,8 @@ import { distance, inCourtyard, inCottage, sites, trackOffset } from "./land";
 import { course, iceLimit, raceLimit, spirits } from "./adventure";
 import * as T from "three";
 import { createWizard } from "./characters";
+import { split, second, steed } from "./duo";
+import { compass } from "./compass";
 import { schoolDate, seasonNames, type Season } from "./calendar";
 import { almanac, seasonSign } from "./almanac";
 import { icon } from "./icons";
@@ -65,7 +67,7 @@ function portraits(renderer: T.WebGLRenderer, season: Season) {
   renderer.setSize(196, 196, false);
   stage.background = new T.Color(0x513666);
   const photos = heroes.map((_, i) => {
-    const actor = createWizard(i);
+    const actor = createWizard(i, second);
     actor.setSeason(season);
     stage.add(actor.root);
     renderer.render(stage, camera);
@@ -106,6 +108,31 @@ export function gameUI(
   const meter = el("meter");
   const cast = el("magic");
   const jump = el("jump");
+  const heroKey = second ? "U" : "Tab";
+  const heightKey = second ? "правый Shift" : "Пробел";
+  const castKey = second ? "⌫" : "C";
+  if (second) {
+    const labels: Record<string, string> = {
+      player: "Сменить волшебника · U",
+      map: "Карта замка · O",
+      journal: "Дневник · Y",
+      audio: "Звук · ,",
+      pause: "Меню · H",
+      lower: "Снижение · Backspace",
+      jump: "Прыжок · правый Shift",
+      wings: "Сумрак · N",
+    };
+    for (const [id, title] of Object.entries(labels)) {
+      el(id).title = title;
+    }
+    el("calendar").setAttribute("aria-keyshortcuts", "I");
+    jump.setAttribute("aria-keyshortcuts", "Shift");
+    el("hints").innerHTML = `
+      <span><kbd>← ↑ ↓ →</kbd> Ходьба</span>
+      <span><kbd>/</kbd> Бег</span>
+      <span><kbd>Enter</kbd> Действие</span>
+      <span><kbd>H</kbd> Меню</span>`;
+  }
   const markers = actors.map((actor) => {
     const node = document.createElement("button");
     node.title = actor.name;
@@ -130,7 +157,7 @@ export function gameUI(
       "aria-label",
       `Календарь · ${season} · ${date.label}`,
     );
-    calendar.title = `Календарь · ${season} · ${date.label} · K`;
+    calendar.title = `Календарь · ${season} · ${date.label} · ${second ? "I" : "K"}`;
     setCaption("date", date.label);
     el("audio").innerHTML = icon(save.muted ? "muted" : "sound");
     setCaption("name", heroes[save.hero]);
@@ -140,11 +167,12 @@ export function gameUI(
     if (!house && insignia.dataset.house) {
       delete insignia.dataset.house;
       insignia.replaceChildren();
-      el("player").title = "Сменить волшебника · Tab";
+      el("player").title = "Сменить волшебника · " + heroKey;
     } else if (house && insignia.dataset.house !== house.id) {
       insignia.innerHTML = crest(house);
       insignia.dataset.house = house.id;
-      el("player").title = `Факультет «${house.name}» · Сменить героя · Tab`;
+      el("player").title =
+        `Факультет «${house.name}» · Сменить героя · ${heroKey}`;
     }
     (el("face") as HTMLImageElement).src = photos()[save.hero];
     setCaption("score", String(save.caught.length));
@@ -177,7 +205,7 @@ export function gameUI(
       .querySelectorAll<HTMLInputElement>("input[type=range]")
       .forEach(paintLevel);
     const primary = paper.querySelector<HTMLElement>(
-      '[aria-current="date"], .cta, .row',
+      '#paper[data-view="calendar"] [data-action="close"], .cta, .row',
     );
     primary?.focus({ preventScroll: true });
   }
@@ -205,6 +233,8 @@ export function gameUI(
       <nav class="chapters">
         ${hasAllAwards(save) ? chapter("finale", "Финал · Семь огней") : ""}
         ${!house && save.day === 0 ? chapter("school", "Выбрать факультет") : ""}
+        ${house ? chapter("book", "К книге факультета") : ""}
+        ${chapter("duo", split ? "Играть одному" : "Второй игрок")}
         ${chapter("map", "Карта долины")}
         ${chapter("journal", "Дневник заданий")}
         ${chapter("calendar", `Календарь · ${schoolDate(save.day).label}`)}
@@ -237,34 +267,38 @@ export function gameUI(
   function help() {
     const sections = [
       keymap("Прогулка", [
-        ["W A S D", "Ходьба"],
-        ["Shift", "Бег"],
-        ["Пробел", "Прыжок с места или на бегу"],
-        ["Q E", "Поворот камеры"],
+        [second ? "← ↑ ↓ →" : "W A S D", "Ходьба"],
+        [second ? "L" : "G", "Удерживай, чтобы идти по стрелке"],
+        [second ? "/" : split ? "Левый-Shift" : "Shift", "Бег"],
+        [
+          second ? "⇧" : "Пробел",
+          second ? "Прыжок правым Shift" : "Прыжок с места или на бегу",
+        ],
+        [second ? "Home End" : "Q E", "Поворот камеры"],
         ["Колесо", "Расстояние до героя"],
       ]),
       keymap("Волшебство", [
-        ["C", "Заклинание в центре кадра или щелчок по цели"],
-        ["F", "Разговор и испытание"],
-        ["1 2 3", "Колокола"],
-        ["R", "Послушать мелодию снова"],
+        [castKey, "Заклинание в центре кадра или щелчок по цели"],
+        [second ? "Enter" : "F", "Разговор и испытание"],
+        [second ? "[ ] \\" : "1 2 3", "Колокола"],
+        [second ? ";" : "R", "Послушать мелодию снова"],
       ]),
-      keymap("Полёт на Инее", [
-        ["B", "Взлёт и посадка на открытом месте"],
-        ["W S", "Движение"],
-        ["A D", "Поворот"],
-        ["Пробел C", "Вверх и вниз"],
-        ["Shift", "Быстрее"],
-        ["F", "Начать гонку"],
+      keymap(second ? "Полёт на Сумраке" : "Полёт на Инее", [
+        [second ? "N" : "B", "Взлёт и посадка на открытом месте"],
+        [second ? "↑ ↓" : "W S", "Движение"],
+        [second ? "← →" : "A D", "Поворот"],
+        [second ? "⇧ ⌫" : "Пробел C", "Вверх и вниз"],
+        [second ? "/" : "Shift", "Быстрее"],
+        [second ? "Enter" : "F", "Начать гонку"],
       ]),
       keymap("Меню", [
-        ["M", "Карта с маршрутами"],
-        ["J", "Задания"],
-        ["K", "Календарь"],
-        ["Tab", "Сменить героя"],
-        ["V", "Звук"],
-        ["P", "Фоторежим"],
-        ["Esc", "Пауза"],
+        [second ? "O" : "M", "Карта с маршрутами"],
+        [second ? "Y" : "J", "Задания"],
+        [second ? "I" : "K", "Календарь"],
+        [second ? "U" : "Tab", "Сменить героя"],
+        [second ? "," : "V", "Звук"],
+        [second ? "." : "P", "Фоторежим"],
+        [second ? "H" : "Esc", "Пауза"],
       ]),
     ];
     const touch = keymap(
@@ -288,7 +322,7 @@ export function gameUI(
       "Управление",
       `
       <div class="keymaps">${sections.join("")}</div>
-      <p class="note">На карте и в дневнике выберите цель стрелками и нажмите Enter. Чтобы осмотреться, ведите мышью с зажатой кнопкой.</p>
+      <p class="note">На карте и в дневнике выберите цель ${split && !second ? "клавишами WASD и нажмите F" : "стрелками и нажмите Enter"}. Чтобы осмотреться, ведите мышью с зажатой кнопкой.</p>
       <button class="cta" data-action="menu">Назад</button>
     `,
     );
@@ -313,9 +347,9 @@ export function gameUI(
       "Семь огней",
       `
       <div class="summary">Все семь наград собраны</div>
-      <img class="newcomer" alt="Ива" src="${photos()[2]}">
-      <p>Семь искр вспыхнули над башнями. На их свет из-за гор вернулась Ива, хранительница северного сияния. Теперь она может путешествовать вместе с Мирой и Львом.</p>
-      <button class="cta" data-action="iva">Играть за Иву</button>
+      <img class="newcomer" alt="${heroes[2]}" src="${photos()[2]}">
+      <p>Семь искр вспыхнули над башнями. На их свет из-за гор вернулась ${heroes[2]}, хранительница северного сияния. Теперь она может путешествовать вместе с ${second ? "Линой и Марком" : "Мирой и Львом"}.</p>
+      <button class="cta" data-action="iva">Играть за ${second ? "Селену" : "Иву"}</button>
       <button class="cta secondary" data-action="close">Продолжить игру</button>
       <div class="settings"><button data-action="finale">${icon("switch")}Посмотреть ещё раз</button></div>
     `,
@@ -382,6 +416,7 @@ export function gameUI(
     herald = window.setTimeout(() => box.classList.remove("herald"), 3900);
   }
 
+  const point = compass(() => traveler.stop());
   let previousHint = "";
   let mounted = false;
   function update(place: Place, trial: Trial | null, hint: string) {
@@ -405,6 +440,7 @@ export function gameUI(
       location = "Часовая галерея";
     }
     const route = traveler.destination;
+    point(traveler.bearing, traveler.metresLeft);
     let title = outside ? "Тайна лунных часов" : trials[place];
     let objective = outside
       ? `Печати замка · ${save.seals.length} / 3`
@@ -450,12 +486,51 @@ export function gameUI(
           : `Раунд · ${trial.round + 1} / 3`;
     }
     if (flight.active) {
-      title = flight.landing ? "Приземление" : "Иней";
+      title = flight.landing ? "Приземление" : steed;
       objective = `Высота · ${Math.round(pos.y)} м`;
     }
+    const quarters = world.quarters;
+    const spot = quarters.inside(pos);
+    const room = quarters.room(pos);
+    if (spot && room && quarters.door) {
+      const house = quarters.door.house.name;
+      title = house;
+      if (room === "passage") {
+        location = "Тайный ход";
+        objective = "Вперёд, в гостиную";
+      } else if (room === "lounge") {
+        location = "Гостиная · " + house;
+        const side = quarters.door.layout.stairs;
+        const byStairs = spot.x * side > 1.47 && spot.depth < 3.19;
+        const byDoor = Math.abs(spot.x) < 1.61 && spot.depth > 9.15;
+        if (!quarters.boy && byStairs) {
+          objective = "Наверх могут только мальчики";
+        } else if (quarters.boy && byDoor) {
+          objective = "Здесь спальня девочек";
+        } else {
+          objective = quarters.boy
+            ? side === 1
+              ? "Лестница справа"
+              : "Лестница слева"
+            : "Спальня девочек прямо";
+        }
+      } else if (room === "stairs") {
+        location = "Лестница";
+        objective = "Спальня мальчиков наверху";
+      } else {
+        location = room === "girls" ? "Спальня девочек" : "Спальня мальчиков";
+        objective =
+          quarters.bed === undefined
+            ? "Выбери кровать · навсегда"
+            : "Моя кровать · №" + (quarters.bed + 1);
+      }
+    } else if (place === "hall" && !trial && quarters.door) {
+      title = quarters.door.house.name;
+      objective = "Пройди за стеллаж";
+    }
     if (route) {
-      title = sites[route].title;
-      objective = "В пути · " + Math.ceil(traveler.metresLeft) + " м";
+      title = traveler.seekingShelf ? "Книга факультета" : sites[route].title;
+      objective = "В пути · Иди по стрелке";
     }
     if (traveler.guidedStar >= 0) {
       title = "Звёздная россыпь";
@@ -483,21 +558,32 @@ export function gameUI(
           ? "Левитация"
           : place === "bells"
             ? "Чарозвон"
-            : place === "hall" || quests.mode === "lake"
-              ? "Пленение"
-              : "Сияние",
+            : room
+              ? "Сияние"
+              : place === "hall" || quests.mode === "lake"
+                ? "Пленение"
+                : "Сияние",
     );
     if (mounted !== flight.active) {
       mounted = flight.active;
       cast.innerHTML = icon(mounted ? "ascend" : "wand");
-      cast.title = mounted ? "Набрать высоту · Пробел" : "Заклинание · C";
-      cast.setAttribute("aria-keyshortcuts", mounted ? "Space" : "C");
-      setCaption("castKey", mounted ? "Пробел" : "C");
+      cast.title = mounted
+        ? "Набрать высоту · " + heightKey
+        : "Заклинание · " + castKey;
+      cast.setAttribute(
+        "aria-keyshortcuts",
+        second ? (mounted ? "Shift" : "Backspace") : mounted ? "Space" : "C",
+      );
+      setCaption(
+        "castKey",
+        second ? (mounted ? "⇧" : "⌫") : mounted ? "Пробел" : "C",
+      );
       cast.setAttribute("aria-label", mounted ? "Подняться" : "Заклинание");
       cast.classList.toggle("rise", mounted);
       el("lower").hidden = !mounted;
       jump.hidden = mounted;
-      el("wings").title = mounted ? "Приземлиться · B" : "Взлететь · B";
+      el("wings").title =
+        (mounted ? "Приземлиться · " : "Взлететь · ") + (second ? "N" : "B");
     }
     const unavailable = String(
       traveler.airborne || flight.dismounting || traveler.swimming >= 0.4,
@@ -511,7 +597,7 @@ export function gameUI(
     if (previousHint !== hint) {
       previousHint = hint;
       context.hidden = !hint;
-      context.innerHTML = `<kbd>F</kbd> ${hint}`;
+      context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${hint === "Спать" ? icon("sleep") : ""} ${hint}`;
     }
     el("hints").hidden = !!hint || casting || !!quests.mode || flight.active;
     meter.hidden = !casting && !quests.mode;
@@ -555,7 +641,7 @@ export function gameUI(
                 `<button style="color:${colors[i]}" data-note="${i}" aria-label="Колокол ${i + 1}">${icon(s)}</button>`,
             )
             .join("");
-          meter.innerHTML = `<span id="beat"></span>${keys}<button data-replay title="Повторить мелодию · R" aria-label="Повторить мелодию">${icon("switch")}</button>`;
+          meter.innerHTML = `<span id="beat"></span>${keys}<button data-replay title="Повторить мелодию · ${second ? ";" : "R"}" aria-label="Повторить мелодию">${icon("switch")}</button>`;
         }
         setCaption(
           "beat",

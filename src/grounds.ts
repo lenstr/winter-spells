@@ -694,6 +694,11 @@ export function createGrounds() {
       set.put(ball, snow, x, 0.23, z, 2, 0.41 + rand() * 0.66, 1.46);
     }
   }
+  set.bake(root);
+
+  // The wide assembly camera looks into the courtyard through the south
+  // gate. Keep the complete arch, garland and approach trees in one batch
+  // so the lintel cannot cross the lens as it tracks a student.
   const trees: number[][] = [];
   for (let j = -5; j <= 5; j++) {
     if (Math.abs(j) <= 1) {
@@ -776,8 +781,8 @@ export function createGrounds() {
   }
   set.frame.identity();
   courtGarden(furniture);
-  nearbyTrees(root, trees);
-  set.bake(root);
+  nearbyTrees(furnishings, trees);
+  set.bake(furnishings);
   furniture.bake(furnishings);
   decorations.bake(winterProps);
 

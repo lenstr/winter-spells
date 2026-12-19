@@ -1,3 +1,4 @@
+import { firstNames, second, secondNames } from "./duo";
 import { houseById, type House } from "./houses";
 import { readDay } from "./calendar";
 
@@ -53,7 +54,7 @@ export const awards = [
   "letter",
   "brew",
 ];
-export const heroes = ["Мира", "Лев", "Ива"];
+export const heroes = second ? secondNames : firstNames;
 
 export function hasAllAwards(save: Pick<Save, "medals">) {
   return awards.every((id) => save.medals.includes(id));
@@ -83,6 +84,7 @@ export function loadLevels(input?: unknown): Levels {
 export interface Save {
   house?: House["id"];
   attended?: boolean;
+  beds?: Record<number, number>;
   day: number;
   caught: number[];
   seals: Room[];
@@ -104,10 +106,30 @@ export function newYear(save: Save): Save {
     ...loadSave(null),
     house: undefined,
     attended: undefined,
+    beds: undefined,
     muted: save.muted,
     levels: { ...save.levels },
     economy: save.economy,
   };
+}
+
+function savedBeds(input: unknown) {
+  if (!input || typeof input !== "object") {
+    return;
+  }
+  const beds: Record<number, number> = {};
+  for (let hero = 0; hero < heroes.length; hero++) {
+    const index = (input as Record<number, unknown>)[hero];
+    if (
+      typeof index === "number" &&
+      Number.isInteger(index) &&
+      index >= 0 &&
+      index < 3
+    ) {
+      beds[hero] = index;
+    }
+  }
+  return Object.keys(beds).length ? beds : undefined;
 }
 
 export function loadSave(stored: string | null): Save {
@@ -148,6 +170,7 @@ export function loadSave(stored: string | null): Save {
     return {
       house: houseById(data.house)?.id,
       attended: data.attended === true || undefined,
+      beds: houseById(data.house) ? savedBeds(data.beds) : undefined,
       day: readDay(data.day),
       caught,
       seals: places.filter(

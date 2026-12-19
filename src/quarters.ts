@@ -1,0 +1,384 @@
+import { houses, type House } from "./houses";
+import { chambers, type Point } from "./land";
+import type { Save } from "./rules";
+
+const radius = 11.6;
+const wall = -3.48;
+const stairLeft = 2.1;
+const rise = 4.2;
+const landing = 8.5;
+const lowerEnd = 2;
+const threshold = 11;
+const hall = chambers.hall;
+interface Layout {
+  stairs: 1 | -1;
+  hearth: number;
+  furniture: [number, number, number][];
+  lantern: [number, number, number, number];
+  colour: number;
+}
+
+// Coordinates of solid furniture and lamps match the four individual sets.
+// Entries in furniture give the centre (x, depth) and the collision radius.
+const layouts: Record<House["id"], Layout> = {
+  wing: {
+    stairs: 1,
+    hearth: 5.25,
+    furniture: [
+      [-2.38, 3.1, 0.79],
+      [-2.38, 7.5, 0.79],
+    ],
+    lantern: [1.55, 4.2, -4.55, 27],
+    colour: 0xffcb83,
+  },
+  grove: {
+    stairs: -1,
+    hearth: 7.2,
+    furniture: [
+      [2.7, 5, 0.79],
+      [2.1, 9.2, 0.79],
+      [3.38, 2.35, 0.93],
+    ],
+    lantern: [0.25, 4.12, -3.2, 26],
+    colour: 0xd9ff8a,
+  },
+  star: {
+    stairs: 1,
+    hearth: 8.66,
+    furniture: [
+      [-2.2, 9.56, 0.79],
+      [-3.15, 6.54, 0.79],
+      [-2.04, 3.75, 1.35],
+    ],
+    lantern: [0, 5.3, -5.5, 32],
+    colour: 0x9b86ff,
+  },
+  tide: {
+    stairs: -1,
+    hearth: 2.14,
+    furniture: [
+      [2.28, 1.52, 0.79],
+      [2.96, 4.15, 0.79],
+      [2.76, 7.55, 1.19],
+    ],
+    lantern: [3.3, 2.95, -6.34, 29],
+    colour: 0x59dfff,
+  },
+};
+
+// The library is a dodecagon. All four wings use the same local axes.
+// Depth increases away from the circular hall, along the corridor.
+export const secretDoors = houses.map((house, index) => {
+  const section = [9, 11, 1, 3][index];
+  const angle = (section * Math.PI) / 6;
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  function world(x: number, depth: number, y = 0) {
+    return {
+      x: hall.x + x * cos + (radius + depth) * sin,
+      y: hall.y + y,
+      z: hall.z + x * sin - (radius + depth) * cos,
+    };
+  }
+  function local(point: Point) {
+    const x = point.x - hall.x;
+    const z = point.z - hall.z;
+    return { x: x * cos + z * sin, depth: x * sin - z * cos - radius };
+  }
+  return {
+    house,
+    section,
+    world,
+    local,
+    angle,
+    layout: layouts[house.id],
+    approach: { ...world(0, -5.43), angle: -angle },
+  };
+});
+export type Door = (typeof secretDoors)[number];
+export type Position = Point & { y: number };
+type Spot = { x: number; depth: number };
+export const bedCentres = [-3, 0, 3];
+
+function inEntry({ x, depth }: Spot) {
+  return depth > wall && depth <= 0.35 && Math.abs(x) < 0.89;
+}
+
+function stairs({ x, depth }: Spot, layout: Layout) {
+  return x * layout.stairs > stairLeft && depth > lowerEnd && depth < landing;
+}
+
+function level(spot: Spot, high: boolean, layout: Layout) {
+  if (stairs(spot, layout)) {
+    return (rise * (spot.depth - lowerEnd)) / (landing - lowerEnd);
+  }
+  return high && spot.depth >= landing ? rise : 0;
+}
+
+function walkable(spot: Spot, boy: boolean, high: boolean, layout: Layout) {
+  const { depth } = spot;
+  const x = spot.x * layout.stairs;
+  const across = Math.abs(x);
+  if (depth <= 0.35) {
+    return inEntry(spot) || Math.hypot(radius + depth, x) < 8.26;
+  }
+  if (across > 4.39 || depth > 15.05) {
+    return false;
+  }
+  if (depth > threshold - 0.36) {
+    const atDoor = depth < threshold + 0.39;
+    return boy === high && (!atDoor || across < 0.86);
+  }
+  if (depth >= landing && high) {
+    return x >= -1.12 && (depth > landing + 0.35 || x > stairLeft + 0.33);
+  }
+  if (depth > lowerEnd - 0.14 && x > stairLeft - 0.34) {
+    return boy && x > stairLeft + 0.34 && depth < landing;
+  }
+  if (x < -3.42 && Math.abs(depth - layout.hearth) < 1.76) {
+    return false;
+  }
+  return !layout.furniture.some(
+    ([cx, cz, radius]) => Math.hypot(spot.x - cx, depth - cz) < radius + 0.33,
+  );
+}
+
+export function nearBook(point: Point) {
+  if (point.z > hall.z + 2.4) {
+    return;
+  }
+  return secretDoors.find((door) => {
+    const loc = door.local(point);
+    return Math.abs(loc.x) < 1.9 && loc.depth > -6.34 && loc.depth < wall;
+  });
+}
+
+export class Quarters {
+  door?: Door;
+  amount = 0;
+  private closing = false;
+  constructor(private save: Save) {}
+  reset() {
+    this.door = undefined;
+    this.amount = 0;
+    this.closing = false;
+  }
+  open(door: Door) {
+    if (door.house.id !== this.save.house) {
+      return false;
+    }
+    this.door = door;
+    this.closing = false;
+    return true;
+  }
+  update(dt: number, pos: Point) {
+    const door = this.door;
+    if (!door) {
+      return;
+    }
+    const { x, depth } = door.local(pos);
+    if (depth < -7.46 || (depth < wall && Math.abs(x) > 3.05)) {
+      this.closing = true;
+    }
+    if (this.closing && depth > -5.48 && Math.abs(x) < 1.62) {
+      this.closing = false;
+    }
+    const step = dt / 1.26;
+    this.amount = Math.max(
+      0,
+      Math.min(1, this.amount + (this.closing ? -step : step)),
+    );
+    if (this.amount === 0 && this.closing) {
+      this.reset();
+    }
+  }
+  inside(point: Point) {
+    const spot = this.door?.local(point);
+    if (
+      spot &&
+      spot.depth > wall &&
+      spot.depth < 18.6 &&
+      Math.abs(spot.x) < (spot.depth > 0 ? 4.8 : 1.2)
+    ) {
+      return spot;
+    }
+  }
+  room(pos: Position) {
+    const spot = this.inside(pos);
+    if (!spot) {
+      return;
+    }
+    if (spot.depth < 0) {
+      return "passage";
+    }
+    if (spot.depth > threshold) {
+      return pos.y > hall.y + rise / 2 ? "boys" : "girls";
+    }
+    if (
+      (this.door && stairs(spot, this.door.layout)) ||
+      pos.y > hall.y + rise / 2
+    ) {
+      return "stairs";
+    }
+    return "lounge";
+  }
+  canChange(pos: Position) {
+    const room = this.room(pos);
+    return !room || room === "passage" || room === "lounge";
+  }
+  get boy() {
+    return this.save.hero === 1;
+  }
+  bedAt(pos: Position) {
+    const spot = this.inside(pos);
+    if (!spot || spot.depth < 12.83) {
+      return;
+    }
+    const index = bedCentres.findIndex((x) => Math.abs(x - spot.x) < 1.36);
+    return index >= 0 ? index : undefined;
+  }
+  get bed() {
+    return this.save.beds?.[this.save.hero];
+  }
+  chooseBed(index: number) {
+    if (
+      this.bed !== undefined ||
+      !this.save.house ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= bedCentres.length
+    ) {
+      return false;
+    }
+    this.save.beds ??= {};
+    this.save.beds[this.save.hero] = index;
+    return true;
+  }
+
+  // At the landing the two floors overlap in plan. Use the previous
+  // elevation, including while jumping, to stay on the correct one.
+  move(pos: Position, next: Position) {
+    if (!this.door || this.amount < 0.96) {
+      return false;
+    }
+    const layout = this.door.layout;
+    const start = this.door.local(pos);
+    const final = this.door.local(next);
+    if (
+      !this.inside(pos) &&
+      !inEntry(final) &&
+      !(
+        start.depth > wall - 0.9 &&
+        start.depth <= wall &&
+        Math.abs(start.x) < 1.12
+      )
+    ) {
+      return false;
+    }
+    let elevation = pos.y - hall.y;
+    const count = Math.max(
+      1,
+      Math.ceil(
+        Math.hypot(final.x - start.x, final.depth - start.depth) / 0.11,
+      ),
+    );
+    const dx = (final.x - start.x) / count;
+    const forward = (final.depth - start.depth) / count;
+    const step = (x: number, depth: number) => {
+      const candidate = { x, depth };
+      const high = elevation > rise / 2;
+      if (!walkable(candidate, this.boy, high, layout)) {
+        return;
+      }
+      const floor = level(candidate, high, layout);
+      if (Math.abs(floor - elevation) > 0.18) {
+        return;
+      }
+      start.x = x;
+      start.depth = depth;
+      elevation = floor;
+    };
+    for (let i = 0; i < count; i++) {
+      step(start.x + dx, start.depth);
+      step(start.x, start.depth + forward);
+    }
+    Object.assign(next, this.door.world(start.x, start.depth, elevation));
+    return true;
+  }
+  // Map travel must retrace the passage and, upstairs, the flight of
+  // stairs. The outdoor pathfinder starts only once back in the library.
+  exit(pos: Position) {
+    const door = this.door;
+    const spot = this.inside(pos);
+    if (!door || !spot) {
+      return [];
+    }
+    const points: Position[] = [];
+    const add = (x: number, depth: number, y = 0) =>
+      points.push(door.world(x, depth, y));
+    const { depth } = spot;
+    const stairX = door.layout.stairs * 3.35;
+    const high = pos.y > hall.y + rise / 2;
+    if (depth > threshold + 0.35) {
+      add(0, depth, high ? rise : 0);
+    }
+    if (depth >= landing && high) {
+      add(0, 9.7, rise);
+      add(stairX, 9.7, rise);
+      add(stairX, landing, rise);
+    }
+    if (stairs(spot, door.layout) || high) {
+      add(stairX, lowerEnd);
+      add(stairX, 1.08);
+      add(0, 1.08);
+    } else if (depth > 0.35) {
+      add(0, depth);
+    }
+    points.push(door.approach);
+    return points;
+  }
+  floor(pos: Position, previous: Position) {
+    const local = this.inside(pos);
+    if (local && this.door) {
+      return (
+        hall.y + level(local, previous.y > hall.y + rise / 2, this.door.layout)
+      );
+    }
+  }
+  blocksCamera(point: Position) {
+    if (!this.door || this.amount < 0.92) {
+      return;
+    }
+    const { x, depth } = this.door.local(point);
+    if (depth < wall || depth > 19.6 || Math.abs(x) > 5.8) {
+      return;
+    }
+    const { layout } = this.door;
+    const h = point.y - hall.y;
+    const edge = Math.abs(x);
+    if (edge > 4.66 || depth > 18.48 || h < 0.18 || h > 8.04) {
+      return true;
+    }
+    if (depth < 0.16) {
+      return edge > 1.09 || h > 3.1;
+    }
+    if (
+      depth > landing - 0.12 &&
+      h > 3.84 &&
+      h < 4.4 &&
+      (depth > threshold || x * layout.stairs > -1.64)
+    ) {
+      return true;
+    }
+    if (Math.abs(depth - threshold) < 0.22) {
+      return edge > 1.07 || (h > 3.09 && h < rise) || h > rise + 3.09;
+    }
+    if (
+      stairs({ x, depth }, layout) &&
+      h < level({ x, depth }, false, layout) + 0.21
+    ) {
+      return true;
+    }
+    return x * layout.stairs < -3.63 && Math.abs(depth - layout.hearth) < 1.6;
+  }
+}

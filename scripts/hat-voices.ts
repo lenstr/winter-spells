@@ -1,48 +1,39 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { houses, type House } from "../src/houses";
 
-// Render the calls only when recording new lines on macOS. The shipped
-// game uses its own four clips, even on a phone without a Russian voice.
-const lines: Record<House["id"], string> = {
-  wing: "Златокрыл!",
-  grove: "Лунолесье!",
-  star: "Звездочёт!",
-  tide: "Море-глас!",
+// Cut the four calls out of one continuous Russian performance. Keeping
+// the dry take avoids introducing a different timbre on later rebuilds.
+const cues: Record<House["id"], [number, number]> = {
+  wing: [2.57, 3.8],
+  grove: [3.8, 5.095],
+  star: [5.18, 6.42],
+  tide: [7.02, 8.28],
 };
-
-async function run(command: string[]) {
-  const process = Bun.spawn(command, { stdout: "ignore", stderr: "inherit" });
-  if ((await process.exited) !== 0) {
-    throw new Error("Не удалось записать голос шляпы · " + command[0]);
-  }
-}
-const directory = await mkdtemp(join(tmpdir(), "hat-"));
-try {
-  await mkdir("assets/voices", { recursive: true });
-  for (const { id } of houses) {
-    const source = join(directory, id + ".aiff");
-    await run(["say", "-v", "Milena", "-r", "136", "-o", source, lines[id]]);
-    await run([
+for (const { id } of houses) {
+  const [start, end] = cues[id];
+  const audio = [
+    "atrim=start=" + start + ":end=" + end,
+    "asetpts=PTS-STARTPTS",
+    "asetrate=22600",
+    "aresample=44100",
+    "atempo=0.93",
+    "highpass=f=82",
+    "equalizer=f=238:t=q:w=1:g=1.6",
+    "equalizer=f=4880:t=q:w=1:g=-2.3",
+    "afade=t=in:st=0:d=0.04",
+    "aecho=0.87:0.91:43|76|123|189|268|370:0.19|0.11|0.1|0.08|0.045|0.025",
+    "loudnorm=I=-16:LRA=7:TP=-2.3",
+    "aresample=44100",
+  ];
+  const process = Bun.spawn(
+    [
       "ffmpeg",
       "-v",
       "error",
       "-y",
       "-i",
-      source,
+      "assets/voices/ceremony.flac",
       "-af",
-      [
-        "aresample=44100",
-        "asetrate=37300",
-        "aresample=44100",
-        "highpass=f=105",
-        "equalizer=f=2700:t=q:w=1:g=3",
-        "chorus=0.76:0.93:29:0.19:0.62:1.75",
-        "aecho=0.81:0.85:53|141|284:0.25|0.15|0.07",
-        "loudnorm=I=-16:TP=-2.2:LRA=8",
-        "aresample=44100",
-      ].join(","),
+      audio.join(","),
       "-map_metadata",
       "-1",
       "-ac",
@@ -50,8 +41,10 @@ try {
       "-b:a",
       "128k",
       "assets/voices/" + id + ".mp3",
-    ]);
+    ],
+    { stderr: "inherit" },
+  );
+  if ((await process.exited) !== 0) {
+    throw new Error("Не удалось подготовить голос шляпы · " + id);
   }
-} finally {
-  await rm(directory, { force: true, recursive: true });
 }

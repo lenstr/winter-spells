@@ -2,6 +2,7 @@ import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { contactPass, constellations } from "./atmosphere";
 import * as T from "three";
+import type { Door } from "./quarters";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -166,6 +167,12 @@ export function createView(canvas: HTMLCanvasElement) {
     [-4, 3.8, 11, 7],
     [4, 3.8, 11, 7],
   ];
+  const wingLamps = [
+    [-3.54, 1.18, -5.25, 10],
+    [2.07, 5.94, -7.18, 26],
+    [0, 2.93, -14.53, 23],
+    [0, 7.13, -14.53, 23],
+  ];
   const insideLamps = [
     [-4, 4, 0, 36],
     [4, 4, 0, 36],
@@ -203,6 +210,7 @@ export function createView(canvas: HTMLCanvasElement) {
     dt: number,
     aurora = false,
     assembly = false,
+    wing?: Door,
   ) {
     clock += dt;
     const outside = kind === "yard";
@@ -240,6 +248,10 @@ export function createView(canvas: HTMLCanvasElement) {
       const room = chambers[kind];
       origin.set(room.x, room.y, room.z);
     }
+    if (wing) {
+      const focus = wing.world(0, 8);
+      origin.set(focus.x, focus.y, focus.z);
+    }
     key.target.position.lerp(origin, mix);
     key.position.copy(key.target.position).add(destination.set(-19, 24, 7));
     key.intensity = T.MathUtils.lerp(
@@ -267,21 +279,34 @@ export function createView(canvas: HTMLCanvasElement) {
       mix,
     );
     const atMill = outside && Math.hypot(pos.x - 53, pos.z + 25) < 12;
-    const sources = assembly
-      ? assemblyLamps
-      : atMill
-        ? millLamps
-        : hut
-          ? firelight
-          : outside
-            ? away
-              ? cottageLamps
-              : outsideLamps
-            : insideLamps;
+    if (wing) {
+      wingLamps[0][0] = -wing.layout.stairs * 3.54;
+      wingLamps[0][2] = -wing.layout.hearth;
+      wingLamps[1] = wing.layout.lantern;
+    }
+    const sources = wing
+      ? wingLamps
+      : assembly
+        ? assemblyLamps
+        : atMill
+          ? millLamps
+          : hut
+            ? firelight
+            : outside
+              ? away
+                ? cottageLamps
+                : outsideLamps
+              : insideLamps;
     sconces.forEach((lamp, i) => {
       const [x, y, z, power] = sources[i];
+      if (i === 1) {
+        fade(lamp.color, wing?.layout.colour ?? 0xff963a);
+      }
       destination.set(x, y, z);
-      if (!outside) {
+      if (wing) {
+        const lamp = wing.world(x, -z, y);
+        destination.set(lamp.x, lamp.y, lamp.z);
+      } else if (!outside) {
         destination
           .applyAxisAngle(T.Object3D.DEFAULT_UP, chambers[kind].angle)
           .add(origin);
@@ -289,12 +314,12 @@ export function createView(canvas: HTMLCanvasElement) {
       lamp.position.lerp(destination, mix);
       lamp.intensity = T.MathUtils.lerp(
         lamp.intensity,
-        hut && i === 0
+        (hut || wing) && i === 0
           ? power *
               (1 +
                 0.14 * Math.sin(clock * 9.71) +
                 0.085 * Math.sin(clock * 13.4))
-          : hall && i === 2
+          : hall && !wing && i === 2
             ? 34
             : power,
         mix,

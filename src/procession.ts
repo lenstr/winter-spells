@@ -66,6 +66,12 @@ export class Procession {
       this.enter("arrival");
     }
   }
+  invitePlayer() {
+    if (this.turn < playerTurn || this.stage === "waiting") {
+      this.turn = playerTurn;
+      this.enter("arrival");
+    }
+  }
   choose(house: House) {
     if (this.stage === "choice") {
       this.seats[this.turn] = { house, seat: 0 };

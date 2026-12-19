@@ -1,13 +1,13 @@
 import { Group, Mesh } from "three";
 import { bone, lathe, Parts, rings } from "../character/model";
-import { azure, brass, ice, indigo, ink, ivory, plume, teal } from "./plumage";
+import { brass, ink, plume, twilight, type Dyes } from "./plumage";
 
 const leather = 0x74332d;
 const auburn = 0xac5734;
 
-function bib(hide: Parts) {
+function bib(hide: Parts, dyes: Dyes) {
   for (const side of [-1, 1]) {
-    hide.oval([side * 0.317, 1.256, -0.544], [0.217, 0.244, 0.278], ice);
+    hide.oval([side * 0.317, 1.256, -0.544], [0.217, 0.244, 0.278], dyes.soft);
     for (let j = 0; j < 5; j++) {
       const t = j / 4;
       plume(
@@ -15,7 +15,7 @@ function bib(hide: Parts) {
         [side * 0.324, 1.356, -0.721 + t * 0.234],
         [side * (0.418 + t * 0.094), 1.022 + t * 0.203, -0.603 + t * 0.327],
         0.106,
-        j % 2 ? ice : 0xe9f9ff,
+        j % 2 ? dyes.soft : dyes.fluff,
         [side, 0, 0],
         0.089,
       );
@@ -33,7 +33,7 @@ function bib(hide: Parts) {
         [x * 0.399, base, -0.676 + z * 0.399],
         [x * depth, base - 0.267 + i * i * 0.006, -0.676 + z * depth],
         0.085,
-        i % 2 ? 0xeffaff : ice,
+        i % 2 ? dyes.collar : dyes.soft,
         [x, 0, z],
         0.058,
       );
@@ -41,7 +41,7 @@ function bib(hide: Parts) {
   }
 }
 
-export function trunk(body: Group) {
+export function trunk(body: Group, dyes: Dyes) {
   const hide = new Parts();
   const ribs = [
     [-1.025, 1.196, 0.008, 0.008],
@@ -63,11 +63,18 @@ export function trunk(body: Group) {
       const [z, y, width, height] = ribs[row];
       return [width * Math.sin(a), y - height * Math.cos(a), z];
     }),
-    0x49608a,
+    dyes.body,
   );
-  hide.oval([0, 1.149, -0.676], [0.414, 0.435, 0.414], ice, "satin", 0, 20);
+  hide.oval(
+    [0, 1.149, -0.676],
+    [0.414, 0.435, 0.414],
+    dyes.soft,
+    "satin",
+    0,
+    20,
+  );
 
-  bib(hide);
+  bib(hide, dyes);
 
   // The cut of the blanket follows the ribs. The lower edge falls in two
   // points, one over each flank, leaving room for the rider's boots.
@@ -84,7 +91,7 @@ export function trunk(body: Group) {
   const hems = [1, 0.936, 0.725, 0.514, 0.345, 0.161, 0];
   hide.add(
     rings(hems.length, 40, (a, row) => pad(a, hems[row], 1)),
-    0xa22744,
+    dyes.blanket,
     "wool",
   );
   hide.add(
@@ -168,6 +175,24 @@ export function trunk(body: Group) {
       0.036,
       leather,
     );
+    if (dyes === twilight) {
+      // Two fine chains curve around the haunches below the leather crupper.
+      const clasp: [number, number, number] = [side * 0.354, 1.323, 0.784];
+      for (const drop of [0.09, 0.173]) {
+        hide.cord(
+          [
+            [side * 0.401, 1.26, 0.438],
+            [side * 0.424, 1.264 - drop, 0.588],
+            [side * 0.414, 1.26 - drop, 0.689],
+            clasp,
+          ],
+          0.009,
+          brass,
+          "gold",
+        );
+      }
+      hide.jewel([side * 0.429, 1.046, 0.612], 0.053, side * 1.45, 0, 4, 1.42);
+    }
     hide.jewel(
       [side * 0.381, 1.334, 0.832],
       0.074,
@@ -194,7 +219,7 @@ export function trunk(body: Group) {
   return bone(body, [0, 1.595, 0.057]);
 }
 
-export function plumeTail(body: Group) {
+export function plumeTail(body: Group, dyes: Dyes) {
   const dock = bone(body, [0, 1.267, 0.85]);
   const hair = new Parts();
   for (let i = 0; i < 13; i++) {
@@ -202,7 +227,14 @@ export function plumeTail(body: Group) {
     const x = Math.sin(angle);
     const y = Math.cos(angle);
     const length = 1.313 - 0.151 * y + 0.109 * Math.sin(i * 4.12);
-    const tone = [azure, indigo, teal, ice, 0x638dbf, ivory][i % 6];
+    const tone = [
+      dyes.light,
+      dyes.deep,
+      dyes.accent,
+      dyes.soft,
+      dyes.mane,
+      dyes.pearl,
+    ][i % 6];
     hair.cord(
       [
         [0.033 * x, 0, 0],
@@ -298,7 +330,7 @@ function talons(foot: Parts) {
   }
 }
 
-function hoof(foot: Parts) {
+function hoof(foot: Parts, dyes: Dyes) {
   foot.cord(
     [
       [0, 0.066, 0],
@@ -307,11 +339,11 @@ function hoof(foot: Parts) {
       [0, -0.391, -0.025],
     ],
     [0.104, 0.091, 0.055, 0.069],
-    ice,
+    dyes.soft,
     "satin",
     10,
   );
-  foot.oval([0, -0.336, -0.012], [0.093, 0.085, 0.099], ivory);
+  foot.oval([0, -0.336, -0.012], [0.093, 0.085, 0.099], dyes.pearl);
   foot.add(
     lathe(
       [
@@ -327,7 +359,7 @@ function hoof(foot: Parts) {
   );
 }
 
-export function legs(body: Group) {
+export function legs(body: Group, dyes: Dyes) {
   const legs = [];
   for (const front of [true, false]) {
     for (const side of [-1, 1]) {
@@ -347,7 +379,7 @@ export function legs(body: Group) {
         front
           ? [0.143, 0.193, 0.165, 0.109, 0.092]
           : [0.172, 0.21, 0.176, 0.121, 0.089],
-        front ? ice : 0x50688d,
+        front ? dyes.soft : dyes.flank,
         "satin",
         14,
         12,
@@ -362,16 +394,20 @@ export function legs(body: Group) {
             [x * 0.14, -0.202, z * 0.126],
             [x * 0.108, -0.534 - 0.054 * (i % 2), z * 0.117],
             0.074,
-            ivory,
+            dyes.pearl,
             [x, 0, z],
             0.036,
           );
         }
         talons(foot);
       } else {
-        hoof(foot);
+        hoof(foot, dyes);
       }
-      foot.oval([0, 0, 0], [0.096, 0.107, 0.106], front ? ivory : 0x50688d);
+      foot.oval(
+        [0, 0, 0],
+        [0.096, 0.107, 0.106],
+        front ? dyes.pearl : dyes.flank,
+      );
       top.attach(hip);
       foot.attach(knee);
       legs.push({ front, side, hip, knee });

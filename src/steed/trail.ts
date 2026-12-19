@@ -13,6 +13,7 @@ import {
   Vector3,
 } from "three";
 import { starMap } from "../art";
+import type { Dyes } from "./plumage";
 import { outerTip } from "./wings";
 
 const steps = 24;
@@ -20,7 +21,7 @@ const spacing = 1 / 52;
 
 // Store the moving wingtips in world space. A bank leaves a curved wake
 // behind the rider instead of rotating the trail with the mount.
-export function wake(root: Group, wing: Mesh) {
+export function wake(root: Group, wing: Mesh, dyes: Dyes) {
   const history = Array.from({ length: steps }, () => new Vector3());
   const ribbon = new BufferGeometry();
   const dust = new BufferGeometry();
@@ -32,9 +33,9 @@ export function wake(root: Group, wing: Mesh) {
   const tint = new Color();
   for (let i = 0; i < steps; i++) {
     const strength = 1 - i / (steps - 1);
-    tint.setHex(0x71ddff).multiplyScalar(strength * strength);
+    tint.setHex(dyes.veil).multiplyScalar(strength * strength);
     colors.push(...tint.toArray(), ...tint.toArray());
-    tint.setHex(i % 3 ? 0xbffaff : 0xffc859).multiplyScalar(strength * 2.3);
+    tint.setHex(i % 3 ? dyes.spark : 0xffc859).multiplyScalar(strength * 2.3);
     stars.push(...tint.toArray());
     const j = 2 * i;
     if (i > 0) {

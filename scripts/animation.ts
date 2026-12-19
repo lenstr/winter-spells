@@ -33,6 +33,7 @@ async function show() {
     }
     if (frame === 43) {
       traveler.guide("hall");
+      traveler.keys.add("KeyG");
     }
     if (frame === 84) {
       world.flash(4);
@@ -43,6 +44,7 @@ async function show() {
 
   function library(frame: number) {
     if (frame === 0) {
+      traveler.keys.delete("KeyG");
       if (placeAt(traveler.pos) !== "hall") {
         throw new Error("Маршрут через часовой проход не завершён");
       }

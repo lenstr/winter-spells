@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { accelerateWalks, openGame } from "./browser";
 import { houses } from "../src/houses";
 
-const { page, browser, travel, errors } = await openGame(
+const { page, browser, travel, errors, followRoute } = await openGame(
   1366,
   768,
   true,
@@ -125,7 +125,8 @@ try {
   await page.locator("#score").filter({ hasText: "1" }).waitFor();
   await keyboard.press("KeyV");
   await keyboard.press("KeyK");
-  await page.locator("[data-month='5']").tap();
+  assert.equal(await page.locator("[data-action=next-day]").count(), 0);
+  await keyboard.press("Escape");
   await keyboard.press("KeyB");
   await page.locator("#place").getByText("Над долиной").waitFor();
   const menu = page.locator("#paper");
@@ -161,6 +162,7 @@ try {
   await page.evaluate(accelerateWalks);
   await keyboard.press("Escape");
   await menu.getByRole("button", { name: "Выбрать факультет" }).tap();
+  await followRoute();
   await waitForStage("opening", 1);
   await welcome.tap();
   await waitForStage("waiting", 3);

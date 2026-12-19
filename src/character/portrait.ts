@@ -42,8 +42,38 @@ const outfits = [
   },
 ];
 
-export function outfit(variant: number) {
-  return outfits[variant] ?? outfits[0]!;
+const otherColours = [
+  {
+    coat: 0x813865,
+    shade: 0x53203f,
+    hair: 0x502e20,
+    highlight: 0x986037,
+    scarf: 0xffce56,
+    scarfShade: 0xc57619,
+    iris: 0x3385b4,
+  },
+  {
+    coat: 0x323d88,
+    shade: 0x241d57,
+    hair: 0xa5561f,
+    highlight: 0xe79148,
+    scarf: 0x59d3ff,
+    scarfShade: 0x1261ad,
+    iris: 0x32877f,
+  },
+  {
+    coat: 0x4c5899,
+    shade: 0x232960,
+    hair: 0x874621,
+    highlight: 0xe5a463,
+    scarf: 0xdb67be,
+    scarfShade: 0xa9287e,
+    iris: 0x179ba8,
+  },
+];
+export function outfit(variant: number, second = false) {
+  const base = outfits[variant] ?? outfits[0]!;
+  return second ? { ...base, ...otherColours[variant] } : base;
 }
 
 export type Outfit = ReturnType<typeof outfit>;
@@ -548,9 +578,14 @@ function hairJewels(
   brush.attach(wardrobe.layer(head, ["spring"]));
 }
 
-export function portrait(parent: Group, variant: number, wardrobe: Wardrobe) {
+export function portrait(
+  parent: Group,
+  variant: number,
+  wardrobe: Wardrobe,
+  second = false,
+) {
   const head = bone(parent, [0, 1.393, -0.018]);
-  const palette = outfit(variant);
+  const palette = outfit(variant, second);
   const parts = new Parts();
   const eyes = face(parts, head, palette);
   hair(parts, palette, variant);

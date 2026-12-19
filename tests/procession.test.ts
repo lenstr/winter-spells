@@ -74,6 +74,20 @@ describe("Распределение по факультетам", () => {
     expect(ceremony.announced).toBeUndefined();
   });
 
+  test("ускорение очереди во втором окне сохраняет личный выбор", () => {
+    const ceremony = new Procession();
+    ceremony.invitePlayer();
+    expect(ceremony.turn).toBe(playerTurn);
+    expect(ceremony.stage).toBe("arrival");
+    ceremony.update(stages.arrival);
+    ceremony.invitePlayer();
+    expect(ceremony.stage).toBe("choice");
+    expect(ceremony.current).toBeUndefined();
+    ceremony.choose(houses[2]);
+    ceremony.invitePlayer();
+    expect(ceremony.announced).toEqual({ house: houses[2], seat: 0 });
+  });
+
   test("выбрать факультет можно только на кресле и только один раз", () => {
     const ceremony = new Procession(() => 0);
     invitePlayer(ceremony);

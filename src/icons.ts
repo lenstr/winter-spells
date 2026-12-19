@@ -1,4 +1,6 @@
 const artwork: Record<string, string> = {
+  sleep:
+    '<path d="M17 17A9 9 0 0 1 7 3a9.5 9.5 0 1 0 14 12q-2 2-4 2" fill="currentColor"/><path d="m15 2 1.4 3.6L20 7l-3.6 1.4L15 12l-1.4-3.6L10 7l3.6-1.4Z" fill="currentColor"/>',
   autumn:
     '<path d="M4.6 16.8 2 11l4.3 1.1-.6-7.8 5.2 4.3L15.6 1l.6 8.1L22 7l-4.2 6.4 3.2 1.2-6.2 3.3-.1 2.6-7.8-1.6Z" fill="currentColor" fill-opacity=".26"/><path d="M3 23 14 9m-6 7 6.6-1.2M10.6 13l-2-3"/>',
   spring:

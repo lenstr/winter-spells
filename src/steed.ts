@@ -3,20 +3,22 @@ import { shadow } from "./art";
 import { bone } from "./character/model";
 import { legs, plumeTail, trunk } from "./steed/body";
 import { crown } from "./steed/face";
+import { frost, twilight } from "./steed/plumage";
 import { wake } from "./steed/trail";
 import { wings } from "./steed/wings";
 
-export function createSteed() {
+export function createSteed(second = false) {
+  const dyes = second ? twilight : frost;
   const root = new Group();
-  root.name = "Иней";
+  root.name = second ? "Грифон второго игрока" : "Иней";
   root.userData.mobile = true;
   const body = bone(root, [0, 0, 0]);
-  const seat = trunk(body);
-  const limbs = legs(body);
-  const { dock, locks } = plumeTail(body);
-  const { neck, head, blink } = crown(body);
-  const feathers = wings(body);
-  const trails = feathers.map(({ wing }) => wake(root, wing));
+  const seat = trunk(body, dyes);
+  const limbs = legs(body, dyes);
+  const { dock, locks } = plumeTail(body, dyes);
+  const { neck, head, blink } = crown(body, dyes);
+  const feathers = wings(body, dyes);
+  const trails = feathers.map(({ wing }) => wake(root, wing, dyes));
   const contact = shadow(3.21, 4.23, 0.83);
   contact.position.y = 0.021;
   root.add(contact);
@@ -41,9 +43,10 @@ export function createSteed() {
       speed * MathUtils.smoothstep(Math.sin(time * 1.09), -0.3, 0.82);
     const power = 1 - glide * 0.87;
     downstroke = flight * power * Math.pow(Math.max(0, -Math.cos(phase)), 3);
-    const breath = Math.sin(time * 2.34);
+    const idleTime = time + (second ? 1.17 : 0);
+    const breath = Math.sin(idleTime * 2.34);
     const lift = -Math.sin(phase - 0.6) * power;
-    const look = Math.sin(time * 0.83);
+    const look = Math.sin(idleTime * 0.83);
     const idle = 1 - flight;
     contact.material.opacity =
       0.83 * (1 - MathUtils.smoothstep(airborne, 0, 0.042));
@@ -66,7 +69,10 @@ export function createSteed() {
       -neck.rotation.x * 0.84 + idle * 0.079 * Math.cos(time * 1.35);
     head.rotation.y = 0.095 * bank + 0.11 * idle * look;
     head.rotation.z = 0.112 * idle * Math.sin(time * 1.54);
-    blink.scale.y = Math.min(1, Math.abs((time % 3.77) - 2.15) * 11 + 0.036);
+    blink.scale.y = Math.min(
+      1,
+      Math.abs((idleTime % 3.77) - 2.15) * 11 + 0.036,
+    );
     dock.rotation.x =
       0.963 * idle + flight * (0.211 - 0.137 * speed + 0.077 * lift);
     dock.rotation.y = 0.175 * Math.sin(time * 2.42) + bank * 0.31;

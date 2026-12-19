@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { mkdir } from "node:fs/promises";
 import { accelerateWalks, openGame } from "./browser";
 import { loadSave } from "../src/rules";
-import { months, schoolDate } from "../src/calendar";
+import { daysPerYear, months, schoolDate } from "../src/calendar";
 
 const { browser, page, errors, travel } = await openGame(1280, 720, true);
 const key = (name: string) => page.keyboard.press(name);
@@ -21,17 +21,67 @@ async function checkDate(day: number) {
   assert.equal(save.caught.length, 1);
 }
 
-async function changeMonth(month: number) {
-  await toggle.tap();
-  await calendar
-    .getByRole("button", { name: months[month][0], exact: true })
-    .tap();
-  await checkDate(month * 7);
+// Changing the date is only possible through a night's sleep. Exercise
+// seasonal scenes here by resuming real saves at different dates.
+async function resume(day: number) {
+  const raw = await page.evaluate((id) => localStorage.getItem(id), storageKey);
+  const save = loadSave(raw);
+  save.day = day;
+  await page.evaluate(
+    ({ id, data }) => localStorage.setItem(id, JSON.stringify(data)),
+    { id: storageKey, data: save },
+  );
+  await page.reload();
+  await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
+  await checkDate(day);
+  await page.evaluate(accelerateWalks);
 }
 
-async function next() {
-  await key("KeyK");
-  await calendar.locator("[data-action=next-day]").click();
+async function checkCalendar(day: number, close: "Escape" | "KeyK") {
+  const date = schoolDate(day);
+  const before = await page.evaluate(
+    (id) => localStorage.getItem(id),
+    storageKey,
+  );
+  const activeDate = calendar.locator('[aria-current="date"]');
+  assert.equal(await calendar.locator(".vignette").count(), 4);
+  assert.equal(await calendar.locator("[data-month]").count(), 12);
+  assert.equal(
+    await calendar.locator("[data-month][aria-current]").textContent(),
+    months[date.month][0],
+  );
+  assert.equal(await calendar.locator(".calendar-days li").count(), 7);
+  assert.equal(await activeDate.getAttribute("aria-label"), date.label);
+  assert.equal(await calendar.locator("button").count(), 1);
+  assert.equal(
+    await calendar.locator("button").getAttribute("data-action"),
+    "close",
+  );
+  await calendar.locator(".vignette").last().tap();
+  await calendar.locator('[data-month="5"]').tap();
+  await calendar.locator(".calendar-days li").nth(3).tap();
+  await key("ArrowRight");
+  await key("ArrowDown");
+  assert.equal(await activeDate.isVisible(), true);
+  assert.equal(await activeDate.getAttribute("aria-label"), date.label);
+  await key(close);
+  await checkDate(day);
+  assert.equal(
+    await page.evaluate((id) => localStorage.getItem(id), storageKey),
+    before,
+  );
+}
+
+async function leavePier() {
+  await page.keyboard.down("KeyW");
+  await page.keyboard.down("ShiftLeft");
+  await page.evaluate(async () => {
+    for (let i = 0; i < 11; i++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  await page.keyboard.up("KeyW");
+  await page.keyboard.up("ShiftLeft");
 }
 
 async function picture(name: string) {
@@ -47,59 +97,34 @@ try {
   await mkdir("test-results/calendar", { recursive: true });
   await key("KeyC");
   await checkDate(0);
-  const original = await page.evaluateHandle(() =>
-    document.getElementById("world")!,
-  );
   await picture("autumn");
   await key("Escape");
   await page.locator("#paper [data-action=calendar]").click();
-  assert.equal(await calendar.locator("[data-month]").count(), 12);
-  await key("ArrowRight");
-  await key("Enter");
-  await checkDate(21);
+  await picture("almanac");
+  await checkCalendar(0, "KeyK");
+
+  await resume(29);
   await picture("winter");
-  await changeMonth(6);
-  await picture("spring");
-  await changeMonth(9);
-  await picture("summer");
-  await changeMonth(11);
-  for (let day = 78; day <= 84; day++) {
-    await next();
-    await checkDate(day % 84);
-  }
-  assert.ok(
-    await original.evaluate(
-      (node) => node === document.getElementById("world"),
-    ),
-  );
-  await original.dispose();
-  await changeMonth(4);
-  await next();
-  await page.reload();
-  await page.waitForSelector("#loading", { state: "detached" });
-  await checkDate(29);
-  await page.evaluate(accelerateWalks);
+  await toggle.tap();
+  await checkCalendar(29, "Escape");
   await travel("lake");
   await picture("frozen");
-  await page.keyboard.down("KeyW");
-  await page.keyboard.down("ShiftLeft");
-  await page.evaluate(async () => {
-    for (let i = 0; i < 11; i++) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-  });
-  await page.keyboard.up("KeyW");
-  await page.keyboard.up("ShiftLeft");
-  await changeMonth(7);
+  await leavePier();
   const jump = page.locator("#jump");
-  await page.waitForFunction(
-    () =>
-      document.getElementById("jump")?.getAttribute("aria-disabled") === "true",
-  );
+  assert.equal(await jump.getAttribute("aria-disabled"), "false");
+
+  await resume(49);
+  await picture("spring");
+  await travel("lake");
+  await leavePier();
+  await page.locator("#jump[aria-disabled=true]").waitFor();
   await picture("thaw");
-  await changeMonth(3);
-  await page.locator("#jump[aria-disabled=false]").waitFor();
-  await changeMonth(0);
+
+  await resume(daysPerYear - 1);
+  await picture("summer");
+  await key("KeyK");
+  await checkCalendar(daysPerYear - 1, "KeyK");
+  await resume(0);
   await travel("lake");
   await picture("pier");
   assert.equal(await jump.getAttribute("aria-disabled"), "false");
@@ -107,11 +132,12 @@ try {
   await key("KeyF");
   await page.locator("[data-action=ice]").click();
   await page.locator("#objective").filter({ hasText: "Поймано" }).waitFor();
-  await changeMonth(4);
+  await key("KeyK");
+  await key("Escape");
   assert.match(await page.locator("#objective").innerText(), /Поймано/);
   assert.deepEqual(errors, []);
   console.log(
-    "Проверены календарь, смена года, сохранение, оттепель под ногами, пристань и задание Тима",
+    "Проверены календарь без выбора даты, четыре сезона, сохранение, лёд, вода и задание Тима",
   );
 } finally {
   await browser.close();

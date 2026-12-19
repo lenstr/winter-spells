@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { accelerateWalks, openGame } from "./browser";
 
-const { page, browser, travel, errors } = await openGame(960, 540);
+const { page, browser, travel, errors, followRoute } = await openGame(960, 540);
 const keys = page.keyboard;
 const paper = page.locator("#paper");
 
@@ -87,6 +87,7 @@ async function owlPost() {
   const letter = paper.locator(".row").filter({ hasText: "Совиная почта" });
   assert.equal(await letter.getAttribute("data-action"), "garden");
   await letter.click();
+  await followRoute();
   await page.waitForFunction(
     () =>
       document

@@ -1,0 +1,115 @@
+#routeCompass {
+  position: absolute;
+  top: calc(var(--gap) + 5.2em);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.63em;
+  border-radius: 2.4em 1em 1em 2.4em;
+  padding-right: 0.14em;
+  background: var(--grain), var(--felt-deep);
+  border: 1px solid var(--thread-soft);
+  box-shadow: 0 5px 16px rgb(3 7 18 / 0.37);
+  white-space: nowrap;
+}
+.routeDial {
+  height: 4.25em;
+  width: 4.25em;
+  margin: -0.15em 0 -0.15em -0.17em;
+}
+.routeNeedle {
+  transform-origin: center;
+  transform-box: view-box;
+  filter: drop-shadow(0 1px 3px rgb(37 237 223 / 0.45));
+}
+.routeDetails {
+  display: grid;
+  align-items: center;
+  gap: 0.12em;
+  min-width: 5.6em;
+}
+.routeDetails strong {
+  font: 600 1.26em/1.1 var(--text);
+  font-variant-numeric: tabular-nums;
+  color: var(--thread-strong);
+}
+.routeDetails span {
+  font-size: 0.9em;
+  color: var(--snow);
+}
+.routeDetails kbd {
+  color: var(--aurora);
+  font-size: 0.91em;
+  min-height: 1.55em;
+  padding-inline: 0.24em;
+}
+.routeDetails .byStick {
+  display: none;
+}
+#routeCompass button {
+  display: grid;
+  place-items: center;
+  width: max(42px, 2.85em);
+  height: max(42px, 2.85em);
+  border-radius: 0.8em;
+  color: var(--thread);
+}
+#routeCompass button svg {
+  width: 1.48em;
+  height: 1.48em;
+}
+#routeCompass button:hover {
+  background: var(--thread-ghost);
+  color: var(--snow);
+}
+@media (pointer: coarse) {
+  .routeDetails .byKeys {
+    display: none;
+  }
+  .routeDetails .byStick {
+    display: block;
+  }
+  .routeDetails {
+    min-width: 4.35em;
+  }
+}
+@media (max-width: 940px) {
+  #routeCompass {
+    right: var(--gap);
+    left: auto;
+    translate: none;
+  }
+  #hud:has(#routeCompass:not([hidden])) #quest {
+    max-width: min(22em, calc(100vw - 2 * var(--gap) - 16em));
+  }
+}
+@media (max-width: 485px) {
+  #routeCompass {
+    top: calc(var(--gap) + 10.37em);
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+  #hud:has(#routeCompass:not([hidden])) #quest {
+    max-width: calc(100vw - 2 * var(--gap));
+  }
+  #hud:has(#routeCompass:not([hidden])) #location {
+    top: calc(var(--gap) + 14.85em);
+  }
+  #hud:has(#routeCompass:not([hidden])) #message {
+    top: calc(var(--gap) + 18.1em);
+  }
+}
+@media (min-width: 486px) and (max-width: 610px) and (max-height: 465px) {
+  #hud:has(#routeCompass:not([hidden])) #actionSlot {
+    bottom: calc(var(--gap) + 12px);
+    max-width: calc(100vw - 268px);
+  }
+  #hud:has(#routeCompass:not([hidden])) #location {
+    display: none;
+  }
+  #hud:has(#routeCompass:not([hidden])) #message {
+    top: calc(var(--gap) + 9.55em);
+  }
+}

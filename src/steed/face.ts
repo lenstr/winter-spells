@@ -1,6 +1,6 @@
 import { Group } from "three";
 import { bone, Parts, rings } from "../character/model";
-import { azure, brass, ice, indigo, ink, ivory, plume, teal } from "./plumage";
+import { brass, ink, plume, twilight, type Dyes } from "./plumage";
 
 function beak(parts: Parts) {
   // Narrow the bill toward the tip and turn it down over the lower mandible.
@@ -49,16 +49,64 @@ function beak(parts: Parts) {
   }
 }
 
-function face(head: Group) {
+function diadem(parts: Parts) {
+  for (const s of [-1, 1]) {
+    parts.cord(
+      [
+        [0, 0.145, -0.278],
+        [s * 0.106, 0.206, -0.2],
+        [s * 0.198, 0.211, -0.119],
+        [s * 0.246, 0.226, 0.013],
+      ],
+      0.014,
+      brass,
+      "gold",
+    );
+    parts.cord(
+      [
+        [0, 0.276, -0.119],
+        [s * 0.085, 0.236, -0.167],
+        [s * 0.157, 0.224, -0.159],
+      ],
+      0.009,
+      brass,
+      "gold",
+    );
+    for (let i = 0; i < 3; i++) {
+      plume(
+        parts,
+        [s * (0.039 + i * 0.076), 0.211, -0.097],
+        [s * (0.061 + i * 0.159), 0.539 - i * 0.099, 0.243 + i * 0.026],
+        0.051,
+        i === 1 ? twilight.accent : twilight.deep,
+        [0, 0, -1],
+        0.083,
+        true,
+        twilight.tip,
+      );
+    }
+  }
+  parts.jewel([0, 0.286, -0.138], 0.059, Math.PI, -0.83, 8, 1.21);
+  parts.oval([0, 0.288, -0.168], [0.021, 0.024, 0.019], twilight.iris, "gloss");
+}
+
+function face(head: Group, dyes: Dyes) {
   const parts = new Parts();
   const eyes = new Parts();
   const blink = bone(head, [0, 0.031, 0]);
-  parts.oval([0, 0, 0], [0.297, 0.282, 0.303], ivory, "satin", 0, 28);
-  parts.oval([0, -0.086, 0.011], [0.298, 0.219, 0.252], ice, "satin", 0, 20);
+  parts.oval([0, 0, 0], [0.297, 0.282, 0.303], dyes.pearl, "satin", 0, 28);
+  parts.oval(
+    [0, -0.086, 0.011],
+    [0.298, 0.219, 0.252],
+    dyes.soft,
+    "satin",
+    0,
+    20,
+  );
   for (const side of [-1, 1]) {
     const x = side * 0.178;
     const turn = -side * 0.84;
-    parts.oval([x, -0.059, -0.096], [0.115, 0.117, 0.139], ivory);
+    parts.oval([x, -0.059, -0.096], [0.115, 0.117, 0.139], dyes.pearl);
     parts.cord(
       [
         [x * 0.44, 0.116, -0.247],
@@ -67,12 +115,12 @@ function face(head: Group) {
         [side * 0.315, 0.165, 0.061],
       ],
       [0.028, 0.053, 0.052, 0.003],
-      0xfffaeb,
+      dyes.cheek,
       "satin",
       9,
       12,
     );
-    // Amber irises, dark upper lids and two offset corneal highlights.
+    // Bright irises, dark upper lids and two offset corneal highlights.
     eyes.oval(
       [x * 1.036, 0.014, -0.196],
       [0.087, 0.095, 0.083],
@@ -83,7 +131,7 @@ function face(head: Group) {
     eyes.oval(
       [x * 1.013, -0.013, -0.216],
       [0.08, 0.078, 0.076],
-      0xffbc35,
+      dyes.iris,
       "gloss",
       0,
       18,
@@ -119,7 +167,7 @@ function face(head: Group) {
         [side * 0.224, 0.041 - t * 0.169, -0.054],
         [side * (0.354 - 0.063 * t), 0.11 - t * 0.39, 0.26 - 0.09 * t],
         0.079,
-        j % 2 ? ice : ivory,
+        j % 2 ? dyes.soft : dyes.pearl,
         [side, 0, 0],
         0.032,
       );
@@ -129,17 +177,18 @@ function face(head: Group) {
       [side * 0.116, 0.147, 0],
       [side * 0.329, 0.467, 0.189],
       0.093,
-      indigo,
+      dyes.deep,
       [0, 0, -1],
       0.057,
       true,
+      dyes.tip,
     );
     plume(
       parts,
       [side * 0.112, 0.161, -0.03],
       [side * 0.301, 0.437, 0.156],
       0.058,
-      azure,
+      dyes.light,
       [0, 0, -1],
       0.064,
     );
@@ -148,7 +197,7 @@ function face(head: Group) {
       [side * 0.074, 0.144, -0.194],
       [side * 0.266, 0.259, 0.259],
       0.099,
-      ivory,
+      dyes.pearl,
       [0, 1, 0],
       0.067,
     );
@@ -161,24 +210,28 @@ function face(head: Group) {
       [i * 0.046, 0.194, -0.105],
       [i * 0.084, height, 0.38],
       0.071,
-      i % 2 ? ice : teal,
+      i % 2 ? dyes.soft : dyes.accent,
       [0, 1, 0],
       0.055,
       true,
+      dyes.tip,
     );
   }
   parts.jewel([0, 0.148, -0.267], 0.074, Math.PI, -0.57, 4, 1.15);
-  parts.oval([0, 0.152, -0.281], [0.019, 0.023, 0.018], teal, "gloss");
+  parts.oval([0, 0.152, -0.281], [0.019, 0.023, 0.018], dyes.accent, "gloss");
+  if (dyes === twilight) {
+    diadem(parts);
+  }
   beak(parts);
   parts.attach(head);
   eyes.attach(blink);
   return blink;
 }
 
-export function crown(body: Group) {
+export function crown(body: Group, dyes: Dyes) {
   const neck = bone(body, [0, 1.31, -0.635]);
   const head = bone(neck, [0, 0.669, -0.304]);
-  const blink = face(head);
+  const blink = face(head, dyes);
   const down = new Parts();
   const layers = [
     [-0.284, 0.059, 0.261, 0.217],
@@ -194,7 +247,7 @@ export function crown(body: Group) {
       const [y, z, width, depth] = layers[row];
       return [Math.sin(a) * width, y, z + Math.cos(a) * depth];
     }),
-    ice,
+    dyes.soft,
   );
   for (let row = 0; row < 3; row++) {
     const count = 14 - 2 * row;
@@ -205,7 +258,8 @@ export function crown(body: Group) {
       const r = 0.293 - 0.031 * row;
       const y = 0.24 + row * 0.152;
       const z = -0.118 - row * 0.065;
-      const tone = back > 0.28 ? azure : (i + row) % 3 ? 0xf2fbff : 0xd5eafc;
+      const tone =
+        back > 0.28 ? dyes.light : (i + row) % 3 ? dyes.throat : dyes.ruff;
       plume(
         down,
         [side * r, y, z + back * r],
@@ -228,10 +282,11 @@ export function crown(body: Group) {
       [0, 0.594 - 0.399 * t, -0.09 + t * 0.184],
       [0, 0.64 - 0.532 * t, 0.189 + t * 0.312],
       0.115,
-      i % 2 ? indigo : teal,
+      i % 2 ? dyes.deep : dyes.accent,
       [0, 1, 0],
       0.066,
       true,
+      dyes.tip,
     );
   }
   for (const side of [-1, 1]) {
@@ -241,7 +296,7 @@ export function crown(body: Group) {
       [side * 0.396, 0.162, -0.136],
       [side * 0.309, 0.203, 0.112],
     ] as [number, number, number][];
-    down.cord(strap, 0.046, 0x8c2639, "satin", 8, 14);
+    down.cord(strap, 0.046, dyes.strap, "satin", 8, 14);
     down.cord(
       strap.map(([x, y, z]) => [x * 1.084, y - 0.03, z * 1.075]),
       0.013,
@@ -249,7 +304,7 @@ export function crown(body: Group) {
       "gold",
     );
   }
-  down.oval([0, 0.019, -0.461], [0.112, 0.128, 0.035], indigo);
+  down.oval([0, 0.019, -0.461], [0.112, 0.128, 0.035], dyes.deep);
   down.jewel([0, 0.012, -0.502], 0.108, Math.PI, 0, 8, 1.11);
   down.attach(neck);
   return { neck, head, blink };

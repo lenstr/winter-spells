@@ -3,7 +3,7 @@ import { accelerateWalks, openGame } from "./browser";
 import { stars, type Save } from "../src/rules";
 
 const touch = process.env.TOUCH === "1";
-const { page, browser, errors } = touch
+const { page, browser, errors, followRoute } = touch
   ? await openGame(390, 844, true)
   : await openGame(1280, 720);
 const { keyboard } = page;
@@ -23,6 +23,7 @@ try {
   await hunt();
   const next = page.locator("#context");
   for (let i = collected; i < stars.length; i++) {
+    await followRoute();
     await next.filter({ hasText: "Зажечь звезду" }).waitFor();
     await page.waitForTimeout(213);
     const shot = await page.screenshot({ type: "jpeg", quality: 89 });

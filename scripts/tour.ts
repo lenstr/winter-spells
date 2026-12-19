@@ -11,18 +11,26 @@ const seasonal = process.argv.includes("--seasons");
 const welcomeFrames = 925;
 const skipFrame = 899;
 const walkStep = 85;
+const approachSteps = 115;
+const visitFrames = 460;
+const calendarOpen = 391;
+const calendarClose = 442;
+const flightStart = welcomeFrames + visitFrames;
 type Cue = [name: string, frame: number, level: number, folder?: "voices"];
-const frames = seasonal ? welcomeFrames + 835 : 700;
+const frames = seasonal ? flightStart + 504 : 700;
 const cuts = process.env.TOUR_CUTS === "1";
 const folder = seasonal ? "test-results/seasons" : "test-results/tour";
 const destination = seasonal
   ? "dist/WinterSpells-Seasons.mp4"
   : "dist/WinterSpells-UI.mp4";
 const duration = frames / fps;
-const preview = [
-  8, 25, 48, 80, 116, 147, 156, 185, 200, 212, 237, 259, 280, 313, 339, 353,
-  371, 396, 427, 444, 477, 493, 514, 540, 556, 576, 594, 619, 640, 669, 708,
-  741, 792, 819,
+const visitPreview = [
+  8, 24, 39, 49, 61, 82, 98, 112, 137, 159, 181, 202, 221, 240, 260, 282, 293,
+  310, 327, 351, 372, 385, 417, 452,
+];
+const flightPreview = [
+  8, 22, 40, 65, 96, 113, 146, 162, 183, 209, 225, 245, 263, 288, 309, 338, 377,
+  410, 461, 488,
 ];
 const moments = new Set(
   seasonal
@@ -55,7 +63,8 @@ const moments = new Set(
         852,
         876,
         912,
-        ...preview.map((index) => index + welcomeFrames),
+        ...visitPreview.map((index) => index + welcomeFrames),
+        ...flightPreview.map((index) => index + flightStart),
       ]
     : [
         5, 20, 30, 37, 48, 57, 79, 98, 143, 191, 202, 252, 282, 312, 346, 359,
@@ -71,11 +80,20 @@ async function walkTo(page: Page, site: string, steps: number, finish = true) {
   await page
     .locator(`#paper [data-action="${site}"]`)
     .evaluate((button: HTMLElement) => button.click());
+  await followRoute(page, steps, finish);
+}
+
+async function followRoute(page: Page, steps: number, finish = true) {
+  await page.keyboard.down("KeyG");
   for (let i = 0; i < steps; i++) {
     await page.clock.fastForward(walkStep);
   }
   if (finish) {
-    assert.doesNotMatch(await page.locator("#objective").innerText(), /В пути/);
+    await page.keyboard.up("KeyG");
+    assert.doesNotMatch(
+      await page.locator("#objective").innerText(),
+      /Иди по стрелке/,
+    );
   }
 }
 
@@ -109,83 +127,94 @@ async function firstDay(page: Page, frame: number) {
   }
 }
 
-async function seasonalAction(page: Page, frame: number) {
+async function visitHouse(page: Page, frame: number) {
+  const keys = page.keyboard;
+  const context = page.locator("#context");
+  switch (frame) {
+    case 0:
+      // The ceremony already marked the selected house's book on the map.
+      await followRoute(page, approachSteps);
+      break;
+    case 24:
+      assert.match(await context.innerText(), /Звездочёт/);
+      await keys.press("KeyF");
+      break;
+    case 64:
+    case 152:
+      await keys.down("KeyW");
+      break;
+    case 113:
+    case 224:
+      await keys.up("KeyW");
+      break;
+    case 137:
+      assert.match(await page.locator("#place").innerText(), /Гостиная/);
+      break;
+    case 247:
+      assert.equal(
+        await page.locator("#place").textContent(),
+        "Спальня девочек",
+      );
+      assert.match(await context.innerText(), /№\s*2/);
+      await keys.press("KeyF");
+      break;
+    case 289:
+      assert.match(await context.innerText(), /Спать/);
+      await keys.press("KeyF");
+      break;
+    case calendarOpen:
+      assert.equal(await page.locator("#date").textContent(), "2 сентября");
+      await keys.press("KeyK");
+      break;
+    case calendarClose:
+      assert.equal(
+        await page.locator('#paper [aria-current="date"]').textContent(),
+        "2",
+      );
+      await keys.press("KeyK");
+      break;
+  }
+}
+
+// The locomotive starts 21 m past the centre. Frame 65 should catch the
+// midpoint of the four-car train over the arch on its second circuit.
+// The calendar freezes the world while the simulated walk keeps it moving.
+function stepsToViaduct() {
+  const midpoint = 1.5 * 6.57;
+  const crossing = (2 * 336 - 21 + midpoint) / 7.65;
+  const pausedFrames = calendarClose - calendarOpen;
+  const elapsed = (flightStart + 65 - pausedFrames) / fps;
+  return Math.round(((crossing - elapsed) * 1000) / walkStep) - approachSteps;
+}
+
+async function flyOverValley(page: Page, frame: number) {
   const keys = page.keyboard;
   switch (frame) {
     case 0:
-      await walkTo(page, "mill", 173);
-      await keys.down("KeyW");
-      await keys.down("ShiftLeft");
-      break;
-    case 34:
-      await keys.up("KeyW");
-      await keys.up("ShiftLeft");
-      break;
-    case 49:
-      assert.equal(
-        await page.locator("#place").textContent(),
-        "Внутри мельницы",
-      );
-      break;
-    case 52:
-      await keys.press("KeyK");
-      break;
-    case 81:
-      await keys.press("ArrowRight");
-      break;
-    case 98:
-      await keys.press("Enter");
-      await walkTo(page, "yard", 168);
-      await keys.press("Space");
-      break;
-    case 155:
-      await walkTo(page, "lake", 135);
-      break;
-    case 171:
-      await keys.down("KeyW");
-      await keys.down("ShiftLeft");
-      break;
-    case 205:
-    case 270:
-      await keys.press("KeyK");
-      await keys.press("ArrowRight");
-      await keys.press("Enter");
-      await keys.down("KeyW");
-      await keys.down("ShiftLeft");
-      break;
-    case 216:
-    case 295:
-      await keys.up("KeyW");
-      await keys.up("ShiftLeft");
-      break;
-    case 331:
-      // The former 11 s opening put the train over the centre of the viaduct.
-      // Let the rest of its 336 m circuit elapse during this cut.
-      const extraTime = welcomeFrames / fps - 11;
-      const waitSteps = Math.round(
-        ((336 / 7.65 - extraTime) * 1000) / walkStep,
-      );
-      await walkTo(page, "stones", 242 + waitSteps);
+      await walkTo(page, "stones", stepsToViaduct());
+      assert.equal(await page.locator("#place").textContent(), "Круг камней");
       await keys.press("KeyB");
       break;
-    case 356:
+    case 25:
       await keys.down("KeyW");
       break;
-    case 445:
+    case 114:
       await keys.down("ShiftLeft");
       break;
-    case 498:
+    case 167:
       assert.equal(await page.locator("#place").textContent(), "За виадуком");
       await keys.up("KeyW");
       await keys.up("ShiftLeft");
       await keys.press("KeyB");
       break;
-    case 605:
+    case 274:
       assert.equal(await page.locator("#place").textContent(), "За виадуком");
       assert.equal(await page.locator("#jump").isVisible(), true);
+      // Keep following the route across the cut and on camera.
       await walkTo(page, "stones", 60, false);
       break;
-    case 817:
+    case 486:
+      await keys.up("KeyG");
       assert.equal(await page.locator("#place").textContent(), "Круг камней");
       break;
   }
@@ -193,9 +222,13 @@ async function seasonalAction(page: Page, frame: number) {
 
 async function action(page: Page, frame: number) {
   if (seasonal) {
-    return frame < welcomeFrames
-      ? firstDay(page, frame)
-      : seasonalAction(page, frame - welcomeFrames);
+    if (frame < welcomeFrames) {
+      return firstDay(page, frame);
+    }
+    if (frame < flightStart) {
+      return visitHouse(page, frame - welcomeFrames);
+    }
+    return flyOverValley(page, frame - flightStart);
   }
   async function press(selector: string) {
     const button = await page.locator(selector).first().boundingBox();
@@ -231,8 +264,10 @@ async function action(page: Page, frame: number) {
       break;
     case 353:
       await press("#paper [data-action=stars]");
+      await page.keyboard.down("KeyG");
       break;
     case 468:
+      await page.keyboard.up("KeyG");
       assert.equal(await page.locator("#place").textContent(), "Обсерватория");
       await page.keyboard.press("f");
       break;
@@ -402,17 +437,24 @@ async function score(ceremony: Cue[]) {
         ["wind", 0, -16],
         ...ceremony,
         ["pages", skipFrame, -8],
-        ["floor", welcomeFrames + 12, -5],
-        ["floor", welcomeFrames + 24, -6],
-        ["pages", welcomeFrames + 52, -7],
-        ["star", welcomeFrames + 98, -5],
-        ["snow", welcomeFrames + 113, -4],
-        ["pages", welcomeFrames + 155, -9],
-        ["lift", welcomeFrames + 205, -11],
-        ["star", welcomeFrames + 270, -6],
-        ["lift", welcomeFrames + 331, -6],
-        ["wind", welcomeFrames + 350, -8],
-        ["pages", welcomeFrames + 498, -10],
+        ["pages", welcomeFrames + 24, -6],
+        ["lift", welcomeFrames + 27, -8],
+        ["floor", welcomeFrames + 71, -9],
+        ["floor", welcomeFrames + 84, -10],
+        ["hearth", welcomeFrames + 91, -12],
+        ["floor", welcomeFrames + 161, -10],
+        ["floor", welcomeFrames + 174, -10],
+        ["floor", welcomeFrames + 187, -10],
+        ["floor", welcomeFrames + 200, -10],
+        ["floor", welcomeFrames + 213, -10],
+        ["star", welcomeFrames + 247, -5],
+        ["lift", welcomeFrames + 289, -12],
+        ["seal", welcomeFrames + 374, -10],
+        ["pages", welcomeFrames + calendarOpen, -8],
+        ["pages", welcomeFrames + calendarClose, -10],
+        ["lift", flightStart, -6],
+        ["wind", flightStart + 19, -8],
+        ["pages", flightStart + 167, -10],
       ]
     : [
         ["theme", 0, -5.7],

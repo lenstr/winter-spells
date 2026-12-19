@@ -1,3 +1,4 @@
+import { steed } from "./duo";
 import { canWalkMill, millCentre, millDoor } from "./mill";
 import type { Place, Room } from "./rules";
 
@@ -33,7 +34,7 @@ export const sites = {
     angle: Math.PI / 2,
   },
   garden: { x: 29, z: -15.3, title: "Сад", icon: "heart", angle: -Math.PI / 2 },
-  perch: { x: 1.6, z: 23.6, title: "Иней", icon: "wing", angle: -2.35 },
+  perch: { x: 1.6, z: 23.6, title: steed, icon: "wing", angle: -2.35 },
   hut: { x: -16.92, z: 39.56, title: "Дом лесничего", icon: "hut", angle: 1.8 },
   brew: {
     x: -23.445,

@@ -43,7 +43,11 @@ for (const { family, folder, faces } of families) {
 licenses += await Bun.file("node_modules/three/LICENSE").text();
 const [page, css, script] = await Promise.all([
   Bun.file("index.html").text(),
-  Bun.file("src/game.css").text(),
+  Promise.all(
+    ["game", "compass", "dream", "duo"].map((style) =>
+      Bun.file(`src/${style}.css`).text(),
+    ),
+  ).then((sheets) => sheets.join("\n")),
   bundleGame("src/main.ts"),
 ]);
 let postcards = "";

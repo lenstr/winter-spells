@@ -71,8 +71,8 @@ const faculty: Resident[] = [
   {
     name: "Теодор Лист",
     role: "Библиотекарь",
-    home: [5, 4, -37.4],
-    yaw: 1.88,
+    home: [5.1, 4, -34.04],
+    yaw: 1.07,
     scale: 1.06,
     look: colours(
       "librarian",
@@ -195,10 +195,10 @@ const walks: Resident[] = [
     name: "Филипп",
     role: "Ученик",
     look: students[1],
-    home: [-4.9, 4, -38.7],
+    home: [-4.82, 4, -34.58],
     yaw: 0,
     scale: 0.78,
-    path: { width: 1.35, depth: 2.31, pace: 0.46, offset: 0.23 },
+    path: { width: 0.83, depth: 1.11, pace: 0.46, offset: 0.23 },
   },
   {
     name: "Тая",

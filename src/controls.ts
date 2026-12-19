@@ -1,3 +1,4 @@
+import { split } from "./duo";
 import { panelKey } from "./focus";
 import { el } from "./interface";
 import type { travelers } from "./navigation";
@@ -255,12 +256,28 @@ export function controls(
     }
   };
   touch.onpointerup = touch.onpointercancel = center;
+  function releaseKeys() {
+    player.resetInputs();
+    actions.cancelCast();
+  }
   window.addEventListener("blur", () => {
     drag = undefined;
     center();
-    player.resetInputs();
-    actions.cancelCast();
+    if (!split) {
+      releaseKeys();
+    }
   });
+  // Moving focus to the other view must not interrupt a held jump,
+  // spell or direction. Losing focus of the game releases both sets.
+  if (split) {
+    window.parent.addEventListener("blur", () => {
+      window.setTimeout(() => {
+        if (!window.parent.document.hasFocus()) {
+          releaseKeys();
+        }
+      }, 0);
+    });
+  }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && !paused()) {
       command("menu");

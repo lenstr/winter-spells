@@ -6,6 +6,7 @@ import {
   schoolDate,
   seasons,
 } from "../src/calendar";
+import { almanac } from "../src/almanac";
 import { houses } from "../src/houses";
 import { loadSave } from "../src/rules";
 import { immersion, onLake, onPier, pathways, sites } from "../src/land";
@@ -26,6 +27,21 @@ describe("Учебный год", () => {
       expect(restored.day).toBe(0);
       expect(restored.caught).toEqual([2]);
       expect(restored.seals).toEqual(["hall"]);
+    }
+  });
+
+  test("календарь только показывает дату и объясняет, как начать новый день", () => {
+    for (let day = 0; day < daysPerYear; day++) {
+      const { month, number, label } = schoolDate(day);
+      const html = almanac(day);
+      expect(html).not.toMatch(/<button|data-action=|tabindex=/);
+      expect(html).toContain(`data-month="${month}" aria-current="true"`);
+      expect(html).toContain(
+        `aria-label="${label}" aria-current="date">${number}</li>`,
+      );
+      expect(html.match(/aria-current="date"/g)).toHaveLength(1);
+      expect(html.match(/<li /g)).toHaveLength(7);
+      expect(html).toContain("в своей кровати");
     }
   });
 

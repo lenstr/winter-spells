@@ -146,6 +146,7 @@ async function makeCameras() {
     if (name === "jump" || name === "arch") {
       // Reproduce the approach to the lantern and side doorway in the tour.
       traveler.guide("stars");
+      traveler.keys.add("KeyG");
       const last = name === "jump" ? 23 : 51;
       for (let frame = 0; frame <= last; frame++) {
         if (frame === 16) {
@@ -159,6 +160,7 @@ async function makeCameras() {
           );
         }
       }
+      traveler.keys.delete("KeyG");
       if (name === "jump" && traveler.jumpHeight < 0.8) {
         throw new Error("Герой не оторвался от земли");
       }
@@ -239,9 +241,11 @@ async function makeCameras() {
       traveler.resetInputs();
       if (name === "trainReturn") {
         traveler.guide("stones");
+        traveler.keys.add("KeyG");
         for (let i = 0; i < 98; i++) {
           tick();
         }
+        traveler.keys.delete("KeyG");
       }
     }
     if (name === "air" || name === "launch" || name === "ride") {

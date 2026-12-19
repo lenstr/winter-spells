@@ -269,9 +269,24 @@ export function bake(root: T.Group, exterior?: T.Group) {
       return;
     }
     const geo = child.geometry.clone() as T.BufferGeometry;
-    geo.applyMatrix4(
-      new T.Matrix4().multiplyMatrices(inverse, child.matrixWorld),
+    const transform = new T.Matrix4().multiplyMatrices(
+      inverse,
+      child.matrixWorld,
     );
+    geo.applyMatrix4(transform);
+    // Merging a reflected staircase removes the object's negative scale.
+    // Restore the front faces that the renderer would otherwise reverse.
+    if (transform.determinant() < 0) {
+      const count = geo.index?.count ?? geo.getAttribute("position").count;
+      const winding = Array.from(
+        { length: count },
+        (_, i) => geo.index?.getX(i) ?? i,
+      );
+      for (let i = 0; i < count; i += 3) {
+        [winding[i + 1], winding[i + 2]] = [winding[i + 2], winding[i + 1]];
+      }
+      geo.setIndex(winding);
+    }
     const list = byMaterial.get(child.material) ?? [];
     list.push(geo);
     byMaterial.set(child.material, list);

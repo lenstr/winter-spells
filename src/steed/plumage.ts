@@ -1,13 +1,61 @@
 import { Color, Vector3 } from "three";
 import { Parts, rings, type Point } from "../character/model";
 
-export const ink = 0x182349;
-export const indigo = 0x2d437f;
-export const teal = 0x28879f;
-export const azure = 0x77c8dc;
-export const ice = 0xb9e8f4;
-export const ivory = 0xfff6dc;
 export const brass = 0xffc15d;
+export const ink = 0x182349;
+
+// The two birds can be in the same scene. Keep their dyes on their own
+// vertices, leaving the shared cloth and metal materials untouched.
+export const frost = {
+  deep: 0x2d437f,
+  accent: 0x28879f,
+  light: 0x77c8dc,
+  soft: 0xb9e8f4,
+  pearl: 0xfff6dc,
+  outer: [0x2d437f, 0x355792, 0x316a98],
+  inner: [0x439cba, 0x418ba5, 0x5076aa],
+  tip: 0xefffff,
+  shoulder: 0xe4f6fd,
+  mane: 0x638dbf,
+  body: 0x49608a,
+  flank: 0x50688d,
+  fluff: 0xe9f9ff,
+  collar: 0xeffaff,
+  cheek: 0xfffaeb,
+  iris: 0xffbc35,
+  throat: 0xf2fbff,
+  ruff: 0xd5eafc,
+  blanket: 0xa22744,
+  strap: 0x8c2639,
+  veil: 0x71ddff,
+  spark: 0xbffaff,
+};
+export type Dyes = typeof frost;
+
+export const twilight: Dyes = {
+  deep: 0x362460,
+  accent: 0x7842ac,
+  light: 0xa57adb,
+  soft: 0xc2abe9,
+  pearl: 0xffebcc,
+  outer: [0x302254, 0x51277a, 0x65388a],
+  inner: [0x844fa4, 0x844eb6, 0xb46cae],
+  tip: 0xffca64,
+  shoulder: 0xf3cbfe,
+  mane: 0xf09d76,
+  body: 0x462e64,
+  flank: 0x513777,
+  fluff: 0xf7caf1,
+  collar: 0xf8d8ec,
+  cheek: 0xf5c5ee,
+  iris: 0x47e7e5,
+  throat: 0xe5bbf1,
+  ruff: 0xb087d4,
+  blanket: 0x113960,
+  strap: 0x114765,
+  veil: 0xb886ff,
+  spark: 0xffcfff,
+};
 
 const coverts = [0.12, 0.87, 1, 0.968, 0.724, 0.02];
 const quill = [0.08, 0.62, 0.93, 1, 0.97, 0.92, 0.82, 0.705, 0.487, 0.008];
@@ -23,6 +71,7 @@ export function plume(
   surface: Point,
   bow: number,
   marked = false,
+  tipColor = frost.tip,
 ) {
   const start = new Vector3(...base);
   const end = new Vector3(...tip);
@@ -51,7 +100,7 @@ export function plume(
   parts.add(geometry, tint);
   const colors = geometry.getAttribute("color");
   const baseColor = new Color(tint);
-  const pointColor = new Color(marked ? 0xefffff : tint);
+  const pointColor = new Color(marked ? tipColor : tint);
   const band = new Color(0xffc570);
   const shade = new Color();
   for (let i = 0; i < colors.count; i++) {

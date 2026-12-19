@@ -41,7 +41,11 @@ function stream(parent: T.Object3D, count: number, size: number) {
 // would send the player through the walls of the gallery.
 export function footpath(scene: T.Scene) {
   const guide = stream(scene, 100, 0.301);
-  return (time: number, feet: Point, trail: Point[]) => {
+  return (
+    time: number,
+    feet: Point & { y?: number },
+    trail: (Point & { y?: number })[],
+  ) => {
     let previous = feet;
     let used = 0;
     let remaining = 0;
@@ -54,7 +58,11 @@ export function footpath(scene: T.Scene) {
         const x = T.MathUtils.lerp(previous.x, target.x, u);
         const z = T.MathUtils.lerp(previous.z, target.z, u);
         const twist = sample * 2.9 - time * 4.77;
-        const h = floorHeight(x, z) + 0.263 + 0.092 * Math.cos(twist);
+        const floor =
+          previous.y !== undefined && target.y !== undefined
+            ? T.MathUtils.lerp(previous.y, target.y, u)
+            : floorHeight(x, z);
+        const h = floor + 0.263 + 0.092 * Math.cos(twist);
         const strength =
           (1 - T.MathUtils.smoothstep(sample, 11, 18)) *
           (0.32 + Math.max(0, Math.sin(twist * 0.49)) ** 6);

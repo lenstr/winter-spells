@@ -1,4 +1,6 @@
 import * as T from "three";
+import { second, split } from "./duo";
+import { createKitten } from "./kitten";
 import { companion } from "./companion";
 import { frostTrails } from "./estate/skating";
 import { lookouts } from "./stargazing";
@@ -8,6 +10,7 @@ import { vec, shadow } from "./art";
 import { courtLanterns, outsideBlocks } from "./grounds";
 import type { Season } from "./calendar";
 import type { Place } from "./rules";
+import type { Quarters, Door } from "./quarters";
 import {
   canSummon,
   flightLimit,
@@ -34,9 +37,13 @@ import { elevation } from "./estate/layout";
 import { Jump } from "./jump";
 import { createWizard, createFox } from "./characters";
 
-export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
-  const heroes = [createWizard(0), createWizard(1), createWizard(2)];
-  const fox = createFox();
+export function travelers(
+  scene: T.Scene,
+  camera: T.PerspectiveCamera,
+  quarters: Quarters,
+) {
+  const heroes = [0, 1, 2].map((variant) => createWizard(variant, second));
+  const fox = second ? createKitten() : createFox();
   const print = printTrail();
   let snowCovered = false;
   let swimming = 0;
@@ -54,14 +61,15 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   const wizardGroup = new T.Group();
   wizardGroup.name = "Волшебник";
   wizardGroup.userData.mobile = true;
-  fox.root.name = "Лисёнок";
+  fox.root.name = second ? "Котёнок" : "Лисёнок";
   fox.root.userData.mobile = true;
   wizardGroup.add(...heroes.map((hero) => hero.root));
   scene.add(wizardGroup, fox.root, underFoot, paw, print.root);
   const paths = pathways([...outsideBlocks, ...estateBlocks, ...speakerBlocks]);
   const pup = companion(paths);
-  const flight = createFlight(scene, camera, wizardGroup, pos, paths);
+  const flight = createFlight(scene, camera, wizardGroup, pos, paths, second);
   let destination: Site | undefined;
+  let shelf: Door | undefined;
   let route: Point[] = [];
   const guideLight = footpath(scene);
   let metresLeft = 0;
@@ -88,12 +96,15 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     aim = 0.63;
   }
   function reset(place: Place, at?: T.Vector3, angle?: number) {
+    quarters.reset();
+    shelf = undefined;
     const outdoors = place === "yard";
     const start = sites[place];
     destination = undefined;
     guidedStar = -1;
     route = [];
-    pos.copy(at ?? vec(start.x, floorHeight(start.x, start.z), start.z));
+    const startX = outdoors && second ? start.x + 1.62 : start.x;
+    pos.copy(at ?? vec(startX, floorHeight(startX, start.z), start.z));
     jump.reset();
     swimming = snowCovered ? 0 : immersion(pos);
     yaw = bodyYaw = angle ?? start.angle;
@@ -132,18 +143,52 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       guidedStar = -1;
     }
     route = [];
+    shelf = undefined;
     destination = undefined;
   }
-  function guide(site: Site, star = -1) {
+  let lastPlan = 0;
+  let following = false;
+  function planWalk(site: Site) {
+    const wayOut = quarters.exit(pos);
+    const origin = wayOut.at(-1) ?? pos;
+    const goal = shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
+    route = [...wayOut, ...paths.route(origin, goal)];
+  }
+  function guide(site: Site, star = -1, book?: Door) {
+    shelf = book;
     resetInputs();
     guidedStar = star;
     velocity.setScalar(0);
     destination = site;
     if (flight.active) {
-      flight.land(sites[site]);
+      route = [sites[site]];
+    } else {
+      planWalk(site);
+    }
+  }
+
+  // A destination only marks a path. Walking by hand, turning the camera,
+  // stopping to cast and taking a different street must all keep it visible.
+  function followMarker(t: number, site: Site) {
+    const goal = shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
+    if (distance(pos, goal) < (shelf ? 0.94 : 0.72) && !quarters.inside(pos)) {
+      stop(true);
       return;
     }
-    route = paths.route(pos, lookouts[guidedStar] ?? sites[site]);
+    while (route.length > 1 && distance(pos, route[0]) < 0.44) {
+      route.shift();
+    }
+    if (t - lastPlan > 0.42 && !quarters.inside(pos)) {
+      lastPlan = t;
+      const next = route[0];
+      if (
+        !next ||
+        !paths.clearLine(pos, next, 0.27) ||
+        (route.length > 1 && paths.clearLine(pos, route[1]))
+      ) {
+        planWalk(site);
+      }
+    }
   }
   function seatPose(
     time: number,
@@ -170,22 +215,24 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   function takeOff() {
     if (flight.active) {
       if (!flight.landing) {
-        stop();
         flight.land();
       }
       return true;
     }
-    if (jump.airborne || !flight.launch(yaw)) {
+    if (quarters.inside(pos) || jump.airborne || !flight.launch(yaw)) {
       return false;
     }
     jump.reset();
-    stop();
     resetInputs();
     velocity.setScalar(0);
     return true;
   }
   function blocked(point: T.Vector3) {
     const { x, y, z } = point;
+    const inWing = quarters.blocksCamera(point);
+    if (inWing !== undefined) {
+      return inWing;
+    }
     // The camera fits in the space above the furniture, beyond the walking limit.
     if (inMill(point) || millDoor(point)) {
       return millCameraBlocked(point);
@@ -237,7 +284,30 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       Math.hypot(pos.x, Math.max(0, pos.z + 19, -28 - pos.z)),
       Math.hypot(Math.abs(pos.x) - 15.5, pos.z - 1.5),
     );
-    const shoulder = camera.aspect > 1.17 ? (yard ? 1.42 : 1.49) : 0.5;
+    const wing = quarters.inside(pos);
+    const nearDoor =
+      wing && (wing.depth < 1.6 || Math.abs(wing.depth - 11) < 2.13);
+    // Angle the two courtyard cameras inwards so both friends fit
+    // comfortably even on narrow screens. Fade back to the usual boom as they leave.
+    const pair =
+      split && yard
+        ? 1 -
+          T.MathUtils.smoothstep(
+            Math.hypot(pos.x - sites.yard.x, pos.z - sites.yard.z),
+            2.1,
+            6.6,
+          )
+        : 0;
+    const solo = nearDoor
+      ? 0.16
+      : wing
+        ? 0.73
+        : camera.aspect > 1.17
+          ? yard
+            ? 1.42
+            : 1.49
+          : 0.5;
+    const shoulder = T.MathUtils.lerp(solo, second ? -0.7 : 0.7, pair);
     const terrace =
       pos.z < -13 && pos.z > -17.5
         ? T.MathUtils.smoothstep(Math.abs(pos.x), 5, 9)
@@ -258,16 +328,17 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     const pivot = vec(0, 1.63 + jump.height - swimming * 0.61, 0).add(pos);
     const lateral = vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const backward = vec(Math.sin(yaw), 0, Math.cos(yaw));
-    const interior =
-      1 -
-      T.MathUtils.smoothstep(
-        Math.min(
-          Math.hypot(pos.x + 24, pos.z - 42),
-          Math.hypot(pos.x - millCentre.x, pos.z - millCentre.z),
-        ),
-        2.65,
-        5.25,
-      );
+    const interior = wing
+      ? 1
+      : 1 -
+        T.MathUtils.smoothstep(
+          Math.min(
+            Math.hypot(pos.x + 24, pos.z - 42),
+            Math.hypot(pos.x - millCentre.x, pos.z - millCentre.z),
+          ),
+          2.65,
+          5.25,
+        );
     const runback = walk * walk * 0.58;
     const desiredRange = T.MathUtils.lerp(
       range + runback,
@@ -315,6 +386,19 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
     if (!jump.airborne) {
       view.y += 0.027 * walk * Math.sin(wizard.stride * 2 + 0.4);
+    }
+    if (wing || quarters.inside(view)) {
+      const room = quarters.room(pos);
+      const ceiling =
+        room === "girls" || room === "lounge" || room === "passage"
+          ? 7.72
+          : 11.92;
+      view.y = Math.min(ceiling, view.y, pos.y + (nearDoor ? 2.91 : 3.58));
+      const lens = quarters.inside(view);
+      if (lens && (lens.depth < 0.24 || Math.abs(lens.depth - 11) < 0.31)) {
+        const upstairs = lens.depth > 8 && pos.y > 7.72;
+        view.y = Math.min(view.y, upstairs ? 11.23 : 7.03);
+      }
     }
     if (inCottage(pos)) {
       const doorway =
@@ -375,6 +459,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       guideLight(t, pos, []);
       if (destination) {
         metresLeft = distance(pos, sites[destination]);
+        if (keys.has("KeyG") && !flight.landing) {
+          flight.land(sites[destination]);
+        }
       }
       flight.update(t, dt, keys, stick, ringGoal);
       wizard.update(t, 0, 0, true, flight.speed, flight.bank);
@@ -384,7 +471,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
         walk = 0;
         pup.reset(fox.root.position, pos, yaw);
         if (destination) {
-          guide(destination, guidedStar);
+          planWalk(destination);
         }
       }
       return false;
@@ -397,21 +484,34 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     };
     const held = (...codes: string[]) =>
       Number(codes.some((code) => keys.has(code)));
-    yaw += dt * 1.97 * (held("KeyQ", "ArrowLeft") - held("KeyE", "ArrowRight"));
+    // The right view must support four-way walking without the mouse.
+    // Preserve arrow-key camera rotation in solo play and flight.
+    const horizontal = held("ArrowRight") - held("ArrowLeft");
+    const turn = held("KeyQ") - held("KeyE") - (second ? 0 : horizontal);
+    yaw += dt * 1.97 * turn;
     const move = vec(
-      held("KeyD") - held("KeyA") + stick.x,
+      held("KeyD") - held("KeyA") + (second ? horizontal : 0) + stick.x,
       0,
       held("KeyS", "ArrowDown") - held("KeyW", "ArrowUp") + stick.y,
     );
     if (move.lengthSq() > 1) {
       move.normalize();
     }
-    if (
-      move.lengthSq() > 0.01 ||
-      held("KeyQ", "ArrowLeft", "KeyE", "ArrowRight")
-    ) {
-      stop();
+    const steering = move.lengthSq() > 0.01 || turn !== 0;
+    if (steering && !destination) {
+      guidedStar = -1;
     }
+    const walkingByCompass = !!destination && keys.has("KeyG") && !steering;
+    if (following && !walkingByCompass) {
+      velocity.setScalar(0);
+    }
+    if (destination && !walkingByCompass) {
+      followMarker(t, destination);
+    }
+    if (destination && walkingByCompass && !following) {
+      planWalk(destination);
+    }
+    following = walkingByCompass;
     const top =
       held("ShiftLeft", "ShiftRight") || stick.length() > 0.91 ? 7.35 : 4.12;
     const swimFactor = 1 - swimming * 0.42;
@@ -419,9 +519,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       .applyAxisAngle(T.Object3D.DEFAULT_UP, yaw)
       .multiplyScalar(top * swimFactor);
     const next = pos.clone();
-    if (destination) {
+    if (walkingByCompass && destination) {
       const lookout = lookouts[guidedStar];
-      const site = lookout ?? sites[destination];
+      const site = shelf?.approach ?? lookout ?? sites[destination];
       const waypoint = route[0];
       if (waypoint) {
         const gap = distance(pos, waypoint);
@@ -467,11 +567,14 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       ) {
         next.x = T.MathUtils.damp(next.x, 0, 8, dt);
       }
-      paths.slide(next, pos);
+      if (!quarters.move(pos, next)) {
+        paths.slide(next, pos);
+      }
     }
-    next.y = floorHeight(next.x, next.z);
+    next.y = quarters.floor(next, pos) ?? floorHeight(next.x, next.z);
     jump.update(dt, next.y);
-    const place = placeAt(next);
+    const wing = quarters.inside(next);
+    const place = wing ? "hall" : placeAt(next);
     const speed = Math.min(
       1,
       pos.distanceTo(next) / Math.max(0.0001, dt * 5.4),
@@ -506,7 +609,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       dt,
     );
     const frozen = snowCovered && onLake(pos);
-    const skating = frozen && (top > 6 || destination) ? speed : 0;
+    const skating = frozen && (top > 6 || walkingByCompass) ? speed : 0;
     glide = jump.airborne
       ? 0
       : T.MathUtils.damp(glide, skating, frozen ? 5.8 : 15, dt);
@@ -536,7 +639,10 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       );
     }
     const friend = fox.root.position;
-    const run = pup.follow(friend, pos, yaw, dt);
+    // The fox waits by the book while its owner is in a private wing.
+    const book = quarters.door?.approach;
+    const waiting = wing && book ? vec(book.x, book.y, book.z) : pos;
+    const run = pup.follow(friend, waiting, yaw, dt);
     fox.root.rotation.y = pup.heading;
     const paddling = snowCovered ? 0 : immersion(friend);
     const foxDeck = !snowCovered && onPier(friend) ? 0.027 : 0;
@@ -586,6 +692,25 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     zoom,
     resetInputs,
     walkFrame,
+    avatar: wizardGroup,
+    pet: fox.root,
+    get jumpProgress() {
+      return jump.progress;
+    },
+    get compression() {
+      return jump.compression;
+    },
+    get wandPose() {
+      return wandPose;
+    },
+    get pace() {
+      return walk;
+    },
+    rest() {
+      stop();
+      resetInputs();
+      velocity.setScalar(0);
+    },
     seatPose,
     watchChair(time: number) {
       fox.root.position.set(1.47, 0, 6.58);
@@ -596,6 +721,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     guide,
     stop,
     leap,
+    get seekingShelf() {
+      return !!shelf;
+    },
     get jumpHeight() {
       return jump.height;
     },
@@ -617,6 +745,19 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     get glide() {
       return glide;
     },
+    get bearing() {
+      const turn = flight.active && destination ? sites[destination] : route[0];
+      if (!destination) {
+        return;
+      }
+      if (!turn) {
+        const site =
+          shelf?.approach ?? lookouts[guidedStar] ?? sites[destination];
+        return yaw - site.angle;
+      }
+      const angle = Math.atan2(turn.x - pos.x, pos.z - turn.z) + yaw;
+      return Math.atan2(Math.sin(angle), Math.cos(angle));
+    },
     get metresLeft() {
       return metresLeft;
     },
@@ -627,7 +768,11 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       return destination;
     },
     get openSky() {
-      return canSummon(pos.x, pos.z) && paths.free(pos.x, pos.z, 0.65);
+      return (
+        !quarters.inside(pos) &&
+        canSummon(pos.x, pos.z) &&
+        paths.free(pos.x, pos.z, 0.65)
+      );
     },
     cameraBlocked: blocked,
     free: paths.free,

@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { ingredients } from "../src/alchemy";
 import { campaignProfile, openGame } from "./browser";
 
-const { page, browser, snapshot, errors, travel } = await openGame(
+const { page, browser, snapshot, errors, travel, followRoute } = await openGame(
   1280,
   720,
   true,
@@ -90,6 +90,7 @@ try {
   await page.setViewportSize({ width: 1280, height: 720 });
   await formula("brew-win");
   await screen.locator("[data-finish=lake]").click();
+  await followRoute();
   await page.locator("#place").filter({ hasText: "Лунное озеро" }).waitFor();
   await page.locator("#context").filter({ hasText: "Тим" }).waitFor();
   await snapshot("aurora");

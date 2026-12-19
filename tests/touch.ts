@@ -1,12 +1,53 @@
 import { strict as assert } from "node:assert";
 import { openGame } from "./browser";
-const { page, browser, snapshot, errors } = await openGame(844, 390, true);
+const { page, browser, snapshot, errors, followRoute } = await openGame(
+  844,
+  390,
+  true,
+);
+const compass = page.locator("#routeCompass");
+async function stationaryDistance() {
+  const marker = compass.locator("strong");
+  await marker.waitFor();
+  const first = await marker.innerText();
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 24; frame++) {
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  assert.ok(await compass.isVisible(), "Маршрут исчез после остановки");
+  assert.equal(await marker.innerText(), first, "Герой пошёл без команды");
+  return Number.parseInt(first, 10);
+}
+
+async function checkManualTravel() {
+  await page.locator("#map").tap();
+  await page.locator("[data-action=bells]").tap();
+  const initial = await stationaryDistance();
+  assert.ok(initial > 5);
+  await page.keyboard.down("KeyG");
+  try {
+    await page.waitForFunction((start) => {
+      const label = document.querySelector("#routeCompass strong");
+      return Number.parseInt(label?.textContent ?? "", 10) < start - 1;
+    }, initial);
+  } finally {
+    await page.keyboard.up("KeyG");
+  }
+  assert.ok((await stationaryDistance()) < initial);
+  await compass.getByRole("button", { name: "Отменить маршрут" }).tap();
+  await compass.waitFor({ state: "hidden" });
+}
+
 try {
   await snapshot("touch-landscape");
   await page.locator("#player").tap();
   assert.equal(await page.locator("#name").textContent(), "Лев");
+  await checkManualTravel();
   await page.locator("#map").tap();
   await page.locator("[data-action=bells]").tap();
+  await compass.waitFor();
+  await followRoute();
   await page.waitForFunction(
     () => document.querySelector("#place")?.textContent === "Колокольня",
   );
@@ -22,12 +63,9 @@ try {
   await page.locator("[data-action=close].cta").tap();
   await page.locator("#map").tap();
   await page.locator("[data-action=yard]").tap();
+  await followRoute();
   await page.waitForFunction(
     () => document.querySelector("#place")?.textContent === "Двор замка",
-  );
-  await page.waitForFunction(
-    () =>
-      !document.getElementById("objective")?.textContent?.includes("В пути"),
   );
   await page.locator("#magic").tap();
   await snapshot("touch-yard");

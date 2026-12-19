@@ -1,0 +1,136 @@
+import { Vector3 } from "three";
+import { secretBookPosition } from "./hall";
+import { chambers } from "./land";
+import { nearBook, bedCentres } from "./quarters";
+import type { createWorld } from "./world";
+import type { Music } from "./music";
+import type { Save } from "./rules";
+
+export function houseActions(
+  world: Awaited<ReturnType<typeof createWorld>>,
+  save: Save,
+  music: Music,
+  store: () => void,
+  notify: (message: string, delay?: number) => void,
+  sleep: () => void,
+) {
+  const { quarters, traveler, view } = world;
+  const { pos } = traveler;
+  function hint() {
+    const book = nearBook(pos);
+    if (book) {
+      if (quarters.door === book) {
+        return "";
+      }
+      return "Книга · " + book.house.name;
+    }
+    const bed = quarters.bedAt(pos);
+    if (bed !== undefined) {
+      if (quarters.bed !== undefined) {
+        return bed === quarters.bed ? "Спать" : "";
+      }
+      return "Выбрать кровать №" + (bed + 1);
+    }
+    if (quarters.inside(pos)) {
+      return "";
+    }
+  }
+
+  // A tap uses the projected cover or the footboard, so it remains
+  // possible to aim at the flying books from beside a closed bookcase.
+  function use(x?: number, y?: number) {
+    const matches = (target: Vector3, radius: number) => {
+      if (x === undefined || y === undefined) {
+        return true;
+      }
+      const camera = view.camera;
+      const screen = target.clone().project(camera);
+      const px = ((screen.x + 1) * innerWidth) / 2;
+      const py = ((1 - screen.y) * innerHeight) / 2;
+      const scale =
+        (innerHeight * camera.projectionMatrix.elements[5]) /
+        (2 * camera.position.distanceTo(target));
+      return (
+        screen.z >= 0 &&
+        screen.z < 1 &&
+        Math.hypot(x - px, y - py) < Math.max(28, radius * scale)
+      );
+    };
+    const nearby = nearBook(pos);
+    if (nearby && nearby !== quarters.door) {
+      const cover = secretBookPosition(nearby.section);
+      const { x: cx, y: cy, z: cz } = chambers.hall;
+      cover.add(new Vector3(cx, cy, cz));
+      if (!matches(cover, 0.7)) {
+        return false;
+      }
+      music.play("pages", 0.86);
+      world.enchant(cover);
+      if (quarters.open(nearby)) {
+        traveler.stop();
+        notify("Стеллаж открывается. Проходи в гостиную!", 2800);
+        music.play("lift", 0.74, -2);
+      } else if (save.house) {
+        notify(
+          "Здесь живёт факультет «" +
+            nearby.house.name +
+            "». Ищи книгу со своим гербом.",
+        );
+      } else {
+        notify("Сначала выбери факультет в меню 1 сентября.", 3700);
+      }
+      return true;
+    }
+    const { door } = quarters;
+    const spot = quarters.inside(pos);
+    if (!door || !spot) {
+      return false;
+    }
+    const room = quarters.room(pos);
+    if (room === "girls" || room === "boys") {
+      const point = (id: number) => {
+        const local = door.world(
+          bedCentres[id],
+          15.78,
+          room === "boys" ? 5.16 : 0.96,
+        );
+        return new Vector3(local.x, local.y, local.z);
+      };
+      const bed =
+        x === undefined
+          ? quarters.bedAt(pos)
+          : bedCentres
+              .map((_, id) => id)
+              .filter((id) => matches(point(id), 1.37))
+              .sort(
+                (a, b) =>
+                  Math.abs(spot.x - bedCentres[a]) -
+                  Math.abs(spot.x - bedCentres[b]),
+              )[0];
+      if (bed !== undefined) {
+        if (quarters.bed !== undefined) {
+          if (bed !== quarters.bed) {
+            notify(
+              "Твоя кровать №" + (quarters.bed + 1) + ". Над ней светится имя.",
+            );
+          } else if (quarters.bedAt(pos) === bed) {
+            sleep();
+          } else {
+            notify("Подойди к своей кровати, чтобы лечь спать.");
+          }
+          return true;
+        }
+        if (!quarters.chooseBed(bed)) {
+          return true;
+        }
+        store();
+        world.enchant(point(bed));
+        music.play("star", 1.17);
+        notify("Кровать №" + (bed + 1) + " теперь твоя!");
+        return true;
+      }
+    }
+    return false;
+  }
+  return { hint, use };
+}

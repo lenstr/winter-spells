@@ -21,8 +21,9 @@ export function createFlight(
   hero: T.Group,
   pos: T.Vector3,
   paths: ReturnType<typeof pathways>,
+  second = false,
 ) {
-  const mount = createSteed();
+  const mount = createSteed(second);
   const body = mount.root;
   body.position.set(roost.x, 0, roost.z);
   body.rotation.order = "YXZ";
@@ -320,6 +321,9 @@ export function createFlight(
     body,
     accelerate() {
       boost = 1.51;
+    },
+    get lift() {
+      return lift;
     },
     get velocity() {
       return momentum;

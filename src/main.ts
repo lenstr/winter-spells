@@ -1,11 +1,10 @@
+import { partner } from "./partner";
+import { split, second, toggleDuo, twoScreens } from "./duo";
+import { houseActions } from "./houseActions";
+import { secretDoors, type Door } from "./quarters";
 import { sorting } from "./sorting";
-import {
-  daysPerMonth,
-  months,
-  nextDay,
-  schoolDate,
-  seasonNames,
-} from "./calendar";
+import { nextDay, schoolDate } from "./calendar";
+import { dream } from "./dream";
 import { icon } from "./icons";
 import { wandFocus } from "./aim";
 import { mixer, volumeScreen } from "./mixer";
@@ -27,22 +26,27 @@ import {
   descriptions,
   hasAllAwards,
   nextHero,
+  heroes,
   newYear,
   raceTime,
   type Place,
   type Signal,
 } from "./rules";
 
-const storageKey = "winter-spells.v1";
+const saveOwner = split ? window.parent : window;
+const storageKey = second ? "winter-spells.second.v1" : "winter-spells.v1";
 function readProgress() {
   try {
-    return loadSave(localStorage.getItem(storageKey));
+    return loadSave(saveOwner.localStorage.getItem(storageKey));
   } catch {
     return loadSave(null);
   }
 }
 
 async function start() {
+  if (twoScreens()) {
+    return;
+  }
   decorate();
   const canvas = el("world") as HTMLCanvasElement;
   const save = readProgress();
@@ -52,6 +56,7 @@ async function start() {
   });
   const world = await createWorld(canvas, save);
   await preparing;
+  const refreshPartner = split ? partner(world, save, second) : undefined;
   const { view, traveler } = world;
   const { flight, pos } = traveler;
   const { quests, welcome } = world;
@@ -59,7 +64,9 @@ async function start() {
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
   const ceremony = finale(world, music);
-  const sortingDay = sorting(world, music, save, store);
+  const night = dream();
+  const sortingDay = sorting(world, music, save, store, () => command("book"));
+  const lodging = houseActions(world, save, music, store, ui.notify, settleIn);
   let attending = false;
   const hasProgress =
     save.errands ||
@@ -67,7 +74,8 @@ async function start() {
     save.caught.length ||
     save.seals.length ||
     save.medals.length;
-  if (!save.house && !save.attended && save.day === 0 && !hasProgress) {
+  const missingHouse = !save.house && save.day === 0;
+  if (missingHouse && (split || (!save.attended && !hasProgress))) {
     sortingDay.begin();
   }
   const title = el("epilogue");
@@ -97,7 +105,7 @@ async function start() {
   function store() {
     ui.updateProfile();
     try {
-      localStorage.setItem(storageKey, JSON.stringify(save));
+      saveOwner.localStorage.setItem(storageKey, JSON.stringify(save));
     } catch {
       ui.notify("Сохранение недоступно в этом окне браузера");
     }
@@ -105,7 +113,7 @@ async function start() {
   function paused() {
     return contextLost || ui.isOpen() || studio.active;
   }
-  function travel(to: Site, star = -1) {
+  function travel(to: Site, star = -1, shelf?: Door) {
     wantsFinale = false;
     attending = false;
     welcome.disperse();
@@ -116,7 +124,7 @@ async function start() {
     trial = null;
     showResultAt = 0;
     quests.cancel();
-    traveler.guide(to, star);
+    traveler.guide(to, star, shelf);
   }
   function hunt() {
     const next = findStar(pos, save.caught);
@@ -222,7 +230,9 @@ async function start() {
     if (!flight.landing) {
       const instructions = matchMedia("(pointer: coarse)").matches
         ? "Ведите пальцем слева, меняйте высоту стрелками справа"
-        : "W — вперёд · A и D — поворот · Пробел и C — высота";
+        : second
+          ? "↑ — вперёд · ← → — поворот · Правый Shift и ⌫ — высота"
+          : "W — вперёд · A и D — поворот · Пробел и C — высота";
       ui.notify(instructions, 3600);
     }
   }
@@ -234,7 +244,7 @@ async function start() {
     );
   }
   function context() {
-    if (traveler.destination || trial || quests.mode || flight.landing) {
+    if (trial || quests.mode || flight.landing || night.active) {
       return "";
     }
     if (flight.active) {
@@ -246,7 +256,7 @@ async function start() {
     if (quests.beacon(pos) >= 0) {
       return "Зажечь маяк";
     }
-    if (traveler.guidedStar >= 0) {
+    if (!traveler.destination && traveler.guidedStar >= 0) {
       return save.caught.includes(traveler.guidedStar)
         ? "К следующей звезде"
         : "Зажечь звезду";
@@ -255,14 +265,20 @@ async function start() {
     if (letter) {
       return letter;
     }
+    if (place === "hall") {
+      const offer = lodging.hint();
+      if (offer !== undefined) {
+        return offer;
+      }
+    }
     const actor = world.nearby();
     if (actor) {
       return actor.name;
     }
     if (nearSteed()) {
-      return "Взлететь на Инее";
+      return second ? "Взлететь на Сумраке" : "Взлететь на Инее";
     }
-    if (place !== "yard") {
+    if (place !== "yard" && !traveler.destination) {
       return "Начать испытание";
     }
     return "";
@@ -271,8 +287,12 @@ async function start() {
     if (!context()) {
       return;
     }
+    if (place === "hall" && lodging.use()) {
+      return;
+    }
     const actor = world.nearby();
     if (flight.active) {
+      traveler.stop();
       quests.begin("race");
       ui.notify(
         "Летите через золотые кольца. Стрелка укажет направление.",
@@ -282,7 +302,7 @@ async function start() {
       brewing.open();
     } else if (quests.beacon(pos) >= 0 || letterAction(pos, save)) {
       cast();
-    } else if (traveler.guidedStar >= 0) {
+    } else if (!traveler.destination && traveler.guidedStar >= 0) {
       if (save.caught.includes(traveler.guidedStar)) {
         hunt();
       } else {
@@ -297,7 +317,7 @@ async function start() {
     }
   }
   function begin() {
-    if (place === "yard") {
+    if (place === "yard" || world.quarters.inside(pos)) {
       return;
     }
     ui.close();
@@ -317,17 +337,21 @@ async function start() {
     }
     ui.cast.classList.remove("casting");
   }
-  function changeDate(day: number) {
-    save.day = day;
-    world.syncCalendar();
-    ui.close();
-    const date = schoolDate(day);
-    ui.notify(`${date.label} · ${seasonNames[date.season]}`, 1800);
-    store();
-    music.play("pages");
-    // Painting the landscape can take longer than a frame. Keep that time
-    // out of the flight controls and any suspended trials.
-    previous = performance.now();
+  function settleIn() {
+    if (
+      night.active ||
+      traveler.airborne ||
+      world.quarters.bed === undefined ||
+      world.quarters.bedAt(pos) !== world.quarters.bed
+    ) {
+      return;
+    }
+    traveler.rest();
+    cancelCast();
+    el("message").hidden = true;
+    el("hud").hidden = true;
+    music.play("lift", 0.72, -6);
+    night.start(schoolDate(nextDay(save.day)).label, heroes[save.hero]);
   }
   function restart() {
     ui.close();
@@ -354,6 +378,9 @@ async function start() {
     previous = performance.now();
   }
   function command(action: string) {
+    if (night.active) {
+      return;
+    }
     if (showResultAt && (action === "context" || action === "start")) {
       return;
     }
@@ -363,13 +390,6 @@ async function start() {
     }
     if (action.startsWith("talk-")) {
       talk(action.slice(5));
-      return;
-    }
-    if (ui.mode() === "calendar" && action.startsWith("month-")) {
-      const month = Number(action.slice(6));
-      if (Number.isInteger(month) && months[month]) {
-        changeDate(month * daysPerMonth);
-      }
       return;
     }
     if (["menu", "map", "close", "journal", "calendar"].includes(action)) {
@@ -397,6 +417,16 @@ async function start() {
           restart();
         }
         break;
+      case "duo":
+        toggleDuo();
+        break;
+      case "book": {
+        const door = secretDoors.find((item) => item.house.id === save.house);
+        if (door) {
+          travel("hall", -1, door);
+        }
+        break;
+      }
       case "school":
         if (save.day === 0 && !save.house) {
           travel("yard");
@@ -414,6 +444,11 @@ async function start() {
         break;
       case "iva":
       case "hero":
+        if (!world.quarters.canChange(pos)) {
+          ui.close();
+          ui.notify("Сменить героя можно внизу, в гостиной.");
+          break;
+        }
         save.hero = action === "iva" && hasAllAwards(save) ? 2 : nextHero(save);
         traveler.hero(save.hero);
         store();
@@ -471,11 +506,6 @@ async function start() {
           ui.close();
         } else {
           ui.calendar();
-        }
-        break;
-      case "next-day":
-        if (ui.mode() === "calendar") {
-          changeDate(nextDay(save.day));
         }
         break;
       case "journal":
@@ -597,11 +627,21 @@ async function start() {
     }
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
-    if (paused() || showResultAt) {
+    if (paused() || showResultAt || night.active || welcome.active) {
       return;
     }
     if (flight.active) {
       return;
+    }
+    if (place === "hall" && !trial) {
+      if (lodging.use(clientX, clientY)) {
+        return;
+      }
+      if (world.quarters.inside(pos)) {
+        world.miss(clientX ?? innerWidth / 2, clientY ?? innerHeight / 2);
+        music.play("wand");
+        return;
+      }
     }
     if (letterAction(pos, save)) {
       if (save.letter) {
@@ -680,6 +720,10 @@ async function start() {
   controls(canvas, traveler, {
     unlock: () => music.unlock(),
     specialKey: (event) => {
+      if (night.active) {
+        event.preventDefault();
+        return true;
+      }
       if (ceremony.active) {
         if (event.code === "Escape" && !event.repeat) {
           endFinale();
@@ -689,7 +733,11 @@ async function start() {
       return sortingDay.key(event) || studio.key(event) || brewing.key(event);
     },
     paused: () =>
-      paused() || brewing.active || ceremony.active || welcome.active,
+      paused() ||
+      brewing.active ||
+      ceremony.active ||
+      welcome.active ||
+      night.active,
     command,
     cast,
     release,
@@ -735,7 +783,24 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
-    if (ceremony.active) {
+    refreshPartner?.(dt, night.active || ceremony.active || studio.active);
+    if (night.active) {
+      const transition = night.update(dt);
+      if (transition === "day") {
+        save.day = nextDay(save.day);
+        world.syncCalendar();
+        store();
+        music.release();
+        music.play("star", 0.86, -5);
+        previous = performance.now();
+      } else if (transition === "end") {
+        traveler.resetInputs();
+        el("hud").hidden = false;
+      }
+      music.update(world.update(dt, null));
+      ui.update(place, null, context());
+      view.draw();
+    } else if (ceremony.active) {
       music.update(world.update(dt, null));
       const finished = ceremony.advance(dt);
       title.classList.toggle("curtain", ceremony.age > 11.45);
@@ -773,7 +838,9 @@ async function start() {
         trial = null;
         showResultAt = 0;
         if (place !== "yard") {
-          ui.notify(descriptions[place], 3500);
+          if (!traveler.seekingShelf) {
+            ui.notify(descriptions[place], 3500);
+          }
         } else if (save.seals.length === 3) {
           music.play("fireworks");
         }
@@ -795,14 +862,14 @@ async function start() {
             !save.house &&
             save.day === 0 &&
             !flight.active &&
-            distance(pos, sites.yard) < 0.39
+            distance(pos, sites.yard) < 0.93
           ) {
             sortingDay.begin();
           }
         }
         if (wantsFinale && !traveler.destination && !traveler.airborne) {
           wantsFinale = false;
-          if (!flight.active && distance(pos, sites.yard) < 0.39) {
+          if (!flight.active && distance(pos, sites.yard) < 0.93) {
             ceremony.start(save.hero);
             title.classList.remove("curtain");
             title.hidden = false;

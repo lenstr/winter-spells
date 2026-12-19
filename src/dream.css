@@ -1,0 +1,182 @@
+#dream {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    #364e89,
+    #171d49 48%,
+    #080e26 92%
+  );
+}
+
+#dream::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+#dream .dream-dawn {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 34%,
+      #fff6ae 0%,
+      #ffc17a 12%,
+      #ff977231 40%,
+      transparent 58%
+    ),
+    linear-gradient(#384373, #be7185 30%, #faaf81 44%, #6d4366 60%, #1c1c46 84%);
+  opacity: var(--sunrise);
+}
+
+#dream .dream-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: clamp(7px, 1.5vmin, 18px);
+  fill: #fff0bc;
+  opacity: calc(0.94 - var(--sunrise) * 0.65);
+  transform: translateY(calc(-4% * var(--drift)));
+}
+
+#dream .dream-stars use:nth-child(3n) {
+  opacity: 0.52;
+  fill: #bcddff;
+}
+
+#dream .dream-beams {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 135vmax;
+  height: 135vmax;
+  transform: translate(-50%, -50%) rotate(calc(12deg * var(--drift)));
+  background: repeating-conic-gradient(
+    transparent 0deg,
+    #fff4ba42 5deg,
+    #fff6c706 10deg,
+    transparent 20deg
+  );
+  mask-image: radial-gradient(closest-side, #000 4%, transparent 73%);
+  opacity: var(--sunrise);
+}
+
+#dream .dream-orbit {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 36vmin;
+  height: 36vmin;
+  overflow: visible;
+  transform: translate(-50%, calc(-50% + 10vh - var(--sunrise) * 10vh));
+  filter: drop-shadow(0 0 1.6vmin #ffc57688);
+}
+
+#dream .dream-moon {
+  opacity: var(--nightfall);
+  transform: rotate(calc(19deg * var(--wave) - 19deg));
+}
+
+#dream .dream-sun {
+  opacity: var(--sunrise);
+  transform: scale(calc(0.7 + 0.3 * var(--sunrise)));
+}
+
+#dream .dream-clouds {
+  position: absolute;
+  bottom: -1%;
+  left: -9%;
+  width: 118%;
+  height: 51%;
+  transform: translate(
+    calc(4% * var(--drift) - 2%),
+    calc(58% - 58% * var(--wave) + 10% * var(--sunrise))
+  );
+  stroke: #f1bb9973;
+  stroke-width: 1.7;
+  fill: #353969;
+}
+#dream .dream-clouds path:nth-child(2) {
+  fill: #1b2048;
+  stroke: #e6bbe352;
+}
+#dream .dream-clouds path:nth-child(3) {
+  fill: #0c1432;
+  stroke: #bfbbea3b;
+}
+
+#dream .dream-caption {
+  position: absolute;
+  inset: 54% 3% auto;
+  display: grid;
+  justify-items: center;
+  row-gap: 1.5vmin;
+  text-align: center;
+  text-shadow: 0 2px 6px #160e2c99;
+  font-family: var(--display);
+  opacity: var(--sunrise);
+  transform: translateY(calc(2vmin - 2vmin * var(--sunrise)));
+}
+#dream .dream-caption::before {
+  content: "";
+  position: absolute;
+  inset: -5vmin 0;
+  background: radial-gradient(ellipse closest-side, #2e163ea6, transparent);
+  z-index: -1;
+}
+#dream .dream-caption span {
+  display: flex;
+  align-items: center;
+  gap: 2vmin;
+  color: #ffecad;
+  font-size: clamp(19px, 4.5vmin, 52px);
+  font-weight: 650;
+  line-height: 1.1;
+}
+#dream .dream-caption span::before,
+#dream .dream-caption span::after {
+  content: "";
+  width: 10vmin;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+#dream .dream-caption span::after {
+  transform: rotate(180deg);
+}
+#dream .dream-caption strong {
+  max-width: 100%;
+  font-size: clamp(24px, 6.7vmin, 90px);
+  font-weight: 680;
+  line-height: 1.06;
+  color: #fff6dd;
+  text-wrap: balance;
+}
+
+@media (orientation: portrait) {
+  #dream .dream-orbit {
+    width: 52vmin;
+    height: 52vmin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dream .dream-orbit,
+  #dream .dream-beams {
+    transform: translate(-50%, -50%);
+  }
+  #dream .dream-moon,
+  #dream .dream-sun,
+  #dream .dream-stars,
+  #dream .dream-clouds,
+  #dream .dream-caption {
+    transform: none;
+  }
+}
