@@ -12,7 +12,7 @@ import { distantRange } from "./ridges";
 import { paint, randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { plantGrove } from "../courtyardTrees";
-import { cullStatic } from "../visibility";
+import { terrainStrip } from "./terrainStrip";
 import {
   border,
   crystals,
@@ -350,37 +350,12 @@ export function terrain() {
     material.userData.snowField = true;
     return { material, atlas };
   });
-  // Share the vertex data and normals at tile seams. Separate index ranges
-  // allow both the main view and the water pass to skip invisible mountains.
   const chunks = new T.Group();
-  const point = new T.Vector3();
   for (let row = 0; row < rows; row += tile) {
     const surface = surfaces[row < splitRow ? 0 : 1].material;
-    for (let column = 0; column < columns; column += tile) {
-      const shape = new T.BufferGeometry();
-      for (const [name, attribute] of Object.entries(field.attributes)) {
-        shape.setAttribute(name, attribute);
-      }
-      const faces: number[] = [];
-      const bounds = new T.Box3();
-      for (let j = 0; j <= tile; j++) {
-        for (let i = 0; i <= tile; i++) {
-          const index = (row + j) * (columns + 1) + column + i;
-          bounds.expandByPoint(point.fromBufferAttribute(positions, index));
-          if (i < tile && j < tile) {
-            const next = index + columns + 1;
-            faces.push(index, next, index + 1, next, next + 1, index + 1);
-          }
-        }
-      }
-      shape.setIndex(faces);
-      shape.boundingBox = bounds;
-      shape.boundingSphere = bounds.getBoundingSphere(new T.Sphere());
-      const patch = new T.Mesh(shape, surface);
-      patch.receiveShadow = true;
-      cullStatic(patch);
-      chunks.add(patch);
-    }
+    const strip = terrainStrip(field, surface, columns, row, tile);
+    strip.receiveShadow = true;
+    chunks.add(strip);
   }
   let current: Season = "autumn";
   function setSeason(season: Season) {

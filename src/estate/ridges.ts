@@ -1,6 +1,7 @@
 import * as T from "three";
 import { beyondRail, flightHalfWidth } from "../land";
 import { tau } from "../art";
+import { terrainStrip } from "./terrainStrip";
 
 // Continue the mountain range past the playable valley. Its tallest tops
 // form a second, more distant silhouette when the rider climbs above the forest.
@@ -121,7 +122,7 @@ function range(layer: number, material: T.Material) {
   geo.setAttribute("color", new T.Float32BufferAttribute(tones, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  return new T.Mesh(geo, material);
+  return terrainStrip(geo, material, sectors, 0, bands + outerBands);
 }
 
 export function distantRange() {

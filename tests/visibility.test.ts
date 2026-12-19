@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import * as T from "three";
 import { doorway } from "../src/academic/doorway";
+import { terrainStrip } from "../src/estate/terrainStrip";
 import { cullStatic, visibleGrove } from "../src/visibility";
 
 function lens(x: number) {
@@ -122,4 +123,40 @@ test("У каждой камеры свой набор деревьев, даж�
   grove.position.x = 10;
   grove.updateMatrixWorld();
   draw(6, [0, 1]);
+});
+
+test("Рельеф меняет диапазон для каждой камеры без перезаписи буфера", () => {
+  const field = new T.PlaneGeometry(31, 1, 31, 1);
+  const strip = terrainStrip(field, new T.MeshBasicMaterial(), 31, 0, 1);
+  const { geometry } = strip;
+  expect(geometry.attributes.normal).toBe(field.attributes.normal);
+  expect(strip.intersectsFrustum(lens(-12))).toBe(true);
+  expect(geometry.drawRange).toEqual({ start: 0, count: 14 * 6 });
+  expect(strip.intersectsFrustum(lens(15))).toBe(true);
+  expect(geometry.drawRange).toEqual({ start: 28 * 6, count: 3 * 6 });
+  expect(strip.intersectsFrustum(lens(30))).toBe(false);
+  expect(strip.intersectsFrustum(lens(-1))).toBe(true);
+  expect(geometry.drawRange).toEqual({ start: 0, count: 28 * 6 });
+  strip.position.x = 35;
+  strip.updateMatrixWorld();
+  expect(strip.intersectsFrustum(lens(35))).toBe(true);
+  expect(geometry.drawRange).toEqual({ start: 0, count: 31 * 6 });
+  expect(geometry.index!.version).toBe(0);
+});
+
+test("Последняя полоса большого поля сохраняет все треугольники и их обход", () => {
+  const field = new T.PlaneGeometry(31, 256, 257, 256);
+  const strip = terrainStrip(field, new T.MeshBasicMaterial(), 257, 254, 2);
+  const index = strip.geometry.index!;
+  expect(index.array).toBeInstanceOf(Uint32Array);
+  const triangles = (indices: ArrayLike<number>) => {
+    const result = [];
+    for (let i = 0; i < indices.length; i += 3) {
+      result.push([indices[i], indices[i + 1], indices[i + 2]]);
+    }
+    return result.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  };
+  expect(triangles(index.array)).toEqual(
+    triangles(field.index!.array.slice(254 * 257 * 6)),
+  );
 });
