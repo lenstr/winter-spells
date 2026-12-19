@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { smoothNormals } from "../geometry";
 
 export type Point = [number, number, number];
 export type Surface = {
@@ -7,12 +8,61 @@ export type Surface = {
   tile: number;
 };
 
-type Batch = {
-  vertices: number[];
-  colors: number[];
-  uv: number[];
-  indices: number[];
-};
+class Batch {
+  count = 0;
+  private corners = 0;
+  private capacity = 256;
+  vertices = new Float32Array(this.capacity * 3);
+  colors = new Float32Array(this.capacity * 3);
+  uv = new Float32Array(this.capacity * 2);
+  private indices = new Uint32Array((this.capacity / 4) * 6);
+
+  // Reserve space for a complete quad before writing any of its vertices.
+  // A pair of triangles needs at most six indices for four new vertices.
+  reserveFace() {
+    if (this.count + 4 <= this.capacity) {
+      return;
+    }
+    this.capacity *= 2;
+    const extend = (old: Float32Array) => {
+      const larger = new Float32Array(old.length * 2);
+      larger.set(old);
+      return larger;
+    };
+    this.vertices = extend(this.vertices);
+    this.colors = extend(this.colors);
+    this.uv = extend(this.uv);
+    const indices = new Uint32Array(this.indices.length * 2);
+    indices.set(this.indices);
+    this.indices = indices;
+  }
+
+  triangle(a: number, b: number, c: number) {
+    this.indices[this.corners++] = a;
+    this.indices[this.corners++] = b;
+    this.indices[this.corners++] = c;
+  }
+
+  build() {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(this.vertices.slice(0, this.count * 3), 3),
+    );
+    geometry.setAttribute(
+      "color",
+      new THREE.BufferAttribute(this.colors.slice(0, this.count * 3), 3),
+    );
+    geometry.setAttribute(
+      "uv",
+      new THREE.BufferAttribute(this.uv.slice(0, this.count * 2), 2),
+    );
+    const Index = this.count > 65535 ? Uint32Array : Uint16Array;
+    const index = new Index(this.indices.subarray(0, this.corners));
+    geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    return geometry;
+  }
+}
 
 type Frame = {
   x: number;
@@ -39,7 +89,9 @@ export class Mason {
 
   local(x: number, y: number, z: number, yaw: number, build: () => void) {
     const parent = this.frame;
-    const [wx, wy, wz] = this.world([x, y, z]);
+    const wx = parent.x + parent.c * x + parent.s * z;
+    const wy = parent.y + y;
+    const wz = parent.z - parent.s * x + parent.c * z;
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
     this.frame = {
@@ -53,21 +105,13 @@ export class Mason {
     this.frame = parent;
   }
 
-  private world([x, y, z]: Point): Point {
-    const frame = this.frame;
-    return [
-      frame.x + frame.c * x + frame.s * z,
-      frame.y + y,
-      frame.z - frame.s * x + frame.c * z,
-    ];
-  }
-
   private batch(surface: Surface) {
     const existing = this.batches.get(surface.material);
     if (existing) {
+      existing.reserveFace();
       return existing;
     }
-    const batch: Batch = { vertices: [], colors: [], uv: [], indices: [] };
+    const batch = new Batch();
     this.batches.set(surface.material, batch);
     return batch;
   }
@@ -81,10 +125,18 @@ export class Mason {
     intensity: number,
   ) {
     const { r, g, b } = surface.color;
-    const [x, y, z] = this.world(point);
-    batch.vertices.push(x, y, z);
-    batch.colors.push(r * intensity, g * intensity, b * intensity);
-    batch.uv.push(u / surface.tile, v / surface.tile);
+    const [x, y, z] = point;
+    const frame = this.frame;
+    const index = batch.count++;
+    const start = index * 3;
+    batch.vertices[start] = frame.x + frame.c * x + frame.s * z;
+    batch.vertices[start + 1] = frame.y + y;
+    batch.vertices[start + 2] = frame.z - frame.s * x + frame.c * z;
+    batch.colors[start] = r * intensity;
+    batch.colors[start + 1] = g * intensity;
+    batch.colors[start + 2] = b * intensity;
+    batch.uv[index * 2] = u / surface.tile;
+    batch.uv[index * 2 + 1] = v / surface.tile;
   }
 
   face(
@@ -101,12 +153,13 @@ export class Mason {
     v = 0,
   ) {
     const batch = this.batch(surface);
-    const base = batch.vertices.length / 3;
+    const base = batch.count;
     this.vertex(batch, surface, a, u, v, shade);
     this.vertex(batch, surface, b, u + width, v, shade);
     this.vertex(batch, surface, c, u + width, v + height, topShade);
     this.vertex(batch, surface, d, u, v + height, topShade);
-    batch.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    batch.triangle(base, base + 1, base + 2);
+    batch.triangle(base, base + 2, base + 3);
   }
 
   triangle(
@@ -119,11 +172,11 @@ export class Mason {
     shade = 1,
   ) {
     const batch = this.batch(surface);
-    const base = batch.vertices.length / 3;
+    const base = batch.count;
     this.vertex(batch, surface, a, 0, 0, shade);
     this.vertex(batch, surface, b, width, 0, shade);
     this.vertex(batch, surface, c, width / 2, height, shade);
-    batch.indices.push(base, base + 1, base + 2);
+    batch.triangle(base, base + 1, base + 2);
   }
 
   block(
@@ -299,22 +352,9 @@ export class Mason {
     const group = new THREE.Group();
     group.name = name;
     for (const [material, batch] of this.batches) {
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute(
-        "position",
-        new THREE.Float32BufferAttribute(batch.vertices, 3),
-      );
-      geometry.setAttribute(
-        "color",
-        new THREE.Float32BufferAttribute(batch.colors, 3),
-      );
-      geometry.setAttribute(
-        "uv",
-        new THREE.Float32BufferAttribute(batch.uv, 2),
-      );
-      geometry.setIndex(batch.indices);
+      const geometry = batch.build();
       if (!(material instanceof THREE.MeshBasicMaterial)) {
-        geometry.computeVertexNormals();
+        smoothNormals(geometry);
       }
       const mesh = new THREE.Mesh(geometry, material);
       mesh.castShadow =

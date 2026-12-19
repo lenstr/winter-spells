@@ -27,6 +27,7 @@
     "collect": "bun run build && bun run tests/collect.ts",
     "performance": "bun run build && bun run tests/buffers.ts && bun run tests/performance.ts",
     "profile": "bun run tests/profile.ts",
+    "startup": "bun run tests/startup.ts",
     "campaign": "bun run build && bun run tests/campaign.ts",
     "standalone": "bun run build && bun run tests/standalone.ts",
     "compatibility": "bun run build && bun run tests/compatibility.ts",

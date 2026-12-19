@@ -12,6 +12,7 @@ import { distantRange } from "./ridges";
 import { paint, randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { plantGrove } from "../courtyardTrees";
+import { gridIndex, smoothNormals } from "../geometry";
 import { terrainStrip } from "./terrainStrip";
 import {
   border,
@@ -294,10 +295,32 @@ function frost() {
   return detail;
 }
 
+function groundPlane() {
+  const vertices = (columns + 1) * (rows + 1);
+  const position = new T.BufferAttribute(new Float32Array(vertices * 3), 3);
+  const uv = new T.BufferAttribute(new Float32Array(vertices * 2), 2);
+  const stepX = terrainWidth / columns;
+  const stepZ = terrainDepth / rows;
+  const centre = 11 + beyondRail / 2;
+  for (let row = 0; row <= rows; row++) {
+    // PlaneGeometry rounds the local vertex to Float32 before the world
+    // translation. Preserve that rounding at the mountain and road seams.
+    const z = Math.fround(row * stepZ - terrainDepth / 2) + centre;
+    for (let column = 0; column <= columns; column++) {
+      const vertex = row * (columns + 1) + column;
+      position.setXYZ(vertex, column * stepX - terrainWidth / 2, 0, z);
+      uv.setXY(vertex, column / columns, 1 - row / rows);
+    }
+  }
+  const field = new T.BufferGeometry();
+  field.setAttribute("position", position);
+  field.setAttribute("uv", uv);
+  field.setIndex(gridIndex(columns, rows));
+  return field;
+}
+
 export function terrain() {
-  const field = new T.PlaneGeometry(terrainWidth, terrainDepth, columns, rows);
-  field.rotateX(-Math.PI / 2);
-  field.translate(0, 0, 11 + beyondRail / 2);
+  const field = groundPlane();
   const positions = field.getAttribute("position");
   const colors = new T.BufferAttribute(
     new Float32Array(positions.count * 3),
@@ -338,7 +361,7 @@ export function terrain() {
     colors.setXYZ(i, tint.r, tint.g, tint.b);
   }
   field.setAttribute("color", colors);
-  field.computeVertexNormals();
+  smoothNormals(field);
   const bumpMap = frost();
   const surfaces = [castle, highlands].map((atlas) => {
     const material = new T.MeshStandardMaterial({
@@ -427,7 +450,7 @@ function distantSpruce() {
   geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   geometry.setIndex(faces);
-  geometry.computeVertexNormals();
+  smoothNormals(geometry);
   return geometry;
 }
 

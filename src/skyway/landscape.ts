@@ -1,5 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { gridIndex, smoothNormals } from "../geometry";
 import type { Season } from "../calendar";
 import { prepare } from "../preparation";
 import { townX, type Journey } from "../rail/journey";
@@ -31,30 +32,7 @@ const columns = tileSize / spacing;
 const rows = (2 * outerBank) / spacing;
 const vertexCount = (columns + 1) * (rows + 1);
 
-// Every tile has the same topology. Share the index buffer and write the
-// actual terrain straight into its attributes, keeping PlaneGeometry's
-// diagonal and winding so the normals on the ridges do not change.
-function gridIndex() {
-  const index =
-    vertexCount > 65535
-      ? new Uint32Array(6 * columns * rows)
-      : new Uint16Array(6 * columns * rows);
-  let at = 0;
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      const top = row * (columns + 1) + column;
-      const bottom = top + columns + 1;
-      index[at++] = top;
-      index[at++] = bottom;
-      index[at++] = top + 1;
-      index[at++] = bottom;
-      index[at++] = bottom + 1;
-      index[at++] = top + 1;
-    }
-  }
-  return new T.BufferAttribute(index, 1);
-}
-
+// The twelve tiles share one immutable index buffer.
 let terrainIndex: T.BufferAttribute | undefined;
 
 function townDistance(x: number, z: number) {
@@ -213,7 +191,7 @@ function* valleyTile(
   const field = new T.BufferGeometry();
   const position = new T.BufferAttribute(new Float32Array(vertexCount * 3), 3);
   const uv = new T.BufferAttribute(new Float32Array(vertexCount * 2), 2);
-  field.setIndex((terrainIndex ??= gridIndex()));
+  field.setIndex((terrainIndex ??= gridIndex(columns, rows)));
   field.setAttribute("position", position);
   field.setAttribute("uv", uv);
   const colors = new T.BufferAttribute(new Float32Array(position.count * 3), 3);
@@ -311,7 +289,7 @@ function* valleyTile(
   }
   yield;
   field.setAttribute("color", colors);
-  field.computeVertexNormals();
+  smoothNormals(field);
   const terrain = new T.Mesh(field, ground);
   cullStatic(terrain);
   root.add(terrain);

@@ -16,6 +16,7 @@ import {
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { smoothNormals } from "../geometry";
 import { FixedPath } from "../fixedPath";
 
 export type Point = [number, number, number];
@@ -148,7 +149,7 @@ export function rings(
   shape.setAttribute("position", positions);
   shape.setAttribute("uv", layout.uv);
   shape.setIndex(layout.index);
-  shape.computeVertexNormals();
+  smoothNormals(shape);
   return shape;
 }
 
@@ -283,7 +284,7 @@ export class Parts<Slot extends string = never> {
       new Float32BufferAttribute(new Float32Array((points.length / 3) * 2), 2),
     );
     shape.setIndex(facets);
-    shape.computeVertexNormals();
+    smoothNormals(shape);
     shape
       .rotateX(tilt)
       .rotateY(yaw)

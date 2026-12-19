@@ -58,7 +58,13 @@ function gain(db: number) {
 
 async function decode(ctx: BaseAudioContext, name: SoundName, url: string) {
   const binary = atob(url.slice(url.indexOf(",") + 1));
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  // Uint8Array.from(iterable) builds a temporary list of single-character
+  // strings for every track before converting it. Write straight into the
+  // transferable buffer consumed by decodeAudioData.
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
   const buffer = await ctx.decodeAudioData(bytes.buffer);
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
     const samples = buffer.getChannelData(channel);
