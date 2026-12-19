@@ -324,7 +324,7 @@ function* valleyTile(
       paletteIndex[i] = leaf;
       brightness[i] = light;
     });
-    root.add(visibleGrove(trees));
+    root.add(visibleGrove(trees, true));
     // Seasonal changes need just the tints. Release the temporary matrices.
     return { trees, paletteIndex, brightness };
   });

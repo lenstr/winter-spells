@@ -1,11 +1,15 @@
 import { Raycaster } from "three";
 import { vec } from "../src/art";
 import { firstDayOfSeason, seasons } from "../src/calendar";
+import { paintFloor, resolution } from "../src/estate/forestPaint";
 import {
   centaurGlades,
   forestGate,
   motherTree,
+  trails,
+  woodlandTrees,
 } from "../src/estate/forestPlan";
+import { startPainting } from "../src/estate/forestTexture";
 import { elevation } from "../src/estate/layout";
 import {
   distance,
@@ -19,7 +23,48 @@ import { loadSave } from "../src/rules";
 import { townX } from "../src/rail/journey";
 import { createWorld } from "../src/world";
 
+// Walking in gives the worker time to finish. A teleport uses the main
+// thread instead. Check the texture before lighting or colour conversion.
+async function checkForestFloor() {
+  const plan = {
+    palette: { floor: "#342c40", path: "#836355" },
+    woodlandTrees,
+    trails,
+    motherTree,
+  };
+  const job = startPainting(plan);
+  if (!job) {
+    throw new Error("Не удалось запустить фоновую отрисовку леса");
+  }
+  try {
+    const deadline = performance.now() + 8000;
+    while (job.pending && performance.now() < deadline) {
+      await new Promise(requestAnimationFrame);
+    }
+    if (!job.image) {
+      throw new Error("Фоновая отрисовка не вернула текстуру леса");
+    }
+    const sheet = document.createElement("canvas");
+    sheet.width = sheet.height = resolution;
+    const pen = sheet.getContext("2d")!;
+    const pixels = () => pen.getImageData(0, 0, resolution, resolution).data;
+    pen.drawImage(job.image, 0, 0);
+    const prepared = pixels();
+    pen.clearRect(0, 0, resolution, resolution);
+    paintFloor(pen, plan);
+    const immediate = pixels();
+    for (let i = 0; i < prepared.length; i++) {
+      if (prepared[i] !== immediate[i]) {
+        throw new Error("Изменилась текстура леса в канале " + i);
+      }
+    }
+  } finally {
+    job.dispose();
+  }
+}
+
 async function fly() {
+  await checkForestFloor();
   const save = loadSave(null);
   const { traveler, view, update, syncCalendar, neighbours } =
     await createWorld(document.querySelector("canvas")!, save);

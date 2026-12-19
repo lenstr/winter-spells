@@ -27,10 +27,21 @@ export function cullStatic(mesh: T.Mesh) {
 // These groves have fixed positions and do not cast shadow maps. Keep the
 // source order and the full bounding sphere for sorting. Only the visible
 // prefix is sent to the GPU, independently for each reflection and main view.
-export function visibleGrove(source: T.InstancedMesh) {
+export function visibleGrove(
+  source: T.InstancedMesh,
+  tinted = source.instanceColor !== null,
+) {
   const { geometry, material, count } = source;
   const mesh = new T.InstancedMesh(geometry, material, count);
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  // The shader can be compiled before the first visibility test. Declare
+  // the seasonal colour layout now, even while the grove is off screen.
+  if (tinted) {
+    mesh.instanceColor = new T.InstancedBufferAttribute(
+      new Float32Array(count * 3),
+      3,
+    ).setUsage(T.DynamicDrawUsage);
+  }
   source.computeBoundingSphere();
   mesh.boundingSphere = source.boundingSphere;
   const transform = new T.Matrix4();

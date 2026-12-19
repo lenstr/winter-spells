@@ -29,6 +29,22 @@ test("Длинные объекты за границей кадра по-пре
   expect(bridge.intersectsFrustum(light)).toBe(false);
 });
 
+test("При прогреве до смены сезона уже известен формат цветов кроны", () => {
+  const trees = new T.InstancedMesh(
+    new T.BoxGeometry(),
+    new T.MeshBasicMaterial(),
+    2,
+  );
+  expect(visibleGrove(trees).instanceColor).toBeNull();
+  const grove = visibleGrove(trees, true);
+  expect(grove.instanceColor?.count).toBe(2);
+  trees.setColorAt(0, new T.Color(0.25, 1, 0.5));
+  trees.setColorAt(1, new T.Color(0.5, 0.25, 1));
+  trees.instanceColor!.needsUpdate = true;
+  expect(grove.intersectsFrustum(lens(0))).toBe(true);
+  expect(grove.instanceColor?.array).toEqual(trees.instanceColor?.array);
+});
+
 test("У каждой камеры свой набор деревьев, даже на стыках и после смены сезона", () => {
   const trees = new T.InstancedMesh(
     new T.BoxGeometry(),

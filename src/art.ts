@@ -1,17 +1,11 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { cullStatic } from "./visibility";
+export { randomSequence } from "./random";
 
 export const tau = Math.PI * 2;
 export const up = new T.Vector3(0, 1, 0);
 export const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-
-export function randomSequence(seed: number) {
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
 
 export function paint(
   size: number,

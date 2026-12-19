@@ -72,7 +72,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const estate = createEstate(traveler.free, camera.position, traveler.journey);
   const resorts = destinations(scene, traveler.journey, view.warm);
   const flyover = airLandscape(scene, view.warm, traveler.journey);
-  const forest = enchantedForest(scene);
+  const forest = enchantedForest(scene, view.warm);
   const people = createPeople();
   const neighbours = locals(scene);
   const welcome = assembly(view, traveler, people, effects, (active) => {
@@ -480,7 +480,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     estate.update(time, dt, pos);
     const eastbound = flight.voyage === 0 || flight.voyage === 1;
     flyover(pos, season ?? "autumn", time, eastbound);
-    forest(pos, season ?? "autumn", time);
+    forest(pos, season ?? "autumn");
     resorts.update(time, season ?? "autumn", pos, traveler.ride);
     neighbours.update(time, pos, season ?? "autumn");
     const wing = quarters.door;

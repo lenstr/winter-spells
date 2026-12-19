@@ -3,6 +3,8 @@ import * as T from "three";
 import { randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { floorHeight } from "../land";
+import { prepare } from "../preparation";
+import type { Warm } from "../warmup";
 import {
   bake,
   bar,
@@ -405,7 +407,7 @@ function ancientTree(fixed: T.Group) {
   };
 }
 
-export function enchantedForest(scene: T.Scene) {
+export function enchantedForest(scene: T.Scene, warm: Warm) {
   const forest = group(scene);
   forest.name = "Запретный лес";
   const detail = group(forest);
@@ -416,19 +418,30 @@ export function enchantedForest(scene: T.Scene) {
   const tree = ancientTree(fixed);
   bake(fixed);
 
+  function* dress(season: Season) {
+    canopy(season);
+    tree(season);
+    yield* floor(season);
+    return forest;
+  }
   let current: Season | undefined;
-  return (pos: T.Vector3, season: Season, _time: number) => {
+  let loading: ReturnType<typeof prepare<T.Group>> | undefined;
+  return (pos: T.Vector3, season: Season) => {
     const distance = Math.hypot(pos.x + 60, pos.z - 270);
     forest.visible = distance < 261;
-    if (!forest.visible) {
+    if (distance >= 270) {
       return;
     }
     if (current !== season) {
-      canopy(season);
-      tree(season);
-      floor(season);
+      loading = prepare(dress(season), warm);
       current = season;
     }
+    if (!forest.visible) {
+      loading?.advance();
+      return;
+    }
+    loading?.finish();
+    loading = undefined;
     detail.visible = distance < 152;
   };
 }

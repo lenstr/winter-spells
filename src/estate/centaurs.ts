@@ -5,6 +5,7 @@ import { floorHeight } from "../land";
 import { portrait } from "../people/portraits";
 import { palette, pattern } from "../people/palette";
 import { Puppet } from "../people/rig";
+import { prepare } from "../preparation";
 import { centaurGlades } from "./forestPlan";
 import { armour, sleeve, steed, type Colours } from "./centaurBody";
 import { treasures } from "./centaurTools";
@@ -90,16 +91,23 @@ function turn(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
-function inhabit(scene: T.Scene, info: Keeper, index: number) {
+const sight = 39;
+
+function* inhabit(info: Keeper, index: number) {
   const rig = new Puppet();
   const body = rig.joint(null, [0, 0, 0]);
-  const { tail, legs } = steed(rig, body, info.colours);
+  const { tail, legs } = yield* steed(rig, body, info.colours);
+  yield;
   const chest = rig.joint(body, [0, 1.276, -0.634]);
   armour(rig, chest, info.colours);
+  yield;
   const { head, eyes, mouth } = portrait(rig, chest, pattern(info.colours));
+  yield;
   const free = sleeve(rig, chest, info.colours, -1);
   const carrying = sleeve(rig, chest, info.colours, 1);
+  yield;
   const decorate = treasures(rig, chest, head, carrying.hand, info.colours);
+  yield;
   const fit = rig.seasonalGeometry();
   const outfit = fit(palette(info.colours));
   const model = rig.finish(outfit.geometry);
@@ -110,7 +118,6 @@ function inhabit(scene: T.Scene, info: Keeper, index: number) {
   model.position.set(x, y, z);
   model.rotation.y = info.bearing;
   model.name = info.name;
-  scene.add(model);
 
   const shade = shadow(2.84, 4.35, 0.83);
   shade.position.set(x, y + 0.07, z);
@@ -124,7 +131,6 @@ function inhabit(scene: T.Scene, info: Keeper, index: number) {
     slope.normalize(),
   );
   shade.rotateZ(info.bearing);
-  scene.add(shade);
 
   let line = 0;
   let speaking = -Infinity;
@@ -139,7 +145,7 @@ function inhabit(scene: T.Scene, info: Keeper, index: number) {
     season: Season,
     distance: number,
   ) {
-    model.visible = shade.visible = distance < 39;
+    model.visible = shade.visible = distance < sight;
     if (!model.visible) {
       greeted = false;
       return;
@@ -247,12 +253,14 @@ function inhabit(scene: T.Scene, info: Keeper, index: number) {
     }
     return { name: info.name, text };
   }
-  return { update, say };
+  return { model, shade, update, say };
 }
 
 export function centaurs(scene: T.Scene) {
-  const dwellers = new Map<number, ReturnType<typeof inhabit>>();
-  let nearest: ReturnType<typeof inhabit> | undefined;
+  const arrivals = keepers.map((info, index) => prepare(inhabit(info, index)));
+  type Resident = ReturnType<(typeof arrivals)[number]["finish"]>;
+  const dwellers = new Map<number, Resident>();
+  let nearest: Resident | undefined;
   let now = 0;
   function update(time: number, pos: T.Vector3, season: Season) {
     now = time;
@@ -262,8 +270,13 @@ export function centaurs(scene: T.Scene) {
       const height = pos.y - floorHeight(x, z);
       const distance = Math.hypot(pos.x - x, height, pos.z - z);
       let keeper = dwellers.get(index);
-      if (!keeper && distance < 39) {
-        keeper = inhabit(scene, keepers[index], index);
+      if (!keeper && distance < sight + 7) {
+        if (distance >= sight) {
+          arrivals[index].advance();
+          continue;
+        }
+        keeper = arrivals[index].finish();
+        scene.add(keeper.model, keeper.shade);
         dwellers.set(index, keeper);
       }
       if (keeper) {

@@ -221,8 +221,9 @@ function leg(
   return { shoulder, knee, x, z };
 }
 
-export function steed(rig: Puppet, body: T.Bone, look: Colours) {
+export function* steed(rig: Puppet, body: T.Bone, look: Colours) {
   barrel(rig, body, look);
+  yield;
   return {
     tail: tail(rig, body, look),
     legs: [
