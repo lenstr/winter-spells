@@ -522,6 +522,16 @@ BENCH=original WIDTH=1280 BENCH_SCRIPT=test-results/before/scene.js mise x -- bu
 BENCH=updated WIDTH=1280 COMPARE=original mise x -- bun run profile --capture
 ```
 
+Для проверки движения `--motion` запускает сохранённую и текущую сборки
+синхронно и сравнивает каждый кадр, включая обе камеры в парной игре.
+При расхождении больше одной единицы сохраняются два PNG первого
+отличающегося кадра. Чтение пикселей останавливает конвейер GPU, поэтому
+этот режим не измеряет скорость.
+
+```sh
+WIDTH=1280 mise x -- bun run profile --motion test-results/before/scene.js flight gate+forest forest+harbour
+```
+
 Сценарий ролика находится в `scripts/animation.ts`. Он управляет настоящими
 игровыми моделями и камерой с фиксированным шагом времени. Стереодорожка
 сводится тем же модулем Web Audio, что и в игре, с частотой 48 кГц.

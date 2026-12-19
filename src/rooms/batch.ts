@@ -56,19 +56,21 @@ export function combine(parts: Piece[]) {
     const count = attributes.position.count;
     const points = attributes.position.array;
     for (let i = 0; i < points.length; i += 3) {
-      point
-        .fromArray(points, i)
-        .applyMatrix4(transform)
-        .toArray(position.array, vertex * 3 + i);
+      point.fromArray(points, i).applyMatrix4(transform);
+      const start = vertex * 3 + i;
+      position.array[start] = point.x;
+      position.array[start + 1] = point.y;
+      position.array[start + 2] = point.z;
     }
     if (normals) {
       normalMatrix.getNormalMatrix(transform);
       const directions = attributes.normal.array;
       for (let i = 0; i < directions.length; i += 3) {
-        point
-          .fromArray(directions, i)
-          .applyNormalMatrix(normalMatrix)
-          .toArray(normals.array, vertex * 3 + i);
+        point.fromArray(directions, i).applyNormalMatrix(normalMatrix);
+        const start = vertex * 3 + i;
+        normals.array[start] = point.x;
+        normals.array[start + 1] = point.y;
+        normals.array[start + 2] = point.z;
       }
     }
     for (const name of extras) {

@@ -1,6 +1,7 @@
 import { canopyShade } from "./estate/forestPlan";
 import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
+import { warmup } from "./warmup";
 import { contactPass, constellations } from "./atmosphere";
 import * as T from "three";
 import type { RenderItem } from "three/src/renderers/webgl/WebGLRenderLists.js";
@@ -560,6 +561,7 @@ export function createView(canvas: HTMLCanvasElement) {
     skyReady,
     draw,
     beforeDraw,
+    warm: warmup(renderer, scene, camera, buffer),
     setLighting,
     setSeason,
     economy,

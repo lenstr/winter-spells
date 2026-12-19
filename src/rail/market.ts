@@ -499,12 +499,13 @@ function balloons(root: T.Group, p: Paint) {
   return shape;
 }
 
-export function market(root: T.Group, fixed: T.Group, p: Paint) {
+export function* market(root: T.Group, fixed: T.Group, p: Paint) {
   const label = lettering();
   const violet = surface(0x743c9b);
   const gold = surface(0xeb9029);
   const fabric = [p.berry, p.pine, gold, p.blossoms, p.slate, violet];
   stalls.forEach((_, i) => booth(fixed, p, i, fabric[i], label));
+  yield;
   carts.forEach((_, i) => flowerCart(fixed, p, i));
   for (let row = 0; row < 3; row++) {
     lanternRow(fixed, p, row, fabric[row * 2], label);

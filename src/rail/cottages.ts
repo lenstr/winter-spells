@@ -246,8 +246,9 @@ function storefront(root: T.Group, fixed: T.Group, p: Paint, side: number) {
   };
 }
 
-export function cottages(root: T.Group, fixed: T.Group, p: Paint) {
+export function* cottages(root: T.Group, fixed: T.Group, p: Paint) {
   const tea = storefront(root, fixed, p, -1);
+  yield;
   const wonders = storefront(root, fixed, p, 1);
   return (time: number, visitor?: Visitor) => {
     tea(time, visitor);

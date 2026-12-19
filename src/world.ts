@@ -71,7 +71,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const post = owlPost(save);
   const walks = createWalks();
   const estate = createEstate(traveler.free, camera.position, traveler.journey);
-  const resorts = destinations(scene, traveler.journey);
+  const resorts = destinations(scene, traveler.journey, view.warm);
   const flyover = airLandscape(scene);
   const roadside = trail(scene);
   const forest = enchantedForest(scene);

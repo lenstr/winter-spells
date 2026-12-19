@@ -532,18 +532,20 @@ function butterflies(root: T.Group) {
   };
 }
 
-export function garden(root: T.Group, fixed: T.Group, p: Paint) {
+export function* garden(root: T.Group, fixed: T.Group, p: Paint) {
   const flowers = new T.MeshLambertMaterial({
     map: flowerBeds.autumn,
     side: T.DoubleSide,
     alphaTest: 0.41,
   });
   parterre(fixed, p, flowers, rng(3801));
+  yield;
   for (const gate of arches) {
     arch(fixed, p, gate);
   }
   seats(fixed, p);
   lilyPool(fixed, p);
+  yield;
   glasshouse(fixed, p);
   const flutter = butterflies(root);
   let current: Season | undefined;

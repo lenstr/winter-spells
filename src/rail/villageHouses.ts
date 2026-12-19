@@ -511,8 +511,9 @@ function neighbourhood(
   }
 }
 
-export function outskirts(root: T.Group, p: Paint) {
+export function* outskirts(root: T.Group, p: Paint) {
   neighbourhood(group(root, 0, 0, -74.8), p, 105.6, 761);
+  yield;
   const outward = inscription("К фермам");
   const inward = inscription(towns[0]);
   for (const side of [-1, 1]) {
@@ -530,6 +531,7 @@ export function outskirts(root: T.Group, p: Paint) {
     const rail = group(root, side * 20.52, 0, 15.46);
     rail.rotation.y = (-side * Math.PI) / 2;
     alpineFence(rail, p, 2.76);
+    yield;
   }
   for (const { x, z } of boulevardLights) {
     const light = group(root, x, 0, z);
@@ -623,11 +625,15 @@ function ridgeline(root: T.Group, sea: boolean, layer: number) {
   mesh(root, geo, stone, 0, 0, 0);
 }
 
-export function skyline(root: T.Group, p: Paint) {
+export function* skyline(root: T.Group, p: Paint) {
   const rand = rng(282392);
   ridgeline(root, p.sea, 0);
   ridgeline(root, p.sea, 1);
+  yield;
   for (let i = 0; i < (p.sea ? 124 : 274); i++) {
+    if (i === 140) {
+      yield;
+    }
     const a = turn * rand();
     const r = (p.sea ? 62 : 71) + rand() * 26;
     const x = r * Math.sin(a);

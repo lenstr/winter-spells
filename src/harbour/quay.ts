@@ -8,7 +8,7 @@ import {
   cylinder,
   group,
   mesh,
-  painting,
+  stagedPainting,
   panel,
   rng,
   turn,
@@ -21,9 +21,9 @@ export { quayObstacles } from "./quayPlan";
 
 // A single hand-laid atlas covers the new apron. The square retains its
 // old compass and paving at the centre, just above the new surface.
-function paving() {
+function* paving() {
   const random = rng(7742);
-  const map = painting(2048, 736, (pen) => {
+  const map = yield* stagedPainting(2048, 736, function* (pen) {
     pen.scale(2048 / 106, 736 / 37);
     pen.translate(53, 25);
     pen.fillStyle = "#435271";
@@ -109,6 +109,9 @@ function paving() {
       pen.restore();
     }
     for (let i = 0; i < 35000; i++) {
+      if (i > 0 && i % 7000 === 0) {
+        yield;
+      }
       pen.fillStyle = i % 2 ? "#fcf2aa3a" : "#29104526";
       pen.fillRect(
         random() * 106 - 53,
@@ -286,10 +289,13 @@ function pier(root: T.Group, p: Paint, x: number, end: number, title: string) {
   }
 }
 
-function promenade(fixed: T.Group, p: Paint) {
+function* promenade(fixed: T.Group, p: Paint) {
   block(fixed, p.stone, 0, -0.62, -6.5, 106, 1.14, 37);
-  panel(fixed, paving(), 0, -0.009, -6.5, 106, 37).rotation.x = -Math.PI / 2;
+  const stones = yield* paving();
+  panel(fixed, stones, 0, -0.009, -6.5, 106, 37).rotation.x = -Math.PI / 2;
+  yield;
   rearWindows(fixed, p);
+  yield;
   for (const { x, z } of benches) {
     const bench = group(fixed, x, 0, z);
     for (const side of [-1, 1]) {
@@ -340,9 +346,11 @@ function promenade(fixed: T.Group, p: Paint) {
   }
 }
 
-export function quay(root: T.Group, fixed: T.Group, p: Paint) {
-  promenade(fixed, p);
+export function* quay(root: T.Group, fixed: T.Group, p: Paint) {
+  yield* promenade(fixed, p);
+  yield;
   const pearl = bazaar(root, fixed, p);
+  yield;
   const glow = coralGarden(root, fixed, p);
   return (time: number) => {
     pearl(time);

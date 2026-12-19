@@ -1,7 +1,19 @@
 import * as T from "three";
 import { masonry } from "../art";
 import type { Season } from "../calendar";
-import { lit, painting, radial, rng, surface, turn } from "../rooms/workshop";
+import {
+  lit,
+  painting,
+  stagedPainting,
+  radial,
+  rng,
+  surface,
+  turn,
+} from "../rooms/workshop";
+
+// Both stations use exactly the same masonry. Make its UV transform once,
+// before the shared stone image is first uploaded by the castle.
+const villageStone = masonry(1.4, 1.1, 0xdbcac6);
 
 // Twelve metres of meadow repeat beneath the village. Keep the texture
 // neutral so that the season can tint it without re-painting the town.
@@ -151,9 +163,9 @@ export function avenuePaving() {
   });
 }
 
-function paving(sea: boolean) {
+export function* paving(sea: boolean) {
   const rand = rng(7543);
-  const texture = painting(1536, 1536, (pen) => {
+  const texture = yield* stagedPainting(1536, 1536, function* (pen) {
     pen.fillStyle = sea ? "#3b4662" : "#705058";
     pen.fillRect(0, 0, 1536, 1536);
     const stones = sea
@@ -208,7 +220,12 @@ function paving(sea: boolean) {
     pen.lineWidth = 0.19;
     pen.strokeRect(-16.73, -16.73, 33.46, 33.46);
     pen.resetTransform();
+    // Keep the antialiased paving and its first layer of grain together.
+    // A canvas flush between stone rows can change their edge coverage.
     for (let i = 0; i < 67000; i++) {
+      if (i > 0 && i % 8000 === 0) {
+        yield;
+      }
       pen.fillStyle = rand() < 0.5 ? "#fff0c52d" : "#34273d24";
       pen.fillRect(
         rand() * 1536,
@@ -226,7 +243,10 @@ function paving(sea: boolean) {
   });
 }
 
-export function paintVillage(sea: boolean) {
+export function paintVillage(
+  sea: boolean,
+  pavingStone: T.MeshStandardMaterial,
+) {
   const roofTile = painting(256, 256, (pen) => {
     pen.fillStyle = "#ac9599";
     pen.fillRect(0, 0, 256, 256);
@@ -260,7 +280,6 @@ export function paintVillage(sea: boolean) {
       ? [0x73c1c6, 0xd78f66, 0xe8c999, 0x93aee5]
       : [0xffcd86, 0xf6d8b8, 0xe58a70, 0xe8af69]
   ).map((color) => surface(color));
-  const pavingStone = paving(sea);
   const leaves = surface(0xb55219);
   const blossoms = surface(0xff6564);
   const lawn = surface(0x9faf56);
@@ -304,7 +323,7 @@ export function paintVillage(sea: boolean) {
     season,
     iron: surface(sea ? 0x173244 : 0x4b2330, 0.16),
     pine: surface(0x1b584e),
-    stone: masonry(1.4, 1.1, 0xdbcac6),
+    stone: villageStone.clone(),
     wood: surface(0x884325),
     pale: surface(0xffe6c6),
     berry: surface(0xaf2642),

@@ -1,5 +1,7 @@
 import * as T from "three";
 import type { Season } from "../calendar";
+import { prepare } from "../preparation";
+import type { Warm } from "../warmup";
 import { villageTrain } from "../estate/viaduct";
 import { coach } from "./coach";
 import { cruises } from "../harbour/cruise-view";
@@ -10,15 +12,19 @@ import { market, marketObstacles } from "./market";
 import { garden, gardenObstacles } from "./garden";
 import { bake } from "../rooms/workshop";
 import type { Excursion } from "./excursion";
-import { village } from "./villages";
+import { village, type Village } from "./villages";
 import { coachX, townX, type Journey } from "./journey";
 
 // Only build each destination on its first visit. All groups share the
 // existing renderer, lights, player, wardrobe, pet and season.
-export function destinations(scene: T.Scene, service: Journey) {
+export function destinations(scene: T.Scene, service: Journey, warm: Warm) {
   let car: ReturnType<typeof coach> | undefined;
-  const villages = new Map<number, ReturnType<typeof village>>();
-  let visit: ReturnType<typeof flowerTown> | undefined;
+  const villages: (Village | undefined)[] = [];
+  const pending = [0, 1].map((index) =>
+    prepare(build(index), (town) => warm(town.root)),
+  );
+  let visit:
+    ((time: number, season: Season, ride: Excursion) => void) | undefined;
   let sail: ReturnType<typeof cruises> | undefined;
   // A route to the coast can cross the market before we can see the town.
   service.plan = new TownPlan([
@@ -27,19 +33,53 @@ export function destinations(scene: T.Scene, service: Journey) {
     ...festivalBlocks,
     ...streetObstacles,
   ]);
-  function flowerTown(town: ReturnType<typeof village>) {
+  function* flowerTown(town: Village) {
     const fixed = new T.Group();
     town.root.add(fixed);
-    const east = garden(town.root, fixed, town.palette);
-    const west = market(town.root, fixed, town.palette);
-    const north = festival(town.root, town.palette);
+    const east = yield* garden(town.root, fixed, town.palette);
+    yield;
+    const west = yield* market(town.root, fixed, town.palette);
+    yield;
+    const north = yield* festival(town.root, town.palette);
+    yield;
     bake(fixed);
-    return (time: number, season: Season, ride: Excursion) => {
+    visit = (time, season, ride) => {
       east(time, season);
       west(time, season);
       north(time, ride.balloon);
     };
   }
+
+  function* build(index: number) {
+    const town = yield* village(index);
+    yield;
+    if (index === 0) {
+      yield* flowerTown(town);
+    } else {
+      sail = cruises(town.root, town.palette);
+    }
+    yield;
+    town.root.position.x = townX(index);
+    town.root.add(villageTrain());
+    return town;
+  }
+
+  function approach(index: number, distance: number) {
+    const arriving =
+      service.zone === "village" ? service.town === index : distance < 270;
+    if (arriving) {
+      const town = pending[index].finish();
+      scene.add(town.root);
+      villages[index] = town;
+      return;
+    }
+    const enRoute =
+      service.zone === "coach" ? service.to === index : distance < 540;
+    if (enRoute) {
+      pending[index].advance();
+    }
+  }
+
   function update(
     time: number,
     season: Season,
@@ -59,24 +99,16 @@ export function destinations(scene: T.Scene, service: Journey) {
     }
     // Prepare scenery while the rider is still above the distant hills.
     // The railway and the aerial route share one instance of each town.
-    const overhead = [0, 1].find(
-      (index) => Math.abs(pos.x - townX(index)) < 270,
-    );
-    const nearby = service.zone === "village" ? service.town : overhead;
-    if (nearby !== undefined && !villages.has(nearby)) {
-      const town = village(nearby);
-      if (nearby === 0) {
-        visit = flowerTown(town);
-      } else {
-        sail = cruises(town.root, town.palette);
+    for (let index = 0; index < pending.length; index++) {
+      const distance = Math.abs(pos.x - townX(index));
+      if (!villages[index]) {
+        approach(index, distance);
       }
-      town.root.position.x = townX(nearby);
-      town.root.add(villageTrain());
-      scene.add(town.root);
-      villages.set(nearby, town);
-    }
-    for (const [index, town] of villages) {
-      town.root.visible = Math.abs(pos.x - townX(index)) < 299;
+      const town = villages[index];
+      if (!town) {
+        continue;
+      }
+      town.root.visible = distance < 299;
       if (town.root.visible) {
         town.update(time, season, { x: pos.x - townX(index), z: pos.z });
         if (index === 0) {

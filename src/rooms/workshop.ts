@@ -7,20 +7,41 @@ export { lit, randomSequence as rng, tau as turn } from "../art";
 export type Point = [number, number, number];
 type Surface = T.Material;
 
-export function painting(
-  width: number,
-  height: number,
-  paint: (ctx: CanvasRenderingContext2D) => void,
-) {
+function sheet(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  paint(canvas.getContext("2d")!);
+  return canvas;
+}
+
+function finishPainting(canvas: HTMLCanvasElement) {
   const texture = new T.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = T.RepeatWrapping;
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
+}
+
+export function painting(
+  width: number,
+  height: number,
+  paint: (ctx: CanvasRenderingContext2D) => void,
+) {
+  const canvas = sheet(width, height);
+  paint(canvas.getContext("2d")!);
+  return finishPainting(canvas);
+}
+
+// Keep the same strokes, order and random stream when painting a large
+// texture over several frames. Only hand out the completed canvas.
+export function* stagedPainting(
+  width: number,
+  height: number,
+  paint: (ctx: CanvasRenderingContext2D) => Generator<void>,
+) {
+  const canvas = sheet(width, height);
+  yield* paint(canvas.getContext("2d")!);
+  return finishPainting(canvas);
 }
 
 export function surface(color: number, metalness = 0, roughness = 0.6) {

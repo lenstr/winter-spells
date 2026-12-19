@@ -141,7 +141,7 @@ function festoon(parent: T.Group, p: Paint, x: number, z: number) {
   }
 }
 
-export function festival(root: T.Group, p: Paint) {
+export function* festival(root: T.Group, p: Paint) {
   const fixed = group(root);
   for (const { x, z } of avenue) {
     if (z > -47) {
@@ -185,7 +185,9 @@ export function festival(root: T.Group, p: Paint) {
   for (const r of [2.28, 2.87]) {
     ring(base, p.brass, 0, 0.085, 0, r, 0.055, true);
   }
+  yield;
   bake(fixed);
+  yield;
   const main = balloon(root, p);
   const haze = panel(root, p.shadow, 0, 0.1, -64.6, 6.8, 6.8);
   haze.rotation.x = -Math.PI / 2;

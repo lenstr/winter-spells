@@ -5,6 +5,7 @@ import { chromium, type Page } from "playwright-core";
 import { bundleGame } from "../scripts/bundle";
 import { seasons, type Season } from "../src/calendar";
 import { chromePath } from "./browser";
+import { compareMotion, mountScenes } from "./motion";
 import type { Route, Sample } from "./profileScene";
 
 const { values, positionals: selected } = parseArgs({
@@ -14,6 +15,7 @@ const { values, positionals: selected } = parseArgs({
     gpu: { type: "boolean" },
     capture: { type: "boolean" },
     freeze: { type: "boolean" },
+    motion: { type: "string" },
   },
   allowPositionals: true,
 });
@@ -29,6 +31,12 @@ assert.ok(slowdown >= 1 && Number.isFinite(slowdown));
 const { software, uncapped = false, gpu = false } = values;
 const reference = process.env.COMPARE;
 const capture = values.capture || !!reference;
+if (values.motion) {
+  assert.ok(
+    !capture && !gpu && slowdown === 1,
+    "Сравнение в движении запускается отдельно от замеров и снимков",
+  );
+}
 const folder = "test-results/" + (process.env.BENCH ?? "profile");
 const browserOptions = {
   executablePath: chromePath(),
@@ -150,28 +158,14 @@ async function run(scenarios: Route[][]) {
     }
   });
   const surface = `<body data-season="${season}" data-gpu="${gpu ? 1 : ""}" style="margin:0"><canvas></canvas><div id="hud"></div></body>`;
-  if (split) {
-    await page.setContent(
-      `<body style="display:flex;gap:2px;margin:0"></body>`,
-    );
-    await page.evaluate((content) => {
-      for (const name of ["winter-first", "winter-second"]) {
-        const node = document.createElement("iframe");
-        node.style.cssText = "flex:1;min-width:0;height:100vh;border:0";
-        node.name = name;
-        node.srcdoc = content;
-        document.body.append(node);
-      }
-    }, surface);
-  } else {
-    await page.setContent(surface);
+  if (values.motion) {
+    const before = await Bun.file(values.motion).text();
+    await compareMotion(page, [before, script], surface, chosen, count, folder);
+    assert.deepEqual(errors, []);
+    await page.close();
+    return;
   }
-  const players = split ? page.mainFrame().childFrames() : [page.mainFrame()];
-  assert.equal(players.length, split ? 2 : 1);
-  for (const player of players) {
-    await player.waitForSelector("canvas");
-    await player.addScriptTag({ content: script });
-  }
+  await mountScenes(page.mainFrame(), script, surface, split);
   const device = await page.evaluate(async () => {
     const scene = await (window.frames[0] ?? window).profileScene;
     return { adapter: scene.adapter, size: scene.size };

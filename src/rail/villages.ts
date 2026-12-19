@@ -15,6 +15,7 @@ import {
   avenuePaving,
   hillside,
   paintVillage,
+  paving,
   type Paint,
 } from "./villageCraft";
 import { outskirts, skyline, streets } from "./villageHouses";
@@ -102,11 +103,19 @@ function garlands(root: T.Group, p: Paint) {
   }
 }
 
-export function village(index: number) {
+export type Village = {
+  root: T.Group;
+  palette: Paint;
+  update(time: number, season: Season, visitor: { x: number; z: number }): void;
+};
+
+export function* village(index: number): Generator<void, Village> {
   const sea = index === 1;
   const root = new T.Group();
   root.name = sea ? "Лунная Гавань" : "Цветогорье";
-  const p = paintVillage(sea);
+  const stones = yield* paving(sea);
+  const p = paintVillage(sea, stones);
+  yield;
   const fixed = group(root);
   const backdrop = group(root);
   // A continuous foundation below the apron and the visitor's train.
@@ -125,9 +134,12 @@ export function village(index: number) {
     p.lawn.map = hillside();
     p.lawn.bumpMap = p.lawn.map;
     p.lawn.bumpScale = 0.082;
+    yield;
     panel(fixed, avenuePaving(), 0, -0.006, -28, 112, 96).rotation.x =
       -Math.PI / 2;
-    outskirts(backdrop, p);
+    yield;
+    yield* outskirts(backdrop, p);
+    yield;
   }
   panel(fixed, p.pavingStone, 0, 0, 0, 36, 36).rotation.x = -Math.PI / 2;
   if (!sea) {
@@ -135,13 +147,19 @@ export function village(index: number) {
   }
   station(fixed, p);
   garlands(fixed, p);
+  yield;
   streets(fixed, p);
-  const shops = sea ? undefined : cottages(root, fixed, p);
-  const waterfront = sea ? quay(root, fixed, p) : undefined;
-  skyline(backdrop, p);
+  yield;
+  const shops = sea ? undefined : yield* cottages(root, fixed, p);
+  const waterfront = sea ? yield* quay(root, fixed, p) : undefined;
+  yield;
+  yield* skyline(backdrop, p);
+  yield;
   panel(fixed, p.shadow, 0, 0.026, 0, 8.94, 8.94).rotation.x = -Math.PI / 2;
   const animate = sea ? harbour(root, fixed, p) : alpine(root, fixed, p);
+  yield;
   bake(fixed);
+  yield;
   bake(backdrop);
   let current: Season | undefined;
   function update(
