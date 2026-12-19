@@ -4,6 +4,7 @@ import { combine, type Piece } from "./batch";
 import { cube, plane as unitPlane, up } from "../art";
 import { cullStatic } from "../visibility";
 import { drawCanvas, sheet } from "../canvas";
+import { FixedPath } from "../fixedPath";
 export { lit, randomSequence as rng, tau as turn } from "../art";
 export type Point = [number, number, number];
 type Surface = T.Material;
@@ -237,9 +238,7 @@ export function curve(
 ) {
   const key = `curve:${segments},${radius},${points.join(",")}`;
   const shape = shapeFor(key, () => {
-    const path = new T.CatmullRomCurve3(
-      points.map((point) => new T.Vector3(...point)),
-    );
+    const path = new FixedPath(points.map((point) => new T.Vector3(...point)));
     return new T.TubeGeometry(path, segments, radius, 6);
   });
   return mesh(parent, shape, mat, 0, 0, 0);

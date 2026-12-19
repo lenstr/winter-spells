@@ -1,7 +1,6 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  CatmullRomCurve3,
   Color,
   DataTexture,
   Float32BufferAttribute,
@@ -17,6 +16,7 @@ import {
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { FixedPath } from "../fixedPath";
 
 export type Point = [number, number, number];
 export const tau = Math.PI * 2;
@@ -90,31 +90,64 @@ export function morphBinding() {
   };
 }
 
+// The profile can change without moving a seam or changing connectivity.
+type RingLayout = { uv: BufferAttribute; index: BufferAttribute };
+const layouts = new Map<string, RingLayout>();
+
+function ringLayout(layers: number, sides: number) {
+  const key = `${layers}x${sides}`;
+  const cached = layouts.get(key);
+  if (cached) {
+    return cached;
+  }
+  const count = layers * sides;
+  const uv = new BufferAttribute(new Float32Array(count * 2), 2);
+  const Index = count > 65535 ? Uint32Array : Uint16Array;
+  const faces = new Index((layers - 1) * sides * 6);
+  let next = 0;
+  for (let row = 0; row < layers; row++) {
+    for (let i = 0; i < sides; i++) {
+      uv.setXY(row * sides + i, i / sides, row / (layers - 1));
+      if (row === 0) {
+        continue;
+      }
+      const a = (row - 1) * sides + i;
+      const b = (row - 1) * sides + ((i + 1) % sides);
+      faces[next++] = a;
+      faces[next++] = b;
+      faces[next++] = a + sides;
+      faces[next++] = b;
+      faces[next++] = b + sides;
+      faces[next++] = a + sides;
+    }
+  }
+  const layout = { uv, index: new BufferAttribute(faces, 1) };
+  layouts.set(key, layout);
+  return layout;
+}
+
 // Rings are ordered from bottom to top, starting at the centre of the back.
 export function rings(
   layers: number,
   sides: number,
   sample: (angle: number, row: number) => Point,
 ) {
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const faces: number[] = [];
+  const layout = ringLayout(layers, sides);
+  const positions = new BufferAttribute(
+    new Float32Array(layers * sides * 3),
+    3,
+  );
+  let vertex = 0;
   for (let row = 0; row < layers; row++) {
     for (let i = 0; i < sides; i++) {
-      positions.push(...sample((i * tau) / sides, row));
-      uvs.push(i / sides, row / (layers - 1));
-      if (row === 0) {
-        continue;
-      }
-      const a = (row - 1) * sides + i;
-      const b = (row - 1) * sides + ((i + 1) % sides);
-      faces.push(a, b, a + sides, b, b + sides, a + sides);
+      const [x, y, z] = sample((i * tau) / sides, row);
+      positions.setXYZ(vertex++, x, y, z);
     }
   }
   const shape = new BufferGeometry();
-  shape.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  shape.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-  shape.setIndex(faces);
+  shape.setAttribute("position", positions);
+  shape.setAttribute("uv", layout.uv);
+  shape.setIndex(layout.index);
   shape.computeVertexNormals();
   return shape;
 }
@@ -129,19 +162,21 @@ export function lathe(rows: Row[], sides = 32) {
 }
 
 function strand(path: Point[], radii: number[], sides: number, steps: number) {
-  const curve = new CatmullRomCurve3(
-    path.map((point) => new Vector3(...point)),
-  );
+  const curve = new FixedPath(path.map((point) => new Vector3(...point)));
   const { normals, binormals } = curve.computeFrenetFrames(steps, false);
   const centres = curve.getSpacedPoints(steps);
+  const vector = new Vector3();
+  const point: Point = [0, 0, 0];
   return rings(steps + 1, sides, (angle, row) => {
     const t = (row / steps) * (radii.length - 1);
     const i = Math.floor(t);
     const r = radii[i]! + ((radii[i + 1] ?? radii[i]!) - radii[i]!) * (t - i);
-    return centres[row]!.clone()
+    vector
+      .copy(centres[row]!)
       .addScaledVector(normals[row]!, r * Math.cos(angle))
       .addScaledVector(binormals[row]!, r * Math.sin(angle))
-      .toArray();
+      .toArray(point);
+    return point;
   });
 }
 
