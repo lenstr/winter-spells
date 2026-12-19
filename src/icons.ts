@@ -1,4 +1,14 @@
 const artwork: Record<string, string> = {
+  ascend: '<path d="M4 13 12 4l8 9M6 19l6-6 6 6" stroke-width="2.3"/>',
+  descend: '<path d="M4 11 12 20l8-9M6 5l6 6 6-6" stroke-width="2.3"/>',
+  letter: '<path d="M2 5h20v14H2zM2 5l10 9L22 5M2 19l7-7m6 0 7 7"/>',
+  wing: '<path d="M12 19c-2-9-5-8-11-15q0 12 11 15ZM12 19c2-9 5-8 11-15q0 12-11 15ZM3 10l5 4m13-4-5 4M12 8v4m-2-2h4"/>',
+  hut: '<path d="M2 12 12 3l10 9M5 10v11h14V10M10 21v-7h4v7M16 6V3h3v6"/>',
+  wind: '<path d="M3 9h11a3 3 0 1 0-3-3M1 13h18a3 3 0 1 0-3-3M4 17h8a2 2 0 1 1-2 2"/>',
+  journal:
+    '<path d="M5 3h15v18H5q-2 0-2-2V5q0-2 2-2Zm2 0v18m6-14 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
+  conversation:
+    '<path d="M20 17H9l-5 4v-4H3V4h18v13Zm-13-7h.5m4 0h.5m4 0h.5" stroke-width="2"/>',
   sound:
     '<path d="M5 16H2V8h4l5-4v16l-5-4Z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
   muted:

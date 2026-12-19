@@ -1,13 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  constrain,
-  floorHeight,
-  loadSave,
-  staircase,
-  stars,
-  Trial,
-  type Save,
-} from "../src/rules";
+import { loadSave, stars, Trial, type Save } from "../src/rules";
 
 describe("Беглые книги", () => {
   test("засчитывает каждую из пяти книг один раз и завершает игру до отбоя", () => {
@@ -162,6 +154,12 @@ describe("Сохранение", () => {
     muted: false,
     economy: false,
     record: 0,
+    beacons: [],
+    errands: false,
+    letter: false,
+    raceBest: 0,
+    lakeBest: 0,
+    medals: [],
   };
 
   test("при отсутствии данных или повреждённом JSON начинает новую игру", () => {
@@ -176,10 +174,31 @@ describe("Сохранение", () => {
     ).toEqual(fresh);
     const first = loadSave(null);
     first.caught.push(0);
+    first.beacons.push(0);
+    first.medals.push("race");
     expect(loadSave(null)).toEqual(fresh);
   });
 
-  test("восстанавливает героя, настройки, рекорд, звёзды и печати", () => {
+  test("сохраняет прогресс из версии до открытия долины", () => {
+    const legacy = {
+      caught: [0, 3],
+      seals: ["stars"],
+      hero: 1,
+      muted: true,
+      economy: true,
+      record: 18.5,
+    } satisfies Partial<Save>;
+    expect(loadSave(JSON.stringify(legacy))).toEqual({ ...fresh, ...legacy });
+  });
+
+  test("начисляет награду за все девять звёзд из старого сохранения", () => {
+    const caught = stars.map((_, i) => i);
+    const restored = loadSave(JSON.stringify({ caught, seals: [] }));
+    expect(restored.medals).toEqual(["stars"]);
+    expect(loadSave(JSON.stringify(restored)).medals).toEqual(["stars"]);
+  });
+
+  test("восстанавливает настройки, задания, награды и рекорды трёх игр", () => {
     const save: Save = {
       caught: [0, stars.length - 1],
       seals: ["hall", "stars", "bells"],
@@ -187,6 +206,12 @@ describe("Сохранение", () => {
       muted: true,
       economy: true,
       record: 16.25,
+      beacons: [0, 2],
+      errands: true,
+      letter: true,
+      raceBest: 65.25,
+      lakeBest: 11.4,
+      medals: ["mentor", "skater", "race", "stars"],
     };
     expect(loadSave(JSON.stringify(save))).toEqual(save);
   });
@@ -199,79 +224,18 @@ describe("Сохранение", () => {
       muted: "false",
       economy: 1,
       record: "17",
+      beacons: [3, -1, 0, 0, 2, "1"],
+      errands: "true",
+      raceBest: -21,
+      lakeBest: "12",
+      medals: ["unknown", "keeper", "keeper", 0],
     });
     expect(loadSave(stored)).toEqual({
       ...fresh,
       caught: [2],
       seals: ["bells"],
+      beacons: [0, 2],
+      medals: ["keeper"],
     });
-  });
-});
-
-describe("Лестница и границы замка", () => {
-  test("по оси лестницы можно подняться на террасу и вернуться во двор", () => {
-    expect(staircase(3)).toBe(0);
-    expect(staircase(-6)).toBe(2);
-    expect(staircase(-14)).toBe(4);
-    expect(floorHeight(6, -6)).toBe(0);
-    expect(floorHeight(6, -14)).toBe(4);
-
-    let position = { x: 0, z: 1 };
-    for (const z of [0, -3, -6, -9, -12, -14, -12, -9, -6, -3, 0, 1]) {
-      const next = { x: 0, z };
-      constrain(next, position, "yard", []);
-      expect(next.z).toBe(z);
-      expect(floorHeight(next.x, next.z)).toBe(staircase(z));
-      position = next;
-    }
-  });
-
-  test("перила не дают сойти со ступеней вбок или попасть на них через стену", () => {
-    for (const side of [-1, 1]) {
-      const onSteps = { x: 4 * side, z: -6 };
-      constrain(onSteps, { x: 3 * side, z: -6 }, "yard", []);
-      expect(floorHeight(onSteps.x, onSteps.z)).toBe(2);
-
-      const outside = { x: 3 * side, z: -6 };
-      constrain(outside, { x: 4.5 * side, z: -6 }, "yard", []);
-      expect(floorHeight(outside.x, outside.z)).toBe(0);
-      expect(outside.x * side).toBeGreaterThan(onSteps.x * side);
-
-      const edge = { x: 6 * side, z: -11.9 };
-      constrain(edge, { x: 6 * side, z: -12.1 }, "yard", []);
-      expect(floorHeight(edge.x, edge.z)).toBe(4);
-    }
-  });
-
-  test("удерживает во дворе и отодвигает от препятствий с учётом радиуса героя", () => {
-    const corner = { x: 20, z: 20 };
-    constrain(corner, { x: 13, z: 17 }, "yard", []);
-    expect(corner).toEqual({ x: 13.29, z: 17.33 });
-
-    const tree = { x: 5, z: 8 };
-    constrain(tree, { x: 7, z: 8 }, "yard", [[5, 8, 1]]);
-    expect(Math.hypot(tree.x - 5, tree.z - 8)).toBeCloseTo(1.27);
-  });
-
-  test("ограничивает радиус залов и оставляет проход к выходу из башни", () => {
-    for (const place of ["hall", "stars", "bells"] as const) {
-      const wall = { x: 10, z: 0 };
-      constrain(wall, { x: 7, z: 0 }, place, []);
-      expect(wall.x).toBeCloseTo(place === "hall" ? 8.28 : 7.32);
-    }
-    const exit = { x: 0, z: 9 };
-    constrain(exit, { x: 0, z: 7 }, "bells", []);
-    expect(exit.z).toBeCloseTo(8.14);
-  });
-
-  test("нельзя пройти сквозь планетарий или опоры колоколов", () => {
-    const planetarium = { x: 0, z: -2.9 };
-    constrain(planetarium, { x: 0, z: 1 }, "stars", []);
-    expect(planetarium.z + 3).toBeCloseTo(3.47);
-    for (const x of [-4.35, 4.35]) {
-      const support = { x, z: -2.8 };
-      constrain(support, { x, z: -2 }, "bells", []);
-      expect(support.z + 3).toBeCloseTo(0.84);
-    }
   });
 });

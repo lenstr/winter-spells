@@ -1,0 +1,196 @@
+import { mapPosition, pins, relief } from "./cartography";
+import { icon } from "./icons";
+import { beacons, sites, siteIds, type Point, type Site } from "./land";
+import { names, trials, type Save, type Room } from "./rules";
+import { iceLimit, spirits } from "./adventure";
+
+export type Speaker = { name: string; role: string; id: string };
+type Entry = {
+  id: string;
+  title: string;
+  icon: string;
+  action: string;
+  detail: string;
+};
+const rooms: Room[] = ["hall", "stars", "bells"];
+
+export function entries(save: Save): Entry[] {
+  const next = rooms.find((id) => !save.seals.includes(id));
+  const lantern = beacons.find((_, i) => !save.beacons.includes(i));
+  const lit = save.beacons.length;
+  const errand = save.errands && lantern ? lantern : "hut";
+  return [
+    {
+      id: "mentor",
+      title: "Тайна лунных часов",
+      icon: "yard",
+      action: next ?? "yard",
+      detail: next
+        ? `Печати · ${save.seals.length} / 3 · ${names[next]}`
+        : save.medals.includes("mentor")
+          ? "Печати · 3 / 3"
+          : "Заберите награду у Эстель во дворе",
+    },
+    {
+      id: "keeper",
+      title: "Огни долины",
+      icon: "hut",
+      action: errand,
+      detail: !save.errands
+        ? "Поговорите с Руном у хижины"
+        : lit === 3
+          ? save.medals.includes("keeper")
+            ? "Маяки · 3 / 3"
+            : "Вернитесь к лесничему"
+          : `Маяки · ${lit} / 3 · ${sites[errand].title}`,
+    },
+    {
+      id: "skater",
+      title: "Светлячки на льду",
+      icon: "snow",
+      action: "lake",
+      detail: save.lakeBest
+        ? `Рекорд · ${save.lakeBest.toFixed(1)} с${save.medals.includes("skater") ? "" : " · Тим ждёт у озера"}`
+        : "Поговорите с Тимом на берегу озера",
+    },
+    {
+      id: "race",
+      title: "Выше шпилей",
+      icon: "wing",
+      action: "perch",
+      detail: save.raceBest
+        ? `Лучший полёт · ${save.raceBest.toFixed(1)} с`
+        : "Взлетите на Инее и начните гонку",
+    },
+    {
+      id: "stars",
+      title: "Звёздная россыпь",
+      icon: "spark",
+      action: "yard",
+      detail: `Звёзды во дворе · ${save.caught.length} / 9`,
+    },
+    {
+      id: "letter",
+      title: "Совиная почта",
+      icon: "letter",
+      action: save.letter ? "garden" : "owls",
+      detail: save.medals.includes("letter")
+        ? "Лунная роза распустилась"
+        : save.letter
+          ? "Разбудите цветок в зимнем саду"
+          : "Заберите письмо в совятне",
+    },
+  ];
+}
+
+export function journal(save: Save) {
+  const cards = entries(save).map((item) => {
+    const done = save.medals.includes(item.id);
+    return `<button class="row ${done ? "complete" : ""}" data-action="${item.action}">
+      <i class="medal">${icon(item.icon)}</i>
+      <span><strong>${item.title}</strong><small>${done ? "Выполнено · " : ""}${item.detail}</small></span>
+      ${icon(done ? "done" : "right")}</button>`;
+  });
+  return `<div class="summary">Награды · ${save.medals.length} / ${cards.length}</div>${cards.join("")}
+    <button class="cta secondary" data-action="map">Карта и маршруты</button>`;
+}
+
+export function dialogue(actor: Speaker, save: Save) {
+  const { id, role } = actor;
+  const finished = save.medals.includes(id);
+  const cta = (action: string, text: string) =>
+    `<button class="cta" data-action="${action}">${text}</button>`;
+  function say(line: string, actions: string) {
+    return `<div class="summary">${role}</div><p>«${line}»</p>${actions}`;
+  }
+  if (id === "mentor") {
+    if (save.seals.length === 3) {
+      return say(
+        "Я снова слышу часы! Когда часы пробьют полночь, загадай желание. Одно, самое заветное.",
+        finished
+          ? cta("journal", "Дневник")
+          : cta("claim", "Принять звезду наставницы"),
+      );
+    }
+    const next = entries(save)[0];
+    return say(
+      "Часы молчат с первой метели. Найди три печати у моих коллег. Начни с книг, пока они не вылетели в окно!",
+      cta(next.action, "В путь · " + sites[next.action as Site].title) +
+        cta("journal", "Другие задания"),
+    );
+  }
+  if (id === "keeper") {
+    if (!save.errands) {
+      return say(
+        "Иней возвращается по свету маяков. Они погасли у древних камней, на поляне кристаллов и у мельницы. Коснись каждого светом палочки, а потом загляни ко мне.",
+        cta("accept", "Взять задание"),
+      );
+    }
+    if (save.beacons.length === 3) {
+      return say(
+        "Смотри, как светится долина! Теперь даже в метель Иней найдёт дорогу домой.",
+        finished
+          ? cta("close", "До встречи")
+          : cta("claim", "Получить знак лесничего"),
+      );
+    }
+    return say(
+      "Встань рядом с голубой звездой и взмахни палочкой. Когда звезда станет золотой, маяк зажжён.",
+      cta(entries(save)[1].action, "К следующему маяку"),
+    );
+  }
+  if (id === "skater") {
+    if (save.lakeBest && !finished) {
+      return say(
+        "Все семеро на месте! Теперь каток будет светиться до самого утра.",
+        cta("claim", "Забрать ледяную звезду"),
+      );
+    }
+    return say(
+      `Давай вернём огоньки в мой фонарь. Поймай светлячков палочкой. Их ${spirits}, а у нас всего ${iceLimit} секунд!`,
+      cta("ice", finished ? "Улучшить время" : "Ловить светлячков"),
+    );
+  }
+  const room =
+    id === "librarian" ? "hall" : id === "astronomer" ? "stars" : "bells";
+  const line = {
+    hall: "В атласе заклинаний кто-то перепутал «летать» и «читать». Перелови все пять книг за 32 секунды!",
+    stars:
+      "Удерживай палочку, чтобы луна взошла. Когда кольцо станет бирюзовым, отпусти. Повтори это трижды.",
+    bells:
+      "Снежинка, звезда и сердце. У каждого колокола свой голос. Послушай три мелодии и сыграй каждую следом за мной.",
+  };
+  return say(line[room], cta("start", trials[room]));
+}
+
+export function atlas(pos: Point, heading: number, save: Save) {
+  const [x, y] = mapPosition(pos);
+  let nearest = Infinity;
+  let offset = 0;
+  const stops = siteIds
+    .map((id) => {
+      const site = sites[id];
+      const [left, top] = pins[id];
+      const lit = beacons.some(
+        (beacon, index) => id === beacon && save.beacons.includes(index),
+      );
+      const done = save.seals.includes(id as Room) || lit;
+      const distance = Math.hypot(x - left, y - top);
+      if (distance < nearest) {
+        nearest = distance;
+        offset = x < left ? -1 : 1;
+      }
+      return `<button type="button" class="pin pin-${id}${done ? " complete" : ""}" style="left:${left}%;top:${top}%" data-action="${id}" aria-label="${site.title}">
+      <i class="medal">${icon(done ? "done" : site.icon)}</i><small>${site.title}</small></button>`;
+    })
+    .join("");
+  const shift = offset * Math.max(0, 1 - nearest / 6);
+  return `<div class="summary">Печати · ${save.seals.length} / 3 &nbsp; ✦ &nbsp; Награды · ${save.medals.length} / ${entries(save).length}</div>
+    <div class="atlas">
+      ${relief()}
+      <i class="rose">${icon("compass")}</i>
+      ${stops}
+      <i class="you" style="left:${x}%;top:${y}%;--shift:${shift};rotate:${-heading}rad" title="Вы здесь"></i>
+    </div>
+    <div class="legend">Выберите место на карте. Чтобы сойти с маршрута, начните двигаться.</div>`;
+}

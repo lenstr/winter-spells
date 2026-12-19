@@ -88,8 +88,8 @@ function entrance(d: Details) {
     d.vault(p.gold, 2.48, 1.22, 0.11, 2.22, -1.05 - i * 1.87, 0.15);
   }
   m.block(p.wall, 0, (apex + beamTop) / 2, -4, half * 2, beamTop - apex, 8);
-  m.block(p.dark, 0, apex / 2, -6.61, half * 2, apex, 0.16);
-  m.block(p.iron, 0, 0.015, -3.28, half * 2, 0.032, 7.77);
+
+  m.block(p.iron, 0, 0.015, -4.1, half * 2, 0.032, 8.67);
   m.block(p.carpet, 0, 0.027, -2.61, 1.86, 0.048, 8.35);
   m.block(p.gold, 0, 0.056, 1.459, 1.86, 0.009, 0.052);
   for (const sign of [-1, 1]) {
@@ -108,9 +108,10 @@ function entrance(d: Details) {
       );
     }
   }
-  d.panel(p.glow, 0, 1.46, -5.95, 6, 6, 0.87);
-  d.panel(p.glow, 0, 1.52, -5.9, 3, 4, 0.93);
-  d.sparkle(0, 1.75, -5.6, 0.65);
+  m.block(p.carpet, 0, 0.028, -7.7, 1.86, 0.048, 2.45);
+  for (const s of [-1, 1]) {
+    m.block(p.gold, s * 0.877, 0.056, -7.7, 0.034, 0.009, 2.45);
+  }
   d.vault(
     p.dark,
     2 * half - 0.19,

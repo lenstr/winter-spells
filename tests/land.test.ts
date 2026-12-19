@@ -1,0 +1,213 @@
+import { describe, expect, test } from "bun:test";
+import {
+  canSummon,
+  chambers,
+  clearance,
+  distance,
+  floorHeight,
+  inCourtyard,
+  inPassage,
+  onFloor,
+  pathways,
+  placeAt,
+  siteIds,
+  sites,
+  staircase,
+  type Point,
+} from "../src/land";
+
+const paths = pathways([]);
+
+describe("Непрерывная территория замка", () => {
+  test("из двора можно пройти через часы в большой зал и вернуться по лестнице", () => {
+    expect(staircase(3)).toBe(0);
+    expect(staircase(-6)).toBe(2);
+    expect(staircase(-14)).toBe(4);
+    expect(floorHeight(6, -6)).toBe(0);
+    expect(floorHeight(6, -14)).toBe(4);
+
+    const steps = [1, 0, -3, -6, -9, -12, -14, -19, -25, -30, chambers.hall.z];
+    let position = { x: 0, z: steps[0] };
+    for (const z of [...steps, ...steps.slice(0, -1).reverse()]) {
+      const next = { x: 0, z };
+      paths.slide(next, position);
+      expect(next.z).toBeCloseTo(z);
+      expect(floorHeight(next.x, next.z)).toBeCloseTo(staircase(z));
+      position = next;
+    }
+    expect(inPassage(0, -25)).toBe(true);
+    expect(onFloor(1.6, -25)).toBe(false);
+    expect(placeAt(chambers.hall)).toBe("hall");
+    expect(placeAt(position)).toBe("yard");
+  });
+
+  test("перила держат героя на своей стороне, а край террасы не даёт упасть", () => {
+    for (const side of [-1, 1]) {
+      const onSteps = { x: 8 * side, z: -6 };
+      paths.slide(onSteps, { x: 2.5 * side, z: -6 });
+      expect(floorHeight(onSteps.x, onSteps.z)).toBe(2);
+      const outside = { x: 0, z: -6 };
+      paths.slide(outside, { x: 6 * side, z: -6 });
+      expect(floorHeight(outside.x, outside.z)).toBe(0);
+      expect(outside.x * side).toBeGreaterThan(onSteps.x * side);
+      const edge = { x: 6 * side, z: -9 };
+      paths.slide(edge, { x: 6 * side, z: -13 });
+      expect(floorHeight(edge.x, edge.z)).toBe(4);
+      expect(edge.z).toBeLessThan(-12);
+    }
+  });
+
+  test("обе боковые арки соединяют башни с двором на одной высоте", () => {
+    const courtyard = { x: 0, z: 1.5 };
+    for (const room of ["stars", "bells"] as const) {
+      const x = Math.sign(chambers[room].x) * 24;
+      const next = { x, z: 1.5 };
+      paths.slide(next, courtyard);
+      expect(next.x).toBeCloseTo(x);
+      expect(placeAt(next)).toBe(room);
+      expect(floorHeight(next.x, next.z)).toBe(0);
+      expect(inPassage(Math.sign(x) * 15, 1.5)).toBe(true);
+      expect(onFloor(Math.sign(x) * 15, 4)).toBe(false);
+      const back = { ...courtyard };
+      paths.slide(back, next);
+      expect(back.x).toBeCloseTo(0);
+      expect(inCourtyard(back)).toBe(true);
+    }
+  });
+
+  test("нельзя пройти сквозь планетарий или опоры колоколов", () => {
+    const planetarium = { x: -29, z: 1.5 };
+    paths.slide(planetarium, { x: -24, z: 1.5 });
+    expect(planetarium.x).toBeGreaterThan(-26);
+    expect(planetarium.x).toBeLessThan(-25);
+    for (const side of [-1, 1]) {
+      const z = 1.5 + side * 4.35;
+      const support = { x: 31, z };
+      paths.slide(support, { x: 26, z });
+      expect(support.x).toBeGreaterThan(28);
+      expect(support.x).toBeLessThan(29);
+    }
+  });
+
+  test("за южными воротами открывается долина, по краям карты движение останавливается", () => {
+    const meadow = { x: 0, z: 60 };
+    paths.slide(meadow, { x: 0, z: 14 });
+    expect(meadow.z).toBeCloseTo(60);
+    expect(inCourtyard(meadow)).toBe(false);
+    expect(onFloor(5, 19)).toBe(false);
+    const edge = { x: 85, z: 86 };
+    paths.slide(edge, meadow);
+    expect(edge.x).toBeCloseTo(68, 0);
+    expect(edge.z).toBeCloseTo(74, 0);
+    expect(onFloor(edge.x, edge.z)).toBe(true);
+    expect(onFloor(-69, 50)).toBe(false);
+    expect(onFloor(-65, -53)).toBe(false);
+  });
+});
+
+// Check intermediate points as well as turns. A valid pair of waypoints can
+// still cut a corner at a narrow doorway during automatic travel.
+function firstBlocked(
+  path: ReturnType<typeof pathways>,
+  from: Point,
+  to: Point,
+) {
+  const waypoints = path.route(from, to);
+  expect(waypoints.length).toBeGreaterThan(0);
+  expect(distance(waypoints.at(-1)!, to)).toBeLessThan(0.001);
+  let start = from;
+  for (const end of waypoints) {
+    const steps = Math.max(1, Math.ceil(distance(start, end) / 0.04));
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = start.x + (end.x - start.x) * u;
+      const z = start.z + (end.z - start.z) * u;
+      if (!path.free(x, z)) {
+        return { start, end, x, z };
+      }
+    }
+    start = end;
+  }
+  return null;
+}
+
+describe("Маршруты по карте", () => {
+  test("все метки связаны с двором в обоих направлениях", () => {
+    for (const id of siteIds) {
+      if (id === "yard") {
+        continue;
+      }
+      expect(firstBlocked(paths, sites.yard, sites[id])).toBeNull();
+      expect(firstBlocked(paths, sites[id], sites.yard)).toBeNull();
+    }
+  });
+
+  test("маршруты между тремя залами не срезают углы проходов", () => {
+    for (const room of [sites.stars, sites.bells]) {
+      expect(firstBlocked(paths, sites.hall, room)).toBeNull();
+      expect(firstBlocked(paths, room, sites.hall)).toBeNull();
+    }
+    expect(firstBlocked(paths, sites.stars, sites.bells)).toBeNull();
+  });
+
+  test("даже длинный шаг упирается в дерево, а маршрут огибает его", () => {
+    const woods = pathways([[5, 34, 1]]);
+    const from = { x: 8, z: 34 };
+    const to = { x: 2, z: 34 };
+    const walking = { ...to };
+    woods.slide(walking, from);
+    expect(walking.x).toBeGreaterThanOrEqual(6.28);
+    expect(walking.x).toBeLessThan(6.5);
+    expect(woods.free(6.1, 34)).toBe(false);
+    expect(woods.free(6.1, 34, 0)).toBe(true);
+    expect(firstBlocked(woods, from, to)).toBeNull();
+  });
+});
+
+describe("Полёт и посадка", () => {
+  test("над шпилями высота больше, чем над поляной, на переходе нет скачка", () => {
+    expect(clearance(0, -43)).toBeGreaterThan(clearance(0, 39));
+    expect(clearance(-26, 1.5)).toBeGreaterThan(clearance(-26, 44));
+    for (let z = -50; z < 60; z++) {
+      const change = clearance(0, z + 1) - clearance(0, z);
+      expect(Math.abs(change)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("посадка над залами и лестницей перенаправляется на открытую ровную площадку", () => {
+    for (const target of [...Object.values(chambers), { x: 0, z: -6 }]) {
+      expect(canSummon(target.x, target.z)).toBe(false);
+      const { x, z } = paths.nearest(target, true);
+      expect(canSummon(x, z)).toBe(true);
+      expect(paths.free(x, z, 1.32)).toBe(true);
+      expect(floorHeight(x, z)).toBe(0);
+    }
+    expect(canSummon(sites.yard.x, sites.yard.z)).toBe(true);
+  });
+
+  test("на краю поляны после спешивания можно сразу взлететь снова", () => {
+    const woods = pathways([[50.56, -8, 0.87]]);
+    for (const p of [
+      { x: 48.2, z: -8 },
+      { x: -48.01, z: -23 },
+      { x: 0, z: 22.01 },
+      { x: 11.59, z: 16.79 },
+    ]) {
+      for (let i = 0; i < 16; i++) {
+        const step = woods.dismount(p, (i * Math.PI) / 8);
+        expect(canSummon(step.x, step.z)).toBe(true);
+        expect(woods.free(step.x, step.z, 0.65)).toBe(true);
+        expect(distance(p, step)).toBeGreaterThan(0.6);
+      }
+    }
+  });
+
+  test("для посадки нужен больший запас места, чем для ходьбы", () => {
+    const woods = pathways([[4, 35, 1]]);
+    const edge = { x: 5.5, z: 35 };
+    expect(woods.nearest(edge)).toEqual(edge);
+    const landing = woods.nearest(edge, true);
+    expect(distance(landing, { x: 4, z: 35 })).toBeGreaterThanOrEqual(2.32);
+    expect(woods.free(landing.x, landing.z, 1.32)).toBe(true);
+  });
+});

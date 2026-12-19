@@ -159,15 +159,17 @@ export function createHall() {
     set.frame
       .makeRotationY(-a)
       .setPosition(9.56 * Math.sin(a), 0, -9.56 * Math.cos(a));
-    set.put(cube, wall, 0, 6, -0.38, 5.24, 12, 0.64);
+
     if (i === 6) {
-      set.put(block, timber, 0, 2.48, 0.21, 3.6, 5, 0.47);
-      set.put(star, candle, 0, 3.52, 0.5, 0.75);
+      set.put(cube, wall, 0, 8.06, -0.38, 5.24, 7.88, 0.64);
+      set.put(star, candle, 0, 4.95, 0.38, 0.62);
       for (const sign of [-1, 1]) {
-        set.put(rod, gold, sign * 1.7, 2.49, 0.47, 0.045, 4.82, 0.045);
-        set.put(ring, gold, sign * 0.34, 1.34, 0.53, 0.2);
+        set.put(cube, wall, sign * 2.04, 2.06, -0.38, 1.17, 4.12, 0.64);
+        set.put(rod, gold, sign * 1.51, 2.09, 0.17, 0.065, 4.2, 0.065);
+        lantern(set, sign * 1.98, 2.73, 0.42, 1.56);
       }
     } else {
+      set.put(cube, wall, 0, 6, -0.38, 5.24, 12, 0.64);
       library(set, rand);
     }
     set.put(rod, ivory, 2.5, 5, 0.22, 0.33, 10, 0.33);

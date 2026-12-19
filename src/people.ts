@@ -1,0 +1,579 @@
+import { Group, MathUtils, type Bone, type Vector3 } from "three";
+import { lightSprite, shadow } from "./art";
+import { lathe, Parts, type Point } from "./character/model";
+import { arm, leg, winterCoat } from "./people/clothes";
+import { portrait } from "./people/portraits";
+import { Puppet, type Look, type Profession } from "./people/rig";
+
+interface Resident {
+  look: Look;
+  home: Point;
+  yaw: number;
+  scale: number;
+  name: string;
+  role: string;
+  path?: {
+    width: number;
+    depth: number;
+    pace: number;
+    offset: number;
+    skating?: boolean;
+  };
+}
+
+function colours(
+  job: Profession,
+  coat: number,
+  trim: number,
+  scarf: number,
+  hair: number,
+  skin: number,
+  eyes: number,
+): Look {
+  return { job, coat, trim, scarf, hair, skin, eyes };
+}
+
+const faculty: Resident[] = [
+  {
+    name: "Эстель Вега",
+    role: "Наставница",
+    home: [1.7, 0, 8.5],
+    yaw: 2.2,
+    scale: 1.04,
+    look: colours(
+      "mentor",
+      0x087066,
+      0x162f48,
+      0xb91d4d,
+      0x833221,
+      0xffbb8b,
+      0x256b62,
+    ),
+  },
+  {
+    name: "Рун Вяз",
+    role: "Лесничий",
+    home: [-18, 0, 42],
+    yaw: -1.19,
+    scale: 1.13,
+    look: colours(
+      "keeper",
+      0x8c4a2d,
+      0x52332a,
+      0xc3781c,
+      0xa34b24,
+      0xf5ae7e,
+      0x578052,
+    ),
+  },
+  {
+    name: "Теодор Лист",
+    role: "Библиотекарь",
+    home: [5, 4, -37.4],
+    yaw: 1.88,
+    scale: 1.06,
+    look: colours(
+      "librarian",
+      0x81253e,
+      0x431d39,
+      0xd78c31,
+      0xbcb2b8,
+      0xd38c60,
+      0x655a4e,
+    ),
+  },
+  {
+    name: "Ася Луна",
+    role: "Профессор астрономии",
+    home: [-26, 0, 7],
+    yaw: -0.58,
+    scale: 1.08,
+    look: colours(
+      "astronomer",
+      0x414a9e,
+      0x281e50,
+      0x47b8ce,
+      0x2a192b,
+      0x985139,
+      0x9c5e1e,
+    ),
+  },
+  {
+    name: "Яромир Медный",
+    role: "Мастер колоколов",
+    home: [26, 0, -4],
+    yaw: 2.65,
+    scale: 1.04,
+    look: colours(
+      "warden",
+      0x913329,
+      0x5c2536,
+      0xe29b36,
+      0x6d626e,
+      0xe89c66,
+      0x615e84,
+    ),
+  },
+  {
+    name: "Тим",
+    role: "Ученик",
+    home: [22, 0, 38],
+    yaw: 1.33,
+    scale: 0.825,
+    look: colours(
+      "skater",
+      0x295880,
+      0x132b47,
+      0xff980a,
+      0x5b281c,
+      0xfbc396,
+      0x458698,
+    ),
+  },
+];
+
+// Keep the approach clear for conversations while leaving room to walk past.
+export const speakerBlocks = faculty.map(({ home, scale }) => [
+  home[0],
+  home[2],
+  0.44 * scale,
+]);
+
+const students = [
+  colours("pupil", 0x733583, 0x351b49, 0xeb4c66, 0x381c1c, 0xc07d58, 0x6a4624),
+  colours("pupil", 0x1b6367, 0x193449, 0xf2a936, 0xb64c26, 0xfebf94, 0x417588),
+  colours("pupil", 0xa1253d, 0x5e263d, 0x6bdeda, 0x2a192b, 0x965439, 0x865628),
+];
+const walks: Resident[] = [
+  {
+    name: "Лея",
+    role: "Ученица",
+    look: students[0],
+    home: [0, 0, 31],
+    yaw: 0,
+    scale: 0.8,
+    path: { width: 3.1, depth: 2.1, pace: 0.373, offset: 1.4 },
+  },
+  {
+    name: "Ян",
+    role: "Ученик",
+    look: students[1],
+    home: [0, 0, 31],
+    yaw: 0,
+    scale: 0.83,
+    path: { width: 4.15, depth: 3.03, pace: 0.373, offset: 1.36 },
+  },
+  {
+    name: "Эмма",
+    role: "Ученица",
+    look: students[2],
+    home: [30, 0, 42],
+    yaw: 0,
+    scale: 0.88,
+    path: { width: 4, depth: 3, pace: -0.735, offset: 0, skating: true },
+  },
+  {
+    name: "Филипп",
+    role: "Ученик",
+    look: students[1],
+    home: [-4.9, 4, -38.7],
+    yaw: 0,
+    scale: 0.78,
+    path: { width: 1.35, depth: 2.31, pace: 0.46, offset: 0.23 },
+  },
+  {
+    name: "Тая",
+    role: "Ученица",
+    look: students[0],
+    home: [-26, 0, -3.6],
+    yaw: 0,
+    scale: 0.83,
+    path: { width: 1.51, depth: 0.89, pace: 0.76, offset: 0.83 },
+  },
+  {
+    name: "Соня",
+    role: "Ученица",
+    look: students[2],
+    home: [23, 0, 5.63],
+    yaw: 0,
+    scale: 0.79,
+    path: { width: 1.41, depth: 0.93, pace: 0.72, offset: 2.41 },
+  },
+];
+
+// Keep the same skeleton at long range, so changing detail never resets a stride.
+function silhouette(
+  rig: Puppet,
+  look: Look,
+  chest: Bone,
+  head: Bone,
+  arms: ReturnType<typeof arm>[],
+  legs: ReturnType<typeof leg>[],
+) {
+  const p = new Parts();
+  const broad = look.job === "keeper";
+  const tall = ["mentor", "warden", "astronomer"].includes(look.job);
+  const brim = look.job === "mentor" || look.job === "warden";
+  const hem = tall ? -0.371 : -0.171;
+  const radius = broad ? 0.428 : 0.37;
+  p.add(
+    lathe(
+      [
+        [hem, 0.001],
+        [hem, radius],
+        [0.229, radius - 0.13],
+        [0.52, radius - 0.11],
+        [0.58, 0.21],
+      ],
+      10,
+    ),
+    look.coat,
+  );
+  p.add(
+    lathe(
+      [
+        [0.55, 0.265],
+        [0.676, 0.253],
+      ],
+      10,
+    ),
+    broad ? 0xffecc9 : look.scarf,
+  );
+  rig.dress(chest, p);
+  p.oval([0, 0, 0], [0.284, 0.305, 0.276], look.skin, "satin", 0, 10);
+  const uncovered = look.job === "astronomer" || look.job === "librarian";
+  p.oval(
+    [0, 0.043, 0.08],
+    [0.321, uncovered ? 0.375 : 0.26, 0.267],
+    look.hair,
+    "satin",
+    0,
+    10,
+  );
+  if (broad || look.job === "warden") {
+    p.oval([0, -0.196, -0.12], [0.214, 0.157, 0.151], look.hair, "satin", 0, 8);
+  }
+  for (const side of [-1, 1]) {
+    p.oval(
+      [side * 0.106, -0.011, -0.253],
+      [0.037, 0.053, 0.024],
+      0x271928,
+      "satin",
+      0,
+      6,
+    );
+  }
+  if (brim) {
+    const crown = look.job === "mentor" ? 0.72 : 0.49;
+    p.add(
+      lathe(
+        [
+          [0.157, 0.27],
+          [0.17, 0.49],
+          [0.196, 0.49],
+          [0.211, 0.334],
+          [crown, 0.001],
+        ],
+        12,
+      ),
+      look.coat,
+    );
+  } else if (!uncovered) {
+    p.add(
+      lathe(
+        [
+          [0.139, 0.34],
+          [0.241, 0.332],
+          [0.398, 0.166],
+          [0.45, 0.001],
+        ],
+        10,
+      ),
+      broad ? 0x733018 : look.scarf,
+    );
+  }
+  rig.dress(head, p);
+  for (const { hip, knee } of legs) {
+    p.add(
+      lathe(
+        [
+          [-0.301, 0.09],
+          [0.012, 0.098],
+        ],
+        6,
+      ),
+      look.trim,
+    );
+    rig.dress(hip, p);
+    p.add(
+      lathe(
+        [
+          [-0.306, 0.093, 0.155],
+          [-0.221, 0.094, 0.143],
+          [-0.158, 0.086],
+          [0.02, 0.08],
+        ],
+        7,
+      ),
+      0x542c26,
+    );
+    rig.dress(knee, p);
+  }
+  for (const { shoulder, elbow, hand, side } of arms) {
+    p.add(
+      lathe(
+        [
+          [-0.262, 0.107],
+          [0.023, 0.105],
+          [0.094, 0.01],
+        ],
+        7,
+      ),
+      look.coat,
+    );
+    rig.dress(shoulder, p);
+    p.add(
+      lathe(
+        [
+          [-0.164, 0.072],
+          [0.02, 0.089],
+        ],
+        7,
+      ),
+      look.trim,
+    );
+    rig.dress(elbow, p);
+    p.oval([0, 0, 0], [0.061, 0.069, 0.062], look.skin, "satin", 0, 6);
+    if (side > 0) {
+      if (look.job === "mentor") {
+        p.add(
+          lathe(
+            [
+              [-0.48, 0.02],
+              [0.549, 0.023],
+            ],
+            5,
+          ),
+          0x6e3327,
+        );
+        p.oval([0, 0.549, 0], [0.093, 0.094, 0.04], 0xffd070, "satin", 0, 6);
+      } else if (look.job === "keeper") {
+        p.add(
+          lathe(
+            [
+              [-0.462, 0.139],
+              [-0.184, 0.129],
+              [-0.014, 0.012],
+            ],
+            7,
+          ),
+          0xa95d29,
+        );
+      } else if (look.job === "astronomer") {
+        p.oval([0, 0.243, 0], [0.13, 0.13, 0.13], 0x64acf3, "satin", 0, 8);
+      }
+    }
+    rig.dress(hand, p);
+  }
+  return rig.geometry();
+}
+
+function figure(look: Look) {
+  const rig = new Puppet();
+  const hips = rig.joint(null, [0, 0.574, 0]);
+  const chest = rig.joint(hips, [0, 0, 0]);
+  winterCoat(rig, chest, look);
+  const legs = [-1, 1].map((side) => leg(rig, hips, look, side));
+  const arms = [-1, 1].map((side) => arm(rig, chest, look, side));
+  const { head, eyes } = portrait(rig, chest, look);
+  const detailed = rig.geometry();
+  const distant = silhouette(rig, look, chest, head, arms, legs);
+  const mesh = rig.finish(detailed);
+  if (
+    look.job === "keeper" ||
+    look.job === "mentor" ||
+    look.job === "astronomer"
+  ) {
+    const blue = look.job === "astronomer";
+    const glow = lightSprite(
+      blue ? 0x7efbff : 0xffb33e,
+      blue ? 0.72 : 0.98,
+      0.76,
+    );
+    glow.position.y = look.job === "keeper" ? -0.307 : blue ? 0.239 : 0.55;
+    arms[1].hand.add(glow);
+  }
+  return { hips, chest, legs, arms, head, eyes, mesh, detailed, distant };
+}
+
+type Figure = ReturnType<typeof figure>;
+
+function stride(
+  model: Figure,
+  cycle: number,
+  walking: number,
+  skating: boolean,
+) {
+  let height = 0;
+  for (const { hip, knee, side } of model.legs) {
+    const swing = side * Math.sin(cycle);
+    const lift = Math.max(0, side * Math.cos(cycle));
+    const thigh = walking * (swing * 0.49 + lift * 0.34);
+    const bent = -walking * (0.154 + 0.76 * lift);
+    hip.rotation.x = thigh;
+    hip.rotation.z = side * (0.045 + (skating ? lift * 0.45 : 0));
+    knee.rotation.x = bent;
+    const edge = thigh + bent < 0 ? -0.193 : 0.102;
+    const length = 0.266 * Math.cos(thigh) + 0.305 * Math.cos(thigh + bent);
+    height = Math.max(
+      height,
+      length * Math.cos(hip.rotation.z) + edge * Math.sin(thigh + bent),
+    );
+  }
+  model.hips.position.y = height + 0.006;
+}
+
+function gestures(
+  model: Figure,
+  job: Profession,
+  t: number,
+  swing: number,
+  wave: number,
+  skating: boolean,
+) {
+  for (const { side, shoulder, elbow, hand } of model.arms) {
+    const holding = side > 0 && job !== "pupil";
+    const salute = side < 0 ? wave : 0;
+    const lift = holding ? 0.47 : -0.062 - side * swing * 0.45;
+    shoulder.rotation.x = lift + 0.045 * Math.sin(t * 2.1) + salute * 0.69;
+    shoulder.rotation.z = side * (0.423 + salute * 0.7 + (skating ? 0.974 : 0));
+    elbow.rotation.x = holding
+      ? 1.032 + 0.151 * Math.sin(t * 1.98)
+      : 0.22 + salute * 1.67;
+    elbow.rotation.z = -salute * 0.35 * Math.sin(10.3 * t);
+    if (holding) {
+      // Keep books and lantern upright while the elbow and shoulder move.
+      hand.quaternion
+        .copy(shoulder.quaternion)
+        .multiply(elbow.quaternion)
+        .invert();
+      const sway = job === "warden" || job === "keeper" ? 0.2 : 0.048;
+      hand.rotateZ(sway * Math.sin(2.84 * t));
+    }
+  }
+}
+
+function resident(info: Resident, index: number) {
+  const root = new Group();
+  const { look, path, scale, home } = info;
+  const model = figure(look);
+  const mark = shadow(1.48, 1, 0.8);
+  mark.position.y = 0.029;
+  root.add(model.mesh, mark);
+  root.name = info.name;
+  root.position.set(...home);
+  root.scale.setScalar(scale);
+  root.rotation.y = info.yaw;
+  let previous = 0;
+  let phase = 0;
+  let attention = 0;
+  let greetedAt = -10;
+
+  function update(time: number, hero: Vector3) {
+    const dt = MathUtils.clamp(time - previous, 0, 0.1);
+    previous = time;
+    const t = time + index * 1.916;
+    let walking = 0;
+    if (path) {
+      const a = time * path.pace + path.offset;
+      root.position.x = home[0] + path.width * Math.sin(a);
+      root.position.z = home[2] + path.depth * Math.cos(a);
+      const gap = root.position.distanceTo(hero);
+      if (gap < 1.03) {
+        const awayX = root.position.x - hero.x;
+        const awayZ = root.position.z - hero.z;
+        const sidestep =
+          (1.03 - gap) * (1 - MathUtils.smoothstep(gap, 0.64, 1.03));
+        const angle = Math.atan2(awayX, awayZ);
+        root.position.x += Math.sin(angle) * sidestep;
+        root.position.z += Math.cos(angle) * sidestep;
+      }
+      const dx = path.pace * path.width * Math.cos(a);
+      const dz = -path.pace * path.depth * Math.sin(a);
+      root.rotation.y = Math.atan2(-dx, -dz);
+      const speed = Math.hypot(dx, dz) / scale;
+      walking = path.skating ? 0.53 : Math.min(1, speed / 1.49);
+      phase += dt * (path.skating ? 3.65 : Math.max(1.49, speed) * 5.82);
+    }
+    const distance = root.position.distanceTo(hero);
+    root.visible = distance < 86;
+    if (!root.visible) {
+      return;
+    }
+    model.mesh.geometry = distance < 22 ? model.detailed : model.distant;
+    mark.visible = distance < 44;
+    model.mesh.castShadow = distance < 15;
+    const nearby = !path && distance < 5.4;
+    if (nearby && attention < 0.08 && time - greetedAt > 6) {
+      greetedAt = time;
+    }
+    attention = MathUtils.damp(attention, nearby ? 1 : 0, 4.2, dt);
+    const target = nearby
+      ? Math.atan2(root.position.x - hero.x, root.position.z - hero.z)
+      : root.rotation.y;
+    const delta = target - root.rotation.y;
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    if (!path) {
+      const desired = nearby ? target : info.yaw;
+      const diff = desired - root.rotation.y;
+      root.rotation.y +=
+        Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 3.1));
+    }
+    const age = time - greetedAt;
+    const salute =
+      MathUtils.smoothstep(age, 0, 0.37) *
+      (1 - MathUtils.smoothstep(age, 1.18, 1.78));
+    const skating = !!path?.skating;
+    const swing = Math.sin(phase) * walking;
+    const breath = Math.sin(t * 2.18);
+    stride(model, phase, walking, skating);
+    gestures(model, look.job, t, swing, salute, skating);
+    model.chest.position.y = 0.011 * breath;
+    model.chest.rotation.set(
+      -0.078 * walking,
+      0.121 * swing,
+      skating ? 0.196 : 0.019 * breath,
+    );
+    const reading = look.job === "librarian" ? 0.31 : 0;
+    const glance = MathUtils.clamp(
+      (hero.y + 1.41 - home[1] - 1.47 * scale) / Math.max(1, distance),
+      -0.31,
+      0.43,
+    );
+    model.head.rotation.set(
+      0.039 * Math.sin(t * 2.36) +
+        glance * attention -
+        reading * (1 - attention),
+      0.134 * Math.sin(t * 1.28) * (1 - attention) +
+        MathUtils.clamp(turn, -0.46, 0.46),
+      0.047 * Math.sin(t * 1.76) + 0.066 * salute,
+    );
+    model.eyes.scale.y = Math.min(1, Math.abs((t % 3.73) - 1.21) * 12 + 0.044);
+  }
+  return { root, update, id: look.job, name: info.name, role: info.role };
+}
+
+export function createPeople() {
+  const root = new Group();
+  const people = [...faculty, ...walks].map(resident);
+  const actors = people.filter((person) => person.id !== "pupil");
+  for (const person of people) {
+    root.add(person.root);
+  }
+  function update(time: number, hero: Vector3) {
+    for (const person of people) {
+      person.update(time, hero);
+    }
+  }
+  return { root, actors, update };
+}

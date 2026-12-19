@@ -29,11 +29,6 @@ export const stars = [
   [0.92, 1.43, 15.3],
   [-10, 1.26, 6.45],
 ];
-export const doorways: { x: number; z: number; to: Room }[] = [
-  { x: 0, z: -17.44, to: "hall" },
-  { x: -13.49, z: 1.5, to: "stars" },
-  { x: 13.49, z: 1.5, to: "bells" },
-];
 export const ringHeights = [0.51, 0.78, 0.33];
 export const tuneLengths = [3, 4, 5];
 
@@ -44,6 +39,12 @@ export interface Save {
   muted: boolean;
   economy: boolean;
   record: number;
+  beacons: number[];
+  errands: boolean;
+  letter: boolean;
+  raceBest: number;
+  lakeBest: number;
+  medals: string[];
 }
 export function loadSave(stored: string | null): Save {
   const fresh: Save = {
@@ -53,6 +54,12 @@ export function loadSave(stored: string | null): Save {
     muted: false,
     economy: false,
     record: 0,
+    beacons: [],
+    errands: false,
+    letter: false,
+    raceBest: 0,
+    lakeBest: 0,
+    medals: [],
   };
   if (!stored) {
     return fresh;
@@ -62,12 +69,36 @@ export function loadSave(stored: string | null): Save {
     if (!Array.isArray(data?.caught) || !Array.isArray(data.seals)) {
       return fresh;
     }
+    const caught = stars.flatMap((_, i) =>
+      data.caught.includes(i) ? [i] : [],
+    );
+    const medals = [
+      "mentor",
+      "keeper",
+      "skater",
+      "race",
+      "stars",
+      "letter",
+    ].filter((id) => Array.isArray(data.medals) && data.medals.includes(id));
+    if (caught.length === stars.length && !medals.includes("stars")) {
+      medals.push("stars");
+    }
     return {
-      caught: stars.flatMap((_, i) => (data.caught.includes(i) ? [i] : [])),
+      caught,
       seals: places.filter(
         (p): p is Room => p !== "yard" && data.seals.includes(p),
       ),
       hero: data.hero === 1 ? 1 : 0,
+      beacons: [0, 1, 2].filter(
+        (i) => Array.isArray(data.beacons) && data.beacons.includes(i),
+      ),
+      errands: data.errands === true,
+      letter: data.letter === true,
+      raceBest:
+        Number.isFinite(data.raceBest) && data.raceBest > 0 ? data.raceBest : 0,
+      lakeBest:
+        Number.isFinite(data.lakeBest) && data.lakeBest > 0 ? data.lakeBest : 0,
+      medals,
       muted: data.muted === true,
       economy: data.economy === true,
       record:
@@ -75,78 +106,6 @@ export function loadSave(stored: string | null): Save {
     };
   } catch {
     return fresh;
-  }
-}
-
-export function staircase(z: number) {
-  return Math.max(0, Math.min(4, -z / 3));
-}
-
-export function floorHeight(x: number, z: number) {
-  if (z <= -12) {
-    return 4;
-  }
-  return Math.abs(x) <= 4.03 + z / 12 ? staircase(z) : 0;
-}
-
-type Point = { x: number; z: number };
-export function constrain(
-  next: Point,
-  old: Point,
-  place: Place,
-  obstacles: number[][],
-) {
-  function avoid(x: number, z: number, r: number) {
-    const dx = next.x - x,
-      dz = next.z - z;
-    const distance = Math.hypot(dx, dz);
-    if (distance < r) {
-      next.x = x + (distance ? dx / distance : 1) * r;
-      next.z = z + (distance ? dz / distance : 0) * r;
-    }
-  }
-  if (place === "yard") {
-    next.x = Math.max(-13.29, Math.min(13.29, next.x));
-    next.z = Math.max(-17.4, Math.min(17.33, next.z));
-    const onStairs = old.z <= -12 || Math.abs(old.x) <= 4.03 + old.z / 12;
-    if (next.z < 0) {
-      const side = Math.sign(old.x) || 1;
-      const limit = 4 + Math.max(-12, next.z) / 12;
-      if (onStairs && (old.z > -12 || next.z > -12)) {
-        if (old.z <= -12 && Math.abs(old.x) > 2.77) {
-          next.z = Math.min(next.z, -12.1);
-        } else {
-          next.x = Math.max(-limit + 0.26, Math.min(limit - 0.26, next.x));
-        }
-      } else if (onStairs) {
-        next.x = Math.max(-7.55, Math.min(7.55, next.x));
-      } else {
-        next.z = Math.max(-10.52, next.z);
-        next.x = side * Math.max(limit + 0.62, Math.abs(next.x));
-      }
-    }
-    for (const [x, z, r] of obstacles) {
-      avoid(x, z, r + 0.27);
-    }
-  } else {
-    const d = Math.hypot(next.x, next.z);
-    const radius =
-      place === "hall"
-        ? 8.28
-        : next.z > 6 && Math.abs(next.x) < 1.9
-          ? 8.14
-          : 7.32;
-    if (d > radius) {
-      next.x *= radius / d;
-      next.z *= radius / d;
-    }
-    if (place === "stars") {
-      avoid(0, -3, 3.47);
-    }
-    if (place === "bells") {
-      avoid(-4.35, -3, 0.84);
-      avoid(4.35, -3, 0.84);
-    }
   }
 }
 

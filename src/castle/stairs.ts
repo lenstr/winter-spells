@@ -65,15 +65,24 @@ function apron(d: Details) {
     }
   }
   for (const sign of [-1, 1]) {
-    m.local(sign * 8.46, 4, -15.99, Math.PI / 2, () => {
-      m.block(p.pale, 0, 0.146, 0, 7.99, 0.29, 0.42);
-      m.block(p.moulding, 0, 1.041, 0, 7.99, 0.18, 0.36);
-      m.block(p.snow, 0, 1.165, 0, 7.99, 0.104, 0.38);
-      for (let j = -7; j <= 7; j++) {
-        m.local(j * 0.483, 0, 0, 0, () => baluster(d));
-      }
-      m.local(-3.39, 0, 0, 0, () => newel(d));
-    });
+    // Two short returns leave an opening into each upper arcade.
+    for (const [front, back] of [
+      [-12.14, -13.57],
+      [-17.03, -19.96],
+    ]) {
+      const length = front - back;
+      const count = Math.ceil(length / 0.49);
+      m.local(sign * 8.46, 4, (front + back) / 2, Math.PI / 2, () => {
+        m.block(p.pale, 0, 0.146, 0, length, 0.29, 0.42);
+        m.block(p.moulding, 0, 1.041, 0, length, 0.18, 0.36);
+        m.block(p.snow, 0, 1.165, 0, length, 0.104, 0.38);
+        for (let j = 1; j < count; j++) {
+          m.local((j / count - 0.5) * length, 0, 0, 0, () => baluster(d));
+        }
+      });
+      const jamb = front > -15 ? back : front;
+      m.local(sign * 8.46, 4, jamb, Math.PI / 2, () => newel(d));
+    }
   }
   for (const x of [-7, -4, -1.9, 1.9, 4, 7]) {
     m.face(

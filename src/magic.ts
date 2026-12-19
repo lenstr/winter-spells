@@ -102,6 +102,61 @@ export function moonPuzzle() {
   return { moon, hoop, update };
 }
 
+function sealTexture() {
+  return paint(512, (ctx) => {
+    ctx.translate(256, 256);
+    ctx.strokeStyle = ctx.fillStyle = "#fff";
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "#fff";
+    ctx.shadowBlur = 6;
+    for (const radius of [171, 207, 218]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, tau);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 24; i++) {
+      ctx.rotate(tau / 24);
+      ctx.beginPath();
+      ctx.moveTo(0, 203);
+      ctx.lineTo(-7, 188);
+      ctx.lineTo(0, 175);
+      ctx.lineTo(7, 188);
+      ctx.closePath();
+      if (i % 3 === 0) {
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, 251);
+        ctx.lineTo(-7, 222);
+        ctx.lineTo(-66, 159);
+        ctx.quadraticCurveTo(0, 84, 66, 159);
+        ctx.lineTo(7, 222);
+        ctx.closePath();
+      }
+      ctx.stroke();
+    }
+  });
+}
+
+function spellSeal(pattern: T.CanvasTexture) {
+  const sprite = lightSprite(0xffdf8f, 0, 0, pattern);
+  let progress = 1;
+  function show(at: T.Vector3, color: number) {
+    progress = 0;
+    sprite.position.copy(at);
+    sprite.material.color.setHex(color).multiplyScalar(2.1);
+  }
+  function tick(dt: number) {
+    progress = Math.min(1, progress + dt * 1.52);
+    sprite.visible = progress < 1;
+    if (sprite.visible) {
+      sprite.material.rotation = 0.56 * progress;
+      sprite.material.opacity = Math.sin(Math.PI * Math.sqrt(progress)) * 0.81;
+      sprite.scale.setScalar(0.44 + 1.86 * (1 - (1 - progress) ** 3));
+    }
+  }
+  return { sprite, show, tick };
+}
+
 const curve = new T.LineCurve3(vec(), vec(0, 0, -1));
 export function magic(scene: T.Scene) {
   const root = new T.Group();
@@ -122,8 +177,32 @@ export function magic(scene: T.Scene) {
   const shine = lightSprite(0xffebad, 0.46, 1, starMap);
   const hit = lightSprite(0xffb534, 1.9, 0.95);
   const point = new T.PointLight(0xffac37, 0, 4);
-  root.add(hit, point);
-  scene.add(root, tip, shine);
+  const glyph = sealTexture();
+  const seal = spellSeal(glyph);
+  const summon = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.MeshBasicMaterial({
+      map: glyph,
+      transparent: true,
+      opacity: 0,
+      color: new T.Color(0x71edff).multiplyScalar(3.21),
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  summon.rotation.x = -Math.PI / 2;
+  scene.add(summon);
+  function callSteed(pos: T.Vector3, height: number) {
+    summon.visible = height < 10;
+    if (summon.visible) {
+      summon.position.set(pos.x, 0.072, pos.z);
+      summon.rotation.z = height * 0.095;
+      summon.scale.setScalar(4.6 + height * 0.48);
+      summon.material.opacity = 1 - T.MathUtils.smoothstep(height, 1.5, 10);
+    }
+  }
+  root.add(hit);
+  scene.add(root, tip, shine, point, seal.sprite);
 
   const max = 1600;
   const geometry = new T.BufferGeometry();
@@ -174,6 +253,9 @@ export function magic(scene: T.Scene) {
   let active = 0,
     spell = 0;
   function fire(target: T.Vector3, index: number, duration = 0.51) {
+    if (active <= 0 || spell !== index || duration >= 0.38) {
+      seal.show(target, spellColors[index]);
+    }
     end.copy(target);
     active = duration;
     spell = index;
@@ -226,12 +308,13 @@ export function magic(scene: T.Scene) {
     shine.position.copy(source);
     shine.material.rotation = t * 1.35;
     tip.scale.setScalar(0.51 + 0.14 * Math.sin(t * 3.76));
+    seal.tick(dt);
     active -= dt;
+    point.intensity = Math.max(0, Math.min(1, active * 7)) * 4.3;
     root.visible = active > 0;
     if (root.visible) {
       hit.position.copy(end);
       point.position.copy(end);
-      point.intensity = Math.min(1, active * 7) * 4.3;
       animateRay(source, t);
     } else if (Math.random() < 0.26) {
       burst(source, 0xffcf56, 1, 0.29, 0.69);
@@ -254,6 +337,7 @@ export function magic(scene: T.Scene) {
   }
   function clear() {
     active = 0;
+    seal.tick(1);
     for (const p of particles) {
       p.life = 0;
     }
@@ -261,6 +345,7 @@ export function magic(scene: T.Scene) {
   return {
     fire,
     burst,
+    callSteed,
     update,
     clear,
     follow: (point: T.Vector3) => end.copy(point),

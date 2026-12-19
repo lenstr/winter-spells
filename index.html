@@ -44,6 +44,13 @@
           aria-label="Карта замка"
         ></button>
         <button
+          id="journal"
+          class="round"
+          data-icon="journal"
+          title="Дневник · J"
+          aria-label="Дневник заданий"
+        ></button>
+        <button
           id="audio"
           class="round"
           data-icon="sound"
@@ -59,12 +66,27 @@
         ></button>
       </div>
       <div id="markers"></div>
-      <button id="quest" aria-label="Открыть карту испытаний">
+      <button id="quest" aria-label="Дневник заданий">
         <i id="compass" data-icon="compass"></i>
         <span
           ><b id="questTitle">Тайна лунных часов</b><span id="objective"></span
         ></span>
       </button>
+      <button
+        id="wings"
+        class="round"
+        data-icon="wing"
+        title="Иней · B"
+        aria-label="Взлететь или приземлиться"
+      ></button>
+      <button
+        id="lower"
+        class="round"
+        hidden
+        title="Снижение · C"
+        aria-label="Снизиться"
+        data-icon="descend"
+      ></button>
       <div id="actions">
         <button
           class="cast"
@@ -87,7 +109,7 @@
       </div>
       <div id="message" role="status" hidden></div>
     </div>
-    <div id="veil"></div>
+
     <section id="modal" hidden><div id="paper"></div></section>
     <div id="loading">
       <div class="splash">

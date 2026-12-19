@@ -1,12 +1,14 @@
+import { atlas, dialogue, journal, type Speaker } from "./journal";
+import type { createWorld } from "./world";
+import { distance, inCourtyard, sites } from "./land";
+import { course, iceLimit, raceLimit, spirits } from "./adventure";
 import * as T from "three";
 import { createWizard } from "./characters";
 import { icon } from "./icons";
 import {
   names,
-  places,
   trials,
   ringHeights,
-  doorways,
   type Place,
   type Save,
   type Trial,
@@ -53,7 +55,13 @@ function portraits(renderer: T.WebGLRenderer) {
   return photos;
 }
 
-export function gameUI(renderer: T.WebGLRenderer, save: Save) {
+export function gameUI(
+  world: Awaited<ReturnType<typeof createWorld>>,
+  save: Save,
+) {
+  const { traveler, quests, actors } = world;
+  const { flight, pos } = traveler;
+  const { renderer, camera } = world.view;
   const photos = portraits(renderer);
   const modal = el("modal");
   const paper = el("paper");
@@ -61,22 +69,16 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
   const message = el("message");
   const meter = el("meter");
   const cast = el("magic");
-  const markers = [...doorways, { x: 0, z: 8.5, to: "yard" as const }].map(
-    ({ x, z, to }) => {
-      const node = document.createElement("button");
-      node.title = names[to];
-      node.className = "sign round";
-      node.innerHTML = icon(to === "yard" ? "left" : to);
-      node.setAttribute("aria-label", names[to]);
-      node.dataset.destination = to;
-      el("markers").append(node);
-      return {
-        node,
-        point: new T.Vector3(x, to === "hall" ? 7.43 : 3.26, z),
-        to,
-      };
-    },
-  );
+  const markers = actors.map((actor) => {
+    const node = document.createElement("button");
+    node.title = actor.name;
+    node.className = "sign round";
+    node.innerHTML = icon("conversation");
+    node.setAttribute("aria-label", actor.name);
+    node.dataset.destination = "talk-" + actor.id;
+    el("markers").append(node);
+    return { node, actor };
+  });
   let messageTimer: number | undefined;
   let mode = "";
   function updateProfile() {
@@ -95,6 +97,7 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
   }
   function show(id: string, title: string, body: string) {
     mode = id;
+    paper.dataset.view = id;
     modal.hidden = false;
     el("hud").inert = true;
     paper.innerHTML = `${closeButton}${ornament}<h2>${title}</h2>${body}`;
@@ -114,7 +117,8 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
       `
       <p>В Хогвартсе замерли лунные часы. Пройдите три испытания и соберите печати, чтобы часы пробили полночь.</p>
       <button class="cta" data-action="close">Продолжить</button>
-      <button class="cta secondary" data-action="map">Карта замка</button>
+      <button class="cta secondary" data-action="map">Карта долины</button>
+      <button class="cta secondary" data-action="journal">Дневник заданий</button>
       <button class="cta secondary" data-action="hero">Сменить героя · ${next}</button>
       <div class="settings">
         <button data-action="help">Управление</button>
@@ -130,33 +134,21 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
       "Управление",
       `
       <p>Ходите клавишами WASD, удерживайте Shift для бега. Поворачивайте камеру мышью с зажатой кнопкой или клавишами Q и E. Колесо меняет расстояние до героя.</p>
-      <p>Щёлкните по цели или нажмите Пробел для заклинания. Колокола звучат по клавишам 1, 2, 3. Нажмите R, чтобы снова послушать мелодию. У двери нажмите F. Клавиша M открывает карту, Tab меняет героя, V управляет звуком, Esc ставит игру на паузу.</p>
+      <p>Щёлкните по цели или нажмите Пробел для заклинания. Колокола звучат по клавишам 1, 2, 3. Нажмите R, чтобы снова послушать мелодию. Войдите под арку пешком. F начинает разговор или испытание. M открывает карту с маршрутами, J — задания, Tab меняет героя, V управляет звуком, Esc ставит игру на паузу.</p>
+      <p>На открытом месте нажмите B для взлёта или посадки. W и S — движение, A и D — поворот, Пробел — вверх, C — вниз. Shift ускоряет полёт. F начинает гонку.</p>
       <p>На сенсорном экране двигайтесь левым стиком, проведите по экрану для обзора и коснитесь цели, чтобы колдовать.</p>
       <button class="cta" data-action="menu">Назад</button>
     `,
     );
   }
-  function map(current: Place) {
-    const row = (p: Place) => {
-      const done = p !== "yard" && save.seals.includes(p);
-      const note =
-        p === "yard"
-          ? `Звёзды во дворе · ${save.caught.length} / 9`
-          : trials[p];
-      return `<button class="row" data-action="${current === p ? "close" : p}">
-        <i class="medal">${icon(p)}</i>
-        <span><strong>${names[p]}</strong><small>${note}${current === p ? " · Вы здесь" : ""}</small></span>
-        ${icon(done ? "done" : p === current ? "crest" : "right")}
-      </button>`;
-    };
-    show(
-      "map",
-      "Карта Хогвартса",
-      `
-      <p>Выберите место, чтобы перенестись туда.<br>Печати лунных часов · ${save.seals.length} / 3</p>
-      ${places.map(row).join("")}
-    `,
-    );
+  function map() {
+    show("map", "Карта долины", atlas(pos, traveler.heading, save));
+  }
+  function diary() {
+    show("journal", "Дневник заданий", journal(save));
+  }
+  function talk(actor: Speaker) {
+    show("dialogue", actor.name, dialogue(actor, save));
   }
   function result(trial: Trial, win: boolean) {
     const all = win && save.seals.length === 3;
@@ -174,37 +166,58 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
       win ? (all ? "Часы пробили полночь" : "Печать получена") : "Время вышло",
       `
       <p>${details} ${time}</p>
-      <button class="cta" data-action="${win ? (all ? "yard" : "map") : "start"}">${win ? (all ? "Смотреть салют" : "Карта замка") : "Попробовать ещё раз"}</button>
-      <button class="cta secondary" data-action="${win ? "start" : "map"}">${win ? "Сыграть снова" : "Карта замка"}</button>
+      <button class="cta" data-action="${win ? (all ? "yard" : "map") : "start"}">${win ? (all ? "Во двор к салюту" : "Карта долины") : "Попробовать ещё раз"}</button>
+      <button class="cta secondary" data-action="${win ? "start" : "map"}">${win ? "Сыграть снова" : "Карта долины"}</button>
       <div class="settings"><button data-action="close">Остаться здесь</button></div>
     `,
     );
   }
 
   let previousHint = "";
-  function update(
-    place: Place,
-    trial: Trial | null,
-    door: Place | undefined,
-    camera: T.Camera,
-  ) {
+  let mounted = false;
+  function update(place: Place, trial: Trial | null, hint: string) {
     const outside = place === "yard";
     const casting = !!trial && !trial.finished;
-    setCaption("place", names[place]);
-    setCaption(
-      "questTitle",
-      place === "yard" ? "Тайна лунных часов" : trials[place],
-    );
-    let objective = `Соберите печати замка · ${save.seals.length} / 3`;
-    if (place !== "yard") {
-      objective = save.seals.includes(place)
+    let location = names[place];
+    if (flight.active) {
+      location = "Над долиной";
+    } else if (outside && !inCourtyard(pos)) {
+      location =
+        Object.values(sites)
+          .filter((p) => distance(p, pos) < 10)
+          .sort((a, b) => distance(a, pos) - distance(b, pos))[0]?.title ??
+        "Снежная долина";
+    }
+    if (outside && !flight.active && pos.z < -19 && Math.abs(pos.x) < 10) {
+      location = "Часовая галерея";
+    }
+    const route = traveler.destination;
+    let title = outside ? "Тайна лунных часов" : trials[place];
+    let objective = outside
+      ? `Печати замка · ${save.seals.length} / 3`
+      : save.seals.includes(place)
         ? "Печать получена"
         : "Испытание волшебников";
-    } else if (save.seals.length === 3) {
+    if (outside && save.seals.length === 3) {
+      objective = save.medals.includes("mentor")
+        ? "Часы пробили полночь"
+        : "Вернитесь к Эстель";
+    }
+    if (outside && save.errands && !save.medals.includes("keeper")) {
+      title = "Огни долины";
       objective =
-        save.caught.length < 9
-          ? "Найдите все звёзды во дворе"
-          : "Все испытания пройдены";
+        save.beacons.length === 3
+          ? "Вернитесь к Руну"
+          : `Маяки · ${save.beacons.length} / 3`;
+    }
+    if (
+      outside &&
+      save.letter &&
+      !save.medals.includes("letter") &&
+      pos.y > 3.9
+    ) {
+      title = "Совиная почта";
+      objective = "Отнесите письмо в сад";
     }
     if (casting) {
       objective =
@@ -212,31 +225,79 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
           ? `Поймано книг · ${trial.count} / 5`
           : `Раунд · ${trial.round + 1} / 3`;
     }
+    if (flight.active) {
+      title = flight.landing ? "Приземление" : "Иней";
+      objective = `Высота · ${Math.round(pos.y)} м`;
+    }
+    if (route) {
+      title = sites[route].title;
+      objective = "В пути · " + Math.ceil(distance(pos, sites[route])) + " м";
+    }
+    if (quests.mode === "race") {
+      title = "Выше шпилей";
+      objective = `Кольца · ${quests.count} / ${course.length}`;
+    }
+    if (quests.mode === "lake") {
+      title = "Светлячки на льду";
+      objective = `Поймано · ${quests.count} / ${spirits}`;
+    }
+    setCaption("place", location);
+    setCaption("questTitle", title);
     setCaption("objective", objective);
     setCaption(
       "spell",
-      place === "stars"
-        ? "Левитация"
-        : place === "bells"
-          ? "Чарозвон"
-          : place === "hall"
-            ? "Пленение"
-            : "Сияние",
+      flight.active
+        ? "Набрать высоту"
+        : place === "stars"
+          ? "Левитация"
+          : place === "bells"
+            ? "Чарозвон"
+            : place === "hall" || quests.mode === "lake"
+              ? "Пленение"
+              : "Сияние",
     );
-    const hint = trial?.finished
-      ? ""
-      : door
-        ? `Переход · ${names[door]}`
-        : !outside && !casting
-          ? "Начать испытание"
-          : "";
+    if (mounted !== flight.active) {
+      mounted = flight.active;
+      cast.innerHTML = icon(mounted ? "ascend" : "wand");
+      cast.title = mounted ? "Набрать высоту · Пробел" : "Заклинание · Пробел";
+      cast.setAttribute("aria-label", mounted ? "Подняться" : "Заклинание");
+      cast.classList.toggle("rise", mounted);
+      el("lower").hidden = !mounted;
+      el("wings").title = mounted ? "Приземлиться · B" : "Взлететь · B";
+    }
+    el("wings").hidden =
+      (!flight.active && (!traveler.openSky || !!quests.mode)) ||
+      flight.landing;
     if (previousHint !== hint) {
       previousHint = hint;
       context.hidden = !hint;
       context.innerHTML = `<kbd>F</kbd> ${hint}`;
     }
-    el("hints").hidden = !!hint || casting;
-    meter.hidden = !casting;
+    el("hints").hidden = !!hint || casting || !!quests.mode || flight.active;
+    meter.hidden = !casting && !quests.mode;
+    if (quests.mode === "race" && quests.goal) {
+      const target = quests.goal;
+      const bearing =
+        Math.atan2(pos.x - target.x, pos.z - target.z) - traveler.heading;
+      const dir = Math.atan2(Math.sin(bearing), Math.cos(bearing));
+      const arrow =
+        Math.abs(dir) < 0.18
+          ? "↑"
+          : Math.abs(dir) > 2.58
+            ? "↶"
+            : dir > 0
+              ? "↖"
+              : "↗";
+      setCaption(
+        "meter",
+        `${arrow}  ${Math.ceil(distance(pos, target))} м  ·  ${Math.ceil(raceLimit - quests.elapsed)} с`,
+      );
+    } else if (quests.mode === "lake") {
+      setCaption(
+        "meter",
+        `Ловите светлячков · ${Math.ceil(iceLimit - quests.elapsed)} с`,
+      );
+    }
     if (casting) {
       if (trial.place === "bells") {
         if (!meter.querySelector("#beat")) {
@@ -278,17 +339,22 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
         );
       }
     }
-    for (const { node, to, point } of markers) {
-      const inPlace = outside ? to !== "yard" : to === "yard";
-      const p = point.clone().project(camera);
+    for (const { node, actor } of markers) {
+      const d = distance(pos, actor.root.position);
+      const p = actor.root.position.clone();
+      p.y += actor.id === "skater" ? 2.19 : 2.73;
+      p.project(camera);
       node.hidden =
-        !inPlace ||
+        flight.active ||
         casting ||
+        !!quests.mode ||
+        !!route ||
+        d > 10 ||
+        d < 1.6 ||
         p.z < 0 ||
         p.z > 1 ||
-        Math.abs(p.x) > 0.95 ||
-        Math.abs(p.y) > 0.77 ||
-        door === to;
+        Math.abs(p.x) > 0.93 ||
+        Math.abs(p.y) > 0.7;
       if (node.hidden) {
         continue;
       }
@@ -300,6 +366,8 @@ export function gameUI(renderer: T.WebGLRenderer, save: Save) {
     update,
     updateProfile,
     menu,
+    diary,
+    talk,
     help,
     map,
     close,

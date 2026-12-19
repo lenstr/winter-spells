@@ -1,7 +1,21 @@
 import * as T from "three";
 import { vec, shadow, paint } from "./art";
 import { outsideBlocks } from "./grounds";
-import { constrain, floorHeight, type Place } from "./rules";
+import type { Place } from "./rules";
+import {
+  canSummon,
+  distance,
+  floorHeight,
+  inPassage,
+  pathways,
+  placeAt,
+  sites,
+  type Site,
+  type Point,
+} from "./land";
+import { speakerBlocks } from "./people";
+import { estateBlocks } from "./estate";
+import { createFlight } from "./flight";
 import { createWizard, createFox } from "./characters";
 
 function printTrail() {
@@ -74,6 +88,10 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     tracks.push(mark);
   }
   scene.add(school);
+  const paths = pathways([...outsideBlocks, ...estateBlocks, ...speakerBlocks]);
+  const flight = createFlight(scene, camera, wizardGroup, pos, paths);
+  let destination: Site | undefined;
+  let route: Point[] = [];
   let yaw = 0,
     tilt = 0,
     range = 5,
@@ -95,22 +113,31 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     castTarget.copy(target);
     aim = 0.63;
   }
-  function reset(place: Place, at?: T.Vector3) {
+  function reset(place: Place, at?: T.Vector3, angle?: number) {
     const outdoors = place === "yard";
-    pos.copy(at ?? (outdoors ? vec(-1.78, 0, 11.02) : vec(-1.49, 0, 3.54)));
-    yaw = bodyYaw = 0;
+    const start = sites[place];
+    destination = undefined;
+    route = [];
+    pos.copy(at ?? vec(start.x, floorHeight(start.x, start.z), start.z));
+    yaw = bodyYaw = angle ?? start.angle;
     tilt = outdoors ? 0.176 : 0.02;
     range = outdoors ? 5.18 : 4.97;
     wizardGroup.rotation.y = bodyYaw;
     velocity.setScalar(0);
     aim = walk = wandPose = 0;
     arm = 1;
-    fox.root.position.copy(pos).add(vec(1.76, 0, -1.62));
+    fox.root.position
+      .copy(pos)
+      .add(vec(1.76, 0, -1.62).applyAxisAngle(T.Object3D.DEFAULT_UP, yaw));
     fox.root.rotation.y = 2.2;
-    school.visible = print.root.visible = outdoors;
+    school.visible = print.root.visible = true;
     view.copy(pos);
   }
   function orbit(x: number, y: number) {
+    if (flight.active) {
+      flight.orbit(x, y);
+      return;
+    }
     yaw -= x * 0.0056;
     tilt = clamp(tilt - y * 0.0047, -0.82, 0.44);
   }
@@ -121,32 +148,59 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     keys.clear();
     stick.set(0, 0);
   }
-  function blocked(point: T.Vector3, place: Place) {
-    const { x, y, z } = point;
-    if (place !== "yard") {
-      const nearWall = Math.hypot(x, z) > 8.62;
-      const orrery = place === "stars" && Math.hypot(x, z + 3) < 2.78;
-      const post =
-        place === "bells" && Math.hypot(Math.abs(x) - 4.35, z + 3) < 0.66;
-      return nearWall || orrery || post;
+  function stop() {
+    route = [];
+    destination = undefined;
+  }
+  function guide(site: Site) {
+    resetInputs();
+    velocity.setScalar(0);
+    destination = site;
+    if (flight.active) {
+      flight.land(sites[site]);
+      return;
     }
-    const edge = Math.abs(x) > 13.83 || z > 17.97 || z < -17.73;
-    const terrace = z < -11.65 && Math.abs(x) > 3.05 && y < 5.13;
-    const railing =
-      z <= 0.4 &&
-      z >= -12.4 &&
-      Math.abs(Math.abs(x) - (4.31 + z / 12)) < 0.61 &&
-      y < 2.45 - z / 3;
-    const stairs = z < 0 && Math.abs(x) < 4.4 && floorHeight(x, z) > y - 0.39;
-    const tree = outsideBlocks.some(
-      ([cx, cz, r]) => r > 1 && Math.hypot(x - cx, z - cz) < r,
-    );
-    return edge || terrace || railing || stairs || tree;
+    route = paths.route(pos, sites[site]);
+  }
+  function takeOff() {
+    if (flight.active) {
+      if (!flight.landing) {
+        stop();
+        flight.land();
+      }
+      return true;
+    }
+    if (!flight.launch(yaw)) {
+      return false;
+    }
+    stop();
+    resetInputs();
+    velocity.setScalar(0);
+    return true;
+  }
+  function blocked(point: T.Vector3) {
+    const { x, y, z } = point;
+    if (inPassage(x, z) && y > floorHeight(x, z) + 3.19) {
+      return true;
+    }
+    return !paths.free(x, z, 0.07) || floorHeight(x, z) > y - 0.31;
   }
   let arm = 1;
   function follow(place: Place, dt: number) {
     const yard = place === "yard";
-    const offset = camera.aspect > 1.17 ? (yard ? 1.42 : 1.49) : 0.5;
+    const passage = inPassage(pos.x, pos.z);
+    const opening = Math.min(
+      Math.hypot(pos.x, Math.max(0, pos.z + 19, -28 - pos.z)),
+      Math.hypot(Math.abs(pos.x) - 15.5, pos.z - 1.5),
+    );
+    const shoulder = camera.aspect > 1.17 ? (yard ? 1.42 : 1.49) : 0.5;
+    const terrace =
+      pos.z < -13 && pos.z > -17.5
+        ? T.MathUtils.smoothstep(Math.abs(pos.x), 5, 9)
+        : 0;
+    const offset =
+      T.MathUtils.lerp(shoulder, 0.31, terrace) *
+      T.MathUtils.smoothstep(opening, 1.3, 6.3);
     const pivot = vec(0, 1.63, 0).add(pos);
     const lateral = vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const backward = vec(Math.sin(yaw), 0, Math.cos(yaw));
@@ -160,7 +214,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     const probe = vec();
     for (let step = 1; step <= 40; step++) {
       probe.lerpVectors(pivot, desired, step / 40);
-      if (blocked(probe, place)) {
+      if (blocked(probe)) {
         reach = (step - 1) / 40;
         break;
       }
@@ -170,8 +224,12 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     view.lerpVectors(pivot, desired, arm);
     const close = 1 - T.MathUtils.smoothstep(arm * distance, 1, 4.78);
     view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
+    if (passage || inPassage(view.x, view.z)) {
+      view.y = Math.min(view.y, pos.y + 2.55);
+    }
     camera.position.copy(view);
     camera.rotation.order = "YXZ";
+    camera.rotation.z = 0;
     const portraitAssist = yard
       ? 0
       : 1 - T.MathUtils.smoothstep(camera.aspect, 0.6, 1.17);
@@ -183,7 +241,35 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     camera.rotation.x = T.MathUtils.lerp(tilt * 0.62, lookDown, close);
     camera.updateMatrixWorld();
   }
-  function walkFrame(t: number, dt: number, place: Place, channel: boolean) {
+  function walkFrame(
+    t: number,
+    dt: number,
+    channel: boolean,
+    ringGoal?: T.Vector3,
+  ) {
+    school.visible = Math.hypot(pos.x, pos.z) < 32;
+    print.root.visible = !flight.active;
+    underFoot.visible = paw.visible = fox.root.visible = !flight.active;
+    if (flight.active) {
+      flight.update(t, dt, keys, stick, ringGoal);
+      wizard.update(t, 0, 0, true, flight.speed, flight.bank);
+      yaw = bodyYaw = flight.yaw;
+      if (!flight.active) {
+        tilt = 0;
+        walk = 0;
+        fox.root.position.copy(pos);
+        if (destination) {
+          guide(destination);
+        }
+      }
+      return false;
+    }
+    const turnTo = (angle: number, strength: number) => {
+      const delta = angle - yaw;
+      yaw +=
+        Math.atan2(Math.sin(delta), Math.cos(delta)) *
+        (1 - Math.exp(-dt * strength));
+    };
     const held = (...codes: string[]) =>
       Number(codes.some((code) => keys.has(code)));
     yaw += dt * 1.97 * (held("KeyQ", "ArrowLeft") - held("KeyE", "ArrowRight"));
@@ -195,13 +281,62 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     if (move.lengthSq() > 1) {
       move.normalize();
     }
+    if (
+      move.lengthSq() > 0.01 ||
+      held("KeyQ", "ArrowLeft", "KeyE", "ArrowRight")
+    ) {
+      stop();
+    }
     const top =
-      held("ShiftLeft", "ShiftRight") || stick.length() > 0.91 ? 6.1 : 3.64;
+      held("ShiftLeft", "ShiftRight") || stick.length() > 0.91 ? 7.35 : 4.12;
     move.applyAxisAngle(T.Object3D.DEFAULT_UP, yaw).multiplyScalar(top);
-    velocity.lerp(move, 1 - Math.exp(-dt * 14));
-    const next = pos.clone().addScaledVector(velocity, dt);
-    constrain(next, pos, place, outsideBlocks);
-    next.y = place === "yard" ? floorHeight(next.x, next.z) : 0;
+    const next = pos.clone();
+    if (destination) {
+      const site = sites[destination];
+      const waypoint = route[0];
+      if (waypoint) {
+        const gap = distance(pos, waypoint);
+        const speed = Math.min(gap / dt, 8.5);
+        velocity
+          .set(waypoint.x - pos.x, 0, waypoint.z - pos.z)
+          .normalize()
+          .multiplyScalar(speed);
+        next.addScaledVector(velocity, dt);
+        if (gap < dt * 8.5 + 0.001) {
+          route.shift();
+        }
+        if (route.length <= 1 && gap < 2.1) {
+          turnTo(site.angle, 6);
+        } else {
+          turnTo(Math.atan2(-velocity.x, -velocity.z), 6);
+        }
+        tilt = T.MathUtils.damp(tilt, 0.036, 4, dt);
+      } else {
+        turnTo(site.angle, 10);
+        velocity.setScalar(0);
+        const delta = site.angle - yaw;
+        if (Math.cos(delta) > 0.999) {
+          bodyYaw = yaw = site.angle;
+          stop();
+        }
+      }
+    } else {
+      velocity.lerp(move, 1 - Math.exp(-dt * 14));
+      next.addScaledVector(velocity, dt);
+      // Guide the last metre into the narrow arch without changing the camera.
+      if (
+        next.z < -15 &&
+        next.z > -19.1 &&
+        velocity.z < -0.5 &&
+        Math.abs(next.x) < 2.1 &&
+        Math.abs(velocity.x) < 0.6
+      ) {
+        next.x = T.MathUtils.damp(next.x, 0, 8, dt);
+      }
+      paths.slide(next, pos);
+    }
+    next.y = floorHeight(next.x, next.z);
+    const place = placeAt(next);
     const speed = Math.min(
       1,
       pos.distanceTo(next) / Math.max(0.0001, dt * 5.4),
@@ -234,7 +369,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     if (gap > 0.14) {
       const old = friend.clone();
       friend.lerp(goal, 1 - Math.exp(-dt * 3.35));
-      constrain(friend, old, place, outsideBlocks);
+      paths.slide(friend, old);
       const heading =
         Math.atan2(old.x - friend.x, old.z - friend.z) - fox.root.rotation.y;
       fox.root.rotation.y +=
@@ -243,7 +378,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     if (gap > 5.3) {
       friend.copy(pos);
     }
-    friend.y = place === "yard" ? floorHeight(friend.x, friend.z) : 0;
+    friend.y = floorHeight(friend.x, friend.z);
     fox.update(t, Math.min(1, Math.max(0, gap - 0.14)));
     underFoot.position.copy(pos);
     paw.position.copy(friend);
@@ -274,6 +409,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       watcher.update(t + 1, 0, Math.max(0, Math.sin(t * 1.36 + 3)));
     }
     follow(place, dt);
+    flight.idle(t, dt);
     return footfall;
   }
   return {
@@ -287,6 +423,19 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     zoom,
     resetInputs,
     walkFrame,
+    guide,
+    stop,
+    takeOff,
+    flight,
+    get heading() {
+      return yaw;
+    },
+    get destination() {
+      return destination;
+    },
+    get openSky() {
+      return canSummon(pos.x, pos.z) && paths.free(pos.x, pos.z, 0.65);
+    },
     tip: () => wizard.tip.getWorldPosition(vec()),
   };
 }

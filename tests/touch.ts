@@ -10,7 +10,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#place")?.textContent === "Колокольня",
   );
-  await page.waitForTimeout(500);
+  await page.locator("#context").waitFor();
   await page.locator("#context").tap();
   await page.locator("#beat").waitFor();
   await snapshot("touch-bells");
@@ -25,9 +25,26 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#place")?.textContent === "Зимний двор",
   );
-  await page.waitForTimeout(750);
+  await page.waitForFunction(
+    () =>
+      !document.getElementById("objective")?.textContent?.includes("В пути"),
+  );
   await page.locator("#magic").tap();
   await snapshot("touch-yard");
+  await page.locator("#wings").tap();
+  await page.locator("#context").filter({ hasText: "Начать гонку" }).waitFor();
+  await page.locator("#lower").waitFor();
+  await page.waitForTimeout(1700);
+  await snapshot("touch-flight");
+  await page.locator("#context").tap();
+  await page.locator("#objective").filter({ hasText: "Кольца" }).waitFor();
+  await page.locator("#wings").tap();
+  await page
+    .locator("#context")
+    .filter({ hasText: "Взлететь на Инее" })
+    .waitFor();
+  await page.locator("#journal").tap();
+  assert.equal(await page.locator("#paper .row").count(), 6);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

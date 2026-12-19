@@ -168,64 +168,14 @@ function column(parent: T.Group, p: Palette, bells: boolean, idx: number) {
 
 function door(parent: T.Group, p: Palette, bells: boolean) {
   const trim = bells ? p.wood : p.stoneTrim;
-  block(parent, bells ? p.wood : p.stone, 0, 3.83, 0, 4.4, 7.66, 0.355);
-  ring(parent, p.gold, 0, 6.182, 0.273, 0.497, 0.042);
-  star(parent, p.gold, 0, 6.182, 0.273, 0.612);
-  star(parent, p.light, 0, 6.182, 0.34, 0.372);
-  const archway = new T.Shape();
-  archway.moveTo(-1.56, 0);
-  archway.lineTo(-1.56, 2.86);
-  archway.bezierCurveTo(-1.53, 3.63, -1.07, 4.15, 0, 4.76);
-  archway.bezierCurveTo(1.07, 4.15, 1.53, 3.63, 1.56, 2.86);
-  archway.lineTo(1.56, 0);
-  archway.closePath();
-  mesh(
-    parent,
-    new T.ExtrudeGeometry(archway, { depth: 0.09, bevelEnabled: false }),
-    p.beams,
-    0,
-    0,
-    0.18,
-  );
+  block(parent, trim, 0, 5.61, 0, 4.45, 4.06, 0.355);
   for (const s of [-1, 1]) {
-    block(parent, trim, s * 1.66, 1.46, 0.293, 0.342, 2.92, 0.46);
-    const path: Point[] = [
-      [s * 1.65, 2.833, 0.32],
-      [s * 1.493, 3.508, 0.32],
-      [s * 1.19, 3.98, 0.32],
-      [s * 0.58, 4.472, 0.32],
-      [0, 4.84, 0.32],
-    ];
-    curve(parent, trim, path, 0.183);
-    curve(
-      parent,
-      p.brass,
-      path.map(([x, y, z]) => [x * 0.91, y - 0.09, z + 0.184]),
-      0.032,
-    );
-    for (let i = 1; i <= 5; i++) {
-      const x = i * 0.255 * s;
-      const h = 4.693 - Math.abs(x) * 0.918;
-      block(parent, p.dark, x, h / 2, 0.275, 0.022, h, 0.037);
-    }
-    for (const y of [0.63, 2.685]) {
-      block(parent, p.iron, 1.075 * s, y, 0.313, 0.937, 0.068, 0.091);
-      for (const x of [0.678, 1.291]) {
-        ball(parent, p.brass, s * x, y, 0.372, 0.055);
-      }
-    }
-    ring(parent, p.gold, 0.25 * s, 1.533, 0.394, 0.151, 0.037, false, 24);
-    ball(parent, p.gold, 0.25 * s, 1.721, 0.356, 0.081);
-    block(parent, p.gold, s * 1.466, 1.43, 0.438, 0.056, 2.861, 0.056);
+    block(parent, trim, s * 1.92, 1.81, 0, 0.7, 3.62, 0.46);
+    block(parent, p.gold, s * 1.6, 1.79, 0.26, 0.055, 3.58, 0.063);
+    lantern(parent, p, s * 1.93, 2.49, 0.51, 0.85);
   }
-  block(parent, p.light, 0, 2.239, 0.29, 0.022, 4.478, 0.027);
-  block(parent, p.light, 0, 0.028, 0.29, 2.88, 0.053, 0.027);
-  ring(parent, p.brass, 0, 3.385, 0.325, 0.566, 0.052);
-  star(parent, p.gold, 0, 3.385, 0.36, 0.519);
-  star(parent, p.light, 0, 3.385, 0.503, 0.337);
-  panel(parent, p.glow, 0, 3.385, 0.61, 2.452, 2.452);
-  panel(parent, p.glow, 0, 0.011, 0.728, 3.612, 2.182).rotation.x =
-    -Math.PI / 2;
+  ring(parent, p.gold, 0, 4.2, 0.275, 0.48, 0.03);
+  star(parent, p.light, 0, 4.2, 0.34, 0.36);
   garland(
     parent,
     p,
@@ -249,7 +199,7 @@ export function buildHall(parent: T.Group, p: Palette, bells: boolean) {
   );
   floor.rotation.x = -Math.PI / 2;
   const roofMaterial = (bells ? p.dark : p.midnight).clone();
-  roofMaterial.side = T.BackSide;
+  roofMaterial.side = T.DoubleSide;
   const roof = new T.CylinderGeometry(1.17, 10.2, 5.236, 12, 1, true);
   mesh(parent, roof, roofMaterial, 0, 10.6, 0).rotation.y = Math.PI / 12;
   cylinder(parent, p.gold, 0, 12.673, 0, 2.716, 2.74, 0.42, 12);
@@ -271,7 +221,7 @@ export function buildHall(parent: T.Group, p: Palette, bells: boolean) {
     holder.rotation.y = (turn * i) / bays;
     const bay = group(holder, 0, 0, -radius);
     column(bay, p, bells, i);
-    arch(bay, p, bells);
+    arch(bay, p, bells || i === 6);
     bar(
       bay,
       bells ? p.brass : p.gold,

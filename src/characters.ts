@@ -58,7 +58,14 @@ export function createWizard(variant = 0) {
   const advance = strideClock();
 
   let previousStep = 0;
-  function update(time: number, speed: number, cast: number) {
+  function update(
+    time: number,
+    speed: number,
+    cast: number,
+    riding = false,
+    wind = 0,
+    bank = 0,
+  ) {
     const idle = time + variant * 2.8;
     const breath = Math.sin(idle * 2.51);
     const phase = advance(time, speed);
@@ -107,6 +114,28 @@ export function createWizard(variant = 0) {
     rightArm.shoulder.rotation.set(pitch, -0.178, 0.49 - 0.34 * cast);
     rightArm.elbow.rotation.x = bend;
     rightArm.wrist.rotation.x = 0.424 + 0.09 * walk - pitch - bend;
+
+    if (riding) {
+      pelvis.position.y = 0.562 + breath * 0.012;
+      for (const [limb, side] of [
+        [leftLeg, -1],
+        [rightLeg, 1],
+      ] as const) {
+        limb.hip.rotation.set(1.05, side * 0.13, side * 0.99);
+        limb.knee.rotation.x = -1.24;
+      }
+      waist.rotation.x -= 0.19 + wind * 0.19;
+      waist.rotation.z -= bank * 0.13;
+      head.rotation.x += 0.18 + wind * 0.17;
+      for (const sleeve of [leftArm, rightArm]) {
+        sleeve.shoulder.rotation.x += 0.94;
+        sleeve.elbow.rotation.x = 0.46;
+      }
+      cape.rotation.x -= 0.11 + wind * 0.14 + Math.sin(time * 7) * 0.07;
+      for (const end of ends) {
+        end.rotation.x -= 0.47 + wind * 0.31 + Math.sin(time * 9) * 0.12;
+      }
+    }
 
     // At each half-stride the supporting foot changes.
     const stepNumber = Math.floor(phase / Math.PI);

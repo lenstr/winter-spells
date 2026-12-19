@@ -27,12 +27,11 @@ try {
   await keys.down("KeyW");
   await page.waitForTimeout(1400);
   await snapshot("run");
-  await waitText("#context", "Большой зал", 12000);
+  await waitText("#place", "Большой зал", 17500);
   await keys.up("KeyW");
   await keys.up("Shift");
   await snapshot("landing");
-  await keys.press("KeyF");
-  await waitText("#place", "Большой зал");
+  await travel("hall");
   await page.waitForTimeout(750);
   await keys.press("KeyF");
   await waitText("#meter", "книги");

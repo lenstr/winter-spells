@@ -1,6 +1,5 @@
 import { el } from "./interface";
 import type { travelers } from "./navigation";
-import { places, type Place } from "./rules";
 
 interface Actions {
   unlock: () => void;
@@ -31,9 +30,9 @@ export function controls(
       }
       return;
     }
-    if (code === "KeyM") {
+    if (code === "KeyM" || code === "KeyJ") {
       if (!event.repeat) {
-        command("map");
+        command(code === "KeyM" ? "map" : "journal");
       }
       return;
     }
@@ -58,6 +57,7 @@ export function controls(
     }
     const commands: Record<string, string> = {
       Tab: "hero",
+      KeyB: "fly",
       KeyV: "sound",
       KeyF: "context",
       KeyR: "replay",
@@ -83,7 +83,9 @@ export function controls(
     map: "map",
     audio: "sound",
     pause: "menu",
-    quest: "map",
+    quest: "journal",
+    journal: "journal",
+    wings: "fly",
     context: "context",
   })) {
     el(id).onclick = () => command(action);
@@ -101,7 +103,7 @@ export function controls(
   };
   el("markers").onclick = (event) => {
     const to = (event.target as Element).closest("button")?.dataset.destination;
-    if (to && places.includes(to as Place)) {
+    if (to) {
       command(to);
     }
   };
@@ -117,12 +119,27 @@ export function controls(
       cast(undefined, undefined, Number(button.dataset.note));
     }
   };
+  function hold(button: HTMLElement, code: string) {
+    button.onpointerdown = (event) => {
+      button.setPointerCapture(event.pointerId);
+      keys.add(code);
+    };
+    button.onpointerup = button.onpointercancel = () => keys.delete(code);
+  }
+  hold(el("lower"), "KeyC");
   const button = el("magic");
   button.onpointerdown = (event) => {
     button.setPointerCapture(event.pointerId);
-    cast();
+    if (player.flight.active) {
+      keys.add("Space");
+    } else {
+      cast();
+    }
   };
-  button.onpointerup = button.onpointercancel = release;
+  button.onpointerup = button.onpointercancel = () => {
+    keys.delete("Space");
+    release();
+  };
   let drag:
     | { id: number; x: number; y: number; travel: number; lift: boolean }
     | undefined;

@@ -63,6 +63,7 @@ export class Music {
   private muted = false;
   private paused = false;
   private step = 0;
+  private windLevel = -1;
   private levitation?: GainNode;
 
   async prepare() {
@@ -191,20 +192,32 @@ export class Music {
     this.play("pages", [1, 1.1, 0.96, 1.05, 0.9][index]);
   }
 
-  update({ place, footfall }: { place: Place; footfall: boolean }) {
+  update({
+    place,
+    footfall,
+    airspeed = 0,
+  }: {
+    place: Place;
+    footfall: boolean;
+    airspeed?: number;
+  }) {
     if (!this.master) {
       return;
     }
     if (place !== this.place) {
       this.place = place;
       const at = this.now;
-      const roomWind = { yard: 2, hall: 0, stars: 0.35, bells: 0.75 };
       const score = place === "bells" ? -32 : -14;
       this.ambience.get("theme")?.setTargetAtTime(gain(score), at, 0.22);
-      this.ambience.get("wind")?.setTargetAtTime(roomWind[place], at, 0.32);
       this.ambience
         .get("hearth")
         ?.setTargetAtTime(place === "hall" ? 1.2 : 0, at, 0.32);
+    }
+    const roomWind = { yard: 2, hall: 0, stars: 0.35, bells: 0.75 };
+    const wind = roomWind[place] + Math.round(airspeed * 8) * 0.28;
+    if (this.windLevel !== wind) {
+      this.ambience.get("wind")?.setTargetAtTime(wind, this.now, 0.38);
+      this.windLevel = wind;
     }
     if (footfall) {
       const rate = [0.96, 1.08, 1.01, 1.05, 0.92, 1.03][this.step % 6];

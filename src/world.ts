@@ -1,24 +1,22 @@
+import { owlPost } from "./letter";
 import * as T from "three";
 import { vec, stoneMap } from "./art";
 import { createCastle } from "./castle";
 import { winterPath } from "./frost";
 import { createFireworks } from "./fireworks";
-import { createValley } from "./valley";
+import { createWalks } from "./castle/walks";
+import { skyline } from "./castle/skyline";
+import { createEstate } from "./estate";
+import { createPeople } from "./people";
+import { challenges } from "./adventure";
+import { chambers, distance, inCourtyard, placeAt } from "./land";
 import { createGrounds } from "./grounds";
 import { createHall } from "./hall";
 import { createRoom } from "./rooms";
 import { createView, snowfall } from "./render";
 import { starGarden, magic, moonPuzzle, spellColors } from "./magic";
 import { travelers } from "./navigation";
-import {
-  doorways,
-  type Place,
-  type Room,
-  type Save,
-  type Trial,
-} from "./rules";
-
-type Interior = ReturnType<typeof createRoom> | ReturnType<typeof createHall>;
+import type { Place, Room, Save, Trial } from "./rules";
 
 export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const view = createView(canvas);
@@ -53,71 +51,76 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   );
   const traveler = travelers(scene, camera);
   const effects = magic(scene);
-  const background = createValley();
+  const post = owlPost(save);
+  const walks = createWalks();
+  const estate = createEstate();
+  const people = createPeople();
+  const quests = challenges(save);
   const fireworks = createFireworks();
-  const rooms: Partial<Record<Room, Interior>> = {};
+  const rooms = {
+    hall: createHall(),
+    bells: createRoom("bells"),
+    stars: createRoom("stars"),
+  };
   const moon = moonPuzzle();
+  rooms.stars.root.add(moon.moon, moon.hoop);
+  scene.add(
+    yard,
+    skyline(),
+    estate.root,
+    walks.root,
+    post.root,
+    fireworks.root,
+    people.root,
+    quests.root,
+  );
+  const roomIds = Object.keys(chambers) as Room[];
+  for (const id of roomIds) {
+    const c = chambers[id];
+    const room = rooms[id];
+    room.root.position.set(c.x, c.y, c.z);
+    room.root.rotation.y = c.angle;
+    scene.add(room.root);
+  }
   const activity = [0, 0, 0, 0, 0];
-  const moonRoot = new T.Group();
-  moonRoot.add(moon.moon, moon.hoop);
-  let current: Interior | undefined;
+  const idle = [0, 0, 0, 0, 0];
   let place: Place = "yard";
   let time = 0;
   let target: T.Object3D | undefined;
   let trackUntil = 0;
   let victoryStart = 0;
 
-  function move(destination: Place) {
-    if (current) {
-      scene.remove(current.root);
-    }
-    scene.remove(yard, background.root, moonRoot, fireworks.root);
-    current = undefined;
-    activity.fill(0);
-    effects.clear();
-    target = undefined;
-    place = destination;
-    if (destination === "yard") {
-      scene.add(yard);
-      victoryStart = time;
-      if (save.seals.length === 3) {
-        scene.add(fireworks.root);
-      }
-    } else {
-      current = rooms[destination] ??=
-        destination === "hall" ? createHall() : createRoom(destination);
-      scene.add(current.root);
-      if (destination !== "hall") {
-        scene.add(background.root);
-      }
-      if (destination === "stars") {
-        scene.add(moonRoot);
-      }
-    }
+  // Direct placement is only used at startup and for the cuts of the recorded short.
+  function pose(destination: Place) {
     traveler.resetInputs();
     traveler.reset(destination);
     traveler.hero(save.hero);
-    view.setLighting(destination);
+    effects.clear();
+    activity.fill(0);
+    target = undefined;
+    place = destination;
+    victoryStart = time;
+    view.setLighting(place, traveler.pos, 1);
   }
-
-  function door(): Place | undefined {
-    const { x, z } = traveler.pos;
-    if (place === "yard") {
-      return doorways.find((d) => Math.hypot(d.x - x, d.z - z) < 2.95)?.to;
+  function nearby() {
+    if (traveler.flight.active) {
+      return;
     }
-    if (Math.hypot(x, z - 8.72) < 2.22) {
-      return "yard";
-    }
+    return people.actors.find(
+      (actor) => distance(actor.root.position, traveler.pos) < 2.82,
+    );
   }
-
-  function getTargets() {
+  function getTargets(): T.Object3D[] {
+    if (quests.mode === "lake") {
+      return quests.targets;
+    }
     if (place === "yard") {
-      return garden.targets;
+      return inCourtyard(traveler.pos) ? garden.targets : [];
     }
     if (place === "stars") {
       return [moon.moon];
     }
-    return current!.targets;
+    return rooms[place].targets;
   }
 
   function pick(clientX: number, clientY: number, assist: boolean) {
@@ -129,7 +132,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       if (
         !object.visible ||
         (place === "hall" && activity[i] > 0) ||
-        (place === "yard" && save.caught.includes(i))
+        (place === "yard" && !quests.mode && save.caught.includes(i))
       ) {
         return;
       }
@@ -168,7 +171,11 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     }
     const center = object.getWorldPosition(vec());
     const spell =
-      place === "stars" ? 1 : place === "bells" ? [1, 0, 2][index] : 0;
+      quests.mode === "lake" || place === "stars"
+        ? 1
+        : place === "bells"
+          ? [1, 0, 2][index]
+          : 0;
     if (fromHero) {
       traveler.face(center);
       effects.fire(center, spell);
@@ -182,9 +189,14 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       1.08,
       1.02,
     );
-    if (place !== "hall") {
+    if (place !== "hall" && place !== "yard") {
       activity[index] = 1;
     }
+  }
+  function enchant(at: T.Vector3) {
+    traveler.face(at);
+    effects.fire(at, 1);
+    effects.burst(at, 0x68ffec, 130, 1.51, 1.26);
   }
   function miss(x: number, y: number) {
     const ray = new T.Raycaster();
@@ -212,48 +224,86 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   function update(dt: number, trial: Trial | null) {
     time += dt;
     const holding = !!trial?.lifted;
-    const footfall = traveler.walkFrame(time, dt, place, holding);
-    if (place === "yard") {
-      garden.update(time, camera, save.caught);
-      const midnight =
-        save.seals.length === 3
-          ? T.MathUtils.smootherstep(time - victoryStart, 0, 2.4)
-          : 0;
-      castle.update(time, midnight);
-      if (save.seals.length === 3) {
-        fireworks.update(time - victoryStart);
+    const footfall = traveler.walkFrame(time, dt, holding, quests.goal);
+    const { pos, flight } = traveler;
+    const next = flight.active ? "yard" : placeAt(pos);
+    if (place !== next) {
+      activity.fill(0);
+      if (next === "yard") {
+        victoryStart = time;
       }
-      snow.update(dt, time);
-      path.update(time);
-    } else {
-      for (let i = 0; i < activity.length; i++) {
-        const caught = trial?.books.has(i);
-        activity[i] = caught
-          ? Math.min(1, activity[i] + dt * 2.7)
-          : Math.max(0, activity[i] - dt * 2.7);
+      place = next;
+    }
+    const event = quests.tick(time, dt, pos, camera);
+    people.update(time, pos);
+    walks.update(time);
+    post.update(time, dt, pos, traveler.heading, flight.active);
+    estate.update(time);
+    view.setLighting(place, pos, dt);
+    const midnight = save.seals.length === 3;
+    castle.update(
+      time,
+      midnight ? T.MathUtils.smootherstep(time - victoryStart, 0, 2.4) : 0,
+    );
+    fireworks.root.visible = midnight;
+    if (midnight) {
+      fireworks.update(time - victoryStart);
+    }
+    garden.update(time, camera, save.caught);
+    snow.update(dt, time, pos, place);
+    path.update(time);
+    for (let i = 0; i < activity.length; i++) {
+      const caught = trial?.place === "hall" && trial.books.has(i);
+      activity[i] = caught
+        ? Math.min(1, activity[i] + dt * 2.7)
+        : Math.max(0, activity[i] - dt * 2.7);
+    }
+    for (const id of roomIds) {
+      const room = rooms[id];
+
+      if (distance(pos, chambers[id]) < 44) {
+        room.update(time, id === place ? activity : idle);
       }
-      current!.update(time, activity);
-      if (place !== "hall") {
-        background.update(time);
-      }
-      if (place === "stars") {
-        moon.update(
-          time,
-          trial?.height ?? 0.1 + 0.043 * Math.sin(time * 1.63),
-          trial?.round ?? 0,
-        );
-        if (holding) {
-          traveler.face(moon.moon.position);
-          effects.fire(moon.moon.position, 1, 0.28);
-        }
-      }
+    }
+    moon.update(
+      time,
+      trial?.height ?? 0.1 + 0.043 * Math.sin(time * 1.63),
+      trial?.round ?? 0,
+    );
+    if (holding && place === "stars") {
+      const point = moon.moon.getWorldPosition(vec());
+      traveler.face(point);
+      effects.fire(point, 1, 0.28);
     }
     if (target && trackUntil > time && !holding) {
       effects.follow(target.getWorldPosition(vec()));
     }
+    if (footfall && place === "yard" && pos.y < 0.1) {
+      effects.burst(pos, 0xc3ddff, 13, 0.41, 0.4);
+    }
+    effects.callSteed(pos, flight.active ? pos.y : Infinity);
     effects.update(dt, time, traveler.tip());
-    return { place, footfall };
+    return {
+      place,
+      footfall,
+      event,
+      airspeed: flight.active ? flight.speed : 0,
+    };
   }
-  move("yard");
-  return { view, traveler, move, door, pick, flash, miss, celebrate, update };
+  pose("yard");
+  return {
+    view,
+    traveler,
+    pose,
+    nearby,
+    post,
+    actors: people.actors,
+    quests,
+    pick,
+    flash,
+    miss,
+    enchant,
+    celebrate,
+    update,
+  };
 }

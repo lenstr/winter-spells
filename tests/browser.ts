@@ -53,8 +53,14 @@ export async function openGame(width = 1440, height = 860, hasTouch = false) {
     await page
       .locator(`[data-action="${place}"]`)
       .evaluate((button: HTMLElement) => button.click());
-    await page.waitForSelector("#veil.cover", { state: "hidden" });
-    await page.waitForTimeout(650);
+    await page.waitForTimeout(320);
+    await page.waitForFunction(
+      () =>
+        !document.getElementById("objective")?.textContent?.includes("В пути"),
+      undefined,
+      { timeout: 42000 },
+    );
+    await page.waitForTimeout(330);
   }
   return { page, browser, snapshot, travel, errors };
 }

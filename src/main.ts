@@ -1,3 +1,7 @@
+import { letterAction } from "./letter";
+import { siteIds, sites, distance, type Site } from "./land";
+import type { Event as AdventureEvent } from "./adventure";
+import { entries } from "./journal";
 import { controls } from "./controls";
 import { gameUI, decorate, el } from "./interface";
 import { Music } from "./music";
@@ -5,7 +9,6 @@ import { createWorld } from "./world";
 import {
   Trial,
   loadSave,
-  places,
   descriptions,
   type Place,
   type Signal,
@@ -31,14 +34,16 @@ async function start() {
   const world = await createWorld(canvas, save);
   await preparing;
   const { view, traveler } = world;
-  const ui = gameUI(view.renderer, save);
+  const { flight, pos } = traveler;
+  const { quests } = world;
+  const ui = gameUI(world, save);
   music.mute(save.muted);
   document.addEventListener("visibilitychange", () => {
     music.pause(document.hidden || ui.isOpen());
   });
   let place: Place = "yard";
   let trial: Trial | null = null;
-  let transitioning = false;
+  let speaker = "";
   let showResultAt = 0;
   let elapsed = 0;
   let finished = false;
@@ -52,32 +57,153 @@ async function start() {
     }
   }
   function paused() {
-    return ui.isOpen() || transitioning;
+    return ui.isOpen();
   }
-  function travel(to: Place) {
+  function travel(to: Site) {
     ui.close();
-    transitioning = true;
-    traveler.resetInputs();
-    ui.cast.classList.remove("casting");
-    el("veil").classList.add("cover");
     el("message").hidden = true;
+    ui.cast.classList.remove("casting");
     music.release();
-    music.play("wand", 0.81, -3);
-    window.setTimeout(() => {
-      place = to;
-      world.move(place);
-      trial = null;
-      showResultAt = 0;
-      transitioning = false;
-      window.requestAnimationFrame(() => {
-        el("veil").classList.remove("cover");
-        if (place !== "yard") {
-          ui.notify(descriptions[place], 4100);
-        } else if (save.seals.length === 3) {
-          music.play("fireworks");
-        }
-      });
-    }, 275);
+    trial = null;
+    showResultAt = 0;
+    quests.cancel();
+    traveler.guide(to);
+  }
+  function award(id: string) {
+    if (!save.medals.includes(id)) {
+      save.medals.push(id);
+      world.celebrate();
+      music.play("seal");
+      ui.notify(
+        `Награда · ${entries(save).find((item) => item.id === id)?.title}`,
+      );
+    }
+    store();
+  }
+  function handleEvent(event?: AdventureEvent) {
+    switch (event) {
+      case "gate":
+        music.play("star", 1 + quests.count * 0.026);
+        world.celebrate();
+        break;
+      case "finish":
+        award("race");
+        ui.notify(
+          `Гонка пройдена за ${quests.elapsed.toFixed(1)} с! Лучшее время · ${save.raceBest.toFixed(1)} с`,
+          4100,
+        );
+        break;
+      case "timeout":
+        ui.notify("Время вышло. Попробуйте ещё раз.");
+        break;
+      case "fled":
+        ui.notify("Вы покинули озеро");
+        break;
+      case "ice":
+        music.play("star", 1 + quests.count * 0.045);
+        break;
+      case "thaw":
+        world.celebrate();
+        music.play("seal");
+        store();
+        ui.notify(
+          `Все огоньки пойманы за ${quests.elapsed.toFixed(1)} с! Вернитесь к Тиму.`,
+          4100,
+        );
+        break;
+      case "beacon":
+      case "lit":
+        music.play("star");
+        store();
+        ui.notify(
+          event === "lit"
+            ? "Маяки горят! Вернитесь к лесничему."
+            : `Маяк зажжён · ${save.beacons.length} / 3`,
+        );
+        break;
+    }
+  }
+  function talk(id: string) {
+    const actor = world.actors.find((person) => person.id === id);
+    if (!actor || flight.active || distance(pos, actor.root.position) > 10.5) {
+      return;
+    }
+    speaker = id;
+    traveler.resetInputs();
+    traveler.stop();
+    ui.talk(actor);
+  }
+  function flightAction() {
+    if (flight.landing || quests.mode === "lake") {
+      return;
+    }
+    if (!traveler.takeOff()) {
+      ui.notify("Для взлёта выйдите на открытое место");
+      return;
+    }
+    quests.cancel();
+    music.play("lift");
+    world.celebrate();
+    if (!flight.landing) {
+      const instructions = matchMedia("(pointer: coarse)").matches
+        ? "Ведите пальцем слева, меняйте высоту стрелками справа"
+        : "W — вперёд · A и D — поворот · Пробел и C — высота";
+      ui.notify(instructions, 3600);
+    }
+  }
+  function nearSteed() {
+    return (
+      traveler.openSky &&
+      (distance(pos, flight.body.position) < 3.2 ||
+        distance(pos, sites.perch) < 2.5)
+    );
+  }
+  function context() {
+    if (traveler.destination || trial || quests.mode || flight.landing) {
+      return "";
+    }
+    if (flight.active) {
+      return "Начать гонку";
+    }
+    if (quests.beacon(pos) >= 0) {
+      return "Зажечь маяк";
+    }
+    const letter = letterAction(pos, save);
+    if (letter) {
+      return letter;
+    }
+    const actor = world.nearby();
+    if (actor) {
+      return actor.name;
+    }
+    if (nearSteed()) {
+      return "Взлететь на Инее";
+    }
+    if (place !== "yard") {
+      return "Начать испытание";
+    }
+    return "";
+  }
+  function interact() {
+    if (!context()) {
+      return;
+    }
+    const actor = world.nearby();
+    if (flight.active) {
+      quests.begin("race");
+      ui.notify(
+        "Летите через золотые кольца. Стрелка укажет направление.",
+        3300,
+      );
+    } else if (quests.beacon(pos) >= 0 || letterAction(pos, save)) {
+      cast();
+    } else if (actor) {
+      talk(actor.id);
+    } else if (nearSteed()) {
+      flightAction();
+    } else {
+      begin();
+    }
   }
   function begin() {
     if (place === "yard") {
@@ -86,7 +212,7 @@ async function start() {
     ui.close();
     el("message").hidden = true;
     traveler.resetInputs();
-    traveler.reset(place);
+    traveler.stop();
     trial = new Trial(place);
     showResultAt = 0;
     if (place !== "bells") {
@@ -94,17 +220,18 @@ async function start() {
     }
   }
   function command(action: string) {
-    if (transitioning) {
-      return;
-    }
     if (showResultAt && (action === "context" || action === "start")) {
       return;
     }
-    if (places.includes(action as Place)) {
-      travel(action as Place);
+    if (siteIds.includes(action as Site)) {
+      travel(action as Site);
       return;
     }
-    if (action === "menu" || action === "map" || action === "close") {
+    if (action.startsWith("talk-")) {
+      talk(action.slice(5));
+      return;
+    }
+    if (["menu", "map", "close", "journal"].includes(action)) {
       traveler.resetInputs();
       music.release();
       if (trial) {
@@ -120,7 +247,7 @@ async function start() {
         if (ui.mode() === "map") {
           ui.close();
         } else {
-          ui.map(place);
+          ui.map();
         }
         break;
       case "menu":
@@ -154,15 +281,33 @@ async function start() {
         store();
         ui.menu();
         break;
-      case "context": {
-        const door = world.door();
-        if (door) {
-          travel(door);
-        } else if (!trial || trial.finished) {
-          begin();
+      case "journal":
+        if (ui.mode() === "journal") {
+          ui.close();
+        } else {
+          ui.diary();
         }
         break;
-      }
+      case "fly":
+        flightAction();
+        break;
+      case "context":
+        interact();
+        break;
+      case "accept":
+        save.errands = true;
+        store();
+        ui.close();
+        ui.notify("Огни долины · Выберите маяк в дневнике заданий", 4100);
+        break;
+      case "claim":
+        ui.close();
+        award(speaker);
+        break;
+      case "ice":
+        ui.close();
+        quests.begin("lake");
+        break;
       case "replay":
         if (trial?.place === "bells" && !trial.finished) {
           trial.replay();
@@ -241,15 +386,38 @@ async function start() {
     music.play("star", [1, 1.06, 1.12][save.caught.length % 3]);
     store();
     if (save.caught.length === 9) {
-      ui.notify("Все девять звёзд зажжены!");
-      world.celebrate();
-      music.play("seal");
+      award("stars");
     } else if (save.caught.length === 1) {
       ui.notify("Первая звезда! Найдите ещё восемь во дворе.");
     }
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
     if (paused() || showResultAt) {
+      return;
+    }
+    if (flight.active) {
+      return;
+    }
+    if (letterAction(pos, save)) {
+      if (save.letter) {
+        world.enchant(world.post.blossom);
+        award("letter");
+      } else {
+        world.enchant(world.post.mail.position);
+        save.letter = true;
+        store();
+        music.play("pages");
+        ui.notify(
+          "«Мой цветок уснул. Отнеси письмо в сад напротив и разбуди его палочкой».",
+          5300,
+        );
+      }
+      return;
+    }
+    const beacon = quests.beacon(pos);
+    if (beacon >= 0) {
+      world.enchant(quests.lanterns[beacon].position);
+      handleEvent(quests.kindle(beacon));
       return;
     }
     const automatic = clientX === undefined;
@@ -268,6 +436,11 @@ async function start() {
     if (index < 0) {
       world.miss(x, y);
       music.play("wand");
+      return;
+    }
+    if (quests.mode === "lake") {
+      world.flash(index);
+      handleEvent(quests.strike(index));
       return;
     }
     if (place === "yard") {
@@ -313,8 +486,22 @@ async function start() {
           resolve(signal);
         }
       }
-      music.update(world.update(dt, trial));
-      ui.update(place, trial, world.door(), view.camera);
+      const frame = world.update(dt, trial);
+      if (frame.place !== place) {
+        place = frame.place;
+        music.release();
+        ui.cast.classList.remove("casting");
+        trial = null;
+        showResultAt = 0;
+        if (place !== "yard") {
+          ui.notify(descriptions[place], 3500);
+        } else if (save.seals.length === 3) {
+          music.play("fireworks");
+        }
+      }
+      handleEvent(frame.event);
+      music.update(frame);
+      ui.update(place, trial, context());
       view.draw();
       if (showResultAt && elapsed >= showResultAt && trial) {
         ui.result(trial, finished);

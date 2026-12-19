@@ -62,9 +62,9 @@ function powder() {
     }
   });
   tex.wrapS = tex.wrapT = T.RepeatWrapping;
-  tex.repeat.set(10, 10);
+  tex.repeat.set(5, 5);
   const floor = new T.Mesh(
-    new T.PlaneGeometry(72, 72),
+    new T.PlaneGeometry(32, 38),
     new T.MeshStandardMaterial({
       map: tex,
       bumpMap: tex,
@@ -73,7 +73,7 @@ function powder() {
     }),
   );
   floor.rotation.x = -Math.PI * 0.5;
-  floor.position.set(0, -0.008, 4);
+  floor.position.set(0, -0.008, 0);
   floor.receiveShadow = true;
   return floor;
 }
@@ -159,25 +159,14 @@ function wreath(
 
 function portal(s: Scenery, x: number, z: number, kind: number) {
   const surround = kind === 1 ? navy : timber;
-  s.put(cube, surround, x, 1.78, z, 3.42, 3.56, 0.36);
-  s.put(rod, surround, x, 3.56, z, 1.71, 0.36, 1.71, Math.PI / 2);
   for (const sign of [-1, 1]) {
     s.put(block, frame, x + sign * 1.87, 1.79, z + 0.12, 0.34, 3.6, 0.41);
     s.put(rod, gold, x + sign * 1.61, 1.72, z + 0.22, 0.046, 3.44, 0.046);
-    for (let j = 0; j < 4; j++) {
-      s.put(
-        cube,
-        bronze,
-        x + sign * (0.39 * j + 0.245),
-        1.73,
-        z + 0.195,
-        0.038,
-        3.42,
-        0.022,
-      );
+    s.put(block, surround, x + sign * 1.72, 1.76, z - 0.77, 0.22, 3.54, 1.81);
+    for (const y of [0.27, 1.44, 3.21]) {
+      s.put(block, bronze, x + sign * 1.58, y, z - 0.75, 0.09, 0.13, 1.76);
     }
-    s.put(ring, gold, x + sign * 0.25, 1.41, z + 0.31, 0.143, 0.177, 0.14);
-    s.put(pebble, gold, x + sign * 0.25, 1.58, z + 0.28, 0.071);
+    lantern(s, x + sign * 2.15, 2.38, z + 0.24, 1.15);
   }
   s.put(goldTrim, frame, x, 3.51, z + 0.11, 1.86, 1.86, 2.8);
   s.put(goldTrim, candle, x, 3.51, z + 0.25, 1.63, 1.63, 0.8);
@@ -190,9 +179,22 @@ function gallery(set: Scenery, sign: number, rand: () => number) {
   set.frame
     .makeRotationY(-sign * Math.PI * 0.5)
     .setPosition(14.55 * sign, 0, 1.5);
+  const frameStart = set.frame.clone();
   for (let i = -2; i <= 2; i++) {
+    set.frame.copy(frameStart);
+    if (i === -2 * sign) {
+      const offset = new T.Matrix4().makeTranslation(-sign * 2.772, 0, 0);
+      set.frame.multiply(offset).scale(vec(0.72, 1, 1));
+    }
     const x = i * 6.6;
-    set.put(cube, stone, x, 3.39, -1.6, 6.6, 6.8, 1.42);
+    if (i === 0) {
+      set.put(cube, stone, x, 5.13, -1.6, 6.6, 3.34, 1.42);
+      for (const side of [-1, 1]) {
+        set.put(cube, stone, x + side * 2.48, 1.73, -1.6, 1.64, 3.46, 1.42);
+      }
+    } else {
+      set.put(cube, stone, x, 3.39, -1.6, 6.6, 6.8, 1.42);
+    }
     set.put(cube, walls, x, 9.1, -2.16, 6.6, 4.8, 2.31);
     set.put(block, ivory, x, 7.19, -0.75, 6.6, 0.37, 2.74);
     set.put(block, snow, x, 7.47, -0.74, 6.66, 0.25, 2.79);
@@ -422,6 +424,9 @@ export function createGrounds() {
   }
   for (const side of [-1, 1]) {
     for (let j = 0; j < 24; j++) {
+      if (Math.abs(-11 + j * 1.23 - 1.5) < 3.2) {
+        continue;
+      }
       set.put(
         ball,
         snow,
@@ -450,12 +455,28 @@ export function createGrounds() {
     }
   }
   for (let j = -5; j <= 5; j++) {
+    if (Math.abs(j) <= 1) {
+      continue;
+    }
     set.put(block, stone, j * 3, 1.04, 18.86, 3, 2.18, 0.85);
     set.put(block, snow, j * 3, 2.19, 18.86, 3.06, 0.23, 0.96);
     pine(set, j * 3.4, 21 + rand() * 3, 5 + rand() * 6, false, 23 + j);
     if (j % 2 === 0) {
       lantern(set, j * 3, 2.71, 18.86, 1.46);
     }
+  }
+  set.frame.makeRotationY(Math.PI).setPosition(0, 0, 18.86);
+  set.put(arch, archStone, 0, 3.6, -0.43, 1.11, 0.89, 1);
+  set.put(arch, bronze, 0, 3.61, -0.48, 1.07, 0.85, 1.14);
+  wreath(set, 0, 7.07, 0.54, rand);
+  for (const side of [-1, 1]) {
+    const x = side * 3.93;
+    set.put(cube, stone, x, 1.83, 0, 1.21, 3.68, 1.22);
+    set.put(block, ivory, x, 3.61, 0, 1.61, 0.38, 1.51);
+    set.put(block, snow, x, 3.86, 0, 1.66, 0.18, 1.55);
+    lantern(set, x, 4.52, 0, 1.94);
+    lantern(set, x, 2.41, 0.84, 1.45);
+    set.put(star, candle, 0, 6.83, side * 0.74, 0.51, 0.69, 0.24);
   }
   set.bake(root);
   return root;

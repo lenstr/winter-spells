@@ -62,7 +62,6 @@ i {
 #world,
 #shade,
 #hud,
-#veil,
 #loading,
 #modal {
   position: fixed;
@@ -79,8 +78,7 @@ i {
   cursor: grabbing;
 }
 #shade,
-#hud,
-#veil {
+#hud {
   pointer-events: none;
 }
 #shade {
@@ -428,15 +426,6 @@ kbd {
 #meter b {
   color: var(--gold);
 }
-#veil {
-  background: #131833;
-  opacity: 0;
-  transition: opacity 0.27s;
-}
-#veil.cover {
-  opacity: 1;
-  pointer-events: auto;
-}
 #modal,
 #loading {
   display: grid;
@@ -728,5 +717,287 @@ kbd {
   }
   #meter {
     font-size: 0.92em;
+  }
+}
+#wings,
+#lower {
+  position: absolute;
+  right: calc(var(--gap) + 1.24em);
+  bottom: calc(var(--gap) + 6.42em);
+  background: radial-gradient(at 50% 5%, #446c91, #15233f);
+}
+#wings:after {
+  content: "B";
+  position: absolute;
+  right: -0.4em;
+  bottom: -0.1em;
+  font-size: 0.75em;
+  border: 1px solid #e6be7c;
+  border-radius: 0.36em;
+  background: #141a36;
+  padding: 0.03em 0.38em;
+}
+#lower {
+  right: calc(var(--gap) + 5.19em);
+  font-size: 1em;
+}
+.cast.rise {
+  font-size: inherit;
+}
+.cast.rise:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.summary {
+  color: #efc684;
+  font-size: 0.94em;
+  letter-spacing: 0.04em;
+  margin: 0.4em 0 0.76em;
+}
+#paper .complete strong {
+  color: #8debd9;
+}
+#paper .row {
+  padding: 0.69em 0;
+}
+#paper .row span {
+  flex: 1;
+}
+#paper[data-view="dialogue"] p {
+  font-size: 1.12em;
+}
+#paper[data-view="dialogue"] .cta + .cta {
+  background: none;
+  color: var(--gold);
+}
+@media (pointer: coarse), (max-width: 720px) {
+  #wings,
+  #lower {
+    bottom: 9.1em;
+  }
+  #wings:after {
+    display: none;
+  }
+  #actions #magic.rise {
+    font-size: inherit;
+  }
+  #context {
+    white-space: normal;
+  }
+  #actionSlot {
+    max-width: 49vw;
+  }
+}
+@media (max-width: 610px) {
+  #location {
+    max-width: 44vw;
+    left: 45%;
+  }
+  #menu {
+    font-size: 0.9em;
+  }
+  #context,
+  #meter {
+    font-size: 0.91em;
+    padding: 0.6em 1em;
+  }
+  #message {
+    max-width: 85vw;
+    width: max-content;
+  }
+  #actionSlot {
+    bottom: 8em;
+    max-width: 45vw;
+  }
+}
+
+#paper[data-view="map"] {
+  width: min(94vw, 880px);
+  margin: 0.6em auto;
+  padding: 1.24em 1.54em;
+}
+#paper[data-view="map"] h2 {
+  margin: 0.13em 0;
+}
+#paper[data-view="map"] .summary {
+  margin: 0.49em 0 0.88em;
+}
+.atlas {
+  --pin: 38px;
+  position: relative;
+  height: clamp(352px, 60dvh, 500px);
+  margin: 0 auto 0.85em;
+  border-radius: 0.94em;
+  border: 1px solid #dcb982;
+  background: #192e53;
+  box-shadow:
+    0 0 0 3px #11192cee,
+    0 0 0 4px #b58b5444;
+}
+.atlas .relief {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.map-moon,
+.map-miniature {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.map-miniature {
+  transform-origin: center bottom;
+}
+.atlas:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 24px #0e153d91;
+  pointer-events: none;
+}
+.atlas .rose {
+  position: absolute;
+  left: 3%;
+  bottom: 6%;
+  font-size: clamp(34px, 5.1vw, 68px);
+  color: #ffe6ad;
+  filter: drop-shadow(0 2px 3px #14223c);
+}
+.rose:before {
+  content: "С";
+  font: 700 0.255em/1 var(--display);
+  position: absolute;
+  bottom: 102%;
+}
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% calc(-0.5 * var(--pin));
+  gap: 2px;
+  min-width: 44px;
+  isolation: isolate;
+  border-radius: 0.67em;
+}
+.pin small {
+  color: #fff3d3;
+  font-size: 13.5px;
+  line-height: 1.22;
+  white-space: nowrap;
+  padding: 0.13em 0.57em;
+  border-radius: 1em;
+  background: #0e1c38eb;
+  box-shadow: 0 1px 5px #11183455;
+  text-shadow: 0 1px 2px #10162e;
+}
+.pin .medal {
+  width: var(--pin);
+  height: var(--pin);
+  border: 1px solid #ffdc8d;
+  background: radial-gradient(at 50% 22%, #445989, #151d3c 75%);
+  box-shadow:
+    inset 0 0 0 2px #161834,
+    inset 0 0 0 3px #ffc66394,
+    0 0 0 2px #152039,
+    0 3px 9px #0c193484;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.pin .medal svg {
+  width: 58%;
+  height: 58%;
+  font-size: inherit;
+}
+.pin:hover .medal,
+.pin:focus-visible .medal {
+  transform: translateY(-2px);
+  background: radial-gradient(at top, #ac6844, #5c3344);
+}
+.complete .medal {
+  background: #1b645b;
+}
+.you {
+  position: absolute;
+  translate: -50% -50%;
+  margin-left: calc(var(--shift) * (var(--pin) * 0.5 + 6px));
+  width: 18px;
+  height: 19px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #02183c) drop-shadow(0 0 5px #65f8ff);
+}
+.you:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #8dffff;
+  clip-path: polygon(50% 0, 98% 100%, 50% 78%, 2% 100%);
+}
+#paper[data-view="map"] .legend {
+  color: #d9dded;
+  font-size: 0.86em;
+}
+@media (max-width: 610px) {
+  #paper[data-view="map"] {
+    padding: 1.32em 0.8em;
+  }
+  .atlas {
+    --pin: 33px;
+    height: clamp(390px, 63dvh, 544px);
+  }
+  .pin small {
+    font-size: clamp(10px, 2.98vw, 13px);
+    padding-inline: 0.37em;
+  }
+  .map-moon {
+    transform: scale(1.6, 0.57);
+  }
+  .map-miniature {
+    transform: scale(1.39, 0.66);
+  }
+  .atlas .rose {
+    bottom: 5%;
+  }
+}
+@media (max-height: 530px) {
+  #paper[data-view="map"] {
+    font-size: 12px;
+    padding: 0.95em 1.41em;
+    margin: 0.4em auto;
+  }
+  #paper[data-view="map"] h2 {
+    display: inline-block;
+    font-size: 1.83em;
+    margin: 0 0.85em 0.4em 0;
+  }
+  #paper[data-view="map"] .summary {
+    display: inline-block;
+    margin: 0;
+  }
+  #paper[data-view="map"] .ornament {
+    display: none;
+  }
+  #paper[data-view="map"] button.close {
+    top: 0.69em;
+  }
+  .atlas {
+    --pin: clamp(24px, 7.3dvh, 27px);
+    height: clamp(240px, 100dvh - 99px, 352px);
+    margin-bottom: 0.6em;
+  }
+  .pin small {
+    font-size: 11px;
+  }
+  .map-moon {
+    transform: scale(0.75, 1.08);
+  }
+  .map-miniature {
+    transform: scale(0.86, 1.12);
+  }
+  .atlas .rose {
+    font-size: 36px;
   }
 }

@@ -1,9 +1,11 @@
+import { vec } from "../src/art";
+import { sites, placeAt } from "../src/land";
 import { Music } from "../src/music";
 import { createWorld } from "../src/world";
 import { loadSave, Trial } from "../src/rules";
 
 const fps = 30;
-const seconds = 27;
+const seconds = 48;
 const sampleRate = 48000;
 const canvas = document.querySelector("canvas")!;
 
@@ -25,23 +27,20 @@ async function show() {
       music.play("star");
     }
     if (frame === 43) {
-      traveler.keys.add("KeyW");
-      traveler.keys.add("ShiftLeft");
+      traveler.guide("hall");
     }
     if (frame === 84) {
       world.flash(4);
       save.caught.push(4);
       music.play("star", 1.12);
     }
-    if (frame === 168) {
-      traveler.keys.clear();
-    }
   }
 
   function library(frame: number) {
     if (frame === 0) {
-      save.hero = 1;
-      world.move("hall");
+      if (placeAt(traveler.pos) !== "hall") {
+        throw new Error("Маршрут через часовой проход не завершён");
+      }
       trial = new Trial("hall");
     }
     if (frame % 24 === 18 && frame < 120) {
@@ -56,8 +55,8 @@ async function show() {
   }
   function orrery(frame: number) {
     if (!frame) {
-      save.hero = 0;
-      world.move("stars");
+      save.hero = 1;
+      world.pose("stars");
       trial = new Trial("stars");
     }
     if ([17, 56, 126].includes(frame)) {
@@ -80,7 +79,8 @@ async function show() {
   function belfry(frame: number) {
     if (!frame) {
       trial = null;
-      world.move("bells");
+      save.hero = 0;
+      world.pose("bells");
     }
     const sequence = [0, 1, 2, 1, 0, 2, 1];
     if (frame % 21 === 16 && frame < 147) {
@@ -93,7 +93,7 @@ async function show() {
     if (frame === 0) {
       save.seals.push("bells", "hall", "stars");
       save.caught = Array.from({ length: 9 }, (_, i) => i);
-      world.move("yard");
+      world.pose("yard");
       music.play("fireworks");
       music.play("seal");
     }
@@ -106,44 +106,121 @@ async function show() {
     }
   }
 
+  function outdoors(destination: "hut" | "lake") {
+    const site = sites[destination];
+    world.pose("yard");
+    traveler.reset("yard", vec(site.x, 0, site.z), site.angle);
+  }
+
+  function cottage(frame: number) {
+    if (frame === 0) {
+      outdoors("hut");
+      const keeper = world.actors.find((actor) => actor.id === "keeper")!;
+      traveler.face(keeper.root.position);
+    }
+    if (frame === 49) {
+      world.enchant(vec(-20.4, 3.54, 42));
+      music.play("wand");
+    }
+  }
+
+  function lake(frame: number) {
+    if (frame === 0) {
+      outdoors("lake");
+      world.quests.begin("lake");
+    }
+    const index = (frame - 14) / 15;
+    if (Number.isInteger(index) && index >= 0 && index < 7) {
+      world.flash(index);
+      world.quests.strike(index);
+      music.play("star", 0.86 + index * 0.055);
+    }
+  }
+
+  function flight(frame: number) {
+    if (frame === 0) {
+      world.pose("yard");
+    }
+    if (frame === 8) {
+      if (!traveler.takeOff()) {
+        throw new Error("Не удалось взлететь со двора");
+      }
+      world.celebrate();
+      music.play("lift");
+    }
+    if (frame === 53) {
+      world.quests.begin("race");
+      traveler.keys.add("KeyW");
+    }
+    if (frame === 174) {
+      world.quests.cancel();
+      traveler.keys.add("KeyA");
+    }
+    if (frame === 235) {
+      traveler.keys.delete("KeyA");
+      traveler.keys.add("KeyC");
+    }
+  }
+
   // This camera pass uses the live meshes, projectiles, clock and real simulation.
   function frameAt(frame: number) {
     t = frame / fps;
-    if (frame < 180) {
+    if (frame < 240) {
       courtyard(frame);
-    } else if (frame < 330) {
-      library(frame - 180);
-    } else if (frame < 510) {
-      orrery(frame - 330);
-    } else if (frame < 660) {
-      belfry(frame - 510);
+    } else if (frame < 390) {
+      library(frame - 240);
+    } else if (frame < 570) {
+      orrery(frame - 390);
+    } else if (frame < 720) {
+      belfry(frame - 570);
+    } else if (frame < 870) {
+      finale(frame - 720);
+    } else if (frame < 990) {
+      cottage(frame - 870);
+    } else if (frame < 1110) {
+      lake(frame - 990);
     } else {
-      finale(frame - 660);
+      flight(frame - 1110);
     }
     trial?.tick(1 / fps);
-    music.update(world.update(1 / fps, trial));
+    const state = world.update(1 / fps, trial);
+    if (state.event === "gate") {
+      music.play("star", 1 + world.quests.count * 0.076);
+      world.celebrate();
+    }
+    music.update(state);
     const camera = view.camera;
-    if (t < 6) {
-      camera.position.x -= 0.37 * Math.cos(t * 0.69);
-      camera.rotation.y = -0.018 * Math.cos(t * 0.69);
-    } else if (t < 11) {
-      camera.position.x += 0.66 * Math.sin((t - 8.5) * 0.51);
-      camera.rotation.y = 0.066 * Math.sin((t - 8.5) * 0.51);
-    } else if (t < 17) {
-      camera.position.x += 0.42 * Math.sin((t - 14) * 0.45);
-      camera.rotation.y = 0.042 * Math.sin((t - 14) * 0.45);
-      camera.position.z -= 0.36;
+    if (t < 2.5) {
+      const pan = Math.max(0, 1 - t / 2.5);
+      camera.position.x -= 0.37 * pan;
+      camera.rotation.y -= 0.018 * pan;
+    } else if (t >= 8 && t < 13) {
+      const slide = 0.54 * Math.sin((t - 8) * 0.44);
+      camera.translateX(slide);
+      camera.rotation.y += 0.105 * slide;
+    } else if (t >= 13 && t < 19) {
+      camera.translateX(0.42 * Math.sin((t - 16) * 0.45));
+      camera.rotation.y += 0.042 * Math.sin((t - 16) * 0.45);
+      camera.translateZ(-0.36);
       camera.position.y -= 0.18;
-    } else if (t < 22) {
-      const travel = (t - 17) / 5;
-      camera.position.x += 0.13 + travel * 0.65;
+    } else if (t >= 19 && t < 24) {
+      const travel = (t - 19) / 5;
+      camera.translateX(0.13 + travel * 0.65);
       camera.position.y -= 0.26;
-      camera.position.z -= 0.03 + 0.77 * travel;
-      camera.rotation.y = 0.064 * travel;
+      camera.translateZ(-0.03 - 0.77 * travel);
+      camera.rotation.y += 0.064 * travel;
       camera.rotation.x = 0.066;
-    } else {
-      camera.position.z += (t - 22) * 0.42 - 0.35;
-      camera.rotation.x += 0.024 * (t - 22);
+    } else if (t >= 24 && t < 29) {
+      camera.position.z += (t - 24) * 0.42 - 0.35;
+      camera.rotation.x += 0.024 * (t - 24);
+    } else if (t >= 29 && t < 33) {
+      camera.translateX(-1.22 + 0.19 * (t - 31));
+      camera.rotation.y += 0.03 * (t - 31);
+      camera.translateZ(0.4 - (t - 29) * 0.3);
+    } else if (t >= 33 && t < 37) {
+      camera.translateX(0.33 * (t - 35));
+      camera.rotation.y += 0.032 * (t - 35);
+      camera.rotation.x -= 0.038;
     }
     view.draw();
     return canvas.toDataURL("image/jpeg", 0.965).split(",")[1];

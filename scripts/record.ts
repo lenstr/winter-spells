@@ -25,6 +25,7 @@ try {
     const { fps, frames, sampleRate } = await window.show;
     return { fps, frames, sampleRate };
   });
+  const length = frames / fps;
   const encoder = Bun.spawn(
     [
       "ffmpeg",
@@ -46,7 +47,7 @@ try {
       "-crf",
       "16",
       "-vf",
-      "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,fade=in:d=0.28,fade=out:st=26.2:d=0.8",
+      `scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,fade=in:d=0.28,fade=out:st=${length - 0.8}:d=0.8`,
       "-colorspace",
       "bt709",
       "-an",
@@ -100,7 +101,7 @@ try {
       "-b:a",
       "224k",
       "-af",
-      "volume=1.6,alimiter=limit=0.85:level=false:latency=true,afade=out:st=25.55:d=1.45",
+      `volume=1.6,alimiter=limit=0.85:level=false:latency=true,afade=out:st=${length - 1.45}:d=1.45`,
       "-movflags",
       "+faststart",
       "dist/WinterSpells.mp4",
@@ -109,6 +110,26 @@ try {
   );
   if ((await mix.exited) !== 0) {
     throw new Error("Не удалось добавить звук");
+  }
+  const soundtrack = Bun.spawn(
+    [
+      "ffmpeg",
+      "-v",
+      "error",
+      "-y",
+      "-i",
+      "dist/WinterSpells.mp4",
+      "-vn",
+      "-c:a",
+      "copy",
+      "-movflags",
+      "+faststart",
+      "dist/WinterSpells.m4a",
+    ],
+    { stderr: "inherit" },
+  );
+  if ((await soundtrack.exited) !== 0) {
+    throw new Error("Не удалось сохранить звуковую дорожку");
   }
 } finally {
   await browser.close();

@@ -476,12 +476,19 @@ export function buildSpires(d: Details) {
       detail: 1,
       pennon: true,
     });
+    // A broad corbel bridges the four piers of the first arcade bay.
+    m.local(s * 11.88, 0, -15.3, 0, () => {
+      m.taper(d.p.dark, 8.23, 8.25, 2.67, 2.67, 16, 1, 1, true);
+      m.taper(d.p.moulding, 8.25, 8.51, 2.67, 3.21, 16);
+      m.taper(d.p.gold, 8.51, 8.58, 3.21, 3.21, 16);
+    });
     tower(d, {
       x: s * 11.88,
-      z: -16.33,
+      z: -15.3,
       radius: 3.01,
-      height: 10.34,
-      spire: 7.79,
+      floor: 8.58,
+      height: 12.62,
+      spire: 6.12,
       detail: 2,
       banner: true,
       pennon: s < 0,
@@ -496,7 +503,7 @@ export function buildSpires(d: Details) {
     });
     tower(d, {
       x: s * 22.4,
-      z: -18.33,
+      z: -20.01,
       radius: 2.21,
       height: 13.21,
       spire: 6.1,
@@ -517,12 +524,12 @@ export function buildSpires(d: Details) {
       );
     }
     m.local(s * 15.45, 0, -29.47, 0, () => viaduct(d, 8.26, 16.8, 7));
-    m.local(s * 8.46, 0, -33.16, 0, () => viaduct(d, 6.47, 18.6, 8));
+    m.local(s * 11.84, 0, -33.16, 0, () => viaduct(d, 6.47, 18.6, 8));
     for (let i = 0; i < 14; i++) {
       const h = 12 + 9 * m.random() + 6 * Math.sin(i * 0.65) ** 2;
       const r = 1.3 + 2.42 * m.random();
       const x = s * (4 + i * 3.77);
-      const z = -41.52 - 12 * m.random();
+      const z = (i < 3 ? -52.5 : -41.52) - 12 * m.random();
       tower(d, {
         x,
         z,
