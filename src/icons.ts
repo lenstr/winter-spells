@@ -1,0 +1,35 @@
+const artwork: Record<string, string> = {
+  sound:
+    '<path d="M5 16H2V8h4l5-4v16l-5-4Z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>',
+  muted:
+    '<path d="M5 16H2V8h4l5-4v16l-5-4Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/>',
+  pause:
+    '<rect x="6" y="5" width="3.5" height="14" rx=".7" fill="currentColor"/><rect x="14.5" y="5" width="3.5" height="14" rx=".7" fill="currentColor"/>',
+  cross: '<path d="m5 5 14 14m0-14L5 19"/>',
+  switch: '<path d="M3 9h17l-5-5m6 11H4l5 5" stroke-width="2.4"/>',
+  map: '<path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zm6-3v15m8-12v15"/><path d="M4.6 14q.7-5 5-4t5 4 5-4" stroke-dasharray="1 2.8"/>',
+  mouse:
+    '<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 5v5" stroke-width="2.3"/>',
+  spark:
+    '<path d="m12 0 1.65 8.45L20 4l-4.45 6.35L24 12l-8.45 1.65L20 20l-6.35-4.45L12 24l-1.65-8.45L4 20l4.45-6.35L0 12l8.45-1.65L4 4l6.35 4.45Z" fill="currentColor" stroke="none"/><path d="m12 3 1 8 7 1-8 1-1 6v-8Z" fill="#ffffec" stroke="none"/>',
+  crest:
+    '<g stroke-width="1"><path d="M12 1 14 9 21 12 14 14 12 23 10 14 3 12 10 9Z" fill="currentColor"/><path d="m5 5 14 14M5 19 19 5"/><circle cx="12" cy="12" r="7"/></g>',
+  compass:
+    '<g stroke-width=".58"><circle cx="12" cy="12" r="8.7"/><circle cx="12" cy="12" r="10.1" stroke-dasharray=".1 1.22"/><path d="m5.3 5.3 8 5.4 5.4 8-8-5.4ZM5.3 18.7l5.4-8 8-5.4-5.4 8Z" fill="#be8448"/><path d="M12 0 14 10 24 12 14 14 12 24 10 14 0 12 10 10Z" fill="#e1a34b"/><path d="M12 1v11l-2-2ZM1 12h11l-2 2Zm11 11V12l2 2Zm11-11H12l2-2Z" fill="#fff3b1" stroke="none"/><circle cx="12" cy="12" r="1.25" fill="#fffbc4"/></g>',
+  wand: '<g stroke-width=".6"><path d="M2.3 20.5 15 8.8 3.8 22Q1.5 23 2.3 20.5Z" fill="#fff4bb"/><path d="m4 18.5 1.5 1.4m.1-3L7.1 18m6-11 2.8-1 1.2-5 1.1 5 4.6 1-4.6 1.2-1.1 4.3-1.2-4.3Z" fill="#fffccc"/><path d="M5 14C2 4 12 2 12 3S1 6 5 14m5 5q9 2 11-7" opacity=".8"/><path d="M9 6v4M7 8h4m4 6v4m-2-2h4M5 2v3M3.5 3.5h3M20 17v4m-2-2h4"/></g>',
+  yard: '<path d="M3 21V10h5v11m8 0V10h5v11M1 21h22M8 11V6l4-5 4 5v5M2 10l3-6 3 6m8 0 3-6 3 6M10 21v-4a2 2 0 1 1 4 0v4"/><circle cx="12" cy="9" r="2"/>',
+  hall: '<path d="M12 20q-4-4-10-2V4q6-2 10 2 4-4 10-2v14q-6-2-10 2Zm0 0V6M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>',
+  stars:
+    '<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-32 12 12)"/><path d="M5 1v4M3 3h4m12 15v4m-2-2h4"/>',
+  bells:
+    '<path d="M10 4a2 2 0 0 1 4 0M3 18h18c-6-3-1-14-9-14S9 15 3 18Zm7 2q2 4 4 0M6 15h12"/><path d="M9 10q0-2 2-3"/>',
+  done: '<path d="m3 13 6 6L21 5" stroke-width="2.4"/>',
+  left: '<path d="M21 12H3m8-8-8 8 8 8"/>',
+  right: '<path d="M3 12h18m-8-8 8 8-8 8"/>',
+  snow: '<path d="M12 1v22M2 6l20 12M2 18 22 6M9 3l3 3 3-3M9 21l3-3 3 3M5 5l1 4-4 1m20 4-4 1 1 4M5 19l1-4-4-1m20-4-4-1 1-4"/>',
+  heart:
+    '<path d="M12 21C9 18 1.6 13 1.6 7.8S8 1 12 6c4-5 10.4-3.4 10.4 1.8S15 18 12 21Z"/>',
+};
+export function icon(name: string) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${artwork[name]}</svg>`;
+}

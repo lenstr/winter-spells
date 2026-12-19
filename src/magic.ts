@@ -1,0 +1,268 @@
+import * as T from "three";
+import {
+  candle,
+  gold,
+  lightSprite,
+  lit,
+  mist,
+  paint,
+  randomSequence,
+  ring,
+  star,
+  starMap,
+  tau,
+  vec,
+} from "./art";
+import { ringHeights, stars } from "./rules";
+
+export const spellColors = [0xffad39, 0x52eeff, 0xfb73c3];
+
+export function starGarden() {
+  const root = new T.Group();
+  const targets = stars.map(([x, y, z]) => {
+    const jewel = new T.Group();
+    jewel.position.set(x, y, z);
+    const gem = new T.Mesh(star, candle);
+    gem.scale.set(0.215, 0.284, 0.157);
+    const frame = new T.Mesh(ring, gold);
+    frame.scale.setScalar(0.276);
+    const aura = lightSprite(0xff9f28, 1.18, 0.78);
+    const glint = lightSprite(0xfff3a5, 0.9, 0.95, starMap);
+    glint.position.z = 0.09;
+    jewel.add(frame, gem, aura, glint);
+    root.add(jewel);
+    return jewel;
+  });
+
+  function update(time: number, camera: T.Camera, caught: number[]) {
+    targets.forEach((jewel, i) => {
+      jewel.visible = !caught.includes(i);
+      if (!jewel.visible) {
+        return;
+      }
+      jewel.position.y = stars[i][1] + 0.134 * Math.sin(2.2 * time + i);
+      jewel.quaternion.copy(camera.quaternion);
+      jewel.children[1].rotation.z = 0.15 * Math.sin(1.7 * time + i);
+      jewel.children[0].rotation.y = time * 2.37;
+      jewel.children[3].scale.setScalar(0.76 + 0.33 * Math.sin(time * 3 + i));
+    });
+  }
+  return { root, targets, update };
+}
+
+export function moonPuzzle() {
+  const rand = randomSequence(765);
+  const surface = paint(512, (ctx) => {
+    ctx.fillStyle = "#ffe39b";
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 136; i++) {
+      ctx.fillStyle = i % 3 ? "#a3562972" : "#ffc363a8";
+      ctx.beginPath();
+      ctx.arc(rand() * 512, rand() * 512, rand() * 36, 0, tau);
+      ctx.fill();
+    }
+  });
+  const moon = new T.Mesh(
+    new T.SphereGeometry(0.424, 40, 28),
+    new T.MeshStandardMaterial({
+      map: surface,
+      emissiveMap: surface,
+      emissive: 0xffbc74,
+      emissiveIntensity: 1.36,
+    }),
+  );
+  moon.add(lightSprite(0xffac33, 2.07, 0.59));
+  const hoop = new T.Group();
+  const band = new T.Mesh(ring, lit(0xffbc47, 3.8));
+  band.scale.set(0.82, 0.69, 0.66);
+  const edge = new T.Mesh(ring, gold);
+  edge.scale.set(0.885, 0.759, 0.47);
+  hoop.add(band, edge);
+  for (let i = 0; i < 4; i++) {
+    const spark = new T.Mesh(star, candle);
+    spark.position.set(
+      0.9 * Math.cos((i * Math.PI) / 2),
+      0.765 * Math.sin((i * Math.PI) / 2),
+      0,
+    );
+    spark.scale.set(0.142, 0.162, 0.13);
+    hoop.add(spark);
+  }
+  function update(t: number, h: number, round: number) {
+    const goal = ringHeights[Math.min(round, 2)];
+    const aligned = Math.abs(h - goal) <= 0.096;
+    moon.position.set(1.13, 1.21 + h * 3.84, 0.74);
+    hoop.position.set(1.13, 1.21 + goal * 3.84, 0.73);
+    hoop.rotation.z = 0.09 * Math.sin(t * 2.63);
+    band.material.color
+      .setHex(aligned ? 0x67ffce : 0xffab43)
+      .multiplyScalar(3.84);
+    moon.rotation.y = t * 0.27;
+  }
+  return { moon, hoop, update };
+}
+
+const curve = new T.LineCurve3(vec(), vec(0, 0, -1));
+export function magic(scene: T.Scene) {
+  const root = new T.Group();
+  const core = new T.Mesh(
+    new T.TubeGeometry(curve, 48, 0.017, 6, false),
+    lit(0xffffeb, 3.36),
+  );
+  const glow = new T.Mesh(
+    new T.TubeGeometry(curve, 48, 0.047, 6, false),
+    lit(spellColors[0], 1.9),
+  );
+  glow.material.blending = T.AdditiveBlending;
+  glow.material.transparent = true;
+  glow.material.opacity = 0.62;
+  glow.material.depthWrite = false;
+  root.add(core, glow);
+  const tip = lightSprite(0xffb536, 0.69, 0.95);
+  const shine = lightSprite(0xffebad, 0.46, 1, starMap);
+  const hit = lightSprite(0xffb534, 1.9, 0.95);
+  const point = new T.PointLight(0xffac37, 0, 4);
+  root.add(hit, point);
+  scene.add(root, tip, shine);
+
+  const max = 1600;
+  const geometry = new T.BufferGeometry();
+  const positions = new T.BufferAttribute(new Float32Array(max * 3), 3);
+  const colors = new T.BufferAttribute(new Float32Array(max * 3), 3);
+  const particles = Array.from({ length: max }, () => ({
+    p: vec(),
+    v: vec(),
+    color: new T.Color(),
+    life: 0,
+    maxLife: 0,
+  }));
+  geometry.setAttribute("position", positions);
+  geometry.setAttribute("color", colors);
+  const motes = new T.Points(
+    geometry,
+    new T.PointsMaterial({
+      map: mist,
+      size: 0.142,
+      transparent: true,
+      vertexColors: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  motes.frustumCulled = false;
+  scene.add(motes);
+  let last = 0;
+  function burst(
+    pos: T.Vector3,
+    color: number,
+    count = 44,
+    strength = 1,
+    lifetime = 0.8,
+  ) {
+    for (let i = 0; i < count; i++) {
+      const p = particles[last++ % max];
+      p.p.copy(pos);
+      p.v
+        .randomDirection()
+        .multiplyScalar((0.28 + Math.random() * 1.94) * strength);
+      p.v.y += 0.86 * strength;
+      p.life = p.maxLife = lifetime * (0.44 + Math.random() * 0.56);
+      p.color.setHex(color).multiplyScalar(1 + Math.random() * 3);
+    }
+  }
+  const end = vec();
+  let active = 0,
+    spell = 0;
+  function fire(target: T.Vector3, index: number, duration = 0.51) {
+    end.copy(target);
+    active = duration;
+    spell = index;
+    glow.material.color.setHex(spellColors[index]).multiplyScalar(2.7);
+    hit.material.color.setHex(spellColors[index]);
+    point.color.setHex(spellColors[index]);
+  }
+  function animateRay(source: T.Vector3, t: number) {
+    const dir = end.clone().sub(source).normalize();
+    const right = vec()
+      .crossVectors(dir, vec(0, 1, 0))
+      .normalize();
+    const up = vec().crossVectors(right, dir);
+    const target = vec();
+    const offset = vec();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const wobble = Math.sin(u * Math.PI);
+      target.lerpVectors(source, end, u);
+      target.y += wobble * (0.19 + 0.126 * Math.sin(21 * u - 9 * t));
+      target.addScaledVector(right, wobble * 0.13 * Math.sin(18 * u + t * 11));
+      if (Math.random() < 0.146) {
+        burst(target, spellColors[spell], 1, 0.42, 0.49);
+      }
+      for (let j = 0; j <= 6; j++) {
+        const a = (tau * j) / 6;
+        offset
+          .copy(right)
+          .multiplyScalar(Math.cos(a))
+          .addScaledVector(up, Math.sin(a));
+        const idx = i * 7 + j;
+        for (const mesh of [core, glow]) {
+          const r = mesh === core ? 0.013 : 0.039;
+          mesh.geometry.attributes.position.setXYZ(
+            idx,
+            target.x + r * offset.x,
+            target.y + r * offset.y,
+            target.z + r * offset.z,
+          );
+        }
+      }
+    }
+    for (const mesh of [core, glow]) {
+      mesh.geometry.attributes.position.needsUpdate = true;
+      mesh.frustumCulled = false;
+    }
+  }
+  function update(dt: number, t: number, source: T.Vector3) {
+    tip.position.copy(source);
+    shine.position.copy(source);
+    shine.material.rotation = t * 1.35;
+    tip.scale.setScalar(0.51 + 0.14 * Math.sin(t * 3.76));
+    active -= dt;
+    root.visible = active > 0;
+    if (root.visible) {
+      hit.position.copy(end);
+      point.position.copy(end);
+      point.intensity = Math.min(1, active * 7) * 4.3;
+      animateRay(source, t);
+    } else if (Math.random() < 0.26) {
+      burst(source, 0xffcf56, 1, 0.29, 0.69);
+    }
+    let used = 0;
+    for (const p of particles) {
+      if (p.life <= 0) {
+        continue;
+      }
+      p.life -= dt;
+      p.p.addScaledVector(p.v, dt);
+      p.v.y -= dt * 2.68;
+      const fade = Math.max(0, p.life / p.maxLife);
+      positions.setXYZ(used, p.p.x, p.p.y, p.p.z);
+      colors.setXYZ(used, p.color.r * fade, p.color.g * fade, p.color.b * fade);
+      used++;
+    }
+    geometry.setDrawRange(0, used);
+    positions.needsUpdate = colors.needsUpdate = true;
+  }
+  function clear() {
+    active = 0;
+    for (const p of particles) {
+      p.life = 0;
+    }
+  }
+  return {
+    fire,
+    burst,
+    update,
+    clear,
+    follow: (point: T.Vector3) => end.copy(point),
+  };
+}

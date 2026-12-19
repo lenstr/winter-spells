@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>Зимние чары — Тайна лунных часов</title>
+    <style>
+      /* styles */
+    </style>
+  </head>
+  <body>
+    <canvas id="world" aria-label="Замок волшебной школы"></canvas>
+    <div id="shade"></div>
+    <div id="hud">
+      <button
+        id="player"
+        aria-label="Сменить волшебника"
+        title="Сменить волшебника · Tab"
+      >
+        <span class="portrait"
+          ><img id="face" alt="" /><i data-icon="switch"></i
+        ></span>
+        <span id="identity"
+          ><b id="name">Мира</b
+          ><span id="starCount"
+            ><i data-icon="spark"></i><strong id="score">0</strong
+            ><small> / 9</small></span
+          ></span
+        >
+      </button>
+      <div id="location">
+        <div class="ornament"><i data-icon="crest"></i></div>
+        <div id="place"></div>
+      </div>
+      <div id="menu">
+        <button
+          id="map"
+          class="round"
+          data-icon="map"
+          title="Карта замка · M"
+          aria-label="Карта замка"
+        ></button>
+        <button
+          id="audio"
+          class="round"
+          data-icon="sound"
+          title="Звук · V"
+          aria-label="Звук"
+        ></button>
+        <button
+          id="pause"
+          class="round"
+          data-icon="pause"
+          title="Меню · Esc"
+          aria-label="Меню"
+        ></button>
+      </div>
+      <div id="markers"></div>
+      <button id="quest" aria-label="Открыть карту испытаний">
+        <i id="compass" data-icon="compass"></i>
+        <span
+          ><b id="questTitle">Тайна лунных часов</b><span id="objective"></span
+        ></span>
+      </button>
+      <div id="actions">
+        <button
+          class="cast"
+          id="magic"
+          data-icon="wand"
+          aria-label="Применить заклинание"
+          title="Заклинание · Пробел"
+        ></button>
+        <span id="spell">Заклинание</span>
+        <kbd id="castKey">Пробел</kbd>
+      </div>
+      <div id="hints">
+        <span><kbd>WASD</kbd> Ходьба</span><span><kbd>Shift</kbd> Бег</span
+        ><span><i data-icon="mouse"></i> Обзор</span>
+      </div>
+      <div id="touch"><span></span></div>
+      <div id="actionSlot">
+        <div id="meter" hidden></div>
+        <button id="context" hidden></button>
+      </div>
+      <div id="message" role="status" hidden></div>
+    </div>
+    <div id="veil"></div>
+    <section id="modal" hidden><div id="paper"></div></section>
+    <div id="loading">
+      <div class="splash">
+        <i data-icon="compass"></i><b>Зимние чары</b
+        ><span>Тайна лунных часов</span>
+      </div>
+    </div>
+    <script>
+      /* game */
+    </script>
+    <!-- licenses -->
+  </body>
+</html>

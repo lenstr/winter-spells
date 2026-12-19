@@ -1,0 +1,13 @@
+[tools]
+bun = "1.4.5"
+pitchfork = "2.39.0"
+
+[tasks.build]
+run = "bun run build"
+
+[tasks.check]
+run = "bun run check && bun test"
+
+[tasks.play]
+depends = ["build"]
+run = "open dist/WinterSpells.html"

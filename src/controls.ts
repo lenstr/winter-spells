@@ -1,0 +1,214 @@
+import { el } from "./interface";
+import type { travelers } from "./navigation";
+import { places, type Place } from "./rules";
+
+interface Actions {
+  unlock: () => void;
+  paused: () => boolean;
+  command: (name: string) => void;
+  cast: (x?: number, y?: number, note?: number) => void;
+  release: () => void;
+  startLift: () => boolean;
+}
+
+export function controls(
+  canvas: HTMLCanvasElement,
+  player: ReturnType<typeof travelers>,
+  actions: Actions,
+) {
+  const { keys, stick } = player;
+  const { unlock, paused, command, cast, release } = actions;
+  window.addEventListener("pointerdown", unlock, { capture: true });
+  window.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+    unlock();
+    const code = event.code;
+    if (code === "Escape") {
+      if (!event.repeat) {
+        command(paused() ? "close" : "menu");
+      }
+      return;
+    }
+    if (code === "KeyM") {
+      if (!event.repeat) {
+        command("map");
+      }
+      return;
+    }
+    if (paused()) {
+      return;
+    }
+    if (
+      [
+        "Space",
+        "Tab",
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+      ].includes(code)
+    ) {
+      event.preventDefault();
+    }
+    keys.add(code);
+    if (event.repeat) {
+      return;
+    }
+    const commands: Record<string, string> = {
+      Tab: "hero",
+      KeyV: "sound",
+      KeyF: "context",
+      KeyR: "replay",
+    };
+    if (commands[code]) {
+      command(commands[code]);
+    }
+    if (code === "Space") {
+      cast();
+    }
+    if (/^Digit[123]$/.test(code)) {
+      cast(undefined, undefined, Number(code.at(-1)) - 1);
+    }
+  });
+  window.addEventListener("keyup", (event) => {
+    keys.delete(event.code);
+    if (event.code === "Space") {
+      release();
+    }
+  });
+  for (const [id, action] of Object.entries({
+    player: "hero",
+    map: "map",
+    audio: "sound",
+    pause: "menu",
+    quest: "map",
+    context: "context",
+  })) {
+    el(id).onclick = () => command(action);
+  }
+  el("paper").onclick = (event) => {
+    const button = (event.target as Element).closest("button");
+    if (button?.dataset.action) {
+      command(button.dataset.action);
+    }
+  };
+  el("modal").onclick = (event) => {
+    if (event.target === el("modal")) {
+      command("close");
+    }
+  };
+  el("markers").onclick = (event) => {
+    const to = (event.target as Element).closest("button")?.dataset.destination;
+    if (to && places.includes(to as Place)) {
+      command(to);
+    }
+  };
+  el("meter").onclick = (event) => {
+    const button = (event.target as Element).closest("button");
+    if (!button) {
+      return;
+    }
+    if (button.dataset.replay !== undefined) {
+      command("replay");
+    }
+    if (button.dataset.note !== undefined) {
+      cast(undefined, undefined, Number(button.dataset.note));
+    }
+  };
+  const button = el("magic");
+  button.onpointerdown = (event) => {
+    button.setPointerCapture(event.pointerId);
+    cast();
+  };
+  button.onpointerup = button.onpointercancel = release;
+  let drag:
+    | { id: number; x: number; y: number; travel: number; lift: boolean }
+    | undefined;
+  canvas.oncontextmenu = (e) => e.preventDefault();
+  canvas.onpointerdown = (e) => {
+    if (paused() || drag) {
+      return;
+    }
+    canvas.setPointerCapture(e.pointerId);
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      travel: 0,
+      lift: e.button === 0 && actions.startLift(),
+    };
+  };
+  canvas.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId || paused() || drag.lift) {
+      return;
+    }
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    drag.travel += Math.hypot(dx, dy);
+    if (drag.travel > 4) {
+      player.orbit(dx, dy);
+    }
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+  };
+  canvas.onpointerup = (e) => {
+    if (drag?.id !== e.pointerId) {
+      return;
+    }
+    if (drag.lift) {
+      release();
+    } else if (drag.travel < 5 && e.button === 0) {
+      cast(e.clientX, e.clientY);
+    }
+    drag = undefined;
+  };
+  canvas.onpointercancel = () => {
+    drag = undefined;
+    release();
+  };
+  canvas.onwheel = (e) => {
+    if (!paused()) {
+      player.zoom(e.deltaY);
+    }
+  };
+  const touch = el("touch");
+  const knob = touch.querySelector("span")!;
+  function moveStick(e: PointerEvent) {
+    const rect = touch.getBoundingClientRect();
+    stick
+      .set(
+        e.clientX - rect.x - rect.width * 0.5,
+        e.clientY - rect.y - rect.height * 0.5,
+      )
+      .divideScalar(33)
+      .clampLength(0, 1);
+    knob.style.transform = `translate(${stick.x * 28}px,${stick.y * 28}px)`;
+  }
+  function center() {
+    stick.set(0, 0);
+    knob.style.transform = "";
+  }
+  touch.onpointerdown = (e) => {
+    touch.setPointerCapture(e.pointerId);
+    moveStick(e);
+  };
+  touch.onpointermove = (e) => {
+    if (touch.hasPointerCapture(e.pointerId)) {
+      moveStick(e);
+    }
+  };
+  touch.onpointerup = touch.onpointercancel = center;
+  window.addEventListener("blur", () => {
+    drag = undefined;
+    center();
+    player.resetInputs();
+    release();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !paused()) {
+      command("menu");
+    }
+  });
+}

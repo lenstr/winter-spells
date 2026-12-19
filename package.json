@@ -1,0 +1,28 @@
+{
+  "name": "winter-spells",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run build.ts",
+    "check": "tsc --noEmit",
+    "format": "prettier --write src tests scripts *.ts *.html",
+    "test": "bun test",
+    "playthrough": "bun run build && bun run tests/playthrough.ts",
+    "gallery": "bun run build && bun run tests/gallery.ts",
+    "record": "bun run scripts/record.ts",
+    "touch": "bun run build && bun run tests/touch.ts"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/nunito-sans": "^5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/three": "0.187.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

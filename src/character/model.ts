@@ -1,0 +1,235 @@
+import {
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  DataTexture,
+  Float32BufferAttribute,
+  Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Mesh,
+  MeshStandardMaterial,
+  RepeatWrapping,
+  SphereGeometry,
+  Vector3,
+} from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+export type Point = [number, number, number];
+export const tau = Math.PI * 2;
+
+function weave() {
+  const size = 128;
+  const pixels = new Uint8Array(size * size * 4);
+  let seed = 41;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      seed = (seed * 16807) % 2147483647;
+      const threads = ((x + (y & 1)) & 3) === 0;
+      const light = 221 + (threads ? 12 : -16) + (seed % 23);
+      const offset = (y * size + x) * 4;
+      pixels.fill(light, offset, offset + 3);
+      pixels[offset + 3] = 255;
+    }
+  }
+  const map = new DataTexture(pixels, size, size);
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.magFilter = LinearFilter;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.repeat.set(4, 2);
+  map.needsUpdate = true;
+  return map;
+}
+
+const materials = {
+  satin: new MeshStandardMaterial({ vertexColors: true, roughness: 0.69 }),
+  wool: new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.93,
+    map: weave(),
+  }),
+  gold: new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.29,
+    metalness: 0.3,
+    emissive: 0x5c3007,
+  }),
+  gloss: new MeshStandardMaterial({ vertexColors: true, roughness: 0.25 }),
+};
+
+type Finish = keyof typeof materials;
+
+// Rings are ordered from bottom to top, starting at the centre of the back.
+export function rings(
+  layers: number,
+  sides: number,
+  sample: (angle: number, row: number) => Point,
+) {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const faces: number[] = [];
+  for (let row = 0; row < layers; row++) {
+    for (let i = 0; i < sides; i++) {
+      positions.push(...sample((i * tau) / sides, row));
+      uvs.push(i / sides, row / (layers - 1));
+      if (row === 0) {
+        continue;
+      }
+      const a = (row - 1) * sides + i;
+      const b = (row - 1) * sides + ((i + 1) % sides);
+      faces.push(a, b, a + sides, b, b + sides, a + sides);
+    }
+  }
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  shape.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  shape.setIndex(faces);
+  shape.computeVertexNormals();
+  return shape;
+}
+
+type Row = [height: number, radius: number, depth?: number];
+
+export function lathe(rows: Row[], sides = 32) {
+  return rings(rows.length, sides, (angle, row) => {
+    const [y, radius, depth = radius] = rows[row]!;
+    return [Math.sin(angle) * radius, y, Math.cos(angle) * depth];
+  });
+}
+
+function strand(path: Point[], radii: number[], sides: number, steps: number) {
+  const curve = new CatmullRomCurve3(
+    path.map((point) => new Vector3(...point)),
+  );
+  const { normals, binormals } = curve.computeFrenetFrames(steps, false);
+  const centres = curve.getSpacedPoints(steps);
+  return rings(steps + 1, sides, (angle, row) => {
+    const t = (row / steps) * (radii.length - 1);
+    const i = Math.floor(t);
+    const r = radii[i]! + ((radii[i + 1] ?? radii[i]!) - radii[i]!) * (t - i);
+    return centres[row]!.clone()
+      .addScaledVector(normals[row]!, r * Math.cos(angle))
+      .addScaledVector(binormals[row]!, r * Math.sin(angle))
+      .toArray();
+  });
+}
+
+// All rigid details on a bone share one draw per finish, including the embroidery.
+export class Parts {
+  private buckets = new Map<Finish, BufferGeometry[]>();
+
+  add(shape: BufferGeometry, tint: number, finish: Finish = "satin") {
+    const count = shape.getAttribute("position").count;
+    const colour = new Color(tint);
+    const colours = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      colour.toArray(colours, 3 * i);
+    }
+    shape.setAttribute("color", new Float32BufferAttribute(colours, 3));
+    if (!this.buckets.has(finish)) {
+      this.buckets.set(finish, []);
+    }
+    this.buckets.get(finish)!.push(shape);
+    return shape;
+  }
+
+  oval(
+    centre: Point,
+    size: Point,
+    tint: number,
+    finish: Finish = "satin",
+    tilt = 0,
+    resolution = 14,
+  ) {
+    const shape = new SphereGeometry(
+      1,
+      resolution,
+      Math.max(6, Math.floor(resolution * 0.68)),
+    );
+    shape
+      .scale(...size)
+      .rotateZ(tilt)
+      .translate(...centre);
+    return this.add(shape, tint, finish);
+  }
+
+  cord(
+    path: Point[],
+    radii: number[] | number,
+    tint: number,
+    finish: Finish = "satin",
+    sides = 6,
+    steps = 8,
+  ) {
+    const widths = typeof radii === "number" ? [radii] : radii;
+    return this.add(strand(path, widths, sides, steps), tint, finish);
+  }
+
+  jewel(
+    centre: Point,
+    radius: number,
+    yaw = 0,
+    tilt = 0,
+    rays = 8,
+    stretch = 1,
+  ) {
+    const points = [0, 0, radius * 0.28];
+    for (let i = 0; i < rays * 2; i++) {
+      const angle = (Math.PI * i) / rays;
+      const length = i % 2 ? 0.27 : i % 4 ? 0.72 : 1;
+      points.push(
+        -Math.sin(angle) * length * radius,
+        Math.cos(angle) * length * radius * stretch,
+        0,
+      );
+    }
+    const facets: number[] = [];
+    const back = points.length / 3;
+    points.push(0, 0, -radius * 0.18);
+    for (let i = 0; i < rays * 2; i++) {
+      const next = ((i + 1) % (rays * 2)) + 1;
+      facets.push(0, i + 1, next, back, next, i + 1);
+    }
+    const shape = new BufferGeometry();
+    shape.setAttribute("position", new Float32BufferAttribute(points, 3));
+    shape.setAttribute(
+      "uv",
+      new Float32BufferAttribute(new Float32Array((points.length / 3) * 2), 2),
+    );
+    shape.setIndex(facets);
+    shape.computeVertexNormals();
+    shape
+      .rotateX(tilt)
+      .rotateY(yaw)
+      .translate(...centre);
+    this.add(shape, 0xffc657, "gold");
+    const colours = shape.getAttribute("color");
+    for (let i = 1; i < colours.count - 1; i++) {
+      if (i % 4 === 3) {
+        colours.setXYZ(i, 0.8, 0.31, 0.025);
+      }
+      if (i % 4 === 1) {
+        colours.setXYZ(i, 1, 0.83, 0.39);
+      }
+    }
+  }
+
+  attach(parent: Group) {
+    for (const [finish, shapes] of this.buckets) {
+      const geometry = mergeGeometries(shapes);
+      const mesh = new Mesh(geometry, materials[finish]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+    }
+    this.buckets.clear();
+  }
+}
+
+export function bone(parent: Group, position: Point) {
+  const joint = new Group();
+  joint.position.set(...position);
+  parent.add(joint);
+  return joint;
+}
