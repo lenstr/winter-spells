@@ -5,7 +5,7 @@ import type { Season } from "../calendar";
 import { floorHeight } from "../land";
 import { painting } from "../rooms/workshop";
 import { forestBounds, paintFloor, resolution } from "./forestPaint";
-import { startPainting } from "./forestTexture";
+import { startPainting } from "../painting";
 import { visibleGrove } from "../visibility";
 import { forestEdge, motherTree, trails, woodlandTrees } from "./forestPlan";
 

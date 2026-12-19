@@ -12,10 +12,9 @@ import {
   turn,
 } from "../rooms/workshop";
 import {
-  avenuePaving,
+  prepareStreet,
   hillside,
   paintVillage,
-  paving,
   type Paint,
 } from "./villageCraft";
 import { outskirts, skyline, streets } from "./villageHouses";
@@ -113,7 +112,9 @@ export function* village(index: number): Generator<void, Village> {
   const sea = index === 1;
   const root = new T.Group();
   root.name = sea ? "Лунная Гавань" : "Цветогорье";
-  const stones = yield* paving(sea);
+  const square = prepareStreet(sea ? "port" : "market");
+  const street = prepareStreet(sea ? "quay" : "avenue");
+  const stones = yield* square();
   const p = paintVillage(sea, stones);
   yield;
   const fixed = group(root);
@@ -135,8 +136,8 @@ export function* village(index: number): Generator<void, Village> {
     p.lawn.bumpMap = p.lawn.map;
     p.lawn.bumpScale = 0.082;
     yield;
-    panel(fixed, avenuePaving(), 0, -0.006, -28, 112, 96).rotation.x =
-      -Math.PI / 2;
+    const avenue = yield* street();
+    panel(fixed, avenue, 0, -0.006, -28, 112, 96).rotation.x = -Math.PI / 2;
     yield;
     yield* outskirts(backdrop, p);
     yield;
@@ -151,7 +152,8 @@ export function* village(index: number): Generator<void, Village> {
   streets(fixed, p);
   yield;
   const shops = sea ? undefined : yield* cottages(root, fixed, p);
-  const waterfront = sea ? yield* quay(root, fixed, p) : undefined;
+  const apron = sea ? yield* street() : undefined;
+  const waterfront = apron ? yield* quay(root, fixed, p, apron) : undefined;
   yield;
   yield* skyline(backdrop, p);
   yield;

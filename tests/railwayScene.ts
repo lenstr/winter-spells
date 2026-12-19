@@ -1,7 +1,11 @@
 import { Group, Raycaster } from "three";
 import { vec } from "../src/art";
 import { firstDayOfSeason, seasons } from "../src/calendar";
-import { paintFloor, resolution } from "../src/estate/forestPaint";
+import {
+  paintFloor,
+  resolution,
+  type FloorPlan,
+} from "../src/estate/forestPaint";
 import {
   centaurGlades,
   forestGate,
@@ -9,7 +13,9 @@ import {
   trails,
   woodlandTrees,
 } from "../src/estate/forestPlan";
-import { startPainting } from "../src/estate/forestTexture";
+import { sheet } from "../src/canvas";
+import { startPainting } from "../src/painting";
+import { paintStreet, streetSize, type Street } from "../src/rail/streetPaint";
 import { elevation } from "../src/estate/layout";
 import {
   distance,
@@ -80,16 +86,13 @@ function checkWorkshop() {
 
 // Walking in gives the worker time to finish. A teleport uses the main
 // thread instead. Check the texture before lighting or colour conversion.
-async function checkForestFloor() {
-  const plan = {
-    palette: { floor: "#342c40", path: "#836355" },
-    woodlandTrees,
-    trails,
-    motherTree,
-  };
+async function checkPainting(plan: FloorPlan | Street) {
+  const title = typeof plan === "string" ? plan : "лес";
+  const [width, height] =
+    typeof plan === "string" ? streetSize[plan] : [resolution, resolution];
   const job = startPainting(plan);
   if (!job) {
-    throw new Error("Не удалось запустить фоновую отрисовку леса");
+    throw new Error("Не удалось запустить фоновую отрисовку, " + title);
   }
   try {
     const deadline = performance.now() + 8000;
@@ -97,20 +100,28 @@ async function checkForestFloor() {
       await new Promise(requestAnimationFrame);
     }
     if (!job.image) {
-      throw new Error("Фоновая отрисовка не вернула текстуру леса");
+      throw new Error("Фоновая отрисовка не вернула текстуру, " + title);
     }
-    const sheet = document.createElement("canvas");
-    sheet.width = sheet.height = resolution;
-    const pen = sheet.getContext("2d")!;
-    const pixels = () => pen.getImageData(0, 0, resolution, resolution).data;
-    pen.drawImage(job.image, 0, 0);
-    const prepared = pixels();
-    pen.clearRect(0, 0, resolution, resolution);
-    paintFloor(pen, plan);
-    const immediate = pixels();
+    const rendered = sheet(width, height).getContext("2d")!;
+    const pen = sheet(width, height).getContext("2d")!;
+    rendered.drawImage(job.image, 0, 0);
+    if (typeof plan === "string") {
+      for (const _stage of paintStreet(pen, plan)) {
+        await new Promise(requestAnimationFrame);
+      }
+    } else {
+      paintFloor(pen, plan);
+    }
+    const prepared = rendered.getImageData(0, 0, width, height).data;
+    const immediate = pen.getImageData(0, 0, width, height).data;
     for (let i = 0; i < prepared.length; i++) {
-      if (prepared[i] !== immediate[i]) {
-        throw new Error("Изменилась текстура леса в канале " + i);
+      // Antialiased edges may round one channel to the adjacent byte
+      // when a browser copies the transparent avenue from an ImageBitmap.
+      const tolerance = plan === "avenue" && i % 4 !== 3 ? 1 : 0;
+      if (Math.abs(prepared[i] - immediate[i]) > tolerance) {
+        throw new Error(
+          `Изменилась текстура «${title}» в канале ${i}, ${prepared[i]} и ${immediate[i]}`,
+        );
       }
     }
   } finally {
@@ -120,7 +131,15 @@ async function checkForestFloor() {
 
 async function fly() {
   checkWorkshop();
-  await checkForestFloor();
+  await checkPainting({
+    palette: { floor: "#342c40", path: "#836355" },
+    woodlandTrees,
+    trails,
+    motherTree,
+  });
+  for (const street of Object.keys(streetSize) as Street[]) {
+    await checkPainting(street);
+  }
   const save = loadSave(null);
   const { traveler, view, update, syncCalendar, neighbours } =
     await createWorld(document.querySelector("canvas")!, save);

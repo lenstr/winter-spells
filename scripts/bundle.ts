@@ -8,13 +8,13 @@ export async function dataURL(path: string, mime: string) {
 
 export async function bundleGame(entry: string) {
   const worker = await Bun.build({
-    entrypoints: ["src/estate/forestWorker.ts"],
+    entrypoints: ["src/paintingWorker.ts"],
     target: "browser",
     format: "iife",
     minify: true,
   });
   if (!worker.success) {
-    throw new AggregateError(worker.logs, "Ошибка сборки текстуры леса");
+    throw new AggregateError(worker.logs, "Ошибка сборки фоновой отрисовки");
   }
   const soundFiles = await Promise.all(
     soundNames.map(async (name) => {
@@ -32,7 +32,7 @@ export async function bundleGame(entry: string) {
     format: "iife",
     minify: true,
     define: {
-      FOREST_WORKER: JSON.stringify(await worker.outputs[0].text()),
+      PAINT_WORKER: JSON.stringify(await worker.outputs[0].text()),
       SOUND_FILES: JSON.stringify(Object.fromEntries(soundFiles)),
       SKY_TEXTURE: JSON.stringify(await dataURL("assets/sky.png", "image/png")),
       STONE_TEXTURE: JSON.stringify(

@@ -8,9 +8,7 @@ import {
   cylinder,
   group,
   mesh,
-  stagedPainting,
   panel,
-  rng,
   turn,
 } from "../rooms/workshop";
 import type { Paint } from "../rail/villageCraft";
@@ -18,116 +16,6 @@ import { benches, harbourLights, beaconFoot } from "./quayPlan";
 import { bazaar, coralGarden } from "./quayFestival";
 
 export { quayObstacles } from "./quayPlan";
-
-// A single hand-laid atlas covers the new apron. The square retains its
-// old compass and paving at the centre, just above the new surface.
-function* paving() {
-  const random = rng(7742);
-  const map = yield* stagedPainting(2048, 736, function* (pen) {
-    pen.scale(2048 / 106, 736 / 37);
-    pen.translate(53, 25);
-    pen.fillStyle = "#435271";
-    pen.fillRect(-53, -25, 106, 37);
-    const stones = ["#90afbc", "#a6bcd2", "#95a4bb", "#b1c6d1", "#9eafbf"];
-    for (let row = 0; row < 75; row++) {
-      for (let i = -54; i <= 53; i++) {
-        const x = i + (row % 2) * 0.5;
-        const z = -25 + row / 2;
-        pen.fillStyle = stones[Math.floor(random() * stones.length)];
-        pen.beginPath();
-        pen.roundRect(x + 0.013, z + 0.016, 0.967, 0.469, 0.069);
-        pen.fill();
-        pen.fillStyle = "#ffeeccb5";
-        pen.fillRect(x + 0.09, z + 0.01, 0.79, 0.042);
-      }
-    }
-    pen.lineCap = "round";
-    function avenue(path: Path2D) {
-      for (const [i, tone] of [
-        "#284063",
-        "#eac78b",
-        "#315d76",
-        "#57a7b1a8",
-        "#366484ac",
-      ].entries()) {
-        pen.strokeStyle = tone;
-        pen.lineWidth = [4.42, 4.27, 4.1, 3.8, 3.49][i];
-        pen.stroke(path);
-      }
-    }
-    avenue(new Path2D("M-54 -21H50"));
-    for (const x of [-38, 38]) {
-      avenue(new Path2D(`M${x} -21V0`));
-    }
-    for (const x of [-10, 13]) {
-      avenue(new Path2D(`M${x} -25V-21`));
-    }
-    for (const [x, z, r] of [
-      [-38, -7, 4.89],
-      [38, -7, 4.89],
-      [-38, -21, 2.38],
-      [38, -21, 2.38],
-      [-10, -21, 2.23],
-      [13, -21, 2.23],
-      [0, -21, 2.48],
-    ]) {
-      pen.save();
-      pen.translate(x, z);
-      pen.scale(r, r);
-      for (const [i, tone] of [
-        "#21365d",
-        "#f0b960",
-        "#285579",
-        "#68ccb8",
-        "#264064",
-      ].entries()) {
-        pen.fillStyle = tone;
-        pen.beginPath();
-        pen.arc(0, 0, [1, 0.967, 0.92, 0.81, 0.765][i], 0, turn);
-        pen.fill();
-      }
-      for (let n = 0; n < 16; n++) {
-        pen.rotate(turn / 16);
-        pen.fillStyle = "#fdd892";
-        pen.fillRect(-0.027, 0.84, 0.054, 0.056);
-        if (n % 2) {
-          continue;
-        }
-        pen.beginPath();
-        pen.moveTo(0, 0.051);
-        pen.lineTo(-0.104, 0.24);
-        pen.lineTo(0, n % 4 ? 0.57 : 0.754);
-        pen.lineTo(0.104, 0.24);
-        pen.fill();
-        pen.fillStyle = "#6cd7c9";
-        pen.beginPath();
-        pen.moveTo(0, 0.12);
-        pen.lineTo(-0.066, 0.24);
-        pen.lineTo(0, n % 4 ? 0.47 : 0.65);
-        pen.fill();
-      }
-      pen.restore();
-    }
-    for (let i = 0; i < 35000; i++) {
-      if (i > 0 && i % 7000 === 0) {
-        yield;
-      }
-      pen.fillStyle = i % 2 ? "#fcf2aa3a" : "#29104526";
-      pen.fillRect(
-        random() * 106 - 53,
-        random() * 37 - 25,
-        0.056 + 0.07 * random(),
-        0.053,
-      );
-    }
-  });
-  return new T.MeshStandardMaterial({
-    map,
-    bumpMap: map,
-    bumpScale: 0.09,
-    roughness: 0.78,
-  });
-}
 
 function rearWindows(root: T.Group, p: Paint) {
   const face = new T.Shape([
@@ -289,9 +177,8 @@ function pier(root: T.Group, p: Paint, x: number, end: number, title: string) {
   }
 }
 
-function* promenade(fixed: T.Group, p: Paint) {
+function* promenade(fixed: T.Group, p: Paint, stones: T.Material) {
   block(fixed, p.stone, 0, -0.62, -6.5, 106, 1.14, 37);
-  const stones = yield* paving();
   panel(fixed, stones, 0, -0.009, -6.5, 106, 37).rotation.x = -Math.PI / 2;
   yield;
   rearWindows(fixed, p);
@@ -313,6 +200,7 @@ function* promenade(fixed: T.Group, p: Paint) {
   for (const { x, z } of harbourLights) {
     lamp(fixed, p, x, z);
   }
+  yield;
   // The western promenade continues to the farms at z = -21.
   railing(fixed, p, -53, -17.48, -53, 11.93, 9);
   railing(fixed, p, 53, -24.83, 53, 11.93, 11);
@@ -322,6 +210,7 @@ function* promenade(fixed: T.Group, p: Paint) {
   railing(fixed, p, -52.91, -24.88, -13.21, -24.88, 12);
   railing(fixed, p, -6.76, -24.88, 9.78, -24.88, 5);
   railing(fixed, p, 16.23, -24.88, 52.92, -24.88, 11);
+  yield;
   pier(fixed, p, -10, -30, "Маяк");
   pier(fixed, p, 13, -48, "Морская прогулка");
   const { x, z } = beaconFoot;
@@ -346,8 +235,13 @@ function* promenade(fixed: T.Group, p: Paint) {
   }
 }
 
-export function* quay(root: T.Group, fixed: T.Group, p: Paint) {
-  yield* promenade(fixed, p);
+export function* quay(
+  root: T.Group,
+  fixed: T.Group,
+  p: Paint,
+  stones: T.Material,
+) {
+  yield* promenade(fixed, p, stones);
   yield;
   const pearl = bazaar(root, fixed, p);
   yield;
