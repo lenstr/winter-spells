@@ -1,4 +1,5 @@
 import { canopyShade } from "./estate/forestPlan";
+import { sharePaintings } from "./canvas";
 import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { warmup } from "./warmup";
@@ -110,6 +111,7 @@ export function createView(canvas: HTMLCanvasElement) {
     powerPreference: "high-performance",
     alpha: false,
   });
+  sharePaintings(renderer.capabilities.maxTextureSize);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.setOpaqueSort(opaqueOrder);
   renderer.toneMappingExposure = 0.82;

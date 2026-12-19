@@ -8,6 +8,40 @@ const { page, browser, errors } = await openGame(
   true,
 );
 const { keyboard } = page;
+
+type TestWindow = Window & {
+  hostCanvases: number;
+  sharedUploads: number;
+};
+
+// Count actual canvas creation in the host, and actual uploads of the
+// other view's paintings. Presence of a cache alone proves neither.
+function watchPaintings() {
+  const pair = window.parent as TestWindow;
+  if (window === window.parent) {
+    pair.hostCanvases = 0;
+    pair.sharedUploads = 0;
+    const canvas = HTMLCanvasElement.prototype;
+    canvas.getContext = new Proxy(canvas.getContext, {
+      apply(method, target, args) {
+        pair.hostCanvases++;
+        return Reflect.apply(method, target, args);
+      },
+    });
+    return;
+  }
+  const gl = WebGL2RenderingContext.prototype;
+  gl.texSubImage2D = new Proxy(gl.texSubImage2D, {
+    apply(method, target, args) {
+      const source = args.at(-1);
+      if (source?.tagName === "CANVAS" && source.ownerDocument !== document) {
+        pair.sharedUploads++;
+      }
+      return Reflect.apply(method, target, args);
+    },
+  });
+}
+
 async function capture(id: string) {
   const folder = testEngine === "chromium" ? "duo" : "duo-" + testEngine;
   await page.screenshot({
@@ -87,8 +121,22 @@ async function split() {
   return { first, second };
 }
 try {
+  await page.addInitScript(watchPaintings);
   await page.locator("#joinGame").click();
   const { first, second } = await split();
+  const startup = await page.evaluate(() => {
+    const pair = window.parent as TestWindow;
+    return {
+      canvases: pair.hostCanvases,
+      shared: pair.sharedUploads,
+      supported: typeof WeakRef !== "undefined",
+    };
+  });
+  assert.equal(startup.canvases, 0);
+  if (startup.supported) {
+    assert.ok(startup.shared > 0, "Обе камеры заново рисуют один и тот же фон");
+  }
+  console.log("Подготовка экранов", startup);
   await capture("ceremony");
   await keyboard.press("KeyF");
   await keyboard.press("Enter");

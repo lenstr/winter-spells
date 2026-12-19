@@ -108,7 +108,7 @@ function groundMap(season: Season, atlas: typeof castle) {
   const rand = randomSequence(49713);
   const winter = season === "winter";
   const palette = fieldPalette[season];
-  const texture = paint(pixels, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
     ctx.canvas.height = Math.round((pixels * depth) / width);
     ctx.fillStyle = palette.grass;
     ctx.fillRect(0, 0, pixels, ctx.canvas.height);
@@ -265,7 +265,8 @@ function groundMap(season: Season, atlas: typeof castle) {
       wash(x, z, 4 * r, 4 * r, "#5c64cfc6");
       wash(x, z, 2 * r, 2 * r, "#61ffffce");
     }
-  });
+  };
+  const texture = paint(pixels, draw, `terrain-${pixels}-${season}`);
   // PlaneGeometry stores the south edge at V=0. Translate each texture
   // from that shared origin to keep the lanes directly under the gates.
   if (atlas === highlands) {
@@ -341,7 +342,6 @@ export function terrain() {
   const bumpMap = frost();
   const surfaces = [castle, highlands].map((atlas) => {
     const material = new T.MeshStandardMaterial({
-      map: groundMap("autumn", atlas),
       vertexColors: true,
       bumpMap,
       bumpScale: 0.022,
@@ -357,7 +357,9 @@ export function terrain() {
     strip.receiveShadow = true;
     chunks.add(strip);
   }
-  let current: Season = "autumn";
+  // The save may open in any season. Install its atlases before the
+  // first draw instead of painting a temporary autumn landscape.
+  let current: Season | undefined;
   function setSeason(season: Season) {
     if (season !== current) {
       for (const { material, atlas } of surfaces) {

@@ -46,9 +46,9 @@ const stone = masonry(1.6, 1.95);
 const roof = standard(0x303765);
 const walls = masonry(2.2, 2.4, 0xcac0d3);
 
-function powder() {
+function snowBumps() {
   const rand = randomSequence(66287);
-  const tex = paint(1024, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
     const pixels = ctx.createImageData(1024, 1024);
     for (let i = 0; i < pixels.data.length; i += 4) {
       const noise = (rand() + rand() - 1) * 21;
@@ -68,14 +68,17 @@ function powder() {
       ctx.fillStyle = grad;
       ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
-  });
+  };
+  const tex = paint(1024, draw, "snow-bumps");
   tex.wrapS = tex.wrapT = T.RepeatWrapping;
   tex.repeat.set(5, 5);
+  return tex;
+}
+
+function powder() {
   const floor = new T.Mesh(
     new T.PlaneGeometry(32, 38),
     new T.MeshStandardMaterial({
-      map: courtyardSnow(),
-      bumpMap: tex,
       bumpScale: 0.065,
       roughness: 0.7,
     }),
@@ -654,7 +657,8 @@ export function createGrounds() {
   const sideTrees = courtyardTrees.filter(([, z]) => z > 0);
   root.add(winter, garden, furnishings);
   furnishings.add(winterProps, gardenProps);
-  winter.add(powder());
+  const snowFloor = powder();
+  winter.add(snowFloor);
   garden.visible = gardenProps.visible = false;
   gallery(set, decorations, -1, rand);
   gallery(set, decorations, 1, rand);
@@ -837,7 +841,10 @@ export function createGrounds() {
     setSeason(season) {
       winter.visible = winterProps.visible = season === "winter";
       garden.visible = gardenProps.visible = !winter.visible;
-      if (season !== "winter") {
+      if (season === "winter") {
+        snowFloor.material.map ??= courtyardSnow();
+        snowFloor.material.bumpMap ??= snowBumps();
+      } else {
         updateLawn(season);
         updateSideTrees(season);
         updateBackTrees(season);

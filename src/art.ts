@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { cullStatic } from "./visibility";
+import { drawCanvas } from "./canvas";
 export { randomSequence } from "./random";
 
 export const tau = Math.PI * 2;
@@ -10,10 +11,9 @@ export const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export function paint(
   size: number,
   draw: (ctx: CanvasRenderingContext2D) => void,
+  sharedKey?: string,
 ) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  draw(canvas.getContext("2d")!);
+  const canvas = drawCanvas(size, size, draw, sharedKey);
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 4;

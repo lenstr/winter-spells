@@ -3,16 +3,10 @@ import { combine, type Piece } from "./batch";
 
 import { cube, plane as unitPlane, up } from "../art";
 import { cullStatic } from "../visibility";
+import { drawCanvas, sheet } from "../canvas";
 export { lit, randomSequence as rng, tau as turn } from "../art";
 export type Point = [number, number, number];
 type Surface = T.Material;
-
-function sheet(width: number, height: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  return canvas;
-}
 
 function finishPainting(canvas: HTMLCanvasElement) {
   const texture = new T.CanvasTexture(canvas);
@@ -26,10 +20,9 @@ export function painting(
   width: number,
   height: number,
   paint: (ctx: CanvasRenderingContext2D) => void,
+  sharedKey?: string,
 ) {
-  const canvas = sheet(width, height);
-  paint(canvas.getContext("2d")!);
-  return finishPainting(canvas);
+  return finishPainting(drawCanvas(width, height, paint, sharedKey));
 }
 
 // Keep the same strokes, order and random stream when painting a large

@@ -116,7 +116,7 @@ function groundMap() {
     }
     ctx.putImageData(pixels, 0, 0);
   });
-  const map = paint(2048, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = "#bab5ab";
     ctx.fillRect(0, 0, 2048, 2048);
     ctx.save();
@@ -166,7 +166,8 @@ function groundMap() {
     ctx.globalAlpha = 0.32;
     ctx.fillStyle = ctx.createPattern(grain.image, "repeat")!;
     ctx.fillRect(0, 0, 2048, 2048);
-  });
+  };
+  const map = paint(2048, draw, "courtyard");
   map.anisotropy = 8;
   return map;
 }
@@ -178,12 +179,9 @@ const earth = {
 };
 
 export function plantLawn(root: T.Group) {
-  const stone = groundMap();
   const geometry = new T.PlaneGeometry(32, 38, 88, 102);
   geometry.rotateX(-Math.PI / 2);
   const material = new T.MeshStandardMaterial({
-    map: stone,
-    bumpMap: stone,
     bumpScale: 0.074,
     roughness: 0.64,
     vertexColors: true,
@@ -199,6 +197,8 @@ export function plantLawn(root: T.Group) {
   );
   geometry.setAttribute("color", colors);
   return (season: GrowingSeason) => {
+    material.map ??= groundMap();
+    material.bumpMap = material.map;
     const grass = new T.Color(earth[season]);
     const tint = new T.Color();
     for (let i = 0; i < pos.count; i++) {

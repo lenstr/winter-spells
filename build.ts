@@ -55,7 +55,7 @@ const [page, css, script] = await Promise.all([
       "harbour/atlas",
     ].map((style) => Bun.file(`src/${style}.css`).text()),
   ).then((sheets) => sheets.join("\n")),
-  bundleGame("src/main.ts"),
+  bundleGame("src/start.ts"),
 ]);
 let postcards = "";
 for (const season of seasons) {

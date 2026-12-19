@@ -5,7 +5,7 @@ import { towns } from "./rail/journey";
 import { inPass, landingSite, nearestStop, type AirStop } from "./skyway/plan";
 import { townStops } from "./rail/townPlan";
 import { harbourKeys } from "./harbour/plan";
-import { split, second, toggleDuo, twoScreens } from "./duo";
+import { split, second, toggleDuo } from "./duo";
 import { houseActions } from "./houseActions";
 import { secretDoors, type Door } from "./quarters";
 import { sorting } from "./sorting";
@@ -58,9 +58,6 @@ function readProgress() {
 }
 
 async function start() {
-  if (twoScreens()) {
-    return;
-  }
   decorate();
   const canvas = el("world") as HTMLCanvasElement;
   const save = readProgress();

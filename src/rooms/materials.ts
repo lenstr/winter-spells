@@ -158,9 +158,9 @@ function reflectedLight(ctx: CanvasRenderingContext2D, bells: boolean) {
 }
 
 export function flooring(bells: boolean) {
-  const plank = grain(!bells);
-  const rand = rng(56723);
-  const map = painting(2048, 2048, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
+    const plank = grain(!bells);
+    const rand = rng(56723);
     ctx.translate(1024, 1024);
     ctx.fillStyle = "#140f21";
     ctx.fillRect(-1024, -1024, 2048, 2048);
@@ -223,7 +223,8 @@ export function flooring(bells: boolean) {
         ctx.fillRect(r * Math.cos(a), r * Math.sin(a), 1.85, 1.85);
       }
     }
-  });
+  };
+  const map = painting(2048, 2048, draw, bells ? "bell-floor" : "star-floor");
   const result = new T.MeshStandardMaterial({
     map,
     bumpMap: map,

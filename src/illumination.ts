@@ -22,7 +22,7 @@ const nearbyLights = T.ShaderChunk.lights_fragment_begin.replace(
 function lightField() {
   const size = 1024;
   const extent = 176;
-  const map = paint(size, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, size, size);
     ctx.translate(size * 0.5, size * 0.5);
@@ -129,7 +129,8 @@ function lightField() {
         0.69,
       );
     }
-  });
+  };
+  const map = paint(size, draw, "lamp-field");
   map.colorSpace = T.NoColorSpace;
   return map;
 }
@@ -186,7 +187,7 @@ const silkLight = `
 
 function frostGrain() {
   const rand = randomSequence(27923);
-  const texture = paint(512, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
     const pix = ctx.createImageData(512, 512);
     for (let i = 0; i < pix.data.length; i += 4) {
       pix.data[i] = (rand() + rand()) * 127;
@@ -195,7 +196,8 @@ function frostGrain() {
       pix.data[i + 3] = 255;
     }
     ctx.putImageData(pix, 0, 0);
-  });
+  };
+  const texture = paint(512, draw, "frost-grain");
   texture.wrapS = texture.wrapT = T.RepeatWrapping;
   texture.colorSpace = T.NoColorSpace;
   return texture;

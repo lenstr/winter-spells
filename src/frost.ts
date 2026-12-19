@@ -100,7 +100,7 @@ function shoeprints(
 
 export function courtyardSnow() {
   const rand = randomSequence(3095);
-  return paint(2048, (ctx) => {
+  const draw = (ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = "#e1e6ff";
     ctx.fillRect(0, 0, 2048, 2048);
     ctx.scale(64, 2048 / 38);
@@ -191,7 +191,8 @@ export function courtyardSnow() {
       0.78,
       81,
     );
-  });
+  };
+  return paint(2048, draw, "courtyard-snow");
 }
 
 export function winterPath() {
