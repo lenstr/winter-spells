@@ -26,6 +26,7 @@ export const gilt = 0xffc662;
 export const linen = 0xffecc9;
 export const leather = 0x542c26;
 export const ink = 0x261424;
+const clothDepth = new T.MeshDepthMaterial();
 const cloth = new T.MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.73,
@@ -196,6 +197,7 @@ export class Puppet {
 
   finish(geometry: T.BufferGeometry) {
     const mesh = new T.SkinnedMesh(geometry, cloth);
+    mesh.customDepthMaterial = clothDepth;
     mesh.add(this.bones[0]);
     mesh.bind(new T.Skeleton(this.bones));
     mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 1.08, 0), 1.6);

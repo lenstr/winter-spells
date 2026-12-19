@@ -12,6 +12,7 @@ import { distantRange } from "./ridges";
 import { paint, randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { plantGrove } from "../courtyardTrees";
+import { cullStatic } from "../visibility";
 import {
   border,
   crystals,
@@ -377,6 +378,7 @@ export function terrain() {
       shape.boundingSphere = bounds.getBoundingSphere(new T.Sphere());
       const patch = new T.Mesh(shape, surface);
       patch.receiveShadow = true;
+      cullStatic(patch);
       chunks.add(patch);
     }
   }

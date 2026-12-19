@@ -3,6 +3,7 @@ import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { contactPass, constellations } from "./atmosphere";
 import * as T from "three";
+import type { RenderItem } from "three/src/renderers/webgl/WebGLRenderLists.js";
 import {
   inSchool,
   schoolRoom,
@@ -11,8 +12,6 @@ import {
 } from "./academic/plan";
 import type { Door } from "./quarters";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { embeddedTexture, vec } from "./art";
@@ -67,6 +66,43 @@ const outdoorLight = {
   },
 };
 
+// Preserve Three's opaque ordering at coplanar seams, even when cloth and
+// rigid parts now keep their shader parameters in separate materials.
+function opaqueOrder(a: RenderItem, b: RenderItem) {
+  const first = a.material.userData.drawOrder ?? a.material.id;
+  const second = b.material.userData.drawOrder ?? b.material.id;
+  return (
+    a.groupOrder - b.groupOrder ||
+    a.renderOrder - b.renderOrder ||
+    first - second ||
+    a.materialVariant - b.materialVariant ||
+    a.z - b.z ||
+    a.id - b.id
+  );
+}
+
+// Both the reflection and the main pass see the same pose. Update it once,
+// including off-camera shadow casters, but skip whole hidden subtrees.
+function updateVisible(node: T.Object3D) {
+  if (!node.visible) {
+    return;
+  }
+  // Three selects LOD children later, independently for each camera.
+  // SkinnedMesh.updateMatrixWorld also refreshes the inverse bind matrix.
+  if (
+    !node.children.length ||
+    node instanceof T.SkinnedMesh ||
+    node instanceof T.LOD
+  ) {
+    node.updateMatrixWorld(true);
+    return;
+  }
+  node.updateWorldMatrix(false, false, true);
+  for (const child of node.children) {
+    updateVisible(child);
+  }
+}
+
 export function createView(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -74,10 +110,12 @@ export function createView(canvas: HTMLCanvasElement) {
     alpha: false,
   });
   renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.setOpaqueSort(opaqueOrder);
   renderer.toneMappingExposure = 0.82;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene();
+  scene.matrixWorldAutoUpdate = false;
   scene.background = new T.Color(0x413866);
   const camera = new T.PerspectiveCamera(53, 1, 0.065, 380);
   const hdr =
@@ -419,14 +457,24 @@ export function createView(canvas: HTMLCanvasElement) {
     type: hdr ? T.HalfFloatType : T.UnsignedByteType,
     samples,
   });
-  const composer = new EffectComposer(renderer, buffer);
-  composer.addPass(new RenderPass(scene, camera));
+  // Only 3D geometry needs a multisampled colour and depth buffer. The
+  // fullscreen passes read resolved textures and cover each pixel once.
+  const post = new T.WebGLRenderTarget(1, 1, {
+    type: buffer.texture.type,
+    depthBuffer: false,
+  });
   const contacts = contactPass(camera);
-  composer.addPass(contacts);
+  contacts.uniforms.depthMap.value = buffer.depthTexture;
   const bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.245, 0.35, 1.19);
-  bloom.enabled = hdr;
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  for (const target of [
+    bloom.renderTargetBright,
+    ...bloom.renderTargetsHorizontal,
+    ...bloom.renderTargetsVertical,
+  ]) {
+    target.depthBuffer = false;
+  }
+  const output = new OutputPass();
+  output.renderToScreen = true;
 
   let scale = 1;
   function fit() {
@@ -437,7 +485,9 @@ export function createView(canvas: HTMLCanvasElement) {
     const width = Math.round(w * pixelRatio),
       height = Math.round(h * pixelRatio);
     renderer.setSize(width, height, false);
-    composer.setSize(width, height);
+    buffer.setSize(width, height);
+    post.setSize(width, height);
+    bloom.setSize(width, height);
     camera.aspect = w / h;
     const fitBells = T.MathUtils.radToDeg(2 * Math.atan(0.399 / camera.aspect));
     camera.fov =
@@ -448,19 +498,26 @@ export function createView(canvas: HTMLCanvasElement) {
   fit();
   function economy(on: boolean) {
     scale = on ? 0.72 : 1;
-    buffer.samples = composer.renderTarget2.samples = on ? 0 : samples;
+    buffer.samples = on ? 0 : samples;
     contacts.enabled = !on;
-    bloom.enabled = hdr && !on;
     key.castShadow = !on;
     fit();
   }
   let clock = 0;
-  let cull: () => void = () => {};
-  function beforeDraw(prepare: () => void) {
+  const frustum = new T.Frustum();
+  const projection = new T.Matrix4();
+  let cull: (frustum: T.Frustum, shadowCentre: T.Vector3) => void = () => {};
+  function beforeDraw(prepare: typeof cull) {
     cull = prepare;
   }
   function draw() {
-    cull();
+    camera.updateMatrixWorld();
+    projection.multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    );
+    frustum.setFromProjectionMatrix(projection);
+    cull(frustum, key.target.position);
     const daylight = season === "winter" ? 0 : daytime;
     heavens.update(
       clock,
@@ -473,10 +530,18 @@ export function createView(canvas: HTMLCanvasElement) {
     stars.points.visible =
       shade < 0.4 && (daylight < 0.5 || northernLights > 0.5);
     stars.update(clock, camera);
-    contacts.uniforms.depthMap.value = composer.readBuffer.depthTexture;
     sky.position.copy(camera.position);
-    mirrors.draw(scale === 1);
-    composer.render();
+    updateVisible(scene);
+    mirrors.draw(scale === 1, frustum);
+    renderer.setRenderTarget(buffer);
+    renderer.render(scene, camera);
+    if (contacts.enabled) {
+      contacts.render(renderer, post, buffer, 0, false);
+      if (hdr) {
+        bloom.render(renderer, buffer, post, 0, false);
+      }
+    }
+    output.render(renderer, buffer, contacts.enabled ? post : buffer, 0, false);
   }
   function focus(metres: number, aperture = 1, portraitLight = true) {
     contacts.uniforms.focus.value = metres;

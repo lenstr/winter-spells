@@ -26,6 +26,13 @@ export function reflections(
   });
   const sceneMap = { value: image.texture };
   eye.layers.enable(1);
+  const surfaces: T.Box3[] = [];
+
+  function addSurface(mesh: T.Mesh) {
+    // Both seasonal lake surfaces and the tower floors are stationary.
+    mesh.updateWorldMatrix(true, false);
+    surfaces.push(new T.Box3().setFromObject(mesh).expandByScalar(0.01));
+  }
 
   function positionCamera() {
     eye.updateMatrixWorld();
@@ -59,7 +66,7 @@ export function reflections(
     transform.value.multiplyMatrices(matrix, mirrored.matrixWorldInverse);
   }
 
-  function draw(enabled: boolean) {
+  function draw(enabled: boolean, frustum: T.Frustum) {
     const { x, y, z } = eye.position;
     const pond = Math.hypot(x - 30, z - 42);
     const room = Math.hypot(Math.abs(x) - 26, z - 1.5);
@@ -72,6 +79,10 @@ export function reflections(
         ? strength * (1 - T.MathUtils.smoothstep(y, 8, 22))
         : 0;
     if (surfaceLevel.value <= 0.001) {
+      return;
+    }
+    if (!surfaces.some((bounds) => frustum.intersectsBox(bounds))) {
+      surfaceLevel.value = 0;
       return;
     }
     const { width, height } = renderer.domElement;
@@ -90,6 +101,7 @@ export function reflections(
     renderer.shadowMap.autoUpdate = update;
   }
   return {
+    addSurface,
     draw,
     uniforms: {
       mirroredView: transform,

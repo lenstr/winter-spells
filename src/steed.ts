@@ -22,7 +22,11 @@ export function createSteed(second = false) {
   const contact = shadow(3.21, 4.23, 0.83);
   contact.position.y = 0.021;
   root.add(contact);
-  const hoofShade = new InstancedMesh(contact.geometry, contact.material, 4);
+  const hoofShade = new InstancedMesh(
+    contact.geometry,
+    contact.material.clone(),
+    4,
+  );
   const print = new Matrix4().makeRotationX(-Math.PI / 2);
   print.scale(new Vector3(0.85, 0.98, 1));
   for (const [i, { side, front }] of limbs.entries()) {
@@ -50,6 +54,7 @@ export function createSteed(second = false) {
     const idle = 1 - flight;
     contact.material.opacity =
       0.83 * (1 - MathUtils.smoothstep(airborne, 0, 0.042));
+    hoofShade.material.opacity = contact.material.opacity;
     contact.visible = hoofShade.visible = contact.material.opacity > 0;
     body.position.y = flight * (0.057 * lift + 0.046 * look);
     body.rotation.x = flight * (0.032 * lift - speed * 0.066);

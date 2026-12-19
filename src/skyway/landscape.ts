@@ -12,6 +12,7 @@ import {
   outerBank,
 } from "./road";
 import { painting, rng } from "../rooms/workshop";
+import { cullStatic, visibleGrove } from "../visibility";
 import { clearingEdge, homestead } from "./farms";
 
 const { smoothstep, lerp } = T.MathUtils;
@@ -272,11 +273,13 @@ function valleyTile(
   }
   field.setAttribute("color", colors);
   field.computeVertexNormals();
-  root.add(new T.Mesh(field, ground));
+  const terrain = new T.Mesh(field, ground);
+  cullStatic(terrain);
+  root.add(terrain);
   const groves = woods.map((plants, kind) => {
     const trees = new T.InstancedMesh(shapes[kind], canopy, plants.length);
     plants.forEach(({ matrix }, i) => trees.setMatrixAt(i, matrix));
-    root.add(trees);
+    root.add(visibleGrove(trees));
     return { trees, plants };
   });
   const tone = new T.Color();

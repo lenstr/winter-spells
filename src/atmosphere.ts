@@ -40,20 +40,23 @@ export function contactPass(camera: T.PerspectiveCamera) {
         vec2 pixel = 1.0 / vec2(textureSize(depthMap, 0));
         float angle =
             6.283 * fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00583))));
-        vec2 direction = vec2(cos(angle), sin(angle));
-        float ao = 0.0;
-        for (int i = 0; i < 8; i++) {
-          direction = mat2(0.737, 0.676, -0.676, 0.737) * direction;
-          float span = (float(i) + 1.0) * 0.125;
-          float pixels = 1.3 + min(32.0, 0.31 / (pixel.y * z)) * span * span;
-          float r = pixels * pixel.y * z;
-          vec2 offset = pixel * direction * pixels;
-          float a = horizon(z - metres(vUv + offset), r);
-          float b = horizon(z - metres(vUv - offset), r);
-          ao += clamp(a + b - 0.09, 0.0, 1.0);
+        // The falloff is zero beyond 82 metres, including the sky.
+        if (z < 82.0) {
+          vec2 direction = vec2(cos(angle), sin(angle));
+          float ao = 0.0;
+          for (int i = 0; i < 8; i++) {
+            direction = mat2(0.737, 0.676, -0.676, 0.737) * direction;
+            float span = (float(i) + 1.0) * 0.125;
+            float pixels = 1.3 + min(32.0, 0.31 / (pixel.y * z)) * span * span;
+            float r = pixels * pixel.y * z;
+            vec2 offset = pixel * direction * pixels;
+            float a = horizon(z - metres(vUv + offset), r);
+            float b = horizon(z - metres(vUv - offset), r);
+            ao += clamp(a + b - 0.09, 0.0, 1.0);
+          }
+          float shadow = ao * 0.125 * (1.0 - smoothstep(25.0, 82.0, z));
+          color *= 1.0 - vec3(0.60, 0.57, 0.46) * shadow;
         }
-        float shadow = ao * 0.125 * (1.0 - smoothstep(25.0, 82.0, z));
-        color *= 1.0 - vec3(0.60, 0.57, 0.46) * shadow;
         // Keep the speaker and the brim of the hat sharp. Sample only
         // behind the focus plane to avoid bleeding foreground silhouettes.
         if (focus > 0. && z > focus + 0.73) {

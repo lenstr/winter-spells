@@ -4,6 +4,7 @@ import { randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { floorHeight } from "../land";
 import { painting } from "../rooms/workshop";
+import { visibleGrove } from "../visibility";
 import { forestEdge, motherTree, trails, woodlandTrees } from "./forestPlan";
 
 const west = -112;
@@ -387,9 +388,9 @@ export function forestTrees(parent: T.Group, detail: T.Group) {
         }
       }
     });
-    parent.add(trunks);
+    parent.add(visibleGrove(trunks));
     if (leaves) {
-      parent.add(leaves);
+      parent.add(visibleGrove(leaves));
     }
     return (season: Season) => {
       if (!leaves) {
@@ -405,7 +406,7 @@ export function forestTrees(parent: T.Group, detail: T.Group) {
       }
     };
   });
-  detail.add(brush, thicket);
+  detail.add(visibleGrove(brush), visibleGrove(thicket));
   return (season: Season) => {
     shrubs.color.setHex(seasons[season].fern);
     thicket.material.color.copy(shrubs.color);

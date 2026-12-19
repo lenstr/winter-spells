@@ -55,7 +55,11 @@ export function wake(root: Group, wing: Mesh, dyes: Dyes) {
   };
   const arc = new Mesh(
     ribbon,
-    new MeshBasicMaterial({ ...effect, side: DoubleSide }),
+    new MeshBasicMaterial({
+      ...effect,
+      side: DoubleSide,
+      forceSinglePass: true,
+    }),
   );
   const sparkle = new Points(
     dust,

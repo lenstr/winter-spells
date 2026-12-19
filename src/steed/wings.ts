@@ -1,8 +1,9 @@
 import { Group, MathUtils, Mesh, Vector3 } from "three";
-import { bone, Parts, type Point } from "../character/model";
+import { bone, morphBinding, Parts, type Point } from "../character/model";
 import { plume, type Dyes } from "./plumage";
 
 const up: Point = [0, 1, 0];
+const bindWing = morphBinding();
 export const outerTip = new Vector3(3.21, 0.025, 0.24);
 
 // The outer quills radiate from the hand, the inner row fans from the arm.
@@ -135,7 +136,7 @@ function wingGeometry(dyes: Dyes) {
     );
     (geometry.morphAttributes.normal ??= []).push(bent.getAttribute("normal"));
   }
-  mesh.updateMorphTargets();
+  bindWing(mesh);
   return mesh;
 }
 
@@ -145,6 +146,7 @@ export function wings(body: Group, dyes: Dyes) {
     const shoulder = bone(body, [0.32 * side, 1.335, -0.46]);
     shoulder.scale.x = side;
     const wing = source.clone();
+    wing.customDepthMaterial = source.customDepthMaterial;
     shoulder.add(wing);
     function beat(
       time: number,

@@ -593,6 +593,50 @@ export function setCourtyardSeason(root: T.Group, season: Season) {
   courtyards.get(root)?.setSeason(season);
 }
 
+// A single instanced draw per group. These shadows sit just 12 mm above
+// the floor. Transform in double precision before upload, as for individual
+// planes, to avoid depth rounding along the edges of the paving.
+function contactShadows(blocks: typeof outsideBlocks) {
+  const patch = shadow(1, 1, 0.58);
+  const shadows = new T.InstancedMesh(
+    patch.geometry,
+    patch.material,
+    blocks.length,
+  );
+  shadows.renderOrder = patch.renderOrder;
+  const local = blocks.map(([x, z, radius], i) => {
+    const size = radius * 1.65;
+    patch.position.set(x, 0.012, z);
+    patch.scale.set(size * 2.9, size * 2.45, 1);
+    patch.updateMatrix();
+    shadows.setMatrixAt(i, patch.matrix);
+    return patch.matrix.clone();
+  });
+  const views = local.map(() => new T.Matrix4());
+  const parent = new T.Matrix4();
+  shadows.onBeforeRender = (_renderer, _scene, camera) => {
+    parent.multiplyMatrices(camera.matrixWorldInverse, shadows.matrixWorld);
+    for (let i = 0; i < local.length; i++) {
+      views[i].multiplyMatrices(parent, local[i]);
+    }
+  };
+  patch.material.customProgramCacheKey = () =>
+    "courtyard-shadows-" + local.length;
+  patch.material.onBeforeCompile = (shader) => {
+    shader.uniforms.patchView = { value: views };
+    shader.vertexShader =
+      `uniform mat4 patchView[${local.length}];\n` +
+      shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `
+        vec4 mvPosition = patchView[gl_InstanceID] * vec4(transformed, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        `,
+      );
+  };
+  return shadows;
+}
+
 export function createGrounds() {
   const root = new T.Group();
   const set = new Scenery();
@@ -615,16 +659,13 @@ export function createGrounds() {
   gallery(set, decorations, -1, rand);
   gallery(set, decorations, 1, rand);
   decorations.bake(winter);
-  function ambient(x: number, z: number, s: number) {
-    const patch = shadow(s * 2.9, s * 2.45, 0.58);
-    patch.position.set(x, 0.012, z);
-    const fixedTree = backTrees.some(([tx, tz]) => tx === x && tz === z);
-    const parent = fixedTree ? root : furnishings;
-    parent.add(patch);
-  }
-  for (const [x, z, r] of outsideBlocks) {
-    ambient(x, z, r * 1.65);
-  }
+  // The rear trees stay in place during the assembly.
+  const permanent = (x: number, z: number) =>
+    backTrees.some(([tx, tz]) => tx === x && tz === z);
+  root.add(contactShadows(outsideBlocks.filter(([x, z]) => permanent(x, z))));
+  furnishings.add(
+    contactShadows(outsideBlocks.filter(([x, z]) => !permanent(x, z))),
+  );
   const [firX, firZ, firHeight] = courtyardTrees[0];
   pine(decorations, firX, firZ, firHeight, Math.floor(firHeight * 831));
   nearbyTrees(winter, backTrees);

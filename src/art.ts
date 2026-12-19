@@ -1,5 +1,6 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { cullStatic } from "./visibility";
 
 export const tau = Math.PI * 2;
 export const up = new T.Vector3(0, 1, 0);
@@ -165,6 +166,14 @@ export function masonry(repeatX: number, repeatY: number, color = 0xffffff) {
 }
 export const candle = lit(0xffac45, 3.8);
 export const lamp = lit(0xffad48, 2.7);
+// The same gold and candlelight appear on individual stars and on large
+// instanced decorations. Keep the two vertex shader layouts independent.
+const grouped = new Map<T.Material, T.Material>();
+for (const material of [gold, candle]) {
+  const copy = material.clone();
+  copy.userData.drawOrder = material.id;
+  grouped.set(material, copy);
+}
 const seedBead = new T.IcosahedronGeometry(1, 0);
 export const ball = new T.SphereGeometry(1, 12, 8);
 export const pebble = new T.SphereGeometry(1, 7, 5);
@@ -264,7 +273,11 @@ export class Scenery {
 
   bake(parent: T.Object3D) {
     for (const { geometry, material, matrices } of this.parts.values()) {
-      const mesh = new T.InstancedMesh(geometry, material, matrices.length);
+      const mesh = new T.InstancedMesh(
+        geometry,
+        grouped.get(material) ?? material,
+        matrices.length,
+      );
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.castShadow =
         !material.transparent &&
@@ -274,6 +287,9 @@ export class Scenery {
         geometry !== ring &&
         matrices.some((m) => m.getMaxScaleOnAxis() > 0.24);
       mesh.receiveShadow = true;
+      if (material.onBeforeCompile === T.Material.prototype.onBeforeCompile) {
+        cullStatic(mesh);
+      }
       parent.add(mesh);
     }
     this.parts.clear();

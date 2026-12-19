@@ -127,36 +127,40 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   // Inside the library, the corridor is the only opening onto the estate.
   // Culling is based on the lens (also in the studio), not on the avatar.
   const entrance = new T.Box3(vec(-1.77, 3.8, -28.64), vec(1.77, 8.34, -27.21));
-  const frustum = new T.Frustum();
-  const projection = new T.Matrix4();
   const centre = new T.Box3(vec(-18.38, -1, -19.35), vec(18.38, 14.1, 19.65));
-  view.beforeDraw(() => {
+  // The valley includes both mountain ranges and the train. Leave a margin
+  // around the shadow camera (46 × 46 × 65). Both mirrors lie inside campus.
+  const valley = new T.Box3(vec(-360, -80, -330), vec(360, 165, 590));
+  const campus = new T.Box3(vec(-90, -35, -95), vec(90, 105, 85));
+  const outside = [yard, post.root, quests.root];
+  view.beforeDraw((frustum, shadowCentre) => {
     const eye = camera.position;
     const library =
       eye.y > 4.05 && eye.y < 15.34 && Math.hypot(eye.x, eye.z + 37.4) < 8.51;
-    camera.updateMatrixWorld();
-    projection.multiplyMatrices(
-      camera.projectionMatrix,
-      camera.matrixWorldInverse,
-    );
-    frustum.setFromProjectionMatrix(projection);
     const inside =
       (place === "hall" && (inSchool(eye) || inSchool(traveler.pos))) ||
       !!quarters.inside(eye) ||
       !!quarters.inside(traveler.pos) ||
       (library && !frustum.intersectsBox(entrance));
     const inTower = Math.abs(eye.x) > 18.4 && Math.abs(eye.z - 1.5) < 9.72;
-    grounds.visible = !inTower || frustum.intersectsBox(centre);
-    for (const outside of [
-      roofs,
-      estate.root,
-      walks.root,
-      yard,
-      post.root,
-      quests.root,
-    ]) {
-      outside.visible = !inside;
+    for (const group of outside) {
+      group.visible = !inside;
     }
+    estate.root.visible =
+      !inside &&
+      (valley.distanceToPoint(shadowCentre) < 90 ||
+        frustum.intersectsBox(valley));
+    if (estate.root.visible) {
+      estate.prepare(time);
+    }
+    const nearCastle =
+      !inside &&
+      (campus.distanceToPoint(shadowCentre) < 90 ||
+        frustum.intersectsBox(campus));
+    castle.root.visible = nearCastle;
+    grounds.visible = nearCastle && (!inTower || frustum.intersectsBox(centre));
+    roofs.visible = nearCastle;
+    walks.root.visible = nearCastle;
   });
   let atKettle = false;
   const illuminate = paintWithLight(scene, view.mirrors);

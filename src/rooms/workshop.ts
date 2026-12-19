@@ -2,6 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { cube, plane as unitPlane, up } from "../art";
+import { cullStatic } from "../visibility";
 export { lit, randomSequence as rng, tau as turn } from "../art";
 export type Point = [number, number, number];
 type Surface = T.Material;
@@ -42,6 +43,7 @@ export function radial(color: number, opacity: number, shadow = false) {
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
+    forceSinglePass: true,
     blending: shadow ? T.NormalBlending : T.AdditiveBlending,
   });
 }
@@ -319,10 +321,14 @@ export function bake(root: T.Group, exterior?: T.Group) {
       if (large.length) {
         const shell = mesh(exterior, mergeGeometries(large), mat, 0, 0, 0);
         shell.receiveShadow = !mat.transparent;
+        cullStatic(shell);
       }
     }
     const geometry = parts.length === 1 ? parts[0] : mergeGeometries(parts);
     const combined = mesh(root, geometry, mat, 0, 0, 0);
     combined.receiveShadow = !mat.transparent;
+    if (mat.onBeforeCompile === T.Material.prototype.onBeforeCompile) {
+      cullStatic(combined);
+    }
   }
 }

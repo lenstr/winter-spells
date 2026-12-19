@@ -194,13 +194,26 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
   const clock = { value: 0 };
   const snowCovered = { value: false };
   const seen = new Set<T.Material>();
+  const instancedDepth = new T.MeshDepthMaterial();
   scene.traverse((node) => {
     if (!(node instanceof T.Mesh)) {
       return;
     }
     const m = node.material;
+    // Leave cutouts and displaced surfaces to Three's material-specific
+    // depth pass. Solid geometry can share a program per vertex layout.
+    if (
+      node instanceof T.InstancedMesh &&
+      !node.instanceColor &&
+      !node.customDepthMaterial &&
+      !m.alphaTest &&
+      !m.displacementMap
+    ) {
+      node.customDepthMaterial = instancedDepth;
+    }
     const reflection = m.userData?.mirror;
     if (reflection) {
+      mirrors.addSurface(node);
       node.layers.set(1);
       node.castShadow = false;
     }

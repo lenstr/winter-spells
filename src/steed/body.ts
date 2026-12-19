@@ -1,9 +1,10 @@
 import { Group, Mesh } from "three";
-import { bone, lathe, Parts, rings } from "../character/model";
+import { bone, lathe, morphBinding, Parts, rings } from "../character/model";
 import { brass, ink, plume, twilight, type Dyes } from "./plumage";
 
 const leather = 0x74332d;
 const auburn = 0xac5734;
+const bindTail = morphBinding();
 
 function bib(hide: Parts, dyes: Dyes) {
   for (const side of [-1, 1]) {
@@ -266,7 +267,7 @@ export function plumeTail(body: Group, dyes: Dyes) {
   stream.computeVertexNormals();
   geometry.morphAttributes.position = [stream.getAttribute("position")];
   geometry.morphAttributes.normal = [stream.getAttribute("normal")];
-  locks.updateMorphTargets();
+  bindTail(locks);
   return { dock, locks };
 }
 

@@ -1,4 +1,7 @@
 import * as T from "three";
+import { morphBinding } from "./model";
+
+const bindCloth = morphBinding();
 
 type Motion = (point: T.Vector3, angle: number, out: T.Vector3) => void;
 
@@ -27,7 +30,7 @@ function waves(parent: T.Group, deform: Motion) {
       }
       return delta;
     });
-    part.updateMorphTargets();
+    bindCloth(part);
     weights.push(part.morphTargetInfluences!);
   });
   return (phase: number, strength: number) => {

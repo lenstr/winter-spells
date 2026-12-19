@@ -1,0 +1,74 @@
+import { expect, test } from "bun:test";
+import * as T from "three";
+import { cullStatic, visibleGrove } from "../src/visibility";
+
+function lens(x: number) {
+  const camera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 50);
+  camera.position.set(x, 0, 10);
+  camera.updateMatrixWorld();
+  const projection = new T.Matrix4().multiplyMatrices(
+    camera.projectionMatrix,
+    camera.matrixWorldInverse,
+  );
+  return new T.Frustum().setFromProjectionMatrix(projection);
+}
+
+test("Длинные объекты за границей кадра по-прежнему отбрасывают тени", () => {
+  const bridge = new T.Mesh(new T.BoxGeometry(1, 1, 30));
+  bridge.position.x = 8;
+  bridge.updateMatrixWorld();
+  const camera = lens(0);
+  const light = lens(8);
+  expect(camera.intersectsObject(bridge)).toBe(true);
+  cullStatic(bridge);
+  expect(bridge.intersectsFrustum(camera)).toBe(false);
+  expect(bridge.intersectsFrustum(light)).toBe(true);
+  bridge.position.x = 2.5;
+  bridge.updateMatrixWorld();
+  expect(bridge.intersectsFrustum(camera)).toBe(true);
+  expect(bridge.intersectsFrustum(light)).toBe(false);
+});
+
+test("У каждой камеры свой набор деревьев, даже на стыках и после смены сезона", () => {
+  const trees = new T.InstancedMesh(
+    new T.BoxGeometry(),
+    new T.MeshBasicMaterial(),
+    5,
+  );
+  const xs = [-3, -2.5, 0, 1, 6];
+  const matrix = new T.Matrix4();
+  const tint = new T.Color();
+  xs.forEach((x, i) => {
+    trees.setMatrixAt(i, matrix.makeTranslation(x, 0, 0));
+    trees.setColorAt(i, tint.setScalar(i));
+  });
+  const grove = visibleGrove(trees);
+  function draw(x: number, expected: number[]) {
+    const hit = grove.intersectsFrustum(lens(x));
+    expect(hit).toBe(expected.length > 0);
+    if (!hit) {
+      return;
+    }
+    expect(grove.count).toBe(expected.length);
+    expected.forEach((original, i) => {
+      grove.getMatrixAt(i, matrix);
+      grove.getColorAt(i, tint);
+      expect(matrix.elements[12]).toBe(xs[original]);
+      expect(tint.r).toBe(trees.instanceColor!.getX(original));
+    });
+  }
+  draw(0, [1, 2, 3]);
+  const version = grove.instanceMatrix.version;
+  draw(0, [1, 2, 3]);
+  expect(grove.instanceMatrix.version).toBe(version);
+  draw(6, [4]);
+  draw(20, []);
+  trees.setColorAt(3, tint.setScalar(12));
+  trees.instanceColor!.needsUpdate = true;
+  draw(6, [4]);
+  draw(0, [1, 2, 3]);
+  draw(-4, [0, 1]);
+  grove.position.x = 10;
+  grove.updateMatrixWorld();
+  draw(6, [0, 1]);
+});

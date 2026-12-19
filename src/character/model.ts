@@ -7,7 +7,9 @@ import {
   Group,
   LinearFilter,
   LinearMipmapLinearFilter,
+  Material,
   Mesh,
+  MeshDepthMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
   SphereGeometry,
@@ -67,6 +69,25 @@ materials.wool.bumpScale = 0.009;
 materials.satin.userData.silk = true;
 
 type Finish = keyof typeof materials;
+
+// Keep a material per morph layout. Sharing one with rigid parts makes Three
+// rebuild its shader parameters every time the two alternate in a draw list.
+export function morphBinding() {
+  const surfaces = new Map<Material, Material>();
+  const depth = new MeshDepthMaterial();
+  return (part: Mesh) => {
+    const source = part.material as Material;
+    let surface = surfaces.get(source);
+    if (!surface) {
+      surface = source.clone();
+      surface.userData.drawOrder = source.id;
+      surfaces.set(source, surface);
+    }
+    part.material = surface;
+    part.customDepthMaterial = depth;
+    part.updateMorphTargets();
+  };
+}
 
 // Rings are ordered from bottom to top, starting at the centre of the back.
 export function rings(

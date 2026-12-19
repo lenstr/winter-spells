@@ -300,14 +300,18 @@ export function createEstate(
     if (room.visible) {
       hearth.update(time, dt);
     }
-    illuminate(time);
-    sparkle(time);
     setLake.update(time, pos);
     animals(time, dt, pos);
     turn(time, dt, pos, eye);
     train(time, service);
     station.update(time, service.opening, service.docked);
   }
+  // These effects depend only on absolute time. Resume at the right phase
+  // even when the entire valley has been out of view for several minutes.
+  function prepare(time: number) {
+    illuminate(time);
+    sparkle(time);
+  }
   update(0, 0, new T.Vector3());
-  return { root, update, hearth, setSeason };
+  return { root, update, prepare, hearth, setSeason };
 }
