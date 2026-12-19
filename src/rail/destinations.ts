@@ -74,7 +74,7 @@ export function destinations(scene: T.Scene, service: Journey, warm: Warm) {
       villages[index] = town;
       return;
     }
-    // Include eight frames of headroom for the square if the worker is late.
+    // Leave room for staged painting if the worker is late or unavailable.
     const enRoute =
       service.zone === "coach" ? service.to === index : distance < 580;
     if (enRoute) {

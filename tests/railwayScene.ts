@@ -137,9 +137,17 @@ async function fly() {
     trails,
     motherTree,
   });
-  for (const street of Object.keys(streetSize) as Street[]) {
-    await checkPainting(street);
+  // The town requests both textures on the same tick. A cancelled
+  // request must not steal a result from the next street in the queue.
+  const square = checkPainting("port");
+  const cancelled = startPainting("market");
+  const quay = checkPainting("quay");
+  cancelled?.dispose();
+  await Promise.all([square, quay]);
+  if (!cancelled || cancelled.pending || cancelled.image) {
+    throw new Error("Не удалось отменить фоновую отрисовку площади");
   }
+  await Promise.all([checkPainting("market"), checkPainting("avenue")]);
   const save = loadSave(null);
   const { traveler, view, update, syncCalendar, neighbours } =
     await createWorld(document.querySelector("canvas")!, save);

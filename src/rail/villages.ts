@@ -114,8 +114,7 @@ export function* village(index: number): Generator<void, Village> {
   root.name = sea ? "Лунная Гавань" : "Цветогорье";
   const square = prepareStreet(sea ? "port" : "market");
   const street = prepareStreet(sea ? "quay" : "avenue");
-  const stones = yield* square();
-  const p = paintVillage(sea, stones);
+  const p = paintVillage(sea, square.material());
   yield;
   const fixed = group(root);
   const backdrop = group(root);
@@ -136,8 +135,8 @@ export function* village(index: number): Generator<void, Village> {
     p.lawn.bumpMap = p.lawn.map;
     p.lawn.bumpScale = 0.082;
     yield;
-    const avenue = yield* street();
-    panel(fixed, avenue, 0, -0.006, -28, 112, 96).rotation.x = -Math.PI / 2;
+    panel(fixed, street.material(), 0, -0.006, -28, 112, 96).rotation.x =
+      -Math.PI / 2;
     yield;
     yield* outskirts(backdrop, p);
     yield;
@@ -152,8 +151,9 @@ export function* village(index: number): Generator<void, Village> {
   streets(fixed, p);
   yield;
   const shops = sea ? undefined : yield* cottages(root, fixed, p);
-  const apron = sea ? yield* street() : undefined;
-  const waterfront = apron ? yield* quay(root, fixed, p, apron) : undefined;
+  const waterfront = sea
+    ? yield* quay(root, fixed, p, street.material())
+    : undefined;
   yield;
   yield* skyline(backdrop, p);
   yield;
@@ -163,6 +163,10 @@ export function* village(index: number): Generator<void, Village> {
   bake(fixed);
   yield;
   bake(backdrop);
+  yield;
+  yield* square.finish();
+  yield;
+  yield* street.finish();
   let current: Season | undefined;
   function update(
     time: number,

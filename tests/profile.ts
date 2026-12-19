@@ -103,6 +103,7 @@ const transitions: Route[][] = [
   ["train"],
   ["stairs", "forest"],
   ["yard", "stairs"],
+  ["flight", "train"],
 ];
 const script = process.env.BENCH_SCRIPT
   ? await Bun.file(process.env.BENCH_SCRIPT).text()

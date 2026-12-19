@@ -55,11 +55,16 @@ const streetSurface = {
   quay: { bumpScale: 0.09, roughness: 0.78 },
 };
 
-// Allow the square its original eight painting intervals while the
-// worker is busy. Finishing the generator in one tick (direct arrival)
-// or a worker error falls back to the same strokes on the main thread.
+// Paint in parallel with construction. Create the material when its panel
+// is placed, preserving draw order at shared edges. Neither map is needed
+// until the entire town is ready for its first upload.
 export function prepareStreet(street: Street) {
   const job = startPainting(street);
+  let surface: T.MeshStandardMaterial | undefined;
+
+  function material() {
+    return (surface ??= new T.MeshStandardMaterial(streetSurface[street]));
+  }
 
   function* texture() {
     const [width, height] = streetSize[street];
@@ -77,20 +82,19 @@ export function prepareStreet(street: Street) {
     }
   }
 
-  return function* finish() {
-    const square = street === "port" || street === "market";
-    if (square) {
-      for (let frame = 0; frame < 8 && job?.pending; frame++) {
-        yield;
-      }
+  function* finish() {
+    // At most a few spare frames for another view using the same queue.
+    // On instant arrival the generator runs through them synchronously.
+    for (let frame = 0; frame < 5 && job?.pending; frame++) {
+      yield;
     }
     const map = yield* texture();
-    return new T.MeshStandardMaterial({
-      map,
-      bumpMap: map,
-      ...streetSurface[street],
-    });
-  };
+    const stone = material();
+    stone.map = map;
+    stone.bumpMap = map;
+  }
+
+  return { material, finish };
 }
 
 export function paintVillage(
