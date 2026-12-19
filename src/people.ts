@@ -4,6 +4,13 @@ import type { Season } from "./calendar";
 import { lightSprite, shadow } from "./art";
 import { lathe, Parts, type Point } from "./character/model";
 import { arm, leg, uniform } from "./people/clothes";
+import {
+  palette,
+  pattern,
+  type Palette,
+  type Pattern,
+  type Swatch,
+} from "./people/palette";
 import { portrait } from "./people/portraits";
 import { Puppet, type Look, type Profession } from "./people/rig";
 
@@ -223,13 +230,13 @@ const walks: Resident[] = [
 // Keep the same skeleton at long range, so changing detail never resets a stride.
 function silhouette(
   rig: Puppet,
-  look: Look,
+  look: Pattern,
   chest: Bone,
   head: Bone,
   arms: ReturnType<typeof arm>[],
   legs: ReturnType<typeof leg>[],
 ) {
-  const p = new Parts();
+  const p = new Parts<Swatch>();
   const broad = look.job === "keeper";
   const tall = ["mentor", "warden", "astronomer"].includes(look.job);
   const brim = look.job === "mentor" || look.job === "warden";
@@ -407,7 +414,7 @@ function silhouette(
   return rig.seasonalGeometry();
 }
 
-function figure(look: Look) {
+function prepareFigure(look: Pattern) {
   const rig = new Puppet();
   const hips = rig.joint(null, [0, 0.574, 0]);
   const chest = rig.joint(hips, [0, 0, 0]);
@@ -415,9 +422,48 @@ function figure(look: Look) {
   const legs = [-1, 1].map((side) => leg(rig, hips, look, side));
   const arms = [-1, 1].map((side) => arm(rig, chest, look, side));
   const { head, eyes, mouth } = portrait(rig, chest, look);
-  const detailed = rig.seasonalGeometry();
-  const distant = silhouette(rig, look, chest, head, arms, legs);
-  const mesh = rig.finish(detailed.geometry);
+  const closeUp = rig.seasonalGeometry();
+  const farAway = silhouette(rig, look, chest, head, arms, legs);
+  return (colours: Palette) => {
+    const detailed = closeUp(colours);
+    const distant = farAway(colours);
+    const { mesh, bone } = rig.instantiate(detailed.geometry);
+    return {
+      hips: bone(hips),
+      chest: bone(chest),
+      legs: legs.map(({ hip, knee, side }) => ({
+        hip: bone(hip),
+        knee: bone(knee),
+        side,
+      })),
+      arms: arms.map(({ shoulder, elbow, hand, side, prop }) => ({
+        shoulder: bone(shoulder),
+        elbow: bone(elbow),
+        hand: bone(hand),
+        side,
+        prop: prop && bone(prop),
+      })),
+      head: bone(head),
+      eyes: bone(eyes),
+      mouth: bone(mouth),
+      mesh,
+      detailed,
+      distant,
+    };
+  };
+}
+
+const patterns = new Map<string, ReturnType<typeof prepareFigure>>();
+
+function figure(look: Look) {
+  const cut = pattern(look);
+  const key = [cut.job, cut.coat, cut.trim].join("/");
+  let fit = patterns.get(key);
+  if (!fit) {
+    fit = prepareFigure(cut);
+    patterns.set(key, fit);
+  }
+  const model = fit(palette(look));
   if (
     look.job === "keeper" ||
     look.job === "mentor" ||
@@ -430,20 +476,9 @@ function figure(look: Look) {
       0.76,
     );
     glow.position.y = look.job === "keeper" ? -0.307 : blue ? 0.239 : 0.55;
-    arms[1].hand.add(glow);
+    model.arms[1].hand.add(glow);
   }
-  return {
-    hips,
-    chest,
-    legs,
-    arms,
-    head,
-    eyes,
-    mouth,
-    mesh,
-    detailed,
-    distant,
-  };
+  return model;
 }
 
 type Figure = ReturnType<typeof figure>;

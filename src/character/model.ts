@@ -1,4 +1,5 @@
 import {
+  BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
   Color,
@@ -144,38 +145,60 @@ function strand(path: Point[], radii: number[], sides: number, steps: number) {
   });
 }
 
-// All rigid details on a bone share one draw per finish, including the embroidery.
-export class Parts {
-  private buckets = new Map<Finish, BufferGeometry[]>();
+// The same handful of tessellations is used for hundreds of faces, buttons
+// and locks of hair. Only positions and normals change when shaping an oval.
+const spheres = new Map<number, SphereGeometry>();
+function sphere(resolution: number) {
+  let unit = spheres.get(resolution);
+  if (!unit) {
+    unit = new SphereGeometry(
+      1,
+      resolution,
+      Math.max(6, Math.floor(resolution * 0.68)),
+    );
+    spheres.set(resolution, unit);
+  }
+  const shape = new BufferGeometry();
+  shape.setIndex(unit.index);
+  shape.setAttribute("uv", unit.attributes.uv);
+  shape.setAttribute("position", unit.attributes.position.clone());
+  shape.setAttribute("normal", unit.attributes.normal.clone());
+  return shape;
+}
 
-  add(shape: BufferGeometry, tint: number, finish: Finish = "satin") {
+type Part<Slot> = { geometry: BufferGeometry; tint: number | Slot };
+
+// Rigid details share one draw per finish. A skinned costume can leave
+// named colours for the wearer instead of baking them into the pattern.
+export class Parts<Slot extends string = never> {
+  private buckets = new Map<Finish, Part<Slot>[]>();
+
+  add(shape: BufferGeometry, tint: number | Slot, finish: Finish = "satin") {
     const count = shape.getAttribute("position").count;
-    const colour = new Color(tint);
     const colours = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      colour.toArray(colours, 3 * i);
+    if (typeof tint === "number") {
+      const colour = new Color(tint);
+      for (let i = 0; i < count; i++) {
+        colour.toArray(colours, 3 * i);
+      }
     }
-    shape.setAttribute("color", new Float32BufferAttribute(colours, 3));
+    shape.setAttribute("color", new BufferAttribute(colours, 3));
     if (!this.buckets.has(finish)) {
       this.buckets.set(finish, []);
     }
-    this.buckets.get(finish)!.push(shape);
+    this.buckets.get(finish)!.push({ geometry: shape, tint });
     return shape;
   }
 
   oval(
     centre: Point,
     size: Point,
-    tint: number,
+    tint: number | Slot,
     finish: Finish = "satin",
     tilt = 0,
     resolution = 14,
   ) {
-    const shape = new SphereGeometry(
-      1,
-      resolution,
-      Math.max(6, Math.floor(resolution * 0.68)),
-    );
+    const shape = sphere(resolution);
     shape
       .scale(...size)
       .rotateZ(tilt)
@@ -186,7 +209,7 @@ export class Parts {
   cord(
     path: Point[],
     radii: number[] | number,
-    tint: number,
+    tint: number | Slot,
     finish: Finish = "satin",
     sides = 6,
     steps = 8,
@@ -244,15 +267,20 @@ export class Parts {
     }
   }
 
-  attach(parent: Group) {
-    for (const [finish, shapes] of this.buckets) {
-      const geometry = mergeGeometries(shapes);
+  take() {
+    const parts = this.buckets;
+    this.buckets = new Map();
+    return parts;
+  }
+
+  attach(this: Parts, parent: Group) {
+    for (const [finish, parts] of this.take()) {
+      const geometry = mergeGeometries(parts.map((part) => part.geometry));
       const mesh = new Mesh(geometry, materials[finish]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       parent.add(mesh);
     }
-    this.buckets.clear();
   }
 }
 

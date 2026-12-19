@@ -1,7 +1,13 @@
 import * as T from "three";
 import { seasons, type Season } from "../calendar";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Parts, type Point, materials } from "../character/model";
+import { combine, type Piece } from "../rooms/batch";
+import {
+  costumeColours,
+  type Palette,
+  type Swatch,
+  type Tint,
+} from "./palette";
 
 export type Profession =
   | "mentor"
@@ -22,7 +28,7 @@ export interface Look {
   eyes: number;
 }
 
-export const gilt = 0xffc662;
+export { gilt } from "./palette";
 export const linen = 0xffecc9;
 export const leather = 0x542c26;
 export const ink = 0x261424;
@@ -96,11 +102,18 @@ cloth.onBeforeCompile = (shader) => {
       );
 };
 
+type Garment = Piece & {
+  dye: Tint;
+  when: readonly Season[];
+  joint: number;
+  finish: number;
+};
+
 // Each piece follows a single joint. Bake it in the bind pose so the walking
 // cycle, hands, blinking eyes and held objects all fit into one draw call.
 export class Puppet {
   private bones: T.Bone[] = [];
-  private shapes: { surface: T.BufferGeometry; when: readonly Season[] }[] = [];
+  private shapes: Garment[] = [];
 
   joint(parent: T.Bone | null, at: Point) {
     const bone = new T.Bone();
@@ -110,49 +123,57 @@ export class Puppet {
     return bone;
   }
 
-  dress(bone: T.Bone, pieces: Parts, when: readonly Season[] = seasons) {
-    const holder = new T.Group();
-    pieces.attach(holder);
-    const index = this.bones.indexOf(bone);
+  dress(
+    bone: T.Bone,
+    pieces: Parts<Swatch>,
+    when: readonly Season[] = seasons,
+  ) {
+    const joint = this.bones.indexOf(bone);
     bone.updateWorldMatrix(true, false);
-    for (const child of holder.children) {
-      if (!(child instanceof T.Mesh)) {
-        continue;
+    const transform = bone.matrixWorld.clone();
+    for (const [material, shapes] of pieces.take()) {
+      const finish = ["wool", "gloss", "gold"].indexOf(material);
+      for (const { geometry, tint } of shapes) {
+        this.shapes.push({
+          geometry,
+          transform,
+          joint,
+          finish,
+          when,
+          dye: tint,
+        });
       }
-      const shape = child.geometry as T.BufferGeometry;
-      shape.applyMatrix4(bone.matrixWorld);
-      const n = shape.getAttribute("position").count;
-      const finishes = new Uint8Array(n * 3);
-      if (
-        child.material === materials.wool ||
-        child.material === materials.gloss ||
-        child.material === materials.gold
-      ) {
-        const index =
-          child.material === materials.wool
-            ? 0
-            : child.material === materials.gloss
-              ? 1
-              : 2;
-        for (let vertex = 0; vertex < n; vertex++) {
-          finishes[vertex * 3 + index] = 1;
-        }
-      }
-      shape.setAttribute("tailoring", new T.BufferAttribute(finishes, 3));
-      const joints = new Uint16Array(n * 4);
-      const weights = new Float32Array(n * 4);
-      for (let vertex = 0; vertex < n; vertex++) {
-        joints[vertex * 4] = index;
-        weights[vertex * 4] = 1;
-      }
-      shape.setAttribute("skinIndex", new T.BufferAttribute(joints, 4));
-      shape.setAttribute("skinWeight", new T.BufferAttribute(weights, 4));
-      this.shapes.push({ surface: shape, when });
     }
   }
 
+  // Build straight into the final buffer. Every vertex here is bound to
+  // exactly one joint, so the weights are always the integers 1, 0, 0, 0.
+  private bindPose() {
+    const geometry = combine(this.shapes);
+    const count = geometry.attributes.position.count;
+    const JointIndex = this.bones.length <= 256 ? Uint8Array : Uint16Array;
+    const joints = new JointIndex(count * 4);
+    const weights = new Uint8Array(count * 4);
+    const finishes = new Uint8Array(count * 3);
+    let vertex = 0;
+    for (const piece of this.shapes) {
+      const end = vertex + piece.geometry.attributes.position.count;
+      for (; vertex < end; vertex++) {
+        joints[vertex * 4] = piece.joint;
+        weights[vertex * 4] = 1;
+        if (piece.finish >= 0) {
+          finishes[vertex * 3 + piece.finish] = 1;
+        }
+      }
+    }
+    geometry.setAttribute("tailoring", new T.BufferAttribute(finishes, 3));
+    geometry.setAttribute("skinIndex", new T.BufferAttribute(joints, 4));
+    geometry.setAttribute("skinWeight", new T.BufferAttribute(weights, 4));
+    return geometry;
+  }
+
   geometry() {
-    const geometry = mergeGeometries(this.shapes.map((piece) => piece.surface));
+    const geometry = this.bindPose();
     this.shapes.length = 0;
     return geometry;
   }
@@ -160,11 +181,11 @@ export class Puppet {
   seasonalGeometry() {
     // Keep a single copy of each vertex and one rig for every costume.
     // Switching the triangle range also preserves the animated pose.
-    const geometry = mergeGeometries(this.shapes.map((piece) => piece.surface));
+    const geometry = this.bindPose();
     const source = geometry.getIndex()!;
     const size = this.shapes.reduce(
-      (total, { surface, when }) =>
-        total + surface.getIndex()!.count * when.length,
+      (total, { geometry, when }) =>
+        total + geometry.getIndex()!.count * when.length,
       0,
     );
     const indices =
@@ -175,8 +196,8 @@ export class Puppet {
     const ranges = seasons.map((season) => {
       const first = cursor;
       let offset = 0;
-      for (const { surface, when } of this.shapes) {
-        const length = surface.getIndex()!.count;
+      for (const { geometry, when } of this.shapes) {
+        const length = geometry.getIndex()!.count;
         if (when.includes(season)) {
           indices.set(source.array.subarray(offset, offset + length), cursor);
           cursor += length;
@@ -185,14 +206,48 @@ export class Puppet {
       }
       return { first, count: cursor - first };
     });
+    const colours = costumeColours(
+      this.shapes,
+      geometry.attributes.color.array,
+    );
     this.shapes.length = 0;
     geometry.setIndex(new T.BufferAttribute(indices, 1));
-    function setSeason(season: Season) {
-      const range = ranges[seasons.indexOf(season)];
-      geometry.setDrawRange(range.first, range.count);
+    return (palette: Palette) => {
+      // Independent draw range and colours, shared immutable buffers.
+      const outfit = new T.BufferGeometry();
+      outfit.setIndex(geometry.index);
+      for (const [key, attribute] of Object.entries(geometry.attributes)) {
+        outfit.setAttribute(
+          key,
+          key === "color" ? colours(palette) : attribute,
+        );
+      }
+      function setSeason(season: Season) {
+        const range = ranges[seasons.indexOf(season)];
+        outfit.setDrawRange(range.first, range.count);
+      }
+      setSeason("winter");
+      return { geometry: outfit, setSeason };
+    };
+  }
+
+  // A pattern is never animated. Only its independent copies can change
+  // pose, including eyes, fingers and the held lantern.
+  instantiate(geometry: T.BufferGeometry) {
+    const rig = new Puppet();
+    const copies = new Map<T.Object3D, T.Bone>();
+    for (const original of this.bones) {
+      const bone = original.clone(false);
+      if (original.parent) {
+        copies.get(original.parent)!.add(bone);
+      }
+      rig.bones.push(bone);
+      copies.set(original, bone);
     }
-    setSeason("winter");
-    return { geometry, setSeason };
+    return {
+      bone: (source: T.Bone) => copies.get(source)!,
+      mesh: rig.finish(geometry),
+    };
   }
 
   finish(geometry: T.BufferGeometry) {

@@ -81,8 +81,16 @@ async function setup() {
   let route: Route = "yard";
   let tick = 0;
   let seed = 5956;
-  // Three consumes random numbers for UUIDs whenever scenery is built.
-  // Restart the particle stream at the wand, after any loading this tick.
+  // Three uses Math.random for UUIDs during loading. Start a separate
+  // deterministic stream at each particle source, even on a tick when
+  // the player meets someone while kicking up snow.
+  const contact = traveler.contact;
+  Object.defineProperty(traveler, "contact", {
+    get() {
+      Math.random = randomSequence(seed ^ 0x7f4a7c15);
+      return contact;
+    },
+  });
   const tip = traveler.tip;
   traveler.tip = () => {
     Math.random = randomSequence(seed);

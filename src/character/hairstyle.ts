@@ -1,11 +1,22 @@
 import { Color } from "three";
 import { Parts, tau, type Point } from "./model";
 
+export function hairColours(base: number) {
+  const tint = new Color(base);
+  const sun = new Color(0xffaa64);
+  return {
+    base,
+    glint: tint.clone().lerp(sun, 0.13).getHex(),
+    sheen: tint.clone().lerp(sun, 0.055).getHex(),
+    shade: tint.clone().multiplyScalar(0.7).getHex(),
+  };
+}
+
 // Both rigs use the centre of the face as the local origin. Tapering each
 // strand just below the parting lets the front locks overlap the fringe.
-export function brushedHair(
-  parts: Parts,
-  base: number,
+export function brushedHair<Slot extends string>(
+  parts: Parts<Slot>,
+  palette: number | Record<keyof ReturnType<typeof hairColours>, Slot>,
   style: "waves" | "curls" | "short",
   size = 1,
   detailed = false,
@@ -14,11 +25,8 @@ export function brushedHair(
   const turn = short ? -1 : 1;
   const count = detailed ? 18 : 12;
   const curly = style === "curls";
-  const tint = new Color(base);
-  const sun = new Color(0xffaa64);
-  const glint = tint.clone().lerp(sun, 0.13).getHex();
-  const sheen = tint.clone().lerp(sun, 0.055).getHex();
-  const shade = tint.clone().multiplyScalar(0.7).getHex();
+  const { base, glint, sheen, shade } =
+    typeof palette === "number" ? hairColours(palette) : palette;
   const parting = turn * 0.066 * size;
   parts.oval(
     [0, 0.139 * size, 0.025],
@@ -82,8 +90,8 @@ export function brushedHair(
   }
 }
 
-export function blossom(
-  parts: Parts,
+export function blossom<Slot extends string>(
+  parts: Parts<Slot>,
   at: Point,
   radius: number,
   colour: number,

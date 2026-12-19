@@ -1,35 +1,15 @@
-import { Color, TorusGeometry, type Bone } from "three";
+import { TorusGeometry, type Bone } from "three";
 import { blossom, brushedHair } from "../character/hairstyle";
 import { mild } from "../character/wardrobe";
 import { lathe, Parts, tau, type Point } from "../character/model";
-import { gilt, ink, leather, linen, type Look, type Puppet } from "./rig";
+import { gilt, ink, leather, linen, type Puppet } from "./rig";
+import type { Pattern, Swatch, Tint } from "./palette";
 
-function face(head: Parts, eyes: Parts, look: Look) {
+function face(head: Parts<Swatch>, eyes: Parts<Swatch>, look: Pattern) {
   const { skin, hair, job } = look;
   const glasses = job === "librarian" || job === "astronomer";
   const child = job === "pupil" || job === "skater";
-  const face = head.oval(
-    [0, 0, 0],
-    [0.284, 0.305, 0.276],
-    skin,
-    "satin",
-    0,
-    36,
-  );
-  const position = face.getAttribute("position");
-  const colour = face.getAttribute("color");
-  const blush = new Color(skin).lerp(new Color(0xe4443a), 0.47);
-  const normal = new Color(skin);
-  const shade = new Color();
-  for (let i = 0; i < position.count; i++) {
-    if (position.getZ(i) >= 0) {
-      continue;
-    }
-    const dx = (Math.abs(position.getX(i)) - 0.151) / 0.07;
-    const dy = (position.getY(i) + 0.09) / 0.048;
-    shade.copy(normal).lerp(blush, Math.exp(-dx * dx - dy * dy));
-    colour.setXYZ(i, shade.r, shade.g, shade.b);
-  }
+  head.oval([0, 0, 0], [0.284, 0.305, 0.276], "face", "satin", 0, 36);
   for (const s of [-1, 1]) {
     head.oval(
       [s * 0.27, -0.032, -0.015],
@@ -57,7 +37,7 @@ function face(head: Parts, eyes: Parts, look: Look) {
       d: number,
       r: number,
       h: number,
-      tint: number,
+      tint: Tint,
     ) {
       eyes
         .oval(
@@ -154,9 +134,9 @@ function face(head: Parts, eyes: Parts, look: Look) {
   );
 }
 
-function locks(head: Parts, look: Look) {
+function locks(head: Parts<Swatch>, look: Pattern) {
   const { job, hair } = look;
-  const glint = new Color(hair).lerp(new Color(0xfaa267), 0.11).getHex();
+  const glint = "highlight";
   head.oval([0, 0.067, 0.064], [0.314, 0.3, 0.287], hair, "satin", 0, 18);
   const long = job === "astronomer" || job === "mentor";
   const curly = job === "astronomer" || job === "pupil";
@@ -291,7 +271,7 @@ function locks(head: Parts, look: Look) {
   }
 }
 
-function hat(p: Parts, look: Look) {
+function hat(p: Parts<Swatch>, look: Pattern) {
   const { job, coat, trim, scarf } = look;
   if (job === "librarian" || job === "astronomer") {
     return;
@@ -399,11 +379,11 @@ function hat(p: Parts, look: Look) {
   }
 }
 
-export function portrait(rig: Puppet, shoulders: Bone, look: Look) {
+export function portrait(rig: Puppet, shoulders: Bone, look: Pattern) {
   const head = rig.joint(shoulders, [0, 0.927, -0.017]);
   const eyes = rig.joint(head, [0, -0.016, 0]);
-  const frame = new Parts();
-  const gaze = new Parts();
+  const frame = new Parts<Swatch>();
+  const gaze = new Parts<Swatch>();
   face(frame, gaze, look);
   locks(frame, look);
   rig.dress(head, frame);
@@ -412,7 +392,11 @@ export function portrait(rig: Puppet, shoulders: Bone, look: Look) {
     rig.dress(head, frame, ["winter"]);
     const mentor = look.job === "mentor";
     const curls = look.job === "pupil" || look.job === "keeper";
-    brushedHair(frame, look.hair, mentor ? "waves" : curls ? "curls" : "short");
+    brushedHair(
+      frame,
+      { base: "hair", glint: "glint", sheen: "sheen", shade: "shade" },
+      mentor ? "waves" : curls ? "curls" : "short",
+    );
     if (mentor) {
       frame.oval([0, 0.301, 0.25], [0.173, 0.151, 0.161], look.hair);
       frame.jewel([-0.194, 0.219, -0.276], 0.083, -2.49, -0.3, 8, 1.3);
@@ -427,7 +411,7 @@ export function portrait(rig: Puppet, shoulders: Bone, look: Look) {
   }
   rig.dress(eyes, gaze);
   const mouth = rig.joint(head, [0, -0.129, -0.256]);
-  const lips = new Parts();
+  const lips = new Parts<Swatch>();
   lips.oval([0, 0, 0], [0.051, 0.024, 0.008], 0x742336, "satin", 0, 16);
   lips.oval(
     [0, -0.011, -0.003],

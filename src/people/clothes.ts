@@ -1,23 +1,16 @@
 import { BoxGeometry, TorusGeometry, type Bone } from "three";
+import type { Pattern, Swatch, Tint } from "./palette";
 import { mild } from "../character/wardrobe";
 import { lathe, Parts, rings, tau, type Point } from "../character/model";
-import {
-  gilt,
-  ink,
-  leather,
-  linen,
-  type Look,
-  type Profession,
-  type Puppet,
-} from "./rig";
+import { gilt, ink, leather, linen, type Profession, type Puppet } from "./rig";
 
-export function uniform(rig: Puppet, chest: Bone, look: Look) {
+export function uniform(rig: Puppet, chest: Bone, look: Pattern) {
   const { job, coat, trim, scarf } = look;
   const long = job === "astronomer" || job === "mentor" || job === "warden";
   const broad = job === "keeper";
   const hem = long ? -0.371 : -0.171;
   const width = broad ? 0.075 : 0;
-  const body = new Parts();
+  const body = new Parts<Swatch>();
   function seam(a: number, y: number, offset = 0): Point {
     const t = Math.max(0, (0.28 - y) / (0.28 - hem));
     const r = 0.218 + width + t * (0.154 + 0.015 * Math.cos(a * 8)) + offset;
@@ -27,7 +20,7 @@ export function uniform(rig: Puppet, chest: Bone, look: Look) {
       Math.cos(a) * r * 0.89,
     ];
   }
-  function stripe(heights: number[], value: number, offset: number) {
+  function stripe(heights: number[], value: Tint, offset: number) {
     body.add(
       rings(heights.length, 40, (a, row) => seam(a, heights[row], offset)),
       value,
@@ -208,7 +201,7 @@ export function uniform(rig: Puppet, chest: Bone, look: Look) {
   }
 }
 
-function handheld(p: Parts, job: Profession) {
+function handheld(p: Parts<Swatch>, job: Profession) {
   if (job === "mentor") {
     p.add(
       lathe(
@@ -344,7 +337,7 @@ function handheld(p: Parts, job: Profession) {
 }
 
 function fireflyLantern(rig: Puppet, hand: Bone) {
-  const prop = new Parts();
+  const prop = new Parts<Swatch>();
   prop.oval([0, 0.134, 0], [0.105, 0.108, 0.108], 0xf1fbff);
   rig.dress(hand, prop, ["winter"]);
 
@@ -402,7 +395,7 @@ function fireflyLantern(rig: Puppet, hand: Bone) {
   rig.dress(hand, prop, mild);
 }
 
-export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
+export function arm(rig: Puppet, chest: Bone, look: Pattern, side: number) {
   const shoulder = rig.joint(chest, [
     side * (look.job === "keeper" ? 0.289 : 0.216),
     0.513,
@@ -410,7 +403,7 @@ export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
   ]);
   const elbow = rig.joint(shoulder, [0, -0.234, 0]);
   const hand = rig.joint(elbow, [0, -0.203, 0]);
-  const p = new Parts();
+  const p = new Parts<Swatch>();
   p.add(
     lathe(
       [
@@ -544,10 +537,10 @@ export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
   return { shoulder, elbow, hand, side, prop };
 }
 
-export function leg(rig: Puppet, hips: Bone, look: Look, side: number) {
+export function leg(rig: Puppet, hips: Bone, look: Pattern, side: number) {
   const hip = rig.joint(hips, [side * 0.117, 0, 0]);
   const knee = rig.joint(hip, [0, -0.266, 0]);
-  const p = new Parts();
+  const p = new Parts<Swatch>();
   p.add(
     lathe(
       [
