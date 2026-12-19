@@ -29,7 +29,7 @@ async function changeAltitude(key: string, upward: boolean, metres: number) {
 }
 
 async function takeOff() {
-  await waitText("#place", "Зимний двор");
+  await waitText("#place", "Двор замка");
   await keys.press("KeyB");
   await waitText("#place", "Над долиной");
   await waitText("#context", "Начать гонку");

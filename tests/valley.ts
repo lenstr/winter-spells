@@ -73,7 +73,7 @@ async function lake() {
     assert.ok(caught.has(i), `Пропущен огонёк ${i}`);
   }
   await talk("Тим", "claim");
-  await waitText("#message", "Награда · Светлячки на льду");
+  await waitText("#message", "Награда · Озёрные светлячки");
   console.log("Пойманы семь светлячков, получена награда Тима");
 }
 
@@ -108,11 +108,11 @@ async function checkJournal() {
   const done = paper.locator(".row.complete");
   assert.deepEqual(await done.locator("strong").allTextContents(), [
     "Огни долины",
-    "Светлячки на льду",
+    "Озёрные светлячки",
     "Совиная почта",
   ]);
   const record = await done
-    .filter({ hasText: "Светлячки на льду" })
+    .filter({ hasText: "Озёрные светлячки" })
     .locator("small")
     .innerText();
   assert.match(record, /\d+,\d\sс/);

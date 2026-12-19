@@ -1,6 +1,6 @@
 import * as T from "three";
 import { paint, vec } from "../art";
-import { onIce } from "../land";
+import { onLake } from "../land";
 
 // Keep two curved strokes under the actual boots. Old segments disappear
 // from the tail, even when the player stops to cast or walks onto the bank.
@@ -56,7 +56,7 @@ export function frostTrails(scene: T.Scene) {
   function mark(foot: T.Vector3, side: number, t: number, strength: number) {
     const from = previous[side];
     const distance = Math.hypot(foot.x - from.x, foot.z - from.z);
-    if (!onIce(foot) || distance > 1.46 || t - latest > 0.21) {
+    if (!onLake(foot) || distance > 1.46 || t - latest > 0.21) {
       from.copy(foot);
       latest = t;
       return;
@@ -79,7 +79,7 @@ export function frostTrails(scene: T.Scene) {
     latest = t;
   }
 
-  return (t: number, feet: T.Vector3[], strength: number) => {
+  function draw(t: number, feet: T.Vector3[], strength: number) {
     if (strength > 0.15) {
       feet.forEach((foot, side) => mark(foot, side, t, strength));
       position.needsUpdate = true;
@@ -94,5 +94,15 @@ export function frostTrails(scene: T.Scene) {
       }
       colour.needsUpdate = true;
     }
-  };
+  }
+  function reset() {
+    streaks.visible = false;
+    latest = -10;
+    birth.fill(-10);
+    power.fill(0);
+    for (const point of previous) {
+      point.setScalar(0);
+    }
+  }
+  return Object.assign(draw, { reset });
 }

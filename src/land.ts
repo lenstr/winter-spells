@@ -1,3 +1,4 @@
+import { canWalkMill, millCentre, millDoor } from "./mill";
 import type { Place, Room } from "./rules";
 
 export type Point = { x: number; z: number };
@@ -8,7 +9,7 @@ export const chambers = {
 } satisfies Record<Room, Point & { y: number; angle: number }>;
 
 export const sites = {
-  yard: { x: -1.78, z: 11.02, title: "Зимний двор", icon: "yard", angle: 0 },
+  yard: { x: -1.78, z: 11.02, title: "Двор замка", icon: "yard", angle: 0 },
   hall: { x: -1.49, z: -33.86, title: "Большой зал", icon: "hall", angle: 0 },
   stars: {
     x: -22.46,
@@ -41,7 +42,7 @@ export const sites = {
     icon: "potion",
     angle: Math.PI / 2,
   },
-  lake: { x: 21, z: 39.5, title: "Лунный лёд", icon: "snow", angle: -1.86 },
+  lake: { x: 21, z: 39.5, title: "Лунное озеро", icon: "waves", angle: -1.86 },
   stones: {
     x: 0,
     z: 58.5,
@@ -100,13 +101,36 @@ export function shoreline(a: number) {
     lakeShape.radiusZ * Math.sin(a) * scale,
   ];
 }
-export function onIce(point: Point) {
+// Signed distance along a radius, positive inside the same shoreline
+// curve that is used to draw the lake in every season.
+function shoreDistance(point: Point) {
   const x = (point.x - lakeShape.x) / lakeShape.radiusX;
   const z = (lakeShape.z - point.z) / lakeShape.radiusZ;
   if (Math.abs(x) > 1.14 || Math.abs(z) > 1.14) {
-    return false;
+    return -Infinity;
   }
-  return Math.hypot(x, z) < shoreRadius(Math.atan2(z, x));
+  return (shoreRadius(Math.atan2(z, x)) - Math.hypot(x, z)) * lakeShape.radiusZ;
+}
+export function onLake(point: Point) {
+  return shoreDistance(point) > 0;
+}
+export const pier = { west: 13, east: 23.35, north: 36.95, south: 40.55 };
+export function onPier({ x, z }: Point) {
+  return x >= pier.west && x <= pier.east && z >= pier.north && z <= pier.south;
+}
+
+// Ease from wading to swimming at the bank and over the sides of the jetty.
+export function immersion(point: Point) {
+  const fromShore = shoreDistance(point);
+  if (fromShore <= 0) {
+    return 0;
+  }
+  const fromDeck = Math.hypot(
+    Math.max(0, point.x - pier.east, pier.west - point.x),
+    Math.max(0, point.z - pier.south, pier.north - point.z),
+  );
+  const t = Math.min(1, fromShore / 2.45, fromDeck / 1.24);
+  return t * t * (3 - 2 * t);
 }
 
 export function inCottage({ x, z }: Point) {
@@ -118,15 +142,91 @@ export function cottageDoor({ x, z }: Point) {
 export function inPassage(x: number, z: number) {
   return (
     cottageDoor({ x, z }) ||
+    millDoor({ x, z }) ||
     (z < -17.9 && z > -29 && Math.abs(x) < 1.55) ||
     (Math.abs(x) > 12.5 && Math.abs(x) < 19 && Math.abs(z - 1.5) < 1.8)
+  );
+}
+
+// The railway crosses the valley on a circular viaduct. Use the same
+// stations for the piers, the walkable arches and flight clearance.
+export const southMeadow = 74;
+export const beyondRail = 105;
+export const flightLimit = {
+  west: -78,
+  east: 78,
+  north: -68,
+  south: 82 + beyondRail,
+};
+export const railway = {
+  radius: 210,
+  centre: -106,
+  span: 12,
+  towerOffset: 4.32,
+};
+
+export function trackOffset(x: number, z: number) {
+  return Math.hypot(x, z - railway.centre) - railway.radius;
+}
+
+export function valleyHalfWidth(z: number) {
+  return Math.min(flightLimit.east, 68 + Math.max(0, z - southMeadow) * 0.5);
+}
+
+const pierCount = 22;
+export const viaductPiers = Array.from({ length: pierCount }, (_, index) => {
+  const section = index - (pierCount - 1) / 2;
+  const station = section * railway.span;
+  const angle = station / railway.radius;
+  const sine = Math.sin(angle);
+  const cosine = Math.cos(angle);
+  const towerHeight =
+    Math.abs(section) === 6.5 ? 24.56 : Math.abs(section) === 2.5 ? 22.64 : 0;
+  return { station, sine, cosine, towerHeight };
+});
+
+const watchtowers = viaductPiers
+  .filter((pier) => pier.towerHeight > 0)
+  .map((pier) => ({
+    x: (railway.radius - railway.towerOffset) * pier.sine,
+    z: railway.centre + (railway.radius - railway.towerOffset) * pier.cosine,
+    top: pier.towerHeight + 8.1,
+  }));
+
+function underArch(x: number, z: number, padding = 0) {
+  if (z > railway.radius + railway.centre + 3) {
+    return true;
+  }
+  // Resolve the nearest pier in its own rotated frame. The square base,
+  // projecting buttress and round watchtower all touch the ground.
+  const projected = z - railway.centre;
+  const arc = railway.radius * Math.atan2(x, projected);
+  const index = Math.floor(arc / railway.span) + viaductPiers.length / 2;
+  const pier = viaductPiers[index];
+  const across = Math.abs(x * pier.cosine - projected * pier.sine);
+  const depth = x * pier.sine + projected * pier.cosine - railway.radius;
+  if (across < 1.35 + padding && Math.abs(depth) < 2.51 + padding) {
+    return false;
+  }
+  if (across < 0.86 + padding && Math.abs(depth + 2.27) < 0.67 + padding) {
+    return false;
+  }
+  return (
+    !pier.towerHeight ||
+    Math.hypot(across, depth + railway.towerOffset) >= 2.46 + padding
   );
 }
 
 // The three interiors, the courtyard, stairs and grounds share the same coordinates.
 export function onFloor(x: number, z: number) {
   const ax = Math.abs(x);
-  if (ax > 68 || z > 74 || z < -52) {
+  if (ax > valleyHalfWidth(z) || z > flightLimit.south || z < -52) {
+    return false;
+  }
+  if (z > southMeadow) {
+    return underArch(x, z);
+  }
+  if (!canWalkMill(x, z)) {
     return false;
   }
   // Cabin coordinates are measured from the centre of its floor, looking west.
@@ -173,6 +273,18 @@ export function onFloor(x: number, z: number) {
 }
 
 export function canSummon(x: number, z: number) {
+  // Walk underneath the viaduct, but leave enough sky to open both wings
+  // before taking off. Allow a little more room for the watchtowers.
+  if (
+    z > southMeadow &&
+    (Math.abs(trackOffset(x, z)) < 9 ||
+      watchtowers.some((tower) => Math.hypot(x - tower.x, z - tower.z) < 10))
+  ) {
+    return false;
+  }
+  if (Math.hypot(x - millCentre.x, z - millCentre.z) < 6.5) {
+    return false;
+  }
   if (Math.abs(x + 24) < 5.9 && Math.abs(z - 42) < 5.65) {
     return false;
   }
@@ -187,17 +299,28 @@ export function clearance(x: number, z: number) {
   const spires = Math.max(0, Math.max(ax - 57, z + 37));
   const facade = Math.max(0, Math.max(ax - 35, z + 13));
   const halls = Math.max(0, Math.max(ax - 36, Math.abs(z - 1.5) - 10));
+  let towerLimit = 0;
+  if (z > 51 && z < 135) {
+    for (const tower of watchtowers) {
+      const gap = Math.hypot(x - tower.x, z - tower.z);
+      towerLimit = Math.max(towerLimit, tower.top + 5.2 - 0.74 * gap);
+    }
+  }
   return Math.max(
     14,
+    towerLimit,
     44 - spires * 0.94,
     30 - facade * 0.85,
     23 - halls * 0.7,
     // Small spires over the round towers and both flanks of the gatehouse.
     29.7 - 0.77 * Math.hypot(ax - 26, z - 1.5),
     28.55 - 0.82 * Math.hypot(ax - 15.46, z - 17.92),
-    // The railway bends inside the swept width of the wings in both corners.
-    38.9 - 0.83 * Math.hypot(ax - 80, z - 83.5),
-    21 - Math.hypot(x - 53, z + 25) * 0.4,
+    // Cross above the engine and the last row of firs, even when approaching
+    // backwards. Descend gradually onto the far side of the ridge.
+    29 - 0.54 * Math.max(0, Math.abs(trackOffset(x, z) - 3) - 9),
+    // Trees rise with the banks along the sides of the valley.
+    16.4 - Math.max(0, 76 - ax) * 0.6,
+    21 - Math.hypot(x - millCentre.x, z - millCentre.z) * 0.4,
   );
 }
 
@@ -272,6 +395,9 @@ export function pathways(obstacles: number[][]) {
   }
 
   function nearest(position: Point, landing = false) {
+    // Approach the nearest clearing beyond the tracks, even when
+    // the landing command arrives directly above an arch.
+    const farSide = landing && trackOffset(position.x, position.z) > 0;
     for (let i = 0; i <= 100; i++) {
       const radius = i * 0.6;
       const count = Math.max(1, Math.ceil(radius * 5));
@@ -279,7 +405,10 @@ export function pathways(obstacles: number[][]) {
         const a = (j * 2 * Math.PI) / count;
         const x = position.x + radius * Math.cos(a);
         const z = position.z + radius * Math.sin(a);
-        if (landing && !canSummon(x, z)) {
+        if (farSide && trackOffset(x, z) <= 0) {
+          continue;
+        }
+        if (landing && (!canSummon(x, z) || onLake({ x, z }))) {
           continue;
         }
         if (free(x, z, landing ? 1.32 : 0.28)) {
@@ -310,20 +439,27 @@ export function pathways(obstacles: number[][]) {
     return { x: landing.x, z: landing.z };
   }
 
-  // A half-metre grid is enough for the narrow passage under the clock.
-  const width = 275;
-  const length = 255;
+  // A half-metre grid fits the narrow passage under the clock. Keep
+  // a blocked cell on every side so neighbours never wrap at the edges.
+  const offsetX = flightLimit.east * 2 + 1;
+  const offsetZ = 52 * 2 + 1;
+  const width = 2 * offsetX + 1;
+  const length = offsetZ + flightLimit.south * 2 + 2;
   const encode = (x: number, z: number) =>
-    (Math.round(z * 2) + 105) * width + Math.round(x * 2) + 137;
+    (Math.round(z * 2) + offsetZ) * width + Math.round(x * 2) + offsetX;
   const decode = (index: number) => ({
-    x: ((index % width) - 137) / 2,
-    z: (Math.floor(index / width) - 105) / 2,
+    x: ((index % width) - offsetX) / 2,
+    z: (Math.floor(index / width) - offsetZ) / 2,
   });
   const walkable = new Int8Array(width * length);
   function open(index: number) {
     if (!walkable[index]) {
       const { x, z } = decode(index);
-      walkable[index] = free(x, z, 0.34) ? 1 : -1;
+      // Two adjacent grid points can straddle the corner of a rotated
+      // pier. Keep half a cell in reserve around each support.
+      const clear =
+        free(x, z, 0.34) && (z <= southMeadow || underArch(x, z, 0.25));
+      walkable[index] = clear ? 1 : -1;
     }
     return walkable[index] > 0;
   }

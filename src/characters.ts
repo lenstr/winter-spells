@@ -1,4 +1,6 @@
 import { Group, MathUtils, Quaternion, Vector3 } from "three";
+import { Wardrobe } from "./character/wardrobe";
+import type { Season } from "./calendar";
 import { animateFabric } from "./character/fabric";
 import { arm, cloak, collar, leg } from "./character/costume";
 import { foxRig } from "./character/fox";
@@ -65,15 +67,16 @@ export function createWizard(variant = 0) {
   const waist = bone(pelvis, [0, 0, 0]);
   const torso = bone(waist, [0, -0.546, 0]);
   const lowerBody = bone(pelvis, [0, -0.546, 0]);
+  const wardrobe = new Wardrobe();
   const palette = outfit(variant);
-  const { head, eyes } = portrait(torso, variant);
-  const cape = cloak(torso, palette, variant);
-  const ends = collar(torso, palette);
+  const { head, eyes } = portrait(torso, variant, wardrobe);
+  const cape = cloak(torso, palette, variant, wardrobe);
+  const ends = collar(wardrobe.layer(torso, ["winter"]), palette);
   const fabric = animateFabric(cape, ends, head);
-  const leftArm = arm(torso, -1, palette);
-  const rightArm = arm(torso, 1, palette);
-  const leftLeg = leg(lowerBody, -1, palette);
-  const rightLeg = leg(lowerBody, 1, palette);
+  const leftArm = arm(torso, -1, palette, wardrobe);
+  const rightArm = arm(torso, 1, palette, wardrobe);
+  const leftLeg = leg(lowerBody, -1, palette, wardrobe);
+  const rightLeg = leg(lowerBody, 1, palette, wardrobe);
   const advance = strideClock();
 
   const pointing = new Quaternion();
@@ -144,6 +147,7 @@ export function createWizard(variant = 0) {
     glide = 0,
     jumpProgress = 0,
     landing = 0,
+    swim = 0,
   ) {
     const idle = time + variant * 2.8;
     const breath = Math.sin(idle * 2.51);
@@ -243,11 +247,85 @@ export function createWizard(variant = 0) {
       jumpPose(jumpProgress, tuck, landing, speed, cast);
     }
 
+    if (swim > 0) {
+      const beat = time * (4.24 + speed * 1.7);
+      const stroke = Math.sin(beat);
+      const pull = Math.cos(beat);
+      pelvis.position.y = MathUtils.lerp(
+        pelvis.position.y,
+        0.553 + stroke * 0.024,
+        swim,
+      );
+      waist.rotation.x = MathUtils.lerp(
+        waist.rotation.x,
+        -0.224 - speed * 0.35,
+        swim,
+      );
+      head.rotation.x -= waist.rotation.x * swim * 0.81;
+      waist.rotation.z += swim * 0.058 * stroke;
+      for (const [upper, lower, side] of [
+        [leftArm, leftLeg, -1],
+        [rightArm, rightLeg, 1],
+      ] as const) {
+        const reach = side === 1 ? swim * (1 - cast) : swim;
+        upper.shoulder.rotation.x = MathUtils.lerp(
+          upper.shoulder.rotation.x,
+          1.23 + 0.31 * pull,
+          reach,
+        );
+        upper.shoulder.rotation.z = MathUtils.lerp(
+          upper.shoulder.rotation.z,
+          side * (0.95 - 0.61 * stroke),
+          reach,
+        );
+        upper.shoulder.rotation.y += side * reach * (-0.44 + 0.6 * stroke);
+        upper.elbow.rotation.x = MathUtils.lerp(
+          upper.elbow.rotation.x,
+          0.652 - pull * 0.27,
+          reach,
+        );
+        tuckLeg(
+          lower,
+          -0.54 + side * stroke * 0.32,
+          -0.48 - side * pull * 0.34,
+          swim,
+        );
+      }
+    }
+
     // At each half-stride the supporting foot changes.
     const stepNumber = Math.floor((phase + 0.36) / Math.PI);
     const footfall = speed > 0.18 && stepNumber !== previousStep;
     previousStep = stepNumber;
     return !jumpProgress && !landing && footfall;
+  }
+  function sit(amount: number) {
+    pelvis.position.y = MathUtils.lerp(pelvis.position.y, 0.641, amount);
+    waist.rotation.x -= amount * 0.075;
+    head.rotation.x += amount * 0.125;
+    cape.rotation.x -= amount * 0.183;
+    for (const [upper, lower, side] of [
+      [leftArm, leftLeg, -1],
+      [rightArm, rightLeg, 1],
+    ] as const) {
+      tuckLeg(lower, 1.57, -1.42, amount);
+      lower.hip.rotation.z = MathUtils.lerp(
+        lower.hip.rotation.z,
+        0.154 * side,
+        amount,
+      );
+      upper.shoulder.rotation.x = MathUtils.lerp(
+        upper.shoulder.rotation.x,
+        0.21,
+        amount,
+      );
+      upper.elbow.rotation.x = MathUtils.lerp(
+        upper.elbow.rotation.x,
+        1.04,
+        amount,
+      );
+    }
+    return head.localToWorld(new Vector3(0, 0.17, 0));
   }
   update(0, 0, 0);
   function boots(left: Vector3, right: Vector3) {
@@ -256,7 +334,9 @@ export function createWizard(variant = 0) {
   }
   return {
     root,
+    sit,
     tip: rightArm.tip,
+    setSeason: (season: Season) => wardrobe.setSeason(season),
     update,
     pointWandAt,
     boots,
@@ -269,10 +349,12 @@ export function createWizard(variant = 0) {
 export function createFox() {
   const root = new Group();
   const body = bone(root, [0, 0, 0]);
-  const { head, eyePivot, legs, tail } = foxRig(body);
+  const wardrobe = new Wardrobe();
+  const { head, eyePivot, legs, tail } = foxRig(body, wardrobe);
   const advance = strideClock();
-  function update(time: number, speed: number) {
-    const phase = advance(time, speed) * 1.31;
+  function update(time: number, speed: number, swim = 0) {
+    const pace = Math.max(speed, swim * 0.6);
+    const phase = advance(time, pace) * 1.31;
     const watch = Math.sin(time * 1.65);
     body.position.y = 0.003 - 0.016 * speed * Math.sin(phase) ** 2;
     head.rotation.set(
@@ -288,9 +370,13 @@ export function createFox() {
     );
     for (const [i, paw] of legs.entries()) {
       const sign = i === 0 || i === 3 ? 1 : -1;
-      paw.rotation.x = speed * 0.941 * sign * Math.sin(phase);
+      paw.rotation.x = pace * 0.941 * sign * Math.sin(phase);
     }
   }
   update(0, 0);
-  return { root, update };
+  return {
+    root,
+    update,
+    setSeason: (season: Season) => wardrobe.setSeason(season),
+  };
 }

@@ -1,6 +1,14 @@
+import { schoolDate } from "./calendar";
 import { mapPosition, pins, relief } from "./cartography";
 import { icon } from "./icons";
-import { beacons, sites, siteIds, type Point, type Site } from "./land";
+import {
+  beacons,
+  sites,
+  siteIds,
+  southMeadow,
+  type Point,
+  type Site,
+} from "./land";
 import {
   names,
   raceTime,
@@ -62,12 +70,14 @@ export function entries(save: Save): Entry[] {
     },
     {
       id: "skater",
-      title: "Светлячки на льду",
-      icon: "snow",
+      title: "Озёрные светлячки",
+      icon: schoolDate(save.day).season === "winter" ? "snow" : "waves",
       action: "lake",
       detail: save.lakeBest
         ? `Рекорд · ${raceTime(save.lakeBest)}${save.medals.includes("skater") ? "" : " · Тим ждёт у озера"}`
-        : "Поговорите с Тимом на берегу озера",
+        : schoolDate(save.day).season === "winter"
+          ? "Поговорите с Тимом на льду"
+          : "Поговорите с Тимом на пристани",
     },
     {
       id: "race",
@@ -142,7 +152,7 @@ export function dialogue(actor: Speaker, save: Save) {
     }
     const next = entries(save)[0];
     return say(
-      "Часы молчат с первой метели. Найди три печати у моих коллег. Начни с книг, пока они не вылетели в окно!",
+      "С начала учебного года часы молчат. Найди три печати у моих коллег. Начни с книг, пока они не вылетели в окно!",
       cta(next.action, "В путь · " + sites[next.action as Site].title) +
         cta("journal", "Другие задания"),
     );
@@ -170,12 +180,12 @@ export function dialogue(actor: Speaker, save: Save) {
   if (id === "skater") {
     if (save.lakeBest && !finished) {
       return say(
-        "Все семеро на месте! Теперь каток будет светиться до самого утра.",
-        cta("claim", "Забрать ледяную звезду"),
+        "Все семеро на месте! Теперь озеро будет светиться до самого утра.",
+        cta("claim", "Забрать лунную звезду"),
       );
     }
     return say(
-      `Давай вернём огоньки в мой фонарь. Поймай светлячков палочкой. Их ${spirits}, а у нас всего ${iceLimit} секунд!`,
+      `Помоги вернуть огоньки в мой фонарь. Поймай палочкой ${spirits} светлячков за ${iceLimit} секунд!`,
       cta("ice", finished ? "Улучшить время" : "Ловить светлячков"),
     );
   }
@@ -193,12 +203,17 @@ export function dialogue(actor: Speaker, save: Save) {
 
 export function atlas(pos: Point, heading: number, save: Save) {
   const [x, y] = mapPosition(pos);
+  const legend =
+    pos.z > southMeadow
+      ? "Вы к югу от Круга камней. Выберите место для обратного пути."
+      : "Выберите место на карте. Чтобы сойти с маршрута, начните двигаться.";
   let nearest = Infinity;
   let offset = 0;
   const stops = siteIds
     .map((id) => {
       const site = sites[id];
       const [left, top] = pins[id];
+      const lakeIce = id === "lake" && schoolDate(save.day).season === "winter";
       const lit = beacons.some(
         (beacon, index) => id === beacon && save.beacons.includes(index),
       );
@@ -212,16 +227,16 @@ export function atlas(pos: Point, heading: number, save: Save) {
         offset = x < left ? -1 : 1;
       }
       return `<button type="button" class="pin pin-${id}${done ? " complete" : ""}" style="left:${left}%;top:${top}%" data-action="${id}" aria-label="${site.title}">
-      <i class="medal">${icon(done ? "done" : site.icon)}</i><small>${site.title}</small></button>`;
+      <i class="medal">${icon(done ? "done" : lakeIce ? "snow" : site.icon)}</i><small>${site.title}</small></button>`;
     })
     .join("");
   const shift = offset * Math.max(0, 1 - nearest / 6);
   return `<div class="summary">Печати · ${save.seals.length} / 3 <i class="divider" aria-hidden="true">${icon("star8")}</i> Награды · ${save.medals.length} / ${entries(save).length}</div>
-    <div class="atlas">
+    <div class="atlas" data-season="${schoolDate(save.day).season}">
       ${relief()}
       <i class="rose">${icon("compass")}</i>
       ${stops}
       <i class="you" style="left:${x}%;top:${y}%;--shift:${shift};rotate:${-heading}rad" title="Вы здесь"></i>
     </div>
-    <div class="legend">Выберите место на карте. Чтобы сойти с маршрута, начните двигаться.</div>`;
+    <div class="legend">${legend}</div>`;
 }

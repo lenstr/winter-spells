@@ -1,4 +1,5 @@
 import { BoxGeometry, TorusGeometry, type Bone } from "three";
+import { mild } from "../character/wardrobe";
 import { lathe, Parts, rings, tau, type Point } from "../character/model";
 import {
   gilt,
@@ -10,7 +11,7 @@ import {
   type Puppet,
 } from "./rig";
 
-export function winterCoat(rig: Puppet, chest: Bone, look: Look) {
+export function uniform(rig: Puppet, chest: Bone, look: Look) {
   const { job, coat, trim, scarf } = look;
   const long = job === "astronomer" || job === "mentor" || job === "warden";
   const broad = job === "keeper";
@@ -67,6 +68,7 @@ export function winterCoat(rig: Puppet, chest: Bone, look: Look) {
   }
   body.oval([0, 0.52, 0], [0.278 + width, 0.113, 0.221 + width], coat);
   body.oval([0, 0.633, 0], [0.122, 0.213, 0.112], look.skin);
+  rig.dress(chest, body);
   const border = broad ? linen : scarf;
   for (let i = 0; i < 2; i++) {
     body.add(
@@ -138,7 +140,72 @@ export function winterCoat(rig: Puppet, chest: Bone, look: Look) {
   } else {
     body.jewel(seam(0, 0.348, 0.019), 0.113, 0, 0, 8, 1.193);
   }
-  rig.dress(chest, body);
+  rig.dress(chest, body, ["winter"]);
+
+  // A small linen collar and a ribbon tie replace the muffler.
+  body.add(
+    lathe(
+      [
+        [0.544, 0.273 + width, 0.224 + width],
+        [0.589, 0.238 + width, 0.196 + width],
+        [0.63, 0.117, 0.108],
+      ],
+      24,
+    ),
+    linen,
+  );
+  for (const sign of [-1, 1]) {
+    body.oval(
+      [sign * 0.079, 0.532, -0.212 - width],
+      [0.084, 0.054, 0.025],
+      linen,
+      "satin",
+      sign * 0.43,
+    );
+    body.oval(
+      [sign * 0.058, 0.529, -0.239 - width],
+      [0.059, 0.046, 0.024],
+      scarf,
+      "satin",
+      sign * 0.28,
+    );
+    body.cord(
+      [
+        [sign * 0.043, 0.514, -0.238 - width],
+        [sign * 0.055, 0.451, -0.21 - width],
+        [sign * 0.102, 0.391, -0.192 - width],
+      ],
+      [0.018, 0.024, 0.004],
+      scarf,
+    );
+  }
+  body.jewel([0, 0.534, -0.268 - width], 0.057, Math.PI, 0, 8, 1.08);
+  body.jewel(seam(0, 0.391, 0.017), 0.09, 0, 0, 8, 1.217);
+  rig.dress(chest, body, mild);
+  for (const season of ["autumn", "spring"] as const) {
+    const autumn = season === "autumn";
+    const low = autumn ? 0.364 : 0.439;
+    const capelet = autumn ? trim : linen;
+    function edge(a: number, t: number): Point {
+      const drape = t * Math.pow((Math.cos(a) + 1) / 2, 3);
+      const r = 0.16 + width + t * (0.161 + 0.013 * Math.cos(a * 6));
+      return [
+        Math.sin(a) * r,
+        0.618 + t * (low - 0.618) - drape * 0.066,
+        Math.cos(a) * r * 0.83,
+      ];
+    }
+    body.add(
+      rings(4, 32, (a, row) => edge(a, 1 - row / 3)),
+      capelet,
+    );
+    const piping = Array.from({ length: 33 }, (_, i) =>
+      edge((i * tau) / 32, 1),
+    );
+    body.cord(piping, 0.009, autumn ? gilt : scarf, "satin", 5, 40);
+    body.jewel([0, 0.463, -0.226 - width], 0.061, Math.PI, 0.394, 8, 1.2);
+    rig.dress(chest, body, [season]);
+  }
 }
 
 function handheld(p: Parts, job: Profession) {
@@ -273,9 +340,66 @@ function handheld(p: Parts, job: Profession) {
     );
     p.oval([0, -0.35, 0], [0.042, 0.038, 0.041], leather);
     p.jewel([0, -0.226, -0.109], 0.052);
-  } else if (job === "skater") {
-    p.oval([0, 0.134, 0], [0.105, 0.108, 0.108], 0xf1fbff);
   }
+}
+
+function fireflyLantern(rig: Puppet, hand: Bone) {
+  const prop = new Parts();
+  prop.oval([0, 0.134, 0], [0.105, 0.108, 0.108], 0xf1fbff);
+  rig.dress(hand, prop, ["winter"]);
+
+  prop.oval([0, 0.154, 0], [0.099, 0.105, 0.099], 0x41bdbd, "gloss", 0, 16);
+  prop.add(
+    lathe(
+      [
+        [0.045, 0.069],
+        [0.067, 0.094],
+        [0.091, 0.081],
+      ],
+      12,
+    ),
+    gilt,
+    "gold",
+  );
+  prop.add(
+    lathe(
+      [
+        [0.217, 0.092],
+        [0.235, 0.104],
+        [0.275, 0.039],
+        [0.288, 0.007],
+      ],
+      12,
+    ),
+    gilt,
+    "gold",
+  );
+  for (let i = 0; i < 6; i++) {
+    const a = (i * tau) / 6;
+    const x = Math.sin(a);
+    const z = Math.cos(a);
+    prop.cord(
+      [
+        [0.068 * x, 0.072, 0.068 * z],
+        [0.1 * x, 0.161, 0.1 * z],
+        [0.069 * x, 0.234, 0.069 * z],
+      ],
+      0.005,
+      gilt,
+      "gold",
+      5,
+      6,
+    );
+    prop.jewel(
+      [0.102 * Math.sin(a + tau / 12), 0.155, 0.102 * Math.cos(a + tau / 12)],
+      0.033,
+      a + tau / 12,
+      0,
+      4,
+      1.3,
+    );
+  }
+  rig.dress(hand, prop, mild);
 }
 
 export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
@@ -312,7 +436,32 @@ export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
     ),
     gilt,
   );
-  rig.dress(shoulder, p);
+  rig.dress(shoulder, p, ["autumn", "winter"]);
+  p.add(
+    lathe(
+      [
+        [-0.229, 0.062],
+        [-0.191, 0.089],
+        [-0.123, 0.117],
+        [-0.012, 0.109],
+        [0.062, 0.083],
+        [0.103, 0.008],
+      ],
+      16,
+    ),
+    linen,
+  );
+  p.add(
+    lathe(
+      [
+        [-0.215, 0.085],
+        [-0.182, 0.101],
+      ],
+      16,
+    ),
+    look.coat,
+  );
+  rig.dress(shoulder, p, ["spring", "summer"]);
   p.add(
     lathe(
       [
@@ -338,19 +487,55 @@ export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
     ),
     linen,
   );
-  rig.dress(elbow, p);
-  const mitt =
-    look.job === "pupil" || look.job === "skater" ? look.scarf : look.skin;
-  p.oval([0, 0, 0], [0.063, 0.073, 0.065], mitt, "satin", 0, 10);
+  rig.dress(elbow, p, ["autumn", "winter", "spring"]);
+  p.add(
+    lathe(
+      [
+        [-0.19, 0.046],
+        [-0.095, 0.061],
+        [0.009, 0.076],
+        [0.044, 0.034],
+      ],
+      14,
+    ),
+    look.skin,
+  );
+  p.add(
+    lathe(
+      [
+        [-0.15, 0.061],
+        [-0.137, 0.064],
+      ],
+      12,
+    ),
+    gilt,
+    "gold",
+  );
+  rig.dress(elbow, p, ["summer"]);
+  if (look.job === "pupil" || look.job === "skater") {
+    p.oval([0, 0, 0], [0.068, 0.079, 0.07], look.scarf, "satin", 0, 10);
+    p.oval(
+      [-side * 0.043, 0.008, -0.036],
+      [0.034, 0.048, 0.038],
+      look.scarf,
+      "satin",
+      0,
+      8,
+    );
+    rig.dress(hand, p, ["winter"]);
+  }
+  p.oval([0, 0, 0], [0.063, 0.073, 0.065], look.skin, "satin", 0, 10);
   p.oval(
     [-side * 0.043, 0.008, -0.036],
     [0.031, 0.042, 0.033],
-    mitt,
+    look.skin,
     "satin",
     0,
     8,
   );
-  if (side === 1) {
+  if (side === 1 && look.job === "skater") {
+    fireflyLantern(rig, hand);
+  } else if (side === 1) {
     handheld(p, look.job);
   }
   rig.dress(hand, p);
@@ -399,6 +584,29 @@ export function leg(rig: Puppet, hips: Bone, look: Look, side: number) {
     ),
     linen,
   );
+  rig.dress(knee, p, ["winter"]);
+  p.add(
+    lathe(
+      [
+        [-0.21, 0.078],
+        [-0.055, 0.072],
+        [0.019, 0.081],
+      ],
+      14,
+    ),
+    linen,
+  );
+  p.add(
+    lathe(
+      [
+        [-0.074, 0.077],
+        [-0.055, 0.076],
+      ],
+      14,
+    ),
+    look.trim,
+  );
+  rig.dress(knee, p, mild);
   p.add(
     lathe(
       [
@@ -412,7 +620,7 @@ export function leg(rig: Puppet, hips: Bone, look: Look, side: number) {
     ink,
   );
   p.oval([0, -0.23, -0.043], [0.105, 0.075, 0.156], leather, "satin", 0, 12);
-  p.oval([0, -0.136, -0.077], [0.029, 0.019, 0.015], gilt, "satin", 0, 8);
+  p.oval([0, -0.168, -0.077], [0.029, 0.019, 0.015], gilt, "satin", 0, 8);
   rig.dress(knee, p);
   return { hip, knee, side };
 }

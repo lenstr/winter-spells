@@ -1,3 +1,6 @@
+import { houseById, type House } from "./houses";
+import { readDay } from "./calendar";
+
 export const places = ["yard", "hall", "stars", "bells"] as const;
 export type Place = (typeof places)[number];
 export type Room = Exclude<Place, "yard">;
@@ -11,7 +14,7 @@ export function raceTime(seconds: number) {
 }
 
 export const names: Record<Place, string> = {
-  yard: "Зимний двор",
+  yard: "Двор замка",
   hall: "Большой зал",
   stars: "Обсерватория",
   bells: "Колокольня",
@@ -78,6 +81,8 @@ export function loadLevels(input?: unknown): Levels {
 }
 
 export interface Save {
+  house?: House["id"];
+  day: number;
   caught: number[];
   seals: Room[];
   hero: number;
@@ -93,8 +98,19 @@ export interface Save {
   medals: string[];
   aurora: boolean;
 }
+export function newYear(save: Save): Save {
+  return {
+    ...loadSave(null),
+    house: undefined,
+    muted: save.muted,
+    levels: { ...save.levels },
+    economy: save.economy,
+  };
+}
+
 export function loadSave(stored: string | null): Save {
   const fresh: Save = {
+    day: 0,
     caught: [],
     seals: [],
     hero: 0,
@@ -128,6 +144,8 @@ export function loadSave(stored: string | null): Save {
       medals.push("stars");
     }
     return {
+      house: houseById(data.house)?.id,
+      day: readDay(data.day),
       caught,
       seals: places.filter(
         (p): p is Room => p !== "yard" && data.seals.includes(p),

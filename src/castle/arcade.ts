@@ -19,6 +19,7 @@ import { boughs } from "../estate/spruce";
 
 const tile = standard(0x282f5e);
 const coldGlass = standard(0xbde2ff, 0.19, 0.21);
+coldGlass.userData.snowCover = true;
 const wall = masonry(0.71, 0.95, 0xbaabba);
 const icicle = new T.ConeGeometry(1, 1, 6).rotateX(Math.PI);
 const sheet = new T.PlaneGeometry(1, 1);

@@ -1,5 +1,7 @@
 import { Color, Group } from "three";
 import { bone, Parts, rings, type Point } from "./model";
+import { blossom, brushedHair } from "./hairstyle";
+import { mild, type Wardrobe } from "./wardrobe";
 
 const outfits = [
   {
@@ -449,13 +451,112 @@ function face(parts: Parts, parent: Group, palette: Outfit) {
   return pivot;
 }
 
-export function portrait(parent: Group, variant: number) {
+function hairJewels(
+  head: Group,
+  palette: Outfit,
+  variant: number,
+  wardrobe: Wardrobe,
+) {
+  const brush = new Parts();
+  const boy = variant === 1;
+  brushedHair(
+    brush,
+    palette.hair,
+    boy ? "short" : variant === 2 ? "curls" : "waves",
+    1.076,
+    true,
+  );
+  if (!boy) {
+    // A gold star clasp on a narrow ribbon follows the curve of the hair.
+    const ribbon: Point[] = [];
+    for (let i = -10; i <= 10; i++) {
+      const a = i * 0.213;
+      const r = (variant === 2 ? 0.438 : 0.414) - 0.022 * Math.abs(a);
+      ribbon.push([
+        Math.sin(a) * r,
+        0.136 - 0.18 * Math.cos(a),
+        0.037 + Math.cos(a) * r,
+      ]);
+    }
+    brush.cord(ribbon, 0.022, palette.coat, "satin", 8, 41);
+    brush.cord(
+      ribbon.map(([x, y, z]) => [x, y + 0.017, z]),
+      0.0075,
+      0xf6b64e,
+      "gold",
+      6,
+      40,
+    );
+    brush.jewel(
+      [0, -0.032, variant === 2 ? 0.5 : 0.477],
+      0.083,
+      0,
+      0.06,
+      8,
+      1.08,
+    );
+  }
+  brush.jewel([-0.296, 0.165, -0.208], 0.069, -2.14, -0.26, 8, 1.17);
+  brush.attach(wardrobe.layer(head, mild));
+  if (boy) {
+    return;
+  }
+  const z = variant === 2 ? 0.44 : 0.414;
+  for (const sign of [-1, 1]) {
+    brush.oval(
+      [sign * 0.09, -0.022, z],
+      [0.092, 0.062, 0.044],
+      palette.scarf,
+      "satin",
+      sign * 0.322,
+    );
+    brush.cord(
+      [
+        [sign * 0.014, -0.048, z],
+        [sign * 0.119, -0.13, z - 0.017],
+        [sign * 0.176, -0.186, z - 0.028],
+      ],
+      [0.014, 0.027, 0.002],
+      palette.scarf,
+    );
+  }
+  brush.attach(wardrobe.layer(head, ["autumn"]));
+  for (const sign of [-1, 1]) {
+    blossom(
+      brush,
+      [sign * 0.142, -0.019, z + 0.026],
+      0.057,
+      0xffd0db,
+      sign * 0.41,
+    );
+    blossom(
+      brush,
+      [sign * 0.236, 0.008, z - 0.017],
+      0.049,
+      0xff99b2,
+      sign * 0.55,
+    );
+    blossom(
+      brush,
+      [sign * 0.316, 0.056, z - 0.094],
+      0.052,
+      0xffe6d1,
+      sign * 0.96,
+    );
+    blossom(brush, [sign * 0.355, 0.107, -0.091], 0.048, 0xffb6cc, sign * 1.98);
+  }
+  brush.attach(wardrobe.layer(head, ["spring"]));
+}
+
+export function portrait(parent: Group, variant: number, wardrobe: Wardrobe) {
   const head = bone(parent, [0, 1.393, -0.018]);
   const palette = outfit(variant);
   const parts = new Parts();
   const eyes = face(parts, head, palette);
   hair(parts, palette, variant);
-  hat(parts, palette, variant);
   parts.attach(head);
+  hat(parts, palette, variant);
+  parts.attach(wardrobe.layer(head, ["winter"]));
+  hairJewels(head, palette, variant, wardrobe);
   return { head, eyes };
 }

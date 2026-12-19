@@ -1,11 +1,19 @@
 import * as T from "three";
 import { paint, randomSequence, tau } from "../art";
+import type { Season } from "../calendar";
 import { elevation, trees } from "./layout";
+
+const snowCovered = new WeakSet<T.Texture>();
+const winterMaps = new WeakMap<T.Material, T.Texture>();
 
 // Shape and shade individual sprays on top of a curved branch. Alpha testing
 // preserves the lacy silhouette without sorting hundreds of transparent meshes.
 export function boughs(coverage = 0.9) {
   const rand = randomSequence(312187);
+  const [light, middle, shadow] =
+    coverage > 0
+      ? ["#638687", "#1e4944", "#0e2930"]
+      : ["#83ad66", "#3d7853", "#18423e"];
   const texture = paint(512, (ctx) => {
     ctx.lineCap = "round";
     function stroke(
@@ -39,8 +47,7 @@ export function boughs(coverage = 0.9) {
         const a = rand() * 2.2 - 0.8;
         const size = 12 + rand() * 36;
         const shade = rand();
-        const tint =
-          shade > 0.85 ? "#638687" : shade > 0.48 ? "#1e4944" : "#0e2930";
+        const tint = shade > 0.85 ? light : shade > 0.48 ? middle : shadow;
         stroke(
           q,
           v,
@@ -81,6 +88,9 @@ export function boughs(coverage = 0.9) {
   });
   texture.flipY = false;
   texture.anisotropy = 4;
+  if (coverage > 0) {
+    snowCovered.add(texture);
+  }
   return texture;
 }
 
@@ -141,6 +151,25 @@ function tree(seed: number) {
 }
 
 export const needleMap = boughs();
+const bareNeedles = boughs(0);
+
+// Courtyard trees, wreaths and the hillside forest use different amounts of
+// powder. Restore the exact original map on each material after the thaw.
+export function setSpruceSeason(root: T.Object3D, season: Season) {
+  root.traverse((node) => {
+    if (!(node instanceof T.Mesh)) {
+      return;
+    }
+    const material = node.material;
+    if (snowCovered.has(material.map)) {
+      winterMaps.set(material, material.map);
+    }
+    const original = winterMaps.get(material);
+    if (original) {
+      material.map = season === "winter" ? original : bareNeedles;
+    }
+  });
+}
 
 export function nearbyTrees(root: T.Group, forest = trees) {
   const foliage = new T.MeshStandardMaterial({

@@ -1,4 +1,6 @@
 import { Color, TorusGeometry, type Bone } from "three";
+import { blossom, brushedHair } from "../character/hairstyle";
+import { mild } from "../character/wardrobe";
 import { lathe, Parts, tau, type Point } from "../character/model";
 import { gilt, ink, leather, linen, type Look, type Puppet } from "./rig";
 
@@ -404,8 +406,25 @@ export function portrait(rig: Puppet, shoulders: Bone, look: Look) {
   const gaze = new Parts();
   face(frame, gaze, look);
   locks(frame, look);
-  hat(frame, look);
   rig.dress(head, frame);
+  if (look.job !== "librarian" && look.job !== "astronomer") {
+    hat(frame, look);
+    rig.dress(head, frame, ["winter"]);
+    const mentor = look.job === "mentor";
+    const curls = look.job === "pupil" || look.job === "keeper";
+    brushedHair(frame, look.hair, mentor ? "waves" : curls ? "curls" : "short");
+    if (mentor) {
+      frame.oval([0, 0.301, 0.25], [0.173, 0.151, 0.161], look.hair);
+      frame.jewel([-0.194, 0.219, -0.276], 0.083, -2.49, -0.3, 8, 1.3);
+      frame.jewel([-0.072, 0.248, -0.317], 0.032, -2.85, -0.3, 4, 1.27);
+    }
+    rig.dress(head, frame, mild);
+    if (mentor || look.job === "pupil") {
+      blossom(frame, [0.29, 0.16, -0.181], 0.073, 0xffc7ce, 2.1);
+      blossom(frame, [0.224, 0.24, -0.206], 0.047, 0xffe6cc, 2.28);
+      rig.dress(head, frame, ["spring"]);
+    }
+  }
   rig.dress(eyes, gaze);
   const mouth = rig.joint(head, [0, -0.129, -0.256]);
   const lips = new Parts();

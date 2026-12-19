@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { Season } from "../calendar";
 import { lit, painting, radial, rng, surface, turn } from "./workshop";
 
 function grain(slate = false) {
@@ -234,6 +235,20 @@ export function flooring(bells: boolean) {
   return result;
 }
 
+// The static room builder groups meshes by material. Give festive
+// decorations separate surfaces so books and instruments stay in place.
+function winterTrim(color: number, metalness = 0, roughness = 0.6) {
+  const material = surface(color, metalness, roughness);
+  material.userData.snowCover = true;
+  return material;
+}
+
+function vineTint(colors: Record<Exclude<Season, "winter">, number>) {
+  const material = surface(colors.autumn);
+  material.userData.vineTint = colors;
+  return material;
+}
+
 export function palette() {
   const timber = grain();
   const stone = stoneBlocks();
@@ -260,6 +275,8 @@ export function palette() {
     bumpScale: 0.024,
     roughness: 0.55,
   });
+  const snow = surface(0xfffaff);
+  snow.userData.snowCover = true;
   return {
     gold,
     brass,
@@ -276,13 +293,19 @@ export function palette() {
     iron: surface(0x37283a, 0.55, 0.4),
     ribbon: surface(0x9f0814, 0.21, 0.38),
     green: surface(0x0d433a),
-    pine: surface(0x24654c),
+    festive: winterTrim(0x9f0814, 0.21, 0.38),
+    spruce: winterTrim(0x0d433a),
+    pine: winterTrim(0x24654c),
+    leaf: vineTint({ autumn: 0xc65318, spring: 0x45872f, summer: 0x226438 }),
+    tip: vineTint({ autumn: 0xf0a320, spring: 0x96bf47, summer: 0x7bb537 }),
+    petal: vineTint({ autumn: 0xe84c15, spring: 0xe94e8a, summer: 0xe88e05 }),
+    rim: vineTint({ autumn: 0xffc239, spring: 0xffd0e1, summer: 0xffdf46 }),
     wax: surface(0xffd798),
     light: lit(0xffcc66, 3.8),
     bulb: lit(0xffefa8, 6),
     glow: radial(0xff8726, 0.57),
     shade: radial(0x150d23, 0.86, true),
-    snow: surface(0xfffaff),
+    snow,
   };
 }
 export type Palette = ReturnType<typeof palette>;

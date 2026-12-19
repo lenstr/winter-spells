@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { Season } from "../calendar";
 import type { Palette } from "./materials";
 import {
   ball,
@@ -16,6 +17,21 @@ import {
   turn,
   type Point,
 } from "./workshop";
+
+export function setRoomSeason(root: T.Object3D, season: Season) {
+  root.traverse((node) => {
+    if (!(node instanceof T.Mesh)) {
+      return;
+    }
+    const colors = node.material.userData?.vineTint;
+    if (colors) {
+      node.visible = season !== "winter";
+      if (node.visible) {
+        node.material.color.setHex(colors[season]);
+      }
+    }
+  });
+}
 
 export function lantern(
   parent: T.Group,
@@ -47,6 +63,65 @@ export function lantern(
   panel(lamp, p.glow, 0, 0, 0, 2.8, 2.8).rotation.y = turn / 4;
 }
 
+// Fold the blades along the midrib. They and the blossoms are baked into
+// the same two-tone vines, with no extra per-frame transforms.
+function leafShape() {
+  const shape = new T.SphereGeometry(1, 6, 5);
+  const position = shape.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    position.setXYZ(
+      i,
+      0.46 * x * (1 - 0.37 * y),
+      1 + y,
+      0.12 * z - 0.16 * Math.abs(x) + 0.17 * y * y,
+    );
+  }
+  shape.computeVertexNormals();
+  return shape;
+}
+
+const blade = leafShape();
+const petal = new T.SphereGeometry(1, 6, 4);
+
+function flower(parent: T.Group, p: Palette, radius: number, full: boolean) {
+  const count = full ? 9 : 5;
+  for (let i = 0; i < count; i++) {
+    const angle = (turn * i) / count;
+    const x = Math.sin(angle);
+    const y = Math.cos(angle);
+    const outer = mesh(
+      parent,
+      petal,
+      p.rim,
+      x * 0.55 * radius,
+      y * 0.55 * radius,
+      0,
+    );
+    outer.scale.set(
+      (full ? 0.232 : 0.363) * radius,
+      0.53 * radius,
+      0.131 * radius,
+    );
+    outer.rotation.z = -angle;
+    if (full) {
+      const inner = mesh(
+        parent,
+        petal,
+        p.petal,
+        x * 0.39 * radius,
+        y * 0.39 * radius,
+        0.1 * radius,
+      );
+      inner.scale.set(0.13 * radius, 0.36 * radius, 0.12 * radius);
+      inner.rotation.set(0.17, 0, -angle, "ZXY");
+    }
+  }
+  ball(parent, p.petal, 0, 0, 0.117 * radius, 0.26 * radius);
+}
+
 export function bow(
   parent: T.Group,
   p: Palette,
@@ -57,6 +132,13 @@ export function bow(
 ) {
   const knot = group(parent, x, y, z);
   knot.scale.setScalar(size);
+  const blossom = group(knot);
+  flower(blossom, p, 0.44, true);
+  for (const sign of [-1, 1]) {
+    const leaf = mesh(blossom, blade, p.tip, 0, 0, -0.07);
+    leaf.rotation.z = 2.192 * sign;
+    leaf.scale.setScalar(0.367);
+  }
   for (const sign of [-1, 1]) {
     const loop = new T.Shape();
     loop.moveTo(0, 0);
@@ -81,7 +163,7 @@ export function bow(
           bevelThickness: 0.035,
           curveSegments: 6,
         }),
-        p.ribbon,
+        p.festive,
         0,
         0,
         -0.032,
@@ -89,7 +171,7 @@ export function bow(
     }
     curve(
       shape,
-      p.ribbon,
+      p.festive,
       [
         [0, 0, 0.026 * sign],
         [0.25, 0.021, 0.075 * sign],
@@ -99,7 +181,7 @@ export function bow(
       7,
     );
   }
-  ball(knot, p.ribbon, 0, 0, 0.063, 0.136, 0.139, 0.101);
+  ball(knot, p.festive, 0, 0, 0.063, 0.136, 0.139, 0.101);
   star(knot, p.gold, 0, 0, 0.163, 0.082);
 }
 
@@ -125,11 +207,44 @@ export function garland(
     pos.y -= sag * Math.sin(Math.PI * t);
     const [x, y, z] = pos.toArray();
     points.push([x, y, z]);
+    const heading = Math.atan2(
+      start.y - end.y + sag * Math.PI * Math.cos(Math.PI * t),
+      end.x - start.x,
+    );
+    for (const side of [-1, 1]) {
+      const leaf = mesh(
+        parent,
+        blade,
+        i % 2 ? p.tip : p.leaf,
+        x,
+        y,
+        z + thickness * 0.64,
+      );
+      leaf.scale.setScalar(
+        thickness * (0.73 + 0.16 * Math.sin(i * 3.73 + side)),
+      );
+      leaf.rotation.set(
+        0.11 * side,
+        0.34 * Math.sin(i),
+        -heading + side * 0.92 - Math.PI / 2,
+        "ZXY",
+      );
+    }
+    if (i % (ornate ? 5 : 8) === 2) {
+      const bud = group(
+        parent,
+        x,
+        y + thickness * Math.sin(i),
+        z + 1.15 * thickness,
+      );
+      bud.rotation.z = i * 0.81;
+      flower(bud, p, (ornate ? 0.72 : 0.58) * thickness, false);
+    }
     for (let k = 0; k < (ornate ? 7 : 3); k++) {
       const branch = mesh(
         parent,
         sprigGeometry,
-        k % 2 ? p.green : p.pine,
+        k % 2 ? p.spruce : p.pine,
         x + (rand() - 0.5) * thickness,
         y + (rand() - 0.5) * thickness,
         z + rand() * thickness,
@@ -150,7 +265,7 @@ export function garland(
       for (let k = -1; k <= 1; k++) {
         ball(
           parent,
-          p.ribbon,
+          p.festive,
           x + 0.086 * k,
           y + 0.096 * Math.abs(k),
           z + thickness * 1.25,

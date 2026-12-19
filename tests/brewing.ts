@@ -90,7 +90,7 @@ try {
   await page.setViewportSize({ width: 1280, height: 720 });
   await formula("brew-win");
   await screen.locator("[data-finish=lake]").click();
-  await page.locator("#place").filter({ hasText: "Лунный лёд" }).waitFor();
+  await page.locator("#place").filter({ hasText: "Лунное озеро" }).waitFor();
   await page.locator("#context").filter({ hasText: "Тим" }).waitFor();
   await snapshot("aurora");
   await page.reload();
@@ -99,7 +99,7 @@ try {
   const sky = page.locator("[data-action=sky]");
   await sky.filter({ hasText: "Северное сияние" }).waitFor();
   await sky.click();
-  await sky.filter({ hasText: "Закат" }).waitFor();
+  await sky.filter({ hasText: "По сезону" }).waitFor();
   await page.keyboard.press("Escape");
   await page.keyboard.press("KeyJ");
   await page

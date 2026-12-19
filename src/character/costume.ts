@@ -1,5 +1,8 @@
 import { Group } from "three";
 import { bone, lathe, Parts, rings, tau, type Point } from "./model";
+import type { Wardrobe } from "./wardrobe";
+import { mild } from "./wardrobe";
+import { schoolSleeves, uniform } from "./uniform";
 import type { Outfit } from "./portrait";
 
 const leather = 0x74341f;
@@ -123,9 +126,15 @@ function embroidery(parts: Parts) {
   }
 }
 
-export function cloak(parent: Group, palette: Outfit, variant: number) {
+export function cloak(
+  parent: Group,
+  palette: Outfit,
+  variant: number,
+  wardrobe: Wardrobe,
+) {
   const pivot = bone(parent, [0, 1.056, 0]);
-  const cape = bone(pivot, [0, -1.056, 0]);
+  const cape = bone(wardrobe.layer(pivot, ["winter"]), [0, -1.056, 0]);
+  uniform(parent, pivot, palette, variant, wardrobe);
   const parts = new Parts();
   function band(
     heights: number[],
@@ -273,7 +282,12 @@ export function collar(parent: Group, palette: Outfit) {
   return [scarfEnd(parent, palette, true), scarfEnd(parent, palette, false)];
 }
 
-export function leg(parent: Group, side: number, palette: Outfit) {
+export function leg(
+  parent: Group,
+  side: number,
+  palette: Outfit,
+  wardrobe: Wardrobe,
+) {
   const hip = bone(parent, [side * 0.116, 0.546, 0]);
   const knee = bone(hip, [0, -0.251, 0]);
   const trousers = new Parts();
@@ -323,6 +337,30 @@ export function leg(parent: Group, side: number, palette: Outfit) {
     fleece,
     "wool",
   );
+  boot.attach(wardrobe.layer(knee, ["winter"]));
+  boot.add(
+    lathe(
+      [
+        [-0.207, 0.074],
+        [-0.138, 0.067],
+        [-0.039, 0.078],
+        [0.032, 0.072],
+      ],
+      18,
+    ),
+    fleece,
+  );
+  boot.add(
+    lathe(
+      [
+        [-0.048, 0.079],
+        [-0.026, 0.081],
+      ],
+      18,
+    ),
+    palette.shade,
+  );
+  boot.attach(wardrobe.layer(knee, mild));
   boot.add(
     lathe(
       [
@@ -340,6 +378,7 @@ export function leg(parent: Group, side: number, palette: Outfit) {
   boot.oval([0, -0.215, -0.048], [0.103, 0.069, 0.149], leather);
   boot.oval([0, -0.176, -0.008], [0.087, 0.09, 0.104], leather);
 
+  boot.attach(knee);
   for (const y of [-0.164, -0.087]) {
     boot.add(
       lathe(
@@ -366,8 +405,8 @@ export function leg(parent: Group, side: number, palette: Outfit) {
       [0.023, 0.016, 0.009],
       leather,
     );
+    boot.attach(y === -0.164 ? knee : wardrobe.layer(knee, ["winter"]));
   }
-  boot.attach(knee);
   return { hip, knee };
 }
 
@@ -409,7 +448,12 @@ function wand(parent: Group) {
   return bone(parent, [0, 0, -0.57]);
 }
 
-export function arm(parent: Group, side: number, palette: Outfit) {
+export function arm(
+  parent: Group,
+  side: number,
+  palette: Outfit,
+  wardrobe: Wardrobe,
+) {
   const shoulder = bone(parent, [side * 0.197, 0.994, 0]);
   const elbow = bone(shoulder, [0, -0.198, 0]);
   const wrist = bone(elbow, [0, -0.174, 0]);
@@ -444,7 +488,8 @@ export function arm(parent: Group, side: number, palette: Outfit) {
     "gold",
   );
   sleeve.jewel([side * 0.119, -0.136, 0], 0.047, (side * Math.PI) / 2, -0.18);
-  sleeve.attach(shoulder);
+  sleeve.attach(wardrobe.layer(shoulder, ["winter"]));
+  schoolSleeves(shoulder, elbow, palette, wardrobe);
 
   const mitten = new Parts();
   mitten.add(
@@ -486,6 +531,7 @@ export function arm(parent: Group, side: number, palette: Outfit) {
     gold,
     "gold",
   );
+  mitten.attach(wardrobe.layer(elbow, ["winter"]));
   mitten.oval([0, -0.178, 0], [0.053, 0.061, 0.056], palette.skin);
   mitten.oval(
     [-side * 0.038, -0.163, -0.03],

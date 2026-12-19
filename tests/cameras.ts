@@ -3,9 +3,21 @@ import * as T from "three";
 import { createWorld } from "../src/world";
 import { vec } from "../src/art";
 import { distance, floorHeight, sites, type Site, placeAt } from "../src/land";
+import { firstDayOfSeason, seasons, type Season } from "../src/calendar";
 import { loadSave } from "../src/rules";
 
 const shots = {
+  millInside: [52.58, -24.68, 0],
+  millRoom: [53, -24.72, 0],
+  millDoor: [53, -21.55, 0],
+  viaduct: [0, 83, Math.PI],
+  beyond: [0, 133, 0],
+  southField: [0, 182, 0],
+  onTrack: [0, 62, Math.PI],
+  pastTrain: [0, 62, Math.PI],
+  southEnd: [0, 62, Math.PI],
+  trainReturn: [0, 62, Math.PI],
+  postcard: [sites.yard.x, sites.yard.z, sites.yard.angle],
   jump: [sites.yard.x, sites.yard.z, sites.yard.angle],
   arch: [sites.yard.x, sites.yard.z, sites.yard.angle],
   wandSide: [-1.78, 11.02, 0],
@@ -13,6 +25,8 @@ const shots = {
   seaside: [-22.46, 2.99, Math.PI / 2],
   skate: [27, 52.61, 0],
   glide: [27, 52.61, 0],
+  swim: [28, 44, -0.5],
+  beach: [15.2, 45, -1.735],
   holiday: [3.03, 9.33, -0.41],
   hares: [-12.31, 41.774, 0.52],
   owls: [0, 14.18, 0],
@@ -45,6 +59,11 @@ export type CameraName =
   Site | keyof typeof shots | "air" | "dawn" | "summit" | "spell" | "hero";
 async function makeCameras() {
   const save = loadSave(null);
+  const season = document.body.dataset.season ?? "autumn";
+  if (!seasons.includes(season as Season)) {
+    throw new Error("Неизвестный сезон " + season);
+  }
+  save.day = firstDayOfSeason(season as Season);
   const target = document.querySelector("canvas")!;
   const game = await createWorld(target, save);
   const { traveler, view } = game;
@@ -72,6 +91,16 @@ async function makeCameras() {
   });
   const tick = () => game.update(1 / 30, null);
   function shoot(name: CameraName) {
+    // Each camera starts on foot, including after an earlier mounted shot.
+    if (traveler.flight.active) {
+      traveler.flight.land();
+      for (let i = 0; i < 500 && traveler.flight.active; i++) {
+        tick();
+      }
+      if (traveler.flight.active) {
+        throw new Error("Иней не смог вернуться в долину");
+      }
+    }
     const cinematic = name === "dawn" || name === "summit" || name === "air";
     const fallback =
       name === "hero" || name === "spell" || cinematic ? "yard" : name;
@@ -104,6 +133,16 @@ async function makeCameras() {
       tick();
     }
     traveler.showParty(!["brewView", "hares", "owls"].includes(name));
+    if (name === "millRoom") {
+      traveler.showParty(false);
+      camera.position.set(53, 1.9, -22.67);
+      camera.lookAt(53, 1.87, -26.25);
+    }
+    if (name === "postcard") {
+      traveler.showParty(false);
+      camera.position.set(1.13, 3.34, 13.62);
+      camera.lookAt(3.12, 6.39, -2.52);
+    }
     if (name === "jump" || name === "arch") {
       // Reproduce the approach to the lantern and side doorway in the tour.
       traveler.guide("stars");
@@ -184,6 +223,27 @@ async function makeCameras() {
       camera.lookAt(0, 15, 12);
       view.setLighting("yard", camera.position, 1);
     }
+    if (["onTrack", "pastTrain", "southEnd", "trainReturn"].includes(name)) {
+      if (!traveler.takeOff()) {
+        throw new Error("Взлёт с поляны не удался");
+      }
+      traveler.keys.add("KeyW");
+      traveler.keys.add("ShiftLeft");
+      const until = name === "onTrack" ? 97 : name === "pastTrain" ? 137 : 186;
+      for (let frame = 0; frame < 250 && traveler.pos.z < until; frame++) {
+        tick();
+      }
+      if (traveler.pos.z < until) {
+        throw new Error("Не удалось долететь до отметки " + until);
+      }
+      traveler.resetInputs();
+      if (name === "trainReturn") {
+        traveler.guide("stones");
+        for (let i = 0; i < 98; i++) {
+          tick();
+        }
+      }
+    }
     if (name === "air" || name === "launch" || name === "ride") {
       traveler.takeOff();
       const height = name === "ride" ? 30 : name === "launch" ? 9 : 65;
@@ -207,7 +267,11 @@ async function makeCameras() {
       memory: renderer.info.memory,
     };
   }
-  return { shoot, skyline: () => headroom(view.scene) };
+  function setSeason(season: Season) {
+    save.day = firstDayOfSeason(season);
+    game.syncCalendar();
+  }
+  return { shoot, setSeason, skyline: () => headroom(view.scene) };
 }
 declare global {
   interface Window {

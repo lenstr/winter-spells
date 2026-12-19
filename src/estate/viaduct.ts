@@ -1,4 +1,5 @@
 import * as T from "three";
+import { railway, viaductPiers } from "../land";
 import {
   Scenery,
   bronze,
@@ -12,6 +13,7 @@ import {
   masonry,
   mist,
   pebble,
+  plane,
   rod,
   snow,
   standard,
@@ -22,9 +24,7 @@ import {
 
 // The express follows a circular track on the far ridge. Every carriage
 // takes the tangent at its own axle, also when the train rounds the bend.
-const radius = 210;
-const centre = -106;
-const span = 12;
+const { radius, centre, span, towerOffset } = railway;
 const grade = 17.93;
 const stone = masonry(1.7, 3.8, 0xa9a0bb);
 const slate = standard(0x282e59);
@@ -62,18 +62,18 @@ function spanArch() {
 }
 
 function watchtower(set: Scenery, x: number, y: number) {
-  set.put(rod, stone, x, y * 0.5, -4.32, 2.15, y, 2.15);
+  set.put(rod, stone, x, y * 0.5 - 0.1, -towerOffset, 2.15, y + 0.2, 2.15);
   for (const height of [y - 4.7, y - 3.98, y - 0.77, y]) {
-    set.put(rod, ivory, x, height, -4.32, 2.34, 0.319, 2.34);
+    set.put(rod, ivory, x, height, -towerOffset, 2.34, 0.319, 2.34);
   }
-  set.put(cone, slate, x, y + 3.46, -4.32, 2.73, 7.23, 2.73);
-  set.put(cone, snow, x, y + 4.09, -4.32, 2.373, 6.257, 2.373);
-  set.put(pebble, gold, x, y + 7.437, -4.32, 0.24);
-  set.put(rod, bronze, x, y + 7.19, -4.32, 0.081, 1.81, 0.081);
+  set.put(cone, slate, x, y + 3.46, -towerOffset, 2.73, 7.23, 2.73);
+  set.put(cone, snow, x, y + 4.09, -towerOffset, 2.373, 6.257, 2.373);
+  set.put(pebble, gold, x, y + 7.437, -towerOffset, 0.24);
+  set.put(rod, bronze, x, y + 7.19, -towerOffset, 0.081, 1.81, 0.081);
   for (let j = 0; j < 8; j++) {
     const a = (tau * j) / 8;
     const px = x + 2.132 * Math.sin(a);
-    const pz = -4.32 + 2.132 * Math.cos(a);
+    const pz = -towerOffset + 2.132 * Math.cos(a);
     set.put(cube, timber, px, y - 2.37, pz, 0.866, 2.639, 0.28, 0, a);
     set.put(cube, lamp, px, y - 2.41, pz, 0.655, 2.248, 0.351, 0, a);
     set.put(cube, bronze, px, y - 2.38, pz, 0.092, 2.28, 0.39, 0, a);
@@ -110,8 +110,17 @@ function arcade(root: T.Group) {
   const set = new Scenery();
   const arch = spanArch();
   const rock = masonry(0.39, 0.5, 0xc3b5b4);
-  for (let i = -11; i < 11; i++) {
-    locate(set, i * span);
+  const shade = new T.MeshBasicMaterial({
+    map: mist,
+    transparent: true,
+    color: 0x251834,
+    opacity: 0.62,
+    depthWrite: false,
+  });
+  for (const { station, towerHeight } of viaductPiers) {
+    locate(set, station);
+    set.put(plane, shade, 0, -0.02, -0.18, 8.4, 13, 1, -Math.PI / 2);
+    set.put(cube, rock, 0, 0.15, 0, 2.13, 0.43, 4.44);
     set.put(cube, stone, 0, 5.196, 0, 1.894, 11.38, 4.165);
     set.put(cube, stone, 0, 5.56, -2.27, 1.12, 12.17, 0.736);
     set.put(cube, rock, 0, 9.23, -0.202, 2.44, 0.62, 5.109);
@@ -119,10 +128,13 @@ function arcade(root: T.Group) {
     set.put(cube, bronze, 0, 14.89, -2.716, 1.079, 3.487, 0.125);
     set.put(cube, enamel, 0, 14.76, -2.787, 0.95, 3.315, 0.087);
     set.put(star, candle, 0, 14.85, -2.917, 0.43, 0.818, 0.43, 0, Math.PI);
-    if (i === -7 || i === -3 || i === 3 || i === 7) {
-      watchtower(set, 0, Math.abs(i) === 7 ? 24.56 : 22.64);
+    if (towerHeight) {
+      watchtower(set, 0, towerHeight);
+      set.put(plane, shade, 0, -0.02, -towerOffset, 11, 11, 1, -Math.PI / 2);
     }
-    locate(set, (i + 0.5) * span);
+  }
+  for (let i = 1; i < viaductPiers.length; i++) {
+    locate(set, viaductPiers[i].station - span / 2);
     set.put(arch, stone, 0, 9.075, -2.04, 1.012, 1, 1);
     set.put(cube, rock, 0, 17.02, 0, 12.238, 0.424, 4.67);
     set.put(cube, slate, 0, 17.408, 0, 12.236, 0.592, 4.782);

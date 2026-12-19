@@ -1,4 +1,5 @@
 import * as T from "three";
+import { beyondRail } from "../land";
 import { tau } from "../art";
 
 // Continue the mountain range past the playable valley. Its tallest tops
@@ -60,11 +61,9 @@ function range(layer: number, material: T.Material) {
         layer,
       );
       const radius = floor + progression * depth + 5.9 * variation - 8.6 * horn;
-      positions.push(
-        radius * Math.sin(angle),
-        height,
-        11 + radius * Math.cos(angle),
-      );
+      const z = 11 + radius * Math.cos(angle);
+      const extension = beyondRail * T.MathUtils.smoothstep(z, 64, 130);
+      positions.push(radius * Math.sin(angle), height, z + extension);
       const crest = T.MathUtils.smoothstep(
         progression + 0.245 * folds + 0.1 * horn,
         0.807,

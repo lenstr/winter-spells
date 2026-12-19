@@ -9,8 +9,8 @@ function newel(d: Details) {
   m.block(p.gold, 0, 1.116, 0, 0.603, 0.053, 0.606);
   m.block(p.moulding, 0, 1.206, 0, 0.689, 0.143, 0.689);
   m.block(p.pale, 0, 1.297, 0, 0.781, 0.077, 0.781);
-  m.block(p.snow, 0, 1.375, 0, 0.814, 0.11, 0.811);
-  m.taper(p.snow, 1.417, 1.485, 0.406, 0.147, 8, 1, 1, true);
+  m.block(p.paving, 0, 1.375, 0, 0.814, 0.11, 0.811);
+  m.taper(p.paving, 1.417, 1.485, 0.406, 0.147, 8, 1, 1, true);
   for (let face = 0; face < 4; face++) {
     m.local(0, 0, 0, face * Math.PI * 0.5, () => {
       d.panel(p.shade, 0, 0.76, 0.29, 0.54, 0.66);
@@ -35,12 +35,12 @@ function baluster(d: Details) {
 function apron(d: Details) {
   const { m, p } = d;
   m.block(p.wall, 0, 1.87, -20, 88, 3.98, 15.77, 0.57, 1.04);
-  m.block(p.snow, 0, 3.91, -20, 88, 0.18, 15.79);
+  m.block(p.paving, 0, 3.91, -20, 88, 0.18, 15.79);
   for (const sign of [-1, 1]) {
     const center = sign * 23.63;
     m.block(p.shadow, center, 3.38, -12.1, 40, 0.242, 0.38);
     m.block(p.pale, center, 3.67, -12.1, 40, 0.31, 0.52);
-    m.block(p.snow, center, 3.89, -12.12, 40, 0.2, 0.624);
+    m.block(p.paving, center, 3.89, -12.12, 40, 0.2, 0.624);
     m.block(p.moulding, center, 4.137, -12.12, 40, 0.28, 0.43);
     m.block(p.moulding, center, 5.044, -12.12, 40, 0.204, 0.41);
     m.block(p.snow, center, 5.206, -12.12, 40, 0.172, 0.427);
@@ -201,7 +201,7 @@ export function buildStairs(d: Details) {
       0.92,
     );
     m.block(
-      p.snow,
+      p.paving,
       0,
       top - 0.012,
       centerZ,
@@ -262,7 +262,7 @@ export function buildStairs(d: Details) {
     }
   }
   m.block(p.wall, 0, 3.825, -12.123, 6.49, 0.293, 0.276);
-  m.block(p.snow, 0, 3.98, -12.133, 6.49, 0.047, 0.299);
+  m.block(p.paving, 0, 3.98, -12.133, 6.49, 0.047, 0.299);
   rail(d, -1);
   rail(d, 1);
 }

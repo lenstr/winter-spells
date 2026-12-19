@@ -7,6 +7,7 @@ import {
   nextHero,
   loadLevels,
   loadSave,
+  newYear,
   stars,
   Trial,
   type Save,
@@ -164,6 +165,7 @@ describe("Полночный перезвон", () => {
 
 describe("Сохранение", () => {
   const fresh: Save = {
+    day: 0,
     caught: [],
     seals: [],
     hero: 0,
@@ -218,6 +220,7 @@ describe("Сохранение", () => {
 
   test("восстанавливает настройки, задания, награды и рекорды трёх игр", () => {
     const save: Save = {
+      day: 61,
       caught: [0, stars.length - 1],
       seals: ["hall", "stars", "bells"],
       hero: 1,
@@ -311,4 +314,27 @@ test("поддерживает независимые уровни звука с
   const first = loadSave(null);
   first.levels.score = 5;
   expect(loadSave(null).levels.score).toBe(100);
+});
+test("Новая игра оставляет только настройки звука и графики", () => {
+  const progress = loadSave(null);
+  progress.hero = 2;
+  progress.day = 66;
+  progress.house = "wing";
+  progress.seals.push("bells");
+  progress.caught.push(0, 2);
+  progress.errands = progress.letter = progress.aurora = true;
+  progress.record = progress.raceBest = progress.lakeBest = 6;
+  progress.beacons.push(0, 1, 2);
+  progress.medals.push(...awards);
+  progress.muted = progress.economy = true;
+  progress.levels.effects = 37;
+  const again = newYear(progress);
+  expect(again).toEqual({
+    ...loadSave(null),
+    muted: true,
+    economy: true,
+    levels: progress.levels,
+  });
+  expect(again.levels).not.toBe(progress.levels);
+  expect(progress.house).toBe("wing");
 });

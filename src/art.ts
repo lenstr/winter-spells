@@ -115,6 +115,7 @@ export const timber = standard(0x4c2631);
 export const fir = standard(0x13423c);
 export const cherry = standard(0xbd1736, 0.33, 0.13);
 export const snow = standard(0xe4efff);
+snow.userData.snowCover = true;
 export const ivory = standard(0xd0b7ad);
 // The same Source is shared by cloned masonry textures. Resolve decoding
 // explicitly so a bad image cannot leave the loading screen spinning forever.

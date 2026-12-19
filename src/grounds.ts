@@ -32,6 +32,11 @@ import { courtGarden, seats } from "./estate/greenery";
 import { nearbyTrees } from "./estate/spruce";
 import { courtyardSnow } from "./frost";
 import { pine } from "./pines";
+import type { Season } from "./calendar";
+import { plantFlowers } from "./courtyardFlowers";
+import { seasonalDecor } from "./courtyardDecor";
+import { plantLawn } from "./courtyardPath";
+import { plantGrove } from "./courtyardTrees";
 
 const navy = standard(0x132b56);
 const obsidian = standard(0x251427);
@@ -169,6 +174,9 @@ function wreath(
       );
     }
   }
+}
+
+function festiveBow(s: Scenery, x: number, y: number, z: number) {
   for (const a of [-1, 1]) {
     s.put(
       ball,
@@ -269,7 +277,12 @@ function portal(s: Scenery, x: number, z: number, kind: number) {
   }
 }
 
-function gallery(set: Scenery, sign: number, rand: () => number) {
+function gallery(
+  set: Scenery,
+  decorations: Scenery,
+  sign: number,
+  rand: () => number,
+) {
   set.frame
     .makeRotationY(-sign * Math.PI * 0.5)
     .setPosition(14.55 * sign, 0, 1.5);
@@ -342,6 +355,8 @@ function gallery(set: Scenery, sign: number, rand: () => number) {
     set.put(rod, bronze, p, 4.53, 0.73, 0.053, 1.98, 0.053);
     lantern(set, p, 3.47, 0.77, 1.26);
     wreath(set, x, 7.07, 0.59, rand);
+    decorations.frame.copy(set.frame);
+    festiveBow(decorations, x, 7.07, 0.59);
     set.put(cube, navy, p, 5.84, 0.56, 1.08, 2.94, 0.07);
     for (const a of [-1, 1]) {
       set.put(cube, gold, p + a * 0.49, 5.84, 0.613, 0.033, 2.89, 0.025);
@@ -349,6 +364,7 @@ function gallery(set: Scenery, sign: number, rand: () => number) {
     set.put(star, gold, p, 5.7, 0.64, 0.43, 0.65, 0.3);
   }
   set.frame.identity();
+  decorations.frame.identity();
 }
 
 function gift(
@@ -551,13 +567,32 @@ export const outsideBlocks = [
   ...courtLanterns,
 ];
 
+const courtyardTrees = [
+  [7.85, 4.78, 9.42],
+  [-9, -5, 7.55],
+  [8, -7, 6.76],
+  [-9.74, 10.66, 6.66],
+  [10.23, 12.1, 7.36],
+];
+
+const seasonalGrounds = new WeakMap<T.Group, (season: Season) => void>();
+
+export function setCourtyardSeason(root: T.Group, season: Season) {
+  seasonalGrounds.get(root)?.(season);
+}
+
 export function createGrounds() {
   const root = new T.Group();
   const set = new Scenery();
   const rand = randomSequence(76931);
-  root.add(powder());
-  gallery(set, -1, rand);
-  gallery(set, 1, rand);
+  const winter = new T.Group();
+  const garden = new T.Group();
+  const decorations = new Scenery();
+  root.add(winter, garden);
+  winter.add(powder());
+  garden.visible = false;
+  gallery(set, decorations, -1, rand);
+  gallery(set, decorations, 1, rand);
   function ambient(x: number, z: number, s: number) {
     const patch = shadow(s * 2.9, s * 2.45, 0.58);
     patch.position.set(x, 0.012, z);
@@ -566,19 +601,10 @@ export function createGrounds() {
   for (const [x, z, r] of outsideBlocks) {
     ambient(x, z, r * 1.65);
   }
-  const trees: number[][] = [];
-  for (const [x, z, h] of [
-    [7.85, 4.78, 9.42],
-    [-9, -5, 7.55],
-    [8, -7, 6.76],
-    [-9.74, 10.66, 6.66],
-    [10.23, 12.1, 7.36],
-  ]) {
-    if (h > 9) {
-      pine(set, x, z, h, Math.floor(h * 831));
-    } else {
-      trees.push([x, z, h]);
-    }
+  const [firX, firZ, firHeight] = courtyardTrees[0];
+  pine(decorations, firX, firZ, firHeight, Math.floor(firHeight * 831));
+  nearbyTrees(winter, courtyardTrees.slice(1));
+  for (const [x, z] of courtyardTrees) {
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628;
       set.put(
@@ -597,12 +623,12 @@ export function createGrounds() {
   light.position.set(7.85, 9.56, 4.91);
   const glint = lightSprite(0xffeaaa, 2.2, 0.9, starMap);
   glint.position.copy(light.position);
-  root.add(glint, light);
-  snowman(set, 4.47, 5.23);
+  winter.add(glint, light);
+  snowman(decorations, 4.47, 5.23);
   for (let j = 0; j < 10; j++) {
     const a = j * 0.47 - 0.8;
     gift(
-      set,
+      decorations,
       7.85 + Math.sin(a) * 2.12,
       4.78 + Math.cos(a) * 2.12,
       a,
@@ -642,6 +668,7 @@ export function createGrounds() {
       set.put(ball, snow, x, 0.23, z, 2, 0.41 + rand() * 0.66, 1.46);
     }
   }
+  const trees: number[][] = [];
   for (let j = -5; j <= 5; j++) {
     if (Math.abs(j) <= 1) {
       continue;
@@ -725,5 +752,21 @@ export function createGrounds() {
   courtGarden(set);
   nearbyTrees(root, trees);
   set.bake(root);
+  decorations.bake(winter);
+
+  const updateDecor = seasonalDecor(garden);
+  const updateFlowers = plantFlowers(garden, courtyardTrees);
+  const updateLawn = plantLawn(garden);
+  const updateTrees = plantGrove(garden, courtyardTrees);
+  seasonalGrounds.set(root, (season) => {
+    winter.visible = season === "winter";
+    garden.visible = !winter.visible;
+    if (season !== "winter") {
+      updateLawn(season);
+      updateTrees(season);
+      updateDecor(season);
+      updateFlowers(season);
+    }
+  });
   return root;
 }

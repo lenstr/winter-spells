@@ -8,8 +8,56 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { embeddedTexture, vec } from "./art";
+import type { Season } from "./calendar";
 import type { Place } from "./rules";
 import { chambers, inCottage } from "./land";
+
+const outdoorLight = {
+  autumn: {
+    haze: 0xae7798,
+    density: 0.0132,
+    flightDensity: 0.0076,
+    key: 0xffd6a5,
+    strength: 1.66,
+    sky: 0xb6b8ff,
+    bounce: 0xe99366,
+    rim: 0xffa141,
+    backlight: 1.78,
+  },
+  winter: {
+    haze: 0x8075ca,
+    density: 0.013,
+    flightDensity: 0.0083,
+    key: 0xabc4ff,
+    strength: 1.54,
+    sky: 0x849fff,
+    bounce: 0x8266b5,
+    rim: 0xffc28b,
+    backlight: 0.98,
+  },
+  spring: {
+    haze: 0xad96cf,
+    density: 0.0126,
+    flightDensity: 0.0073,
+    key: 0xffe6da,
+    strength: 1.88,
+    sky: 0xa2c8ff,
+    bounce: 0xffc2ae,
+    rim: 0xffc89b,
+    backlight: 1.26,
+  },
+  summer: {
+    haze: 0x78a9e3,
+    density: 0.011,
+    flightDensity: 0.0065,
+    key: 0xfff0cc,
+    strength: 2.28,
+    sky: 0xa9d9ff,
+    bounce: 0xb6c786,
+    rim: 0xffdd97,
+    backlight: 1.16,
+  },
+};
 
 export function createView(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({
@@ -124,6 +172,12 @@ export function createView(canvas: HTMLCanvasElement) {
     [-23.13, 3.98, 39.67, 11],
     [-21.39, 3.11, 42.71, 17],
   ];
+  const millLamps = [
+    [52.6, 3, -24.4, 12],
+    [54.95, 2.1, -25.6, 5],
+    [50.94, 2.45, -25.4, 5],
+    [53, 2.52, -19.45, 7],
+  ];
   const cottageLamps = [
     [-18.93, 2.77, 42.66, 13],
     [22, 3, 38, 27],
@@ -131,6 +185,12 @@ export function createView(canvas: HTMLCanvasElement) {
     [53, 3, -20, 32],
   ];
   let northernLights = 0;
+  let season: Season = "winter";
+  let daytime = 1;
+  function setSeason(next: Season) {
+    season = next;
+    heavens.setSeason(next);
+  }
   function setLighting(
     kind: Place,
     pos: T.Vector3,
@@ -145,6 +205,8 @@ export function createView(canvas: HTMLCanvasElement) {
     const away = pos.z > 19 || Math.abs(pos.x) > 36;
     const mix = dt >= 1 ? 1 : 1 - Math.exp(-dt * 2.83);
     const altitude = T.MathUtils.smoothstep(pos.y, 5, 39);
+    const palette = aurora ? outdoorLight.winter : outdoorLight[season];
+    daytime = T.MathUtils.lerp(daytime, night ? 0 : 1, mix);
     northernLights = T.MathUtils.lerp(
       northernLights,
       aurora ? 1 : 0,
@@ -155,10 +217,14 @@ export function createView(canvas: HTMLCanvasElement) {
     fade(sky.material.color, night ? 0x4a60b4 : 0xddd8ff);
     fade(
       fog.color,
-      aurora ? 0x444e99 : outside ? 0x8075ca : night ? 0x6358a6 : 0x8e72aa,
+      aurora ? 0x444e99 : outside ? palette.haze : night ? 0x6358a6 : 0x8e72aa,
     );
     const haze = outside
-      ? T.MathUtils.lerp(away ? 0.0126 : 0.013, 0.0083, altitude)
+      ? T.MathUtils.lerp(
+          palette.density - (away ? 0.0004 : 0),
+          palette.flightDensity,
+          altitude,
+        )
       : 0.016;
     fog.density = T.MathUtils.lerp(fog.density, haze, mix);
     if (outside) {
@@ -171,34 +237,38 @@ export function createView(canvas: HTMLCanvasElement) {
     key.position.copy(key.target.position).add(destination.set(-19, 24, 7));
     key.intensity = T.MathUtils.lerp(
       key.intensity,
-      outside ? 1.54 - 0.64 * northernLights : hall ? 0.43 : 1.33,
+      outside ? palette.strength - 0.64 * northernLights : hall ? 0.43 : 1.33,
       mix,
     );
-    fade(key.color, outside ? 0xabc4ff : hall ? 0xffd8be : 0x9bacff);
+    fade(key.color, outside ? palette.key : hall ? 0xffd8be : 0x9bacff);
     fade(
       fill.color,
-      outside && aurora ? 0x6399f9 : outside ? 0x849fff : 0xbeb9f7,
+      outside && aurora ? 0x6399f9 : outside ? palette.sky : 0xbeb9f7,
     );
-    fade(fill.groundColor, outside ? 0x8266b5 : 0xd58370);
+    fade(fill.groundColor, outside ? palette.bounce : 0xd58370);
     fill.intensity = T.MathUtils.lerp(
       fill.intensity,
       (outside ? 0.72 : 0.95) + (hdr ? 0 : 0.94),
       mix,
     );
-    const backlight = (outside ? 0.98 : 0.63) + (hdr ? 0 : 0.42);
+    fade(rim.color, outside ? palette.rim : 0xffc28b);
+    const backlight = (outside ? palette.backlight : 0.63) + (hdr ? 0 : 0.42);
     rim.intensity = T.MathUtils.lerp(rim.intensity, backlight, mix);
     scene.environmentIntensity = T.MathUtils.lerp(
       scene.environmentIntensity,
       outside ? 0.221 : 0.38,
       mix,
     );
-    const sources = hut
-      ? firelight
-      : outside
-        ? away
-          ? cottageLamps
-          : outsideLamps
-        : insideLamps;
+    const atMill = outside && Math.hypot(pos.x - 53, pos.z + 25) < 12;
+    const sources = atMill
+      ? millLamps
+      : hut
+        ? firelight
+        : outside
+          ? away
+            ? cottageLamps
+            : outsideLamps
+          : insideLamps;
     sconces.forEach((lamp, i) => {
       const [x, y, z, power] = sources[i];
       destination.set(x, y, z);
@@ -270,7 +340,9 @@ export function createView(canvas: HTMLCanvasElement) {
   }
   function draw() {
     cull();
-    heavens(clock, northernLights);
+    const daylight = season === "winter" ? 0 : daytime;
+    heavens.update(clock, northernLights, daylight);
+    stars.points.visible = daylight < 0.5 || northernLights > 0.5;
     stars.update(clock, camera);
     contacts.uniforms.depthMap.value = composer.readBuffer.depthTexture;
     sky.position.copy(camera.position);
@@ -295,6 +367,7 @@ export function createView(canvas: HTMLCanvasElement) {
     draw,
     beforeDraw,
     setLighting,
+    setSeason,
     economy,
     focus,
     supportsFocus: () => contacts.enabled,

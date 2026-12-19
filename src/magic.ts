@@ -231,7 +231,8 @@ export function magic(scene: T.Scene) {
     }
   }
   root.add(...rays);
-  const tip = lightSprite(0xffb536, 0.69, 0.95);
+  let wandColour = 0xffb536;
+  const tip = lightSprite(wandColour, 0.69, 0.95);
   const shine = lightSprite(0xffebad, 0.46, 1, starMap);
   const hit = lightSprite(0xffb534, 1.9, 0.95);
   const point = new T.PointLight(0xffac37, 0, 4);
@@ -445,7 +446,7 @@ export function magic(scene: T.Scene) {
     if (root.visible) {
       animateRay(source, t, dt);
     } else if (tip.visible && Math.random() < dt * 14.5) {
-      burst(source, 0xffcf56, 1, 0.29, 0.69);
+      burst(source, wandColour, 1, 0.29, 0.69);
     }
     let used = 0;
     for (const p of particles) {
@@ -474,6 +475,11 @@ export function magic(scene: T.Scene) {
     fire,
     burst,
     callSteed,
+    tintWand(colour = 0xffb536) {
+      wandColour = colour;
+      tip.material.color.setHex(colour);
+      shine.material.color.setHex(colour).lerp(new T.Color(0xffffff), 0.58);
+    },
     showWand(show: boolean) {
       tip.visible = shine.visible = show;
     },

@@ -1,5 +1,5 @@
 import * as T from "three";
-import { clearance } from "../src/land";
+import { clearance, flightLimit } from "../src/land";
 import { course } from "../src/adventure";
 
 // Sample the skyline of the actual baked castle and the tops of all instanced
@@ -19,9 +19,9 @@ export function headroom(scene: T.Scene) {
       point.fromBufferAttribute(vertices, i).applyMatrix4(placement);
       if (
         point.y < 10 ||
-        Math.abs(point.x) > 81 ||
-        point.z < -71 ||
-        point.z > 85
+        Math.abs(point.x) > flightLimit.east + 3 ||
+        point.z < flightLimit.north - 3 ||
+        point.z > flightLimit.south + 3
       ) {
         continue;
       }

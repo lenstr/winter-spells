@@ -6,18 +6,166 @@ import { openGame } from "../tests/browser";
 // Capture the same offline HTML that ships to players, including the actual
 // controls. No teleportation, pre-filled inventory or composited menu layers.
 const fps = 25;
-const frames = 700;
+const seasonal = process.argv.includes("--seasons");
+const welcomeFrames = 275;
+const frames = seasonal ? welcomeFrames + 835 : 700;
 const cuts = process.env.TOUR_CUTS === "1";
-const folder = "test-results/tour";
-const destination = "dist/WinterSpells-UI.mp4";
+const folder = seasonal ? "test-results/seasons" : "test-results/tour";
+const destination = seasonal
+  ? "dist/WinterSpells-Seasons.mp4"
+  : "dist/WinterSpells-UI.mp4";
 const duration = frames / fps;
-const moments = new Set([
-  5, 20, 30, 37, 48, 57, 79, 98, 143, 191, 202, 252, 282, 312, 346, 359, 376,
-  386, 399, 431, 455, 474, 482, 499, 517, 530, 554, 571, 604, 634, 659, 682,
-  699,
-]);
+const preview = [
+  8, 25, 48, 80, 116, 147, 156, 185, 200, 212, 237, 259, 280, 313, 339, 353,
+  371, 396, 427, 444, 477, 493, 514, 540, 556, 576, 594, 619, 640, 669, 708,
+  741, 792, 819,
+];
+const moments = new Set(
+  seasonal
+    ? [
+        8,
+        55,
+        77,
+        97,
+        102,
+        122,
+        142,
+        171,
+        182,
+        201,
+        216,
+        236,
+        255,
+        269,
+        ...preview.map((index) => index + welcomeFrames),
+      ]
+    : [
+        5, 20, 30, 37, 48, 57, 79, 98, 143, 191, 202, 252, 282, 312, 346, 359,
+        376, 386, 399, 431, 455, 474, 482, 499, 517, 530, 554, 571, 604, 634,
+        659, 682, 699,
+      ],
+);
+
+// Skip only the walk between shots. Use the actual map and let the
+// companion, weather and railway continue ticking during the cut.
+async function walkTo(page: Page, site: string, steps: number, finish = true) {
+  await page.keyboard.press("KeyM");
+  await page
+    .locator(`#paper [data-action="${site}"]`)
+    .evaluate((button: HTMLElement) => button.click());
+  for (let i = 0; i < steps; i++) {
+    await page.clock.fastForward(85);
+  }
+  if (finish) {
+    assert.doesNotMatch(await page.locator("#objective").innerText(), /В пути/);
+  }
+}
+
+async function firstDay(page: Page, frame: number) {
+  switch (frame) {
+    case 78:
+      await page.keyboard.press("KeyF");
+      break;
+    case 154:
+    case 166:
+      await page.keyboard.press("ArrowDown");
+      break;
+    case 180:
+      await page.keyboard.press("Enter");
+      break;
+    case 233:
+      assert.equal(
+        await page.locator("#sorting h2").textContent(),
+        "Звездочёт",
+      );
+      await page.keyboard.press("Enter");
+      break;
+  }
+}
+
+async function seasonalAction(page: Page, frame: number) {
+  const keys = page.keyboard;
+  switch (frame) {
+    case 0:
+      await walkTo(page, "mill", 173);
+      await keys.down("KeyW");
+      await keys.down("ShiftLeft");
+      break;
+    case 34:
+      await keys.up("KeyW");
+      await keys.up("ShiftLeft");
+      break;
+    case 49:
+      assert.equal(
+        await page.locator("#place").textContent(),
+        "Внутри мельницы",
+      );
+      break;
+    case 52:
+      await keys.press("KeyK");
+      break;
+    case 81:
+      await keys.press("ArrowRight");
+      break;
+    case 98:
+      await keys.press("Enter");
+      await walkTo(page, "yard", 168);
+      await keys.press("Space");
+      break;
+    case 155:
+      await walkTo(page, "lake", 135);
+      break;
+    case 171:
+      await keys.down("KeyW");
+      await keys.down("ShiftLeft");
+      break;
+    case 205:
+    case 270:
+      await keys.press("KeyK");
+      await keys.press("ArrowRight");
+      await keys.press("Enter");
+      await keys.down("KeyW");
+      await keys.down("ShiftLeft");
+      break;
+    case 216:
+    case 295:
+      await keys.up("KeyW");
+      await keys.up("ShiftLeft");
+      break;
+    case 331:
+      // Arrive as the steam train crosses the centre of the viaduct.
+      await walkTo(page, "stones", 242);
+      await keys.press("KeyB");
+      break;
+    case 356:
+      await keys.down("KeyW");
+      break;
+    case 445:
+      await keys.down("ShiftLeft");
+      break;
+    case 498:
+      assert.equal(await page.locator("#place").textContent(), "За виадуком");
+      await keys.up("KeyW");
+      await keys.up("ShiftLeft");
+      await keys.press("KeyB");
+      break;
+    case 605:
+      assert.equal(await page.locator("#place").textContent(), "За виадуком");
+      assert.equal(await page.locator("#jump").isVisible(), true);
+      await walkTo(page, "stones", 60, false);
+      break;
+    case 817:
+      assert.equal(await page.locator("#place").textContent(), "Круг камней");
+      break;
+  }
+}
 
 async function action(page: Page, frame: number) {
+  if (seasonal) {
+    return frame < welcomeFrames
+      ? firstDay(page, frame)
+      : seasonalAction(page, frame - welcomeFrames);
+  }
   async function press(selector: string) {
     const button = await page.locator(selector).first().boundingBox();
     assert.ok(button, "Недоступна кнопка " + selector + " на кадре " + frame);
@@ -27,6 +175,9 @@ async function action(page: Page, frame: number) {
     );
   }
   switch (frame) {
+    case 0:
+      await walkTo(page, "yard", 4);
+      break;
     case 13:
     case 369:
       await page.keyboard.press("Space");
@@ -175,19 +326,39 @@ async function capture() {
 }
 
 async function score() {
-  const cues: [string, number, number][] = [
-    ["theme", 0, -5.7],
-    ["wind", 0, -14],
-    ["snow", 29, -4],
-    ["star", 53, 0],
-    ["pages", 192, -8],
-    ["pages", 275, -10],
-    ["snow", 385, -4],
-    ["wand", 468, -7],
-    ["lift", 485, -10],
-    ["star", 511, -2],
-    ["pages", 554, -11],
-  ];
+  const cues: [string, number, number][] = seasonal
+    ? [
+        ["theme", 0, -5.7],
+        ["wind", 0, -16],
+        ["star", 67, -6],
+        ["lift", 78, -8],
+        ["seal", 180, -6],
+        ["pages", 233, -8],
+        ["floor", welcomeFrames + 12, -5],
+        ["floor", welcomeFrames + 24, -6],
+        ["pages", welcomeFrames + 52, -7],
+        ["star", welcomeFrames + 98, -5],
+        ["snow", welcomeFrames + 113, -4],
+        ["pages", welcomeFrames + 155, -9],
+        ["lift", welcomeFrames + 205, -11],
+        ["star", welcomeFrames + 270, -6],
+        ["lift", welcomeFrames + 331, -6],
+        ["wind", welcomeFrames + 350, -8],
+        ["pages", welcomeFrames + 498, -10],
+      ]
+    : [
+        ["theme", 0, -5.7],
+        ["wind", 0, -14],
+        ["floor", 29, -4],
+        ["star", 53, 0],
+        ["pages", 192, -8],
+        ["pages", 275, -10],
+        ["floor", 385, -4],
+        ["wand", 468, -7],
+        ["lift", 485, -10],
+        ["star", 511, -2],
+        ["pages", 554, -11],
+      ];
   const tracks: string[] = [];
   const files: string[] = [];
   const stems: string[] = [];

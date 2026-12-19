@@ -7,16 +7,20 @@ import {
   clearance,
   distance,
   floorHeight,
+  flightLimit,
   inCourtyard,
   inPassage,
   onFloor,
-  onIce,
+  onLake,
   shoreline,
   pathways,
   placeAt,
   siteIds,
   sites,
   staircase,
+  trackOffset,
+  viaductPiers,
+  railway,
   type Point,
   type Site,
 } from "../src/land";
@@ -100,10 +104,13 @@ describe("Непрерывная территория замка", () => {
     expect(meadow.z).toBeCloseTo(60);
     expect(inCourtyard(meadow)).toBe(false);
     expect(onFloor(5, 19)).toBe(false);
-    const edge = { x: 85, z: 86 };
+    const edge = { x: 0, z: 222 };
     paths.slide(edge, meadow);
-    expect(edge.x).toBeCloseTo(68, 0);
-    expect(edge.z).toBeCloseTo(74, 0);
+    expect(edge.z).toBeCloseTo(flightLimit.south, 0);
+    expect(trackOffset(edge.x, edge.z)).toBeGreaterThan(75);
+    paths.slide(meadow, edge);
+    expect(meadow.z).toBeCloseTo(60);
+    expect(onFloor(0, flightLimit.south + 0.01)).toBe(false);
     expect(onFloor(edge.x, edge.z)).toBe(true);
     expect(onFloor(-69, 50)).toBe(false);
     expect(onFloor(-65, -53)).toBe(false);
@@ -135,6 +142,65 @@ function firstBlocked(
   }
   return null;
 }
+
+describe("Поляна за железной дорогой", () => {
+  test("под каждой доступной аркой есть проход, а внутрь опор и башен попасть нельзя", () => {
+    for (const pier of viaductPiers) {
+      if (Math.abs(pier.station) > 66) {
+        continue;
+      }
+      const at = (offset: number) => ({
+        x: (railway.radius + offset) * pier.sine,
+        z: railway.centre + (railway.radius + offset) * pier.cosine,
+      });
+      const base = at(0);
+      expect(onFloor(base.x, base.z)).toBe(false);
+      if (pier.towerHeight) {
+        const tower = at(-railway.towerOffset);
+        expect(onFloor(tower.x, tower.z)).toBe(false);
+      }
+      expect(firstBlocked(paths, at(-10), at(10))).toBeNull();
+      const angle = (pier.station - railway.span / 2) / railway.radius;
+      const x = railway.radius * Math.sin(angle);
+      const z = railway.centre + railway.radius * Math.cos(angle);
+      expect(onFloor(x, z)).toBe(true);
+      expect(canSummon(x, z)).toBe(false);
+    }
+  });
+
+  test("из дальних углов есть пеший маршрут к замку и обратно", () => {
+    for (const x of [flightLimit.west, 0, flightLimit.east]) {
+      const edge = { x, z: flightLimit.south };
+      expect(firstBlocked(paths, edge, sites.hall)).toBeNull();
+      expect(firstBlocked(paths, sites.hall, edge)).toBeNull();
+      expect(paths.nearest(edge, true)).toEqual(edge);
+      const rider = paths.dismount(edge, Math.PI);
+      expect(canSummon(rider.x, rider.z)).toBe(true);
+      expect(distance(edge, rider)).toBeGreaterThan(0.6);
+      expect(distance(edge, rider)).toBeLessThan(2);
+    }
+  });
+
+  test("сразу за путями Иней садится на дальнюю поляну", () => {
+    const target = { x: 0, z: railway.radius + railway.centre + 0.1 };
+    const spot = paths.nearest(target, true);
+    expect(trackOffset(spot.x, spot.z)).toBeGreaterThan(0);
+    expect(distance(spot, target)).toBeLessThan(12);
+    expect(canSummon(spot.x, spot.z)).toBe(true);
+  });
+});
+
+describe("Мельница", () => {
+  test("проход через дверь мельницы открыт, а взлёт и посадка под крышей запрещены", () => {
+    const room = { x: 53, z: -24 };
+    expect(paths.clearLine(sites.mill, room)).toBe(true);
+    expect(onFloor(56, -24)).toBe(false);
+    expect(inPassage(53, -22)).toBe(true);
+    expect(canSummon(room.x, room.z)).toBe(false);
+    expect(canSummon(sites.mill.x, sites.mill.z)).toBe(true);
+    expect(distance(room, paths.nearest(room, true))).toBeGreaterThan(5);
+  });
+});
 
 describe("Маршруты по карте", () => {
   test("все метки связаны с двором в обоих направлениях", () => {
@@ -226,13 +292,13 @@ describe("Полёт и посадка", () => {
   });
 });
 
-test("зона скольжения совпадает с изрезанным берегом и с обеих сторон заканчивается на снегу", () => {
-  expect(onIce({ x: 30, z: 42 })).toBe(true);
-  expect(onIce(sites.yard)).toBe(false);
+test("граница воды и льда совпадает с изрезанным берегом озера", () => {
+  expect(onLake({ x: 30, z: 42 })).toBe(true);
+  expect(onLake(sites.yard)).toBe(false);
   for (let i = 0; i < 112; i++) {
     const [x, z] = shoreline((2 * Math.PI * i) / 112);
-    expect(onIce({ x: 30 + x * 0.992, z: 42 - z * 0.992 })).toBe(true);
-    expect(onIce({ x: 30 + x * 1.008, z: 42 - z * 1.008 })).toBe(false);
+    expect(onLake({ x: 30 + x * 0.992, z: 42 - z * 0.992 })).toBe(true);
+    expect(onLake({ x: 30 + x * 1.008, z: 42 - z * 1.008 })).toBe(false);
   }
 });
 

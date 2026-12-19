@@ -22,10 +22,14 @@ import { wildlife } from "./estate/wildlife";
 import { viaduct } from "./estate/viaduct";
 import { verge } from "./estate/greenery";
 import { apothecary } from "./estate/apothecary";
-import { cottage, windmill } from "./estate/buildings";
+import { cottage } from "./estate/buildings";
+import { windmill } from "./estate/mill";
 import { terrain, woodland } from "./estate/landscape";
 import { crystals, lamps, roads, stones } from "./estate/layout";
 import { lake } from "./estate/lake";
+import { landingStage } from "./estate/pier";
+import { meadow } from "./estate/meadow";
+import type { Season } from "./calendar";
 
 export { estateBlocks } from "./estate/layout";
 
@@ -244,11 +248,16 @@ function motes(root: T.Group) {
   };
 }
 
-export function createEstate(clear: Parameters<typeof wildlife>[1]) {
+export function createEstate(
+  clear: Parameters<typeof wildlife>[1],
+  eye?: T.Vector3,
+) {
   const root = new T.Group();
-  root.name = "Зимняя долина";
-  root.add(terrain());
-  woodland(root);
+  root.name = "Долина";
+  const land = terrain();
+  root.add(land.chunks);
+  const setWoodland = woodland(root);
+  const setMeadow = meadow(root);
   verge(root);
   const lodge = cottage(root);
   const { room, hearth } = apothecary(lodge.cabin);
@@ -259,7 +268,9 @@ export function createEstate(clear: Parameters<typeof wildlife>[1]) {
   pathLights(set);
   stoneCircle(set);
   crystalGrove(set);
-  lake(root, set);
+  const setLake = lake(root, set);
+  const dock = landingStage();
+  root.add(dock);
   const furniture = new T.Group();
   set.bake(furniture);
   for (const part of furniture.children) {
@@ -268,6 +279,16 @@ export function createEstate(clear: Parameters<typeof wildlife>[1]) {
   root.add(furniture);
   const illuminate = lights(root);
   const sparkle = motes(root);
+  function setSeason(season: Season) {
+    land.setSeason(season);
+    setWoodland(season);
+    setMeadow(season);
+    setLake(season);
+    dock.visible = season !== "winter";
+    animals.setSeason(season);
+    lodge.setSeason(season);
+  }
+
   function update(time: number, dt: number, pos: T.Vector3) {
     lodge.slide(pos, dt);
     room.visible = pos.distanceTo(lodge.cabin.position) < 14.67;
@@ -276,10 +297,11 @@ export function createEstate(clear: Parameters<typeof wildlife>[1]) {
     }
     illuminate(time);
     sparkle(time);
+    setLake.update(time, pos);
     animals(time, dt, pos);
-    turn(time);
+    turn(time, dt, pos, eye);
     train(time);
   }
   update(0, 0, new T.Vector3());
-  return { root, update, hearth };
+  return { root, update, hearth, setSeason };
 }

@@ -1,8 +1,11 @@
 import * as T from "three";
 import { vec } from "./art";
+import { elevation } from "./estate/layout";
 import {
   canSummon,
   clearance,
+  flightLimit,
+  trackOffset,
   distance,
   type pathways,
   type Point,
@@ -46,6 +49,25 @@ export function createFlight(
   let yaw = 0;
   let pitch = 0.37;
   const deltaAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  function reset() {
+    active = false;
+    landing = undefined;
+    returnTime = 0;
+    bank = 0;
+    gust = 0;
+    speed = 0;
+    hero.scale.setScalar(1);
+    hero.rotation.set(0, 0, 0);
+    if (hero.parent !== scene) {
+      scene.add(hero);
+    }
+    body.position.set(roost.x, 0, roost.z);
+    body.rotation.set(0, 0.56, 0);
+    body.scale.setScalar(1);
+    body.visible = true;
+    camera.zoom = 1;
+    camera.updateProjectionMatrix();
+  }
   function launch(heading: number) {
     if (active || !canSummon(pos.x, pos.z) || !paths.free(pos.x, pos.z, 0.65)) {
       return false;
@@ -179,8 +201,16 @@ export function createFlight(
     const step = clamp((aim - pos.y) * 3, -13, 23 * launchPower) * dt;
     pos.y = Math.max(0, pos.y + step);
     if (pos.y > top - 0.8 && age > 0.4 && !approach) {
-      pos.x = clamp(pos.x + velocity.x * dt, -78, 78);
-      pos.z = clamp(pos.z + velocity.z * dt, -68, 82);
+      pos.x = clamp(
+        pos.x + velocity.x * dt,
+        flightLimit.west,
+        flightLimit.east,
+      );
+      pos.z = clamp(
+        pos.z + velocity.z * dt,
+        flightLimit.north,
+        flightLimit.south,
+      );
     }
     const mounting = T.MathUtils.smootherstep(age, 0, 0.61);
     const spread = T.MathUtils.smootherstep(age, 0.21, 0.8);
@@ -217,7 +247,14 @@ export function createFlight(
     } else {
       hero.rotation.z = 0;
     }
-    const back = 10.18 + momentum * 1.51 + (camera.aspect < 1 ? 3.5 : 0);
+    // Keep the low trailing camera on the rider's side of the viaduct
+    // when climbing or descending beside a pier. Above the arches it can
+    // swing freely to show the whole valley, even in portrait orientation.
+    const fromRail = Math.abs(trackOffset(pos.x, pos.z));
+    const nearRail = 1 - T.MathUtils.smoothstep(fromRail, 14, 24);
+    const low = 1 - T.MathUtils.smoothstep(pos.y, 15, 27);
+    const fullArm = 10.18 + momentum * 1.51 + (camera.aspect < 1 ? 3.5 : 0);
+    const back = T.MathUtils.lerp(fullArm, 4.9, nearRail * low);
     const arm = back * Math.cos(pitch);
     const focus = vec(pos.x, pos.y + 2.42, pos.z);
     if (goal) {
@@ -240,8 +277,13 @@ export function createFlight(
     // The wings can clear a spire while the trailing camera is still below it.
     // Blend in this constraint after take-off so the launch remains at eye level.
     const airborne = T.MathUtils.smoothstep(pos.y, 7, 17);
-    const roof = clearance(camera.position.x, camera.position.z) - 1.4;
+    const eye = camera.position;
+    const ground = elevation(eye.x, eye.z);
+    const roof = Math.max(clearance(eye.x, eye.z) - 1.4, ground + 3.5);
     camera.position.y += airborne * Math.max(0, roof - camera.position.y);
+    // At the last landing strip the lens may be outside the walking
+    // boundary even while the rider is standing on level ground.
+    camera.position.y = Math.max(camera.position.y, ground + 1.3);
     camera.lookAt(focus);
     camera.rotateZ(bank * 0.084);
     const ease = 1 - T.MathUtils.smoothstep(age, 0, 1.18);
@@ -269,6 +311,7 @@ export function createFlight(
     }
   }
   return {
+    reset,
     launch,
     land,
     orbit,

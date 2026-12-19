@@ -180,6 +180,9 @@ for (const touch of [false, true]) {
         examine(page, width + "-" + name, selector);
       await page.waitForTimeout(330);
       await capture("play", "#hud");
+      await page.locator("#calendar").click();
+      await page.waitForTimeout(335);
+      await capture("calendar", "#paper");
       await page.keyboard.press("KeyM");
       await page.waitForTimeout(345);
       await capture("map", "#paper");
@@ -194,6 +197,10 @@ for (const touch of [false, true]) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(325);
       await capture("menu", "#paper");
+      await page.locator("#paper [data-action=restart]").click();
+      await page.waitForTimeout(330);
+      await capture("restart", "#paper");
+      await page.locator("#paper [data-action=menu]").click();
       await page.locator("#paper [data-action=mix]").click();
       await page.waitForTimeout(260);
       await capture("volume", "#paper");

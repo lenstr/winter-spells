@@ -21,7 +21,8 @@
         title="Сменить волшебника · Tab"
       >
         <span class="portrait"
-          ><img id="face" alt="" /><i data-icon="switch"></i
+          ><img id="face" alt="" /><span id="insignia" hidden></span
+          ><i data-icon="switch"></i
         ></span>
         <span id="identity"
           ><b id="name">Мира</b
@@ -33,6 +34,17 @@
       </button>
       <div id="location"><div id="place"></div></div>
       <div id="menu">
+        <button
+          id="calendar"
+          class="round"
+          aria-keyshortcuts="K"
+          aria-haspopup="dialog"
+          aria-label="Календарь"
+          title="Календарь · K"
+        >
+          <i id="seasonSign"></i>
+          <span id="date"></span>
+        </button>
         <button
           id="map"
           class="round"
@@ -123,6 +135,13 @@
       aria-modal="true"
       aria-label="Зельеварение"
       hidden
+    ></section>
+    <section
+      id="sorting"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Распределение по факультетам"
     ></section>
     <section id="epilogue" hidden>
       <button id="skip">Пропустить <i data-icon="right"></i></button>

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { seasons, type Season } from "../calendar";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Parts, type Point, materials } from "../character/model";
 
@@ -98,7 +99,7 @@ cloth.onBeforeCompile = (shader) => {
 // cycle, hands, blinking eyes and held objects all fit into one draw call.
 export class Puppet {
   private bones: T.Bone[] = [];
-  private shapes: T.BufferGeometry[] = [];
+  private shapes: { surface: T.BufferGeometry; when: readonly Season[] }[] = [];
 
   joint(parent: T.Bone | null, at: Point) {
     const bone = new T.Bone();
@@ -108,7 +109,7 @@ export class Puppet {
     return bone;
   }
 
-  dress(bone: T.Bone, pieces: Parts) {
+  dress(bone: T.Bone, pieces: Parts, when: readonly Season[] = seasons) {
     const holder = new T.Group();
     pieces.attach(holder);
     const index = this.bones.indexOf(bone);
@@ -145,14 +146,52 @@ export class Puppet {
       }
       shape.setAttribute("skinIndex", new T.BufferAttribute(joints, 4));
       shape.setAttribute("skinWeight", new T.BufferAttribute(weights, 4));
-      this.shapes.push(shape);
+      this.shapes.push({ surface: shape, when });
     }
   }
 
   geometry() {
-    const geometry = mergeGeometries(this.shapes);
+    const geometry = mergeGeometries(this.shapes.map((piece) => piece.surface));
     this.shapes.length = 0;
     return geometry;
+  }
+
+  seasonalGeometry() {
+    // Keep a single copy of each vertex and one rig for every costume.
+    // Switching the triangle range also preserves the animated pose.
+    const geometry = mergeGeometries(this.shapes.map((piece) => piece.surface));
+    const source = geometry.getIndex()!;
+    const size = this.shapes.reduce(
+      (total, { surface, when }) =>
+        total + surface.getIndex()!.count * when.length,
+      0,
+    );
+    const indices =
+      source.array instanceof Uint32Array
+        ? new Uint32Array(size)
+        : new Uint16Array(size);
+    let cursor = 0;
+    const ranges = seasons.map((season) => {
+      const first = cursor;
+      let offset = 0;
+      for (const { surface, when } of this.shapes) {
+        const length = surface.getIndex()!.count;
+        if (when.includes(season)) {
+          indices.set(source.array.subarray(offset, offset + length), cursor);
+          cursor += length;
+        }
+        offset += length;
+      }
+      return { first, count: cursor - first };
+    });
+    this.shapes.length = 0;
+    geometry.setIndex(new T.BufferAttribute(indices, 1));
+    function setSeason(season: Season) {
+      const range = ranges[seasons.indexOf(season)];
+      geometry.setDrawRange(range.first, range.count);
+    }
+    setSeason("winter");
+    return { geometry, setSeason };
   }
 
   finish(geometry: T.BufferGeometry) {

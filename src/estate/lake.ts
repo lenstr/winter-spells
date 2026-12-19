@@ -1,7 +1,8 @@
 import * as T from "three";
 import { Scenery, paint, pebble, randomSequence, snow, tau } from "../art";
-
+import type { Season } from "../calendar";
 import { shoreline } from "../land";
+import { openWater } from "./water";
 
 function frozenSurface() {
   const random = randomSequence(4518132);
@@ -122,4 +123,11 @@ export function lake(root: T.Group, set: Scenery) {
   frozen.position.set(30, 0, 42);
   frozen.receiveShadow = true;
   root.add(frozen);
+
+  const water = openWater(root, geometry);
+  function setSeason(season: Season) {
+    frozen.visible = season === "winter";
+    water.setSeason(season);
+  }
+  return Object.assign(setSeason, { update: water.update });
 }

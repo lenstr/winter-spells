@@ -1,3 +1,4 @@
+import { seasons } from "./src/calendar";
 import { mkdir } from "node:fs/promises";
 import { bundleGame, dataURL } from "./scripts/bundle";
 // Alegreya sets titles and speech, Fira Sans sets the interface.
@@ -45,8 +46,13 @@ const [page, css, script] = await Promise.all([
   Bun.file("src/game.css").text(),
   bundleGame("src/main.ts"),
 ]);
+let postcards = "";
+for (const season of seasons) {
+  const view = await dataURL(`assets/calendar/${season}.webp`, "image/webp");
+  postcards += `.season[data-season=${season}]{--view:url("${view}")}`;
+}
 const html = page
-  .replace("/* styles */", () => fonts + css)
+  .replace("/* styles */", () => fonts + css + postcards)
   .replace("/* game */", () => script.replace(/<\/script/gi, "<\\/script"))
   .replace("<!-- licenses -->", () => `<!--\n${licenses}\n-->`);
 await mkdir("dist", { recursive: true });

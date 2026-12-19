@@ -1,15 +1,64 @@
 import * as T from "three";
 import { randomSequence, shadow, tau, vec } from "../art";
+import type { Season } from "../calendar";
 import { Parts } from "../character/model";
 import { Puppet } from "../people/rig";
-import { distance, type Point } from "../land";
+import { distance, onLake, onPier, type Point } from "../land";
 
 const fur = 0xf9f1e4;
 const eye = 0x291e34;
 const tail = 0xfff9ed;
 type Ground = (x: number, z: number, margin: number) => boolean;
 
-function snowHare() {
+const coatColors: Record<Season, number> = {
+  autumn: 0x918989,
+  winter: fur,
+  spring: 0xa39ea1,
+  summer: 0x79767b,
+};
+
+// Colour the guard hairs in the bind pose, leaving the chin, tail, bib and
+// ear lining alone. Reuse the rig when the date changes, even mid-jump.
+function hareCoat(geometry: T.BufferGeometry, seed: number) {
+  const colors = geometry.getAttribute("color");
+  const positions = geometry.getAttribute("position");
+  const shade = new T.Color();
+  const cream = new T.Color(0xe4d9d2);
+  const patches: { i: number; light: number; pale: number }[] = [];
+  for (let i = 0; i < colors.count; i++) {
+    if (shade.fromBufferAttribute(colors, i).getHex() !== fur) {
+      continue;
+    }
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    const z = positions.getZ(i);
+    const belly = 1 - T.MathUtils.smoothstep(y, 0.04, 0.19);
+    const chin =
+      T.MathUtils.smoothstep(-z, 0.16, 0.25) *
+      (1 - T.MathUtils.smoothstep(y, 0.27, 0.35));
+    const ridge =
+      T.MathUtils.smoothstep(y, 0.27, 0.47) *
+      (1 - T.MathUtils.smoothstep(Math.abs(x), 0.02, 0.13));
+    const flecks = Math.sin(x * 151 + z * 85 + seed) * Math.sin(y * 103);
+    patches.push({
+      i,
+      light: 1 + 0.14 * flecks - 0.34 * ridge,
+      pale: 0.54 * Math.max(belly, chin),
+    });
+  }
+  return (season: Season) => {
+    for (const { i, light, pale } of patches) {
+      shade.setHex(coatColors[season]);
+      if (season !== "winter") {
+        shade.multiplyScalar(light).lerp(cream, pale);
+      }
+      colors.setXYZ(i, shade.r, shade.g, shade.b);
+    }
+    colors.needsUpdate = true;
+  };
+}
+
+function hareModel(seed: number) {
   const rig = new Puppet();
   const body = rig.joint(null, [0, 0.22, 0]);
   const head = rig.joint(body, [0, 0.138, -0.175]);
@@ -36,6 +85,20 @@ function snowHare() {
       0,
       9,
     );
+    for (const tilt of [-1, 1]) {
+      parts.cord(
+        [
+          [s * 0.061, -0.035, -0.146],
+          [s * 0.109, -0.035 + tilt * 0.007, -0.153],
+          [s * 0.168, -0.043 + tilt * 0.021, -0.157],
+        ],
+        [0.0023, 0.0014, 0.00055],
+        tail,
+        "satin",
+        3,
+        3,
+      );
+    }
     parts.oval(
       [s * 0.095, 0.018, -0.098],
       [0.031, 0.038, 0.021],
@@ -88,7 +151,8 @@ function snowHare() {
     return { s, ear, front, hind };
   });
   const actor = rig.finish(rig.geometry());
-  return { actor, head, body, nose, legs };
+  const setSeason = hareCoat(actor.geometry, seed);
+  return { actor, head, body, nose, legs, setSeason };
 }
 
 function hare(
@@ -99,7 +163,7 @@ function hare(
   clear: Ground,
 ) {
   const rand = randomSequence(seed);
-  const { actor, head, body, nose, legs } = snowHare();
+  const { actor, head, body, nose, legs, setSeason } = hareModel(seed);
   const print = shadow(0.95, 0.89, 0.94);
   const base = new T.Group();
   scene.add(base);
@@ -107,8 +171,18 @@ function hare(
   base.position.set(x, 0, z);
   print.position.y = 0.016;
   base.scale.setScalar(0.91 + rand() * 0.32);
+  function dryGround(point: Point) {
+    if (onLake(point) || onPier(point) || !clear(point.x, point.z, 0.42)) {
+      return false;
+    }
+    // Reserve half a stride between the tested points and the flower beds.
+    const bank = Math.hypot((point.x - 30) / 18, (point.z - 42) / 14);
+    const nearFlowers =
+      Math.abs(point.x + 24) < 4.85 && Math.abs(point.z - 42) < 5.75;
+    return bank > 1 && !nearFlowers;
+  }
   const home = vec(x, 0, z);
-  for (let i = 0; i < 20 && !clear(home.x, home.z, 0.42); i++) {
+  for (let i = 0; i < 20 && !dryGround(home); i++) {
     home.set(
       x + Math.sin(i * 1.1) * i * 0.16,
       0,
@@ -138,16 +212,10 @@ function hare(
       to.set(from.x + step * Math.sin(a), 0, from.z + step * Math.cos(a));
       const midX = (from.x + to.x) / 2;
       const midZ = (from.z + to.z) / 2;
-      const pond = Math.hypot((to.x - 30) / 16.9, (to.z - 42) / 12.6);
-      if (
-        pond < 1 ||
-        to.z < 22 ||
-        distance(to, home) > 9.7 ||
-        distance(to, hero) < 1.17
-      ) {
+      if (to.z < 22 || distance(to, home) > 9.7 || distance(to, hero) < 1.17) {
         continue;
       }
-      if (clear(to.x, to.z, 0.36) && clear(midX, midZ, 0.32)) {
+      if (dryGround(to) && dryGround({ x: midX, z: midZ })) {
         yaw = a + Math.PI;
         jump = true;
         elapsed = 0;
@@ -157,7 +225,7 @@ function hare(
     delay = 0.25;
   }
 
-  return (time: number, dt: number, hero: T.Vector3) => {
+  function update(time: number, dt: number, hero: T.Vector3) {
     const gap = hero.distanceTo(base.position);
     base.visible = gap < 37;
     if (!base.visible) {
@@ -207,7 +275,8 @@ function hare(
       front.rotation.x = 0.884 * arch;
       hind.rotation.x = -1.047 * arch;
     }
-  };
+  }
+  return { update, setSeason };
 }
 
 function owl() {
@@ -338,11 +407,11 @@ function patrol(scene: T.Group, path: T.CatmullRomCurve3, index: number) {
 
 export function wildlife(root: T.Group, clear: Ground) {
   const colony = new T.Group();
-  colony.name = "Снежные зайцы и полярные совы";
+  colony.name = "Зайцы и полярные совы";
   root.add(colony);
   const hares = [
-    [-14.14, 37.83],
-    [-12.6, 39.16],
+    [-13.84, 37.12],
+    [-14.14, 39.98],
     [7.95, 35.6],
     [5.3, 25.9],
     [-1.81, 54.1],
@@ -368,12 +437,18 @@ export function wildlife(root: T.Group, clear: Ground) {
     true,
   );
   const owls = [0, 1, 2].map((i) => patrol(colony, path, i));
-  return (time: number, dt: number, hero: T.Vector3) => {
-    for (const move of hares) {
-      move(time, dt, hero);
+  function setSeason(season: Season) {
+    for (const animal of hares) {
+      animal.setSeason(season);
+    }
+  }
+  function update(time: number, dt: number, hero: T.Vector3) {
+    for (const animal of hares) {
+      animal.update(time, dt, hero);
     }
     for (const fly of owls) {
       fly(time, hero);
     }
-  };
+  }
+  return Object.assign(update, { setSeason });
 }

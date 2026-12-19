@@ -28,7 +28,7 @@ async function courtLight(name: string) {
     copy.height = image.height;
     const context = copy.getContext("2d")!;
     context.drawImage(image, 0, 0);
-    // Compare snow on the ground, away from moving figures and menus.
+    // Compare the courtyard paving, away from moving figures and menus.
     const pixels = context.getImageData(498, 489, 48, 33).data;
     let light = 0;
     for (let i = 0; i < pixels.length; i += 4) {
@@ -83,7 +83,7 @@ try {
     .waitFor();
   await page.waitForTimeout(800);
   const after = await courtLight("after");
-  console.log("Яркость снега", before.toFixed(1), after.toFixed(1));
+  console.log("Яркость двора", before.toFixed(1), after.toFixed(1));
   assert.ok(
     Math.abs(before - after) < 14,
     "Потеря освещения при перезапуске WebGL",

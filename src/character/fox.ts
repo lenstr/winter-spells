@@ -1,4 +1,5 @@
 import { Group } from "three";
+import { mild, type Wardrobe } from "./wardrobe";
 import { bone, lathe, Parts, rings } from "./model";
 
 const white = 0xfff4df;
@@ -126,10 +127,13 @@ function foxTail(parent: Group) {
   return pivot;
 }
 
-export function foxRig(parent: Group) {
+export function foxRig(parent: Group, wardrobe: Wardrobe) {
   const body = new Parts();
   body.oval([0, 0.21, 0.018], [0.131, 0.128, 0.239], white, "satin", 0, 24);
   body.oval([0, 0.224, -0.126], [0.124, 0.159, 0.129], white);
+  body.oval([0, 0.237, -0.282], [0.012, 0.022, 0.012], gold, "gold");
+  body.jewel([0, 0.195, -0.285], 0.045, Math.PI, 0, 8, 1.2);
+  body.attach(parent);
   body.oval([0, 0.29, -0.169], [0.144, 0.058, 0.131], ruby, "wool", 0, 20);
   body.add(
     rings(4, 24, (a, row) => {
@@ -143,8 +147,6 @@ export function foxRig(parent: Group) {
     ruby,
     "wool",
   );
-  body.oval([0, 0.237, -0.282], [0.012, 0.022, 0.012], gold, "gold");
-  body.jewel([0, 0.195, -0.285], 0.045, Math.PI, 0, 8, 1.2);
   for (const side of [-1, 1]) {
     body.cord(
       [
@@ -163,7 +165,20 @@ export function foxRig(parent: Group) {
       "gold",
     );
   }
-  body.attach(parent);
+  body.attach(wardrobe.layer(parent, ["winter"]));
+  body.add(
+    lathe(
+      [
+        [-0.014, 0.132],
+        [0.014, 0.132],
+      ],
+      20,
+    )
+      .rotateX(0.39)
+      .translate(0, 0.257, -0.154),
+    ruby,
+  );
+  body.attach(wardrobe.layer(parent, mild));
   const legs: Group[] = [];
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {

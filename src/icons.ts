@@ -1,4 +1,10 @@
 const artwork: Record<string, string> = {
+  autumn:
+    '<path d="M4.6 16.8 2 11l4.3 1.1-.6-7.8 5.2 4.3L15.6 1l.6 8.1L22 7l-4.2 6.4 3.2 1.2-6.2 3.3-.1 2.6-7.8-1.6Z" fill="currentColor" fill-opacity=".26"/><path d="M3 23 14 9m-6 7 6.6-1.2M10.6 13l-2-3"/>',
+  spring:
+    '<path d="M9 8C5-1 19-1 15 8c8-6 12 6 3.2 6.1 8 6.7-5 12-6.2 3.3C9.3 26-1 19 5.8 14 0 15-1 4 9 8Z" fill="currentColor" fill-opacity=".24"/><circle cx="12" cy="12.3" r="2.8" fill="currentColor"/>',
+  summer:
+    '<circle cx="12" cy="12" r="5.6" fill="currentColor" fill-opacity=".3"/><path d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4.2 4.2 6 6m12 12 1.8 1.8M4.2 19.8 6 18M18 6l1.8-1.8" stroke-width="2"/>',
   camera:
     '<rect x="2" y="6" width="20" height="15" rx="3"/><path d="M7 6l2-3h6l2 3M5 10h1"/><circle cx="12" cy="13" r="4.3"/>',
   aperture:
@@ -44,6 +50,8 @@ const artwork: Record<string, string> = {
   done: '<path d="m3 13 6 6L21 5" stroke-width="2.4"/>',
   left: '<path d="M21 12H3m8-8-8 8 8 8"/>',
   right: '<path d="M3 12h18m-8-8 8 8-8 8"/>',
+  waves:
+    '<path d="M1 7q3.5 3.2 7.3 0t7.4 0q3.7 3.2 7.3 0M1 12q3.5 3.2 7.3 0t7.4 0q3.7 3.2 7.3 0M1 17q3.5 3.2 7.3 0t7.4 0q3.7 3.2 7.3 0"/>',
   snow: '<path d="M12 1v22M2 6l20 12M2 18 22 6M9 3l3 3 3-3M9 21l3-3 3 3M5 5l1 4-4 1m20 4-4 1 1 4M5 19l1-4-4-1m20-4-4-1 1-4"/>',
   heart:
     '<path d="M12 21C9 18 1.6 13 1.6 7.8S8 1 12 6c4-5 10.4-3.4 10.4 1.8S15 18 12 21Z"/>',

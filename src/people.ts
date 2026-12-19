@@ -1,7 +1,9 @@
 import { Group, MathUtils, type Bone, type Vector3 } from "three";
+import { mild } from "./character/wardrobe";
+import type { Season } from "./calendar";
 import { lightSprite, shadow } from "./art";
 import { lathe, Parts, type Point } from "./character/model";
-import { arm, leg, winterCoat } from "./people/clothes";
+import { arm, leg, uniform } from "./people/clothes";
 import { portrait } from "./people/portraits";
 import { Puppet, type Look, type Profession } from "./people/rig";
 
@@ -246,6 +248,7 @@ function silhouette(
     ),
     look.coat,
   );
+  rig.dress(chest, p);
   p.add(
     lathe(
       [
@@ -256,7 +259,9 @@ function silhouette(
     ),
     broad ? 0xffecc9 : look.scarf,
   );
-  rig.dress(chest, p);
+  rig.dress(chest, p, ["winter"]);
+  p.oval([0, 0.593, 0], [0.196, 0.078, 0.188], 0xffecc9, "satin", 0, 8);
+  rig.dress(chest, p, mild);
   p.oval([0, 0, 0], [0.284, 0.305, 0.276], look.skin, "satin", 0, 10);
   const uncovered = look.job === "astronomer" || look.job === "librarian";
   p.oval(
@@ -279,6 +284,11 @@ function silhouette(
       0,
       6,
     );
+  }
+  rig.dress(head, p);
+  if (!uncovered) {
+    p.oval([0, 0.211, 0.027], [0.312, 0.188, 0.287], look.hair, "satin", 0, 10);
+    rig.dress(head, p, mild);
   }
   if (brim) {
     const crown = look.job === "mentor" ? 0.72 : 0.49;
@@ -309,7 +319,7 @@ function silhouette(
       broad ? 0x733018 : look.scarf,
     );
   }
-  rig.dress(head, p);
+  rig.dress(head, p, ["winter"]);
   for (const { hip, knee } of legs) {
     p.add(
       lathe(
@@ -359,7 +369,9 @@ function silhouette(
       ),
       look.trim,
     );
-    rig.dress(elbow, p);
+    rig.dress(elbow, p, ["winter", "autumn", "spring"]);
+    p.oval([0, -0.079, 0], [0.063, 0.129, 0.064], look.skin, "satin", 0, 7);
+    rig.dress(elbow, p, ["summer"]);
     p.oval([0, 0, 0], [0.061, 0.069, 0.062], look.skin, "satin", 0, 6);
     if (side > 0) {
       if (look.job === "mentor") {
@@ -392,20 +404,20 @@ function silhouette(
     }
     rig.dress(hand, p);
   }
-  return rig.geometry();
+  return rig.seasonalGeometry();
 }
 
 function figure(look: Look) {
   const rig = new Puppet();
   const hips = rig.joint(null, [0, 0.574, 0]);
   const chest = rig.joint(hips, [0, 0, 0]);
-  winterCoat(rig, chest, look);
+  uniform(rig, chest, look);
   const legs = [-1, 1].map((side) => leg(rig, hips, look, side));
   const arms = [-1, 1].map((side) => arm(rig, chest, look, side));
   const { head, eyes, mouth } = portrait(rig, chest, look);
-  const detailed = rig.geometry();
+  const detailed = rig.seasonalGeometry();
   const distant = silhouette(rig, look, chest, head, arms, legs);
-  const mesh = rig.finish(detailed);
+  const mesh = rig.finish(detailed.geometry);
   if (
     look.job === "keeper" ||
     look.job === "mentor" ||
@@ -493,7 +505,8 @@ function gestures(
 
 function resident(info: Resident, index: number) {
   const root = new Group();
-  const { look, path, scale, home } = info;
+  const { look, scale, home } = info;
+  let path = info.path;
   const model = figure(look);
   const mark = shadow(1.48, 1, 0.8);
   mark.position.y = 0.029;
@@ -506,16 +519,64 @@ function resident(info: Resident, index: number) {
   let phase = 0;
   let attention = 0;
   let greetedAt = -10;
+  const shoreWalk = { width: 1.14, depth: 2.4, pace: 0.58, offset: 0.4 };
+  function setSeason(season: Season) {
+    model.detailed.setSeason(season);
+    model.distant.setSeason(season);
+    if (info.path?.skating) {
+      path = season === "winter" ? info.path : shoreWalk;
+    }
+  }
+
+  // During the welcome the actual residents gather around the hat. Keep
+  // their ordinary paths and home positions for the end of the assembly.
+  let assembled = false;
+  function gather(x: number, z: number, yaw: number) {
+    assembled = true;
+    root.position.set(x, 0, z);
+    root.rotation.y = yaw;
+    root.visible = true;
+    model.mesh.geometry = model.detailed.geometry;
+    model.mesh.castShadow = true;
+    mark.visible = true;
+  }
+  function disperse() {
+    assembled = false;
+    root.position.set(...home);
+    root.rotation.y = info.yaw;
+    attention = 0;
+  }
+  function greet(time: number, wave: number, cheer: number) {
+    const t = time + index * 1.916;
+    const breath = Math.sin(t * 2.18);
+    stride(model, 0, 0, false);
+    gestures(model, look.job, t, 0, Math.max(wave, cheer), false);
+    model.hips.position.y += 0.116 * cheer * Math.max(0, Math.sin(t * 8));
+    model.chest.position.y = 0.011 * breath;
+    model.chest.rotation.set(-0.02, 0.05 * breath, 0.019 * breath);
+    model.head.rotation.set(
+      0.054 * breath + 0.09 * wave,
+      0.106 * Math.sin(t * 1.25),
+      0.05 * breath,
+    );
+    model.eyes.scale.y = Math.min(1, Math.abs((t % 3.73) - 1.21) * 12 + 0.044);
+    model.mouth.scale.y = 0.024 + 0.51 * Math.max(wave, cheer);
+  }
 
   function update(time: number, hero: Vector3, dialogueTime: number) {
+    if (assembled) {
+      return;
+    }
     const dt = MathUtils.clamp(time - previous, 0, 0.1);
     previous = time;
     const t = time + index * 1.916;
     let walking = 0;
     if (path) {
       const a = time * path.pace + path.offset;
-      root.position.x = home[0] + path.width * Math.sin(a);
-      root.position.z = home[2] + path.depth * Math.cos(a);
+      const originX = path === shoreWalk ? 10.1 : home[0];
+      const originZ = path === shoreWalk ? 42.1 : home[2];
+      root.position.x = originX + path.width * Math.sin(a);
+      root.position.z = originZ + path.depth * Math.cos(a);
       const gap = root.position.distanceTo(hero);
       if (gap < 1.03) {
         const awayX = root.position.x - hero.x;
@@ -539,7 +600,8 @@ function resident(info: Resident, index: number) {
     if (!root.visible) {
       return;
     }
-    model.mesh.geometry = distance < 22 ? model.detailed : model.distant;
+    model.mesh.geometry =
+      distance < 22 ? model.detailed.geometry : model.distant.geometry;
     mark.visible = distance < 44;
     model.mesh.castShadow = distance < 15;
     const nearby = !path && distance < 5.4;
@@ -611,6 +673,10 @@ function resident(info: Resident, index: number) {
   return {
     root,
     update,
+    setSeason,
+    gather,
+    greet,
+    disperse,
     id: look.job,
     name: info.name,
     role: info.role,
@@ -630,5 +696,10 @@ export function createPeople() {
       person.update(time, hero, person.id === speaker ? dialogueTime : -1);
     }
   }
-  return { root, actors, update };
+  function setSeason(season: Season) {
+    for (const person of people) {
+      person.setSeason(season);
+    }
+  }
+  return { root, actors, people, update, setSeason };
 }

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { paint, vec } from "./art";
-import { floorHeight, inCottage, inPassage, onIce, placeAt } from "./land";
+import { floorHeight, inCottage, inPassage, onLake, placeAt } from "./land";
 
 function snowMarks() {
   return paint(256, (ctx) => {
@@ -65,7 +65,7 @@ function onSnow(point: T.Vector3) {
     placeAt(point) === "yard" &&
     !inCottage(point) &&
     !inPassage(point.x, point.z) &&
-    !onIce(point)
+    !onLake(point)
   );
 }
 

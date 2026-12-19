@@ -4,6 +4,7 @@ import { vec } from "../src/art";
 import { sites, placeAt } from "../src/land";
 import { Music } from "../src/music";
 import { createWorld } from "../src/world";
+import { firstDayOfSeason } from "../src/calendar";
 import { loadSave, Trial } from "../src/rules";
 
 const fps = 30;
@@ -13,6 +14,7 @@ const canvas = document.querySelector("canvas")!;
 
 async function show() {
   const save = loadSave(null);
+  save.day = firstDayOfSeason("winter"); // The original winter trailer.
   const world = await createWorld(canvas, save);
   const { traveler, view } = world;
   const audio = new OfflineAudioContext(2, seconds * sampleRate, sampleRate);

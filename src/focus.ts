@@ -1,3 +1,4 @@
+import { monthsPerSeason, seasons } from "./calendar";
 import { pins } from "./cartography";
 import { siteIds, type Site } from "./land";
 
@@ -5,7 +6,7 @@ import { siteIds, type Site } from "./land";
 // visible controls, skipping buttons hidden at the current screen size.
 function moveFocus(reverse: boolean) {
   const overlay = document.querySelector<HTMLElement>(
-    "#modal:not([hidden]), #studio:not([hidden]), #cauldron:not([hidden]), #epilogue:not([hidden])",
+    "#modal:not([hidden]), #sorting:not([hidden]), #studio:not([hidden]), #cauldron:not([hidden]), #epilogue:not([hidden])",
   );
   if (!overlay) {
     return false;
@@ -74,6 +75,20 @@ function navigateAtlas(page: HTMLElement, code: string) {
   }
 }
 
+function navigateMonths(page: HTMLElement, key: string) {
+  const focused = page.querySelector<HTMLElement>("[data-month]:focus");
+  const current =
+    focused ?? page.querySelector<HTMLElement>('[aria-current="date"]')!;
+  const month = Number(current.dataset.month);
+  const [horizontal, vertical] = directions[key];
+  const season = Math.floor(month / monthsPerSeason);
+  const offset = month % monthsPerSeason;
+  const nextSeason = (season + horizontal + seasons.length) % seasons.length;
+  const nextOffset = (offset + vertical + monthsPerSeason) % monthsPerSeason;
+  const next = nextSeason * monthsPerSeason + nextOffset;
+  page.querySelector<HTMLElement>(`[data-month="${next}"]`)?.focus();
+}
+
 export function panelKey(event: KeyboardEvent) {
   const key = event.code;
   if (key === "Tab") {
@@ -85,6 +100,10 @@ export function panelKey(event: KeyboardEvent) {
   const page = document.querySelector<HTMLElement>(
     "#modal:not([hidden]) #paper",
   );
+  if (page?.dataset.view === "calendar") {
+    navigateMonths(page, key);
+    return true;
+  }
   if (page?.dataset.view === "map") {
     navigateAtlas(page, key);
     return true;

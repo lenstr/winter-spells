@@ -20,6 +20,11 @@ export function controls(
 ) {
   const { keys, stick } = player;
   const { unlock, paused, command, cast, release } = actions;
+  const pages: Record<string, string> = {
+    KeyM: "map",
+    KeyJ: "journal",
+    KeyK: "calendar",
+  };
   window.addEventListener("pointerdown", unlock, { capture: true });
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) {
@@ -43,9 +48,9 @@ export function controls(
       }
       return;
     }
-    if (code === "KeyM" || code === "KeyJ") {
+    if (Object.hasOwn(pages, code)) {
       if (!event.repeat) {
-        command(code === "KeyM" ? "map" : "journal");
+        command(pages[code]);
       }
       return;
     }
@@ -95,6 +100,7 @@ export function controls(
   });
   for (const [id, action] of Object.entries({
     player: "hero",
+    calendar: "calendar",
     map: "map",
     audio: "sound",
     pause: "menu",

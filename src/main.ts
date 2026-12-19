@@ -1,3 +1,11 @@
+import { sorting } from "./sorting";
+import {
+  daysPerMonth,
+  months,
+  nextDay,
+  schoolDate,
+  seasonNames,
+} from "./calendar";
 import { icon } from "./icons";
 import { wandFocus } from "./aim";
 import { mixer, volumeScreen } from "./mixer";
@@ -19,6 +27,7 @@ import {
   descriptions,
   hasAllAwards,
   nextHero,
+  newYear,
   raceTime,
   type Place,
   type Signal,
@@ -45,11 +54,25 @@ async function start() {
   await preparing;
   const { view, traveler } = world;
   const { flight, pos } = traveler;
-  const { quests } = world;
+  const { quests, welcome } = world;
   const ui = gameUI(world, save);
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
   const ceremony = finale(world, music);
+  const sortingDay = sorting(world, music, (house) => {
+    save.house = house.id;
+    store();
+  });
+  let attending = false;
+  const hasProgress =
+    save.errands ||
+    save.letter ||
+    save.caught.length ||
+    save.seals.length ||
+    save.medals.length;
+  if (!save.house && save.day === 0 && !hasProgress) {
+    welcome.gather();
+  }
   const title = el("epilogue");
   let wantsFinale = false;
   function endFinale() {
@@ -87,6 +110,8 @@ async function start() {
   }
   function travel(to: Site, star = -1) {
     wantsFinale = false;
+    attending = false;
+    welcome.disperse();
     ui.close();
     el("message").hidden = true;
     ui.cast.classList.remove("casting");
@@ -173,7 +198,12 @@ async function start() {
   }
   function talk(id: string) {
     const actor = world.actors.find((person) => person.id === id);
-    if (!actor || flight.active || distance(pos, actor.root.position) > 10.5) {
+    if (
+      welcome.active ||
+      !actor ||
+      flight.active ||
+      distance(pos, actor.root.position) > 10.5
+    ) {
       return;
     }
     speaker = id;
@@ -210,6 +240,9 @@ async function start() {
     if (traveler.destination || trial || quests.mode || flight.landing) {
       return "";
     }
+    if (welcome.inReach) {
+      return "Сесть на стул";
+    }
     if (flight.active) {
       return "Начать гонку";
     }
@@ -245,7 +278,10 @@ async function start() {
       return;
     }
     const actor = world.nearby();
-    if (flight.active) {
+    if (welcome.inReach) {
+      cancelCast();
+      sortingDay.begin();
+    } else if (flight.active) {
       quests.begin("race");
       ui.notify(
         "Летите через золотые кольца. Стрелка укажет направление.",
@@ -290,6 +326,52 @@ async function start() {
     }
     ui.cast.classList.remove("casting");
   }
+  function changeDate(day: number) {
+    save.day = day;
+    world.syncCalendar();
+    welcome.disperse();
+    if (
+      day === 0 &&
+      !save.house &&
+      !flight.active &&
+      !traveler.destination &&
+      distance(pos, sites.yard) < 3
+    ) {
+      welcome.gather();
+    }
+    ui.close();
+    const date = schoolDate(day);
+    ui.notify(`${date.label} · ${seasonNames[date.season]}`, 1800);
+    store();
+    music.play("pages");
+    // Painting the landscape can take longer than a frame. Keep that time
+    // out of the flight controls and any suspended trials.
+    previous = performance.now();
+  }
+  function restart() {
+    ui.close();
+    cancelCast();
+    el("message").hidden = true;
+    wantsFinale = false;
+    attending = false;
+    showResultAt = 0;
+    elapsed = 0;
+    trial = null;
+    place = "yard";
+    quests.cancel();
+    welcome.disperse();
+    flight.reset();
+    // Quests and the interface share this record. Keep the references and
+    // the user's sound and graphics preferences while starting a new story.
+    Object.assign(save, newYear(save));
+    world.syncCalendar();
+    world.pose("yard");
+    world.tintWand();
+    welcome.gather();
+    store();
+    music.play("pages");
+    previous = performance.now();
+  }
   function command(action: string) {
     if (showResultAt && (action === "context" || action === "start")) {
       return;
@@ -302,7 +384,14 @@ async function start() {
       talk(action.slice(5));
       return;
     }
-    if (["menu", "map", "close", "journal"].includes(action)) {
+    if (ui.mode() === "calendar" && action.startsWith("month-")) {
+      const month = Number(action.slice(6));
+      if (Number.isInteger(month) && months[month]) {
+        changeDate(month * daysPerMonth);
+      }
+      return;
+    }
+    if (["menu", "map", "close", "journal", "calendar"].includes(action)) {
       traveler.resetInputs();
       cancelCast();
     }
@@ -315,6 +404,27 @@ async function start() {
           ui.close();
         } else {
           ui.map();
+        }
+        break;
+      case "restart":
+        if (ui.mode() === "menu") {
+          ui.confirmRestart();
+        }
+        break;
+      case "confirm-restart":
+        if (ui.mode() === "restart") {
+          restart();
+        }
+        break;
+      case "school":
+        if (save.day === 0 && !save.house) {
+          if (welcome.inReach) {
+            ui.close();
+            sortingDay.begin();
+          } else {
+            travel("yard");
+            attending = true;
+          }
         }
         break;
       case "menu":
@@ -379,6 +489,18 @@ async function start() {
         redraw = true;
         store();
         ui.menu();
+        break;
+      case "calendar":
+        if (ui.mode() === "calendar") {
+          ui.close();
+        } else {
+          ui.calendar();
+        }
+        break;
+      case "next-day":
+        if (ui.mode() === "calendar") {
+          changeDate(nextDay(save.day));
+        }
         break;
       case "journal":
         if (ui.mode() === "journal") {
@@ -588,9 +710,10 @@ async function start() {
         }
         return true;
       }
-      return studio.key(event) || brewing.key(event);
+      return sortingDay.key(event) || studio.key(event) || brewing.key(event);
     },
-    paused: () => paused() || brewing.active || ceremony.active,
+    paused: () =>
+      paused() || brewing.active || ceremony.active || welcome.choosing,
     command,
     cast,
     release,
@@ -623,7 +746,13 @@ async function start() {
     const dt = Math.max(0.001, Math.min(0.094, (now - previous) / 1000));
     previous = now;
     muteForOverlay();
-    if (paused() || ceremony.active || brewing.active || document.hidden) {
+    if (
+      paused() ||
+      ceremony.active ||
+      brewing.active ||
+      welcome.choosing ||
+      document.hidden
+    ) {
       aim.forget();
     }
     if (document.hidden || contextLost) {
@@ -638,6 +767,10 @@ async function start() {
       if (finished) {
         endFinale();
       }
+    } else if (welcome.choosing) {
+      music.update(world.update(dt, null));
+      sortingDay.update();
+      view.draw();
     } else if (ui.mode() === "dialogue") {
       world.converse(dt);
       view.draw();
@@ -676,6 +809,18 @@ async function start() {
             !!showResultAt ||
             !!traveler.destination,
         );
+        if (attending && !traveler.destination && !traveler.airborne) {
+          attending = false;
+          if (
+            !save.house &&
+            save.day === 0 &&
+            !flight.active &&
+            distance(pos, sites.yard) < 0.39
+          ) {
+            welcome.gather();
+            sortingDay.begin();
+          }
+        }
         if (wantsFinale && !traveler.destination && !traveler.airborne) {
           wantsFinale = false;
           if (!flight.active && distance(pos, sites.yard) < 0.39) {

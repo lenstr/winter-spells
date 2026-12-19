@@ -6,14 +6,20 @@ import { footpath } from "./guidance";
 import { printTrail } from "./imprints";
 import { vec, shadow } from "./art";
 import { courtLanterns, outsideBlocks } from "./grounds";
+import type { Season } from "./calendar";
 import type { Place } from "./rules";
 import {
   canSummon,
+  flightLimit,
+  southMeadow,
+  valleyHalfWidth,
   distance,
   floorHeight,
   inPassage,
   inCottage,
-  onIce,
+  onPier,
+  immersion,
+  onLake,
   pathways,
   placeAt,
   sites,
@@ -23,6 +29,8 @@ import {
 import { speakerBlocks } from "./people";
 import { estateBlocks } from "./estate";
 import { createFlight } from "./flight";
+import { inMill, millCameraBlocked, millDoor, millCentre } from "./mill";
+import { elevation } from "./estate/layout";
 import { Jump } from "./jump";
 import { createWizard, createFox } from "./characters";
 
@@ -30,6 +38,8 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   const heroes = [createWizard(0), createWizard(1), createWizard(2)];
   const fox = createFox();
   const print = printTrail();
+  let snowCovered = false;
+  let swimming = 0;
   const trace = frostTrails(scene);
   const feet = [vec(), vec()];
   const contact = vec();
@@ -48,7 +58,30 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   fox.root.userData.mobile = true;
   wizardGroup.add(...heroes.map((hero) => hero.root));
   scene.add(wizardGroup, fox.root, underFoot, paw, print.root);
-  const paths = pathways([...outsideBlocks, ...estateBlocks, ...speakerBlocks]);
+  const [mentor, ...otherSpeakers] = speakerBlocks;
+  const mentorBlock = [...mentor];
+  const paths = pathways([
+    ...outsideBlocks,
+    ...estateBlocks,
+    mentorBlock,
+    ...otherSpeakers,
+  ]);
+  let assembly: Point[] = [];
+  function reserveAisle(positions: Point[]) {
+    assembly = positions;
+    mentorBlock[2] = positions.length ? 0 : mentor[2];
+    velocity.setScalar(0);
+  }
+  function avoidCrowd(point: Point) {
+    for (const [index, other] of assembly.entries()) {
+      const gap = distance(point, other);
+      const margin = index === 0 ? 0.94 : 0.74;
+      if (gap > 0 && gap < margin) {
+        point.x = other.x + ((point.x - other.x) * margin) / gap;
+        point.z = other.z + ((point.z - other.z) * margin) / gap;
+      }
+    }
+  }
   const pup = companion(paths);
   const flight = createFlight(scene, camera, wizardGroup, pos, paths);
   let destination: Site | undefined;
@@ -85,6 +118,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     route = [];
     pos.copy(at ?? vec(start.x, floorHeight(start.x, start.z), start.z));
     jump.reset();
+    swimming = snowCovered ? 0 : immersion(pos);
     yaw = bodyYaw = angle ?? start.angle;
     tilt = outdoors ? 0.207 : 0.02;
     range = outdoors ? 4.814 : 4.97;
@@ -134,8 +168,27 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     }
     route = paths.route(pos, lookouts[guidedStar] ?? sites[site]);
   }
+  function seatPose(
+    time: number,
+    position: T.Vector3,
+    angle: number,
+    pace: number,
+    amount: number,
+  ) {
+    wizardGroup.position.copy(position);
+    wizardGroup.rotation.y = angle;
+    underFoot.position.copy(position);
+    underFoot.position.y = 0.026;
+    wizard.update(time, pace, 0);
+    return wizard.sit(amount);
+  }
   function leap() {
-    return !flight.active && !flight.dismounting && jump.start(pos.y);
+    return (
+      swimming < 0.4 &&
+      !flight.active &&
+      !flight.dismounting &&
+      jump.start(pos.y)
+    );
   }
   function takeOff() {
     if (flight.active) {
@@ -157,6 +210,15 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   function blocked(point: T.Vector3) {
     const { x, y, z } = point;
     // The camera fits in the space above the furniture, beyond the walking limit.
+    if (inMill(point) || millDoor(point)) {
+      return millCameraBlocked(point);
+    }
+    if (
+      z > southMeadow &&
+      (z > flightLimit.south || Math.abs(x) > valleyHalfWidth(z))
+    ) {
+      return y < elevation(x, z) + 0.4;
+    }
     if (inCottage(point)) {
       if (x > -21.27) {
         return Math.abs(z - 42) > 0.766 || y > 2.78;
@@ -193,6 +255,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     const yard = place === "yard";
     const passage = inPassage(pos.x, pos.z);
     const opening = Math.min(
+      Math.hypot(pos.x - millCentre.x, pos.z - millCentre.z - 3.2),
       Math.hypot(pos.x + 20.45, pos.z - 42),
       Math.hypot(pos.x, Math.max(0, pos.z + 19, -28 - pos.z)),
       Math.hypot(Math.abs(pos.x) - 15.5, pos.z - 1.5),
@@ -215,12 +278,19 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
         T.MathUtils.smoothstep(opening, 1.3, 6.3) -
       easternDoor * 2.113;
     // Keep the horizon steady at a distance and lift the lens near walls.
-    const pivot = vec(0, 1.63 + jump.height, 0).add(pos);
+    const pivot = vec(0, 1.63 + jump.height - swimming * 0.61, 0).add(pos);
     const lateral = vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const backward = vec(Math.sin(yaw), 0, Math.cos(yaw));
     const interior =
       1 -
-      T.MathUtils.smoothstep(Math.hypot(pos.x + 24, pos.z - 42), 2.65, 5.25);
+      T.MathUtils.smoothstep(
+        Math.min(
+          Math.hypot(pos.x + 24, pos.z - 42),
+          Math.hypot(pos.x - millCentre.x, pos.z - millCentre.z),
+        ),
+        2.65,
+        5.25,
+      );
     const runback = walk * walk * 0.58;
     const desiredRange = T.MathUtils.lerp(
       range + runback,
@@ -234,7 +304,8 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       .addScaledVector(lateral, offset);
     desired.y =
       pos.y +
-      jump.height * 0.21 +
+      jump.height * 0.21 -
+      swimming * 0.53 +
       (yard ? 2.16 : 2.06) -
       Math.sin(tilt) * (desiredRange - 1) +
       interior * 0.49;
@@ -300,11 +371,11 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       : 1 - T.MathUtils.smoothstep(camera.aspect, 0.6, 1.17);
     camera.rotation.y = yaw - portraitAssist * 0.085 * arm;
     const lookDown = -Math.atan2(
-      view.y - pos.y - jump.height - 1.17,
+      view.y - pos.y - jump.height - 1.17 + swimming * 0.67,
       Math.max(0.22, groundDistance),
     );
     camera.rotation.x = T.MathUtils.lerp(
-      tilt * 0.62 - Math.atan2(lift, distance),
+      tilt * 0.62 - Math.atan2(lift + 0.31 * swimming, distance),
       lookDown,
       Math.max(close, interior * 0.62),
     );
@@ -322,7 +393,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       fox.root.visible =
         wizardGroup.visible && !flight.active;
     if (flight.active) {
-      glide = 0;
+      glide = swimming = 0;
       trace(t, feet, 0);
       guideLight(t, pos, []);
       if (destination) {
@@ -366,7 +437,10 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     }
     const top =
       held("ShiftLeft", "ShiftRight") || stick.length() > 0.91 ? 7.35 : 4.12;
-    move.applyAxisAngle(T.Object3D.DEFAULT_UP, yaw).multiplyScalar(top);
+    const swimFactor = 1 - swimming * 0.42;
+    move
+      .applyAxisAngle(T.Object3D.DEFAULT_UP, yaw)
+      .multiplyScalar(top * swimFactor);
     const next = pos.clone();
     if (destination) {
       const lookout = lookouts[guidedStar];
@@ -374,13 +448,14 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       const waypoint = route[0];
       if (waypoint) {
         const gap = distance(pos, waypoint);
-        const speed = Math.min(gap / dt, 8.5);
+        const travelSpeed = 8.5 * swimFactor;
+        const speed = Math.min(gap / dt, travelSpeed);
         velocity
           .set(waypoint.x - pos.x, 0, waypoint.z - pos.z)
           .normalize()
           .multiplyScalar(speed);
         next.addScaledVector(velocity, dt);
-        if (gap < dt * 8.5 + 0.001) {
+        if (gap < dt * travelSpeed + 0.001) {
           route.shift();
         }
         if (route.length <= 1 && gap < 2.1) {
@@ -415,6 +490,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       ) {
         next.x = T.MathUtils.damp(next.x, 0, 8, dt);
       }
+      if (assembly.length) {
+        avoidCrowd(next);
+      }
       paths.slide(next, pos);
     }
     next.y = floorHeight(next.x, next.z);
@@ -436,15 +514,24 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     const delta = bodyYaw - wizardGroup.rotation.y;
     wizardGroup.rotation.y +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16));
+    const depth = snowCovered || jump.airborne ? 0 : immersion(pos);
+    // Keep the navigation plane at y=0. Only the rendered body and the
+    // camera settle into the water when the ice thaws under a stationary hero.
+    swimming = T.MathUtils.damp(swimming, depth, 12, dt);
+    if (swimming < 0.001) {
+      swimming = 0;
+    }
     wizardGroup.position.copy(pos);
-    wizardGroup.position.y += jump.height;
+    const deck = !snowCovered && onPier(pos) ? 0.027 : 0;
+    wizardGroup.position.y +=
+      jump.height + deck - swimming * (0.79 + 0.032 * Math.sin(t * 3.1));
     wandPose = T.MathUtils.damp(
       wandPose,
       channel || aim > 0.27 ? 1 : 0,
       18,
       dt,
     );
-    const frozen = onIce(pos);
+    const frozen = snowCovered && onLake(pos);
     const skating = frozen && (top > 6 || destination) ? speed : 0;
     glide = jump.airborne
       ? 0
@@ -459,8 +546,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       glide,
       jump.progress,
       jump.compression,
+      swimming,
     );
-    const footfall = jump.landed || (!jump.airborne && step);
+    const footfall = depth === 0 && (jump.landed || (!jump.airborne && step));
     if (footfall || (frozen && glide > 0.15)) {
       wizard.boots(feet[0], feet[1]);
       contact.copy(feet[0].y < feet[1].y ? feet[0] : feet[1]);
@@ -476,26 +564,37 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     const friend = fox.root.position;
     const run = pup.follow(friend, pos, yaw, dt);
     fox.root.rotation.y = pup.heading;
-    friend.y = floorHeight(friend.x, friend.z);
-    fox.update(t, run);
+    const paddling = snowCovered ? 0 : immersion(friend);
+    const foxDeck = !snowCovered && onPier(friend) ? 0.027 : 0;
+    friend.y =
+      floorHeight(friend.x, friend.z) +
+      foxDeck -
+      paddling * (0.215 + 0.012 * Math.sin(t * 5));
+    fox.update(t, run, paddling);
+    paw.visible &&= paddling === 0;
+    underFoot.visible &&= depth === 0;
     underFoot.position.copy(pos);
     underFoot.material.opacity = 0.83 / (1 + jump.height * 2.3);
     paw.position.copy(friend);
     for (const mark of [underFoot, paw]) {
-      mark.position.y += 0.023;
+      mark.position.y += !snowCovered && onPier(mark.position) ? 0.051 : 0.023;
       mark.rotation.x =
         -Math.PI / 2 +
-        (mark.position.y > 0.03 && mark.position.y < 4 ? 0.322 : 0);
+        (mark.position.y > 0.03 && mark.position.y < 4 && !onPier(mark.position)
+          ? 0.322
+          : 0);
     }
-    print.update(
-      t,
-      footfall ? contact : undefined,
-      wizardGroup.rotation.y,
-      friend,
-      pup.heading,
-      run,
-      jump.landed ? feet : undefined,
-    );
+    if (snowCovered) {
+      print.update(
+        t,
+        footfall ? contact : undefined,
+        wizardGroup.rotation.y,
+        friend,
+        pup.heading,
+        run,
+        jump.landed ? feet : undefined,
+      );
+    }
     metresLeft = guideLight(t, pos, route);
     follow(place, dt);
     flight.idle(t, dt);
@@ -513,6 +612,8 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     zoom,
     resetInputs,
     walkFrame,
+    seatPose,
+    reserveAisle,
     guide,
     stop,
     leap,
@@ -531,6 +632,9 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       return yaw;
     },
     contact,
+    get swimming() {
+      return swimming;
+    },
     get glide() {
       return glide;
     },
@@ -548,6 +652,19 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     },
     cameraBlocked: blocked,
     free: paths.free,
+    setSeason(season: Season) {
+      snowCovered = season === "winter";
+      if (snowCovered) {
+        swimming = 0;
+      }
+      for (const actor of heroes) {
+        actor.setSeason(season);
+      }
+      fox.setSeason(season);
+      print.reset();
+      trace.reset();
+      glide = 0;
+    },
     showParty(show: boolean) {
       wizardGroup.visible = show;
       fox.root.visible =

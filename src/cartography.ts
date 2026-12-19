@@ -103,9 +103,9 @@ const definitions = `
     <g id="cart-pine" class="map-miniature">
       <ellipse cx="2" cy="0" rx="8" ry="2" fill="#1d3153" opacity=".62"/>
       <path d="M0 0v-8" stroke="#cca576" stroke-width="2"/>
-      <path d="M0-29L-6-16l3-1-5 8 4-2-6 8 10-2 10 2-6-8 4 2-5-8 3 1Z" fill="#112f48" stroke="#83a6b0" stroke-width=".58"/>
-      <path d="M0-28l-5 11 5-4 5 4ZM-3-16l-4 6 6-4 7 3-6-6Zm-4 10 7-5 8 7-8-4Z" fill="#a6c5dc"/>
-      <path d="M0-22v17l7 1-5-6 4 1-4-7 3 1Z" fill="#284c62" opacity=".8"/>
+      <path d="M0-29L-6-16l3-1-5 8 4-2-6 8 10-2 10 2-6-8 4 2-5-8 3 1Z" fill="var(--pine, #112f48)" stroke="#83a6b0" stroke-width=".58"/>
+      <path d="M0-28l-5 11 5-4 5 4ZM-3-16l-4 6 6-4 7 3-6-6Zm-4 10 7-5 8 7-8-4Z" fill="var(--treetops, #a6c5dc)"/>
+      <path d="M0-22v17l7 1-5-6 4 1-4-7 3 1Z" fill="var(--shadow, #284c62)" opacity=".8"/>
     </g>
     <g id="cart-peak">
       <path d="M-104 0-58-47-51-45-10-99 4-115 30-73 38-79 103 0Z" fill="#40567c" stroke="#9eb1cd" stroke-width="1.2"/>

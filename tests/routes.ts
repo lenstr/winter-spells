@@ -96,6 +96,8 @@ const destinations = new Map<string, Point>(
   siteIds.map((id) => [id, sites[id]]),
 );
 lookouts.forEach((point, i) => destinations.set("star" + i, point));
+destinations.set("farMeadow", { x: 66, z: 178 });
+destinations.set("millInside", { x: 53, z: -24.68 });
 for (const [from, origin] of destinations) {
   for (const [to, stop] of destinations) {
     if (from === to) {

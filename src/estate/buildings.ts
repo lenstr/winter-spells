@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { Season } from "../calendar";
 import {
   Scenery,
   block,
@@ -28,8 +29,6 @@ import {
 const slate = standard(0x26375c);
 const cedar = standard(0x994431, 0.79);
 const whiteStone = masonry(2.6, 1.26, 0xb9a3ab);
-const mills = masonry(7.7, 3.9);
-const tower = new T.CylinderGeometry(0.69, 1, 1, 24);
 const chimney = masonry(0.37, 1.86);
 
 function board() {
@@ -51,7 +50,7 @@ function board() {
   });
 }
 
-function windowFrame(set: Scenery, x: number, y: number, z: number) {
+export function windowFrame(set: Scenery, x: number, y: number, z: number) {
   set.put(block, timber, x, y, z, 1.58, 1.94, 0.24);
   set.put(cube, lamp, x, y, z + 0.143, 1.26, 1.62, 0.06);
   for (const direction of [-1, 1]) {
@@ -100,7 +99,7 @@ function windowFrame(set: Scenery, x: number, y: number, z: number) {
   set.put(star, candle, x, y, z + 0.22, 0.165);
 }
 
-function lodgeDoor(set: Scenery) {
+export function lodgeDoor(set: Scenery) {
   set.put(block, timber, 0, 3.83, 3.37, 2.38, 1.51, 0.28);
   const fan = new T.CylinderGeometry(
     1,
@@ -129,7 +128,7 @@ function lodgeDoor(set: Scenery) {
   set.put(rod, timber, 0, 3.588, 3.643, 0.036, 1.106, 0.037);
 }
 
-function slidingDoors(cabin: T.Group) {
+export function slidingDoors(cabin: T.Group) {
   const leaves = [-1, 1].map((side) => {
     const door = new T.Group();
     const parts = new Scenery();
@@ -178,11 +177,7 @@ function slidingDoors(cabin: T.Group) {
     return door;
   });
   let openness = 0;
-  return (pos: T.Vector3, dt: number) => {
-    const atDoor =
-      pos.y < 2.8 &&
-      Math.abs(pos.z - 42) < 2.06 &&
-      Math.abs(pos.x + 20.72) < 2.77;
+  return (atDoor: boolean, dt: number) => {
     openness = T.MathUtils.damp(
       openness,
       atDoor ? 1 : 0,
@@ -210,8 +205,7 @@ function garland(set: Scenery, side: number) {
   }
 }
 
-function porch(set: Scenery, random: () => number) {
-  // Holly around the star and the small bed beneath the lit window.
+function hollyWreath(set: Scenery) {
   set.frame
     .makeTranslation(0, 4.798, 3.742)
     .scale(vec(1.54, 1.54, 1))
@@ -255,6 +249,77 @@ function porch(set: Scenery, random: () => number) {
   }
   set.put(pebble, gold, 0, 2.743, 3.899, 0.077);
   set.frame.identity();
+}
+
+function pumpkins(cabin: T.Group) {
+  const harvest = new T.Group();
+  const set = new Scenery();
+  const rind = standard(0xe56418, 0.62);
+  const honey = standard(0xffad27, 0.57);
+  const fruit = new T.SphereGeometry(1, 48, 16);
+  const position = fruit.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const fluting = 1 - 0.088 * Math.cos(8 * Math.atan2(x, z));
+    const dimple = 1 - 0.21 * Math.exp(-13 * (x * x + z * z));
+    position.setXYZ(i, x * fluting, position.getY(i) * dimple, z * fluting);
+  }
+  fruit.computeVertexNormals();
+  for (const [x, z, radius] of [
+    [-3.61, 4.29, 0.53],
+    [-2.84, 4.53, 0.34],
+    [-3.29, 4.88, 0.21],
+    [3.62, 4.08, 0.48],
+    [3.11, 4.45, 0.26],
+    [4.23, 3.57, 0.39],
+  ]) {
+    const y = 0.61 * radius - 0.039;
+    set.put(
+      fruit,
+      radius > 0.35 ? rind : honey,
+      x,
+      y,
+      z,
+      radius,
+      0.72 * radius,
+      radius,
+      0,
+      z,
+    );
+    set.put(
+      rod,
+      timber,
+      x,
+      y + 0.75 * radius,
+      z,
+      0.106 * radius,
+      0.4 * radius,
+      0.106 * radius,
+      0.1,
+      x,
+      0.27,
+    );
+    set.put(
+      pebble,
+      fir,
+      x + 0.21 * radius,
+      y + 0.673 * radius,
+      z,
+      0.286 * radius,
+      0.045 * radius,
+      0.17 * radius,
+      0,
+      z - 4.13,
+      0.23,
+    );
+  }
+  set.bake(harvest);
+  cabin.add(harvest);
+  return harvest;
+}
+
+function porch(set: Scenery, random: () => number) {
   set.put(block, cedar, 2.45, 0.21, 3.612, 1.916, 0.473, 0.63);
   set.put(block, timber, 2.45, 0.437, 3.612, 1.99, 0.142, 0.762);
   for (let i = 0; i < 12; i++) {
@@ -298,6 +363,7 @@ function porch(set: Scenery, random: () => number) {
 
 export function cottage(root: T.Group) {
   const set = new Scenery();
+  const winter = new Scenery();
   const boards = board();
   const random = randomSequence(133);
   // Construct the cabin at the origin facing +Z. The entrance faces east in the valley.
@@ -305,7 +371,14 @@ export function cottage(root: T.Group) {
   cabin.rotation.y = Math.PI / 2;
   cabin.position.set(-24, 0, 42);
   root.add(cabin);
-  const slide = slidingDoors(cabin);
+  const doors = slidingDoors(cabin);
+  function slide(pos: T.Vector3, dt: number) {
+    const atDoor =
+      pos.y < 2.8 &&
+      Math.abs(pos.z - 42) < 2.06 &&
+      Math.abs(pos.x + 20.72) < 2.77;
+    doors(atDoor, dt);
+  }
   set.put(cube, whiteStone, 0, -0.344, 0, 7.61, 0.659, 6.68);
   set.put(cube, whiteStone, 0, 0.23, -3.178, 7.61, 0.69, 0.331);
   for (const sign of [-1, 1]) {
@@ -345,7 +418,8 @@ export function cottage(root: T.Group) {
         timber,
       );
       windowFrame(set, direction * 2.438, 1.91, 3.407);
-      garland(set, direction);
+      winter.frame.copy(set.frame);
+      garland(winter, direction);
     }
     if (side === 1) {
       lodgeDoor(set);
@@ -414,79 +488,15 @@ export function cottage(root: T.Group) {
   set.put(rod, bronze, 1.937, 8.328, -1.26, 0.34, 0.4, 0.34);
   porch(set, random);
   set.bake(cabin);
-  return { cabin, slide };
-}
+  const holiday = new T.Group();
+  hollyWreath(winter);
+  winter.bake(holiday);
+  cabin.add(holiday);
+  const harvest = pumpkins(cabin);
 
-function sails() {
-  const rotor = new T.Group();
-  const set = new Scenery();
-  const canvas = standard(0xffcf97);
-  const cloth = new T.CylinderGeometry(1, 0.53, 1, 4).rotateY(Math.PI / 4);
-  for (let j = 0; j < 4; j++) {
-    set.frame.makeRotationZ((j * Math.PI) / 2);
-    set.put(cloth, canvas, 0, 3.75, 0, 1.073, 4.33, 0.072);
-    for (const side of [-1, 1]) {
-      set.beam(
-        vec(0.4 * side, 1.599, 0),
-        vec(0.761 * side, 5.91, 0),
-        0.065,
-        timber,
-      );
-    }
-    for (let i = 0; i <= 5; i++) {
-      set.put(
-        cube,
-        bronze,
-        0,
-        1.583 + 0.863 * i,
-        0.066,
-        0.856 + 0.137 * i,
-        0.071,
-        0.05,
-      );
-    }
-    set.put(cube, timber, 0, 3, 0.117, 0.151, 6.07, 0.16);
-    set.put(star, gold, 0, 4.581, 0.223, 0.518);
+  function setSeason(season: Season) {
+    holiday.visible = season === "winter";
+    harvest.visible = season === "autumn";
   }
-  set.frame.identity();
-  // The axle projects beyond the porch so the turning sails clear the lanterns.
-  set.put(rod, bronze, 0, 0, -0.756, 0.595, 2.375, 0.595, Math.PI / 2);
-  set.put(star, candle, 0, 0, 0.445, 0.45);
-  set.bake(rotor);
-  rotor.position.set(0, 8.64, 4.29);
-  return rotor;
-}
-
-export function windmill(root: T.Group) {
-  const mill = new T.Group();
-  mill.position.set(53, 0, -25);
-  root.add(mill);
-  const set = new Scenery();
-  set.put(tower, mills, 0, 5.37, 0, 3.319, 10.83, 3.319);
-  set.put(cone, slate, 0, 12.893, 0, 3.035, 4.781, 3.035);
-  set.put(cone, snow, 0, 13.192, 0, 2.966, 4.679, 2.966);
-  set.put(rod, bronze, 0, 15.363, 0, 0.052, 1.228, 0.052);
-  set.put(star, gold, 0, 15.989, 0, 0.535);
-  for (const y of [0.27, 4.61, 10.61]) {
-    const r = 3.55 - y * 0.091;
-    set.put(rod, bronze, 0, y, 0, r, 0.422, r);
-    set.put(rod, snow, 0, y + 0.237, 0, r + 0.056, 0.166, r + 0.056);
-  }
-  for (let j = 0; j < 8; j++) {
-    set.frame.makeRotationY((j * tau) / 8);
-    if (j === 0) {
-      lodgeDoor(set);
-    } else {
-      windowFrame(set, 0, 2.234, 3.097);
-    }
-    if (j % 2) {
-      windowFrame(set, 0, 7.13, 2.616);
-    }
-  }
-  set.bake(mill);
-  const rotor = sails();
-  mill.add(rotor);
-  return (time: number) => {
-    rotor.rotation.z = time * 0.276 + 0.055 * Math.sin(time * 0.571);
-  };
+  return { cabin, slide, setSeason };
 }

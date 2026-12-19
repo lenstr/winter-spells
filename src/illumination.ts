@@ -2,6 +2,7 @@ import * as T from "three";
 import { mirrorUniforms, mirrorFragment, type Reflections } from "./mirrors";
 import { paint, randomSequence, tau } from "./art";
 import { lamps, trees, stones, crystals } from "./estate/layout";
+import { waterReflection } from "./estate/water";
 
 // The three independent channels store amber light, blue reflections and
 // contact shadows. One lookup lights both the snow and nearby characters.
@@ -139,6 +140,7 @@ const fieldLighting = `
 // Fine structure is anchored in world coordinates, so it remains stable when
 // the camera moves. Let highlights fade before they get smaller than a pixel.
 const snowLighting = `
+if (snowCovered) {
   vec3 crystal = texture2D(frostGrain, worldPoint.xz * 0.18).rgb;
   float lit = dot(outgoingLight, vec3(0.24, 0.65, 0.11));
   float reach = 1. - smoothstep(5., 30., length(vViewPosition));
@@ -148,6 +150,10 @@ const snowLighting = `
   float sparkle = shimmer * pow(max(0., turn), 5.) * reach;
   outgoingLight *= 0.85 + crystal.r * 0.29;
   outgoingLight += vec3(1.7, 2.3, 2.8) * sparkle * min(lit + 0.32, 1.);
+} else {
+  float grit = texture2D(frostGrain, worldPoint.xz * 0.083).r;
+  outgoingLight *= 0.62 + grit * 0.76;
+}
 `;
 
 const feltLight = `
@@ -186,6 +192,7 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
   const light = { value: lightField() };
   const grain = { value: frostGrain() };
   const clock = { value: 0 };
+  const snowCovered = { value: false };
   const seen = new Set<T.Material>();
   scene.traverse((node) => {
     if (!(node instanceof T.Mesh)) {
@@ -206,6 +213,12 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
     }
     seen.add(m);
     const snow = m.userData.snowField === true;
+    const reflectedLight =
+      reflection === "water"
+        ? waterReflection
+        : reflection
+          ? mirrorFragment(reflection === "ice")
+          : "";
     const clothing = m.userData.fabric
       ? feltLight
       : m.userData.silk
@@ -222,6 +235,7 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
       previous(shader, renderer);
       shader.uniforms.illumination = light;
       shader.uniforms.winterSeconds = clock;
+      shader.uniforms.snowCovered = snowCovered;
       shader.uniforms.frostGrain = grain;
       if (reflection) {
         Object.assign(shader.uniforms, mirrors.uniforms);
@@ -232,18 +246,20 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
           uniform sampler2D illumination;
           uniform sampler2D frostGrain;
           uniform float winterSeconds;
+          uniform bool snowCovered;
         ` +
         shader.fragmentShader.replace(
           "#include <opaque_fragment>",
           fieldLighting +
             clothing +
             (snow ? snowLighting : "") +
-            (reflection ? mirrorFragment(reflection === "ice") : "") +
+            reflectedLight +
             "\n#include <opaque_fragment>",
         );
     };
   });
-  return (time: number) => {
+  return (time: number, winter: boolean) => {
     clock.value = time;
+    snowCovered.value = winter;
   };
 }

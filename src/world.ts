@@ -1,3 +1,6 @@
+import { assembly } from "./assembly";
+import { houseById } from "./houses";
+import { inMill } from "./mill";
 import { paintWithLight } from "./illumination";
 import { owlPost } from "./letter";
 import * as T from "three";
@@ -15,13 +18,16 @@ import {
   distance,
   inCourtyard,
   inCottage,
-  onIce,
+  onLake,
   inPassage,
   placeAt,
 } from "./land";
-import { createGrounds } from "./grounds";
+import { createGrounds, setCourtyardSeason } from "./grounds";
+import { schoolDate, type Season } from "./calendar";
+import { setSpruceSeason } from "./estate/spruce";
 import { createHall } from "./hall";
 import { createRoom } from "./rooms";
+import { setRoomSeason } from "./rooms/decor";
 import { createView } from "./render";
 import { snowfall } from "./snowfall";
 import { starGarden, magic, moonPuzzle, spellColors } from "./magic";
@@ -46,8 +52,14 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const effects = magic(scene);
   const post = owlPost(save);
   const walks = createWalks();
-  const estate = createEstate(traveler.free);
+  const estate = createEstate(traveler.free, camera.position);
   const people = createPeople();
+  const welcome = assembly(view, traveler, people, effects);
+  yard.add(welcome.root);
+  const house = houseById(save.house);
+  if (house) {
+    effects.tintWand(house.tint);
+  }
   const quests = challenges(save);
   const fireworks = createFireworks();
   const rooms = {
@@ -126,6 +138,39 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   let trackUntil = 0;
   let victoryStart = 0;
 
+  let season: Season | undefined;
+  function syncCalendar() {
+    const next = schoolDate(save.day).season;
+    if (season === next) {
+      return;
+    }
+    season = next;
+    const winter = next === "winter";
+    path.flakes.visible = winter;
+    traveler.setSeason(next);
+    people.setSeason(next);
+    setRoomSeason(rooms.bells.root, next);
+    setRoomSeason(rooms.stars.root, next);
+    snow.setSeason(next);
+    view.setSeason(next);
+    setCourtyardSeason(grounds, next);
+    estate.setSeason(next);
+    setSpruceSeason(scene, next);
+    scene.traverse((node) => {
+      if (!(node instanceof T.Mesh)) {
+        return;
+      }
+      const material = node.material;
+      if (material.userData?.snowCover) {
+        node.visible = winter;
+      }
+      if (material.userData?.paving) {
+        material.color.setHex(winter ? 0xffffff : 0xb9a39a);
+      }
+    });
+    illuminate(time, winter);
+  }
+
   // Direct placement is only used at startup and for the cuts of the recorded short.
   function pose(destination: Place) {
     traveler.resetInputs();
@@ -139,7 +184,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     view.setLighting(place, traveler.pos, 1, save.aurora);
   }
   function nearby() {
-    if (traveler.flight.active || inCottage(traveler.pos)) {
+    if (traveler.flight.active || welcome.active || inCottage(traveler.pos)) {
       return;
     }
     return people.actors.find(
@@ -305,7 +350,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     people.update(time, traveler.pos, id, speaking);
-    illuminate(time);
+    illuminate(time, season === "winter");
     snow.update(time, traveler.pos);
     estate.update(time, dt, traveler.pos);
     walks.update(time);
@@ -334,7 +379,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   }
   function update(dt: number, trial: Trial | null) {
     time += dt;
-    illuminate(time);
+    illuminate(time, season === "winter");
     const holding = !!trial?.lifted;
     const footfall = traveler.walkFrame(time, dt, holding, quests.goal);
     const { pos, flight } = traveler;
@@ -381,7 +426,9 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     }
     garden.update(time, camera, save.caught, traveler.guidedStar);
     snow.update(time, pos);
-    path.update(time);
+    if (path.flakes.visible) {
+      path.update(time);
+    }
     for (let i = 0; i < activity.length; i++) {
       const caught = trial?.place === "hall" && trial.books.has(i);
       activity[i] = caught
@@ -423,11 +470,17 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       effects.follow(point);
     }
     const cottage = !flight.active && inCottage(pos);
-    const ice = !flight.active && onIce(pos);
+    const ice = !flight.active && season === "winter" && onLake(pos);
     const snowy =
-      place === "yard" && !cottage && !ice && !inPassage(pos.x, pos.z);
+      season === "winter" &&
+      place === "yard" &&
+      !cottage &&
+      !inMill(pos) &&
+      !ice &&
+      !inPassage(pos.x, pos.z);
     if (traveler.landed) {
-      const colour = ice ? 0x71eaff : snowy ? 0xd7e9ff : 0xffcf80;
+      const colour =
+        ice || traveler.swimming > 0 ? 0x71eaff : snowy ? 0xd7e9ff : 0xffcf80;
       effects.burst(pos, colour, snowy ? 34 : 18, 0.8, 0.5);
     } else if (footfall && snowy && pos.y < 0.1) {
       effects.burst(traveler.contact, 0xc3ddff, 13, 0.41, 0.4);
@@ -435,11 +488,12 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       effects.burst(traveler.contact, 0x71eaff, 9, 0.24, 0.531);
     }
     effects.callSteed(pos, flight.active ? pos.y : Infinity);
+    welcome.update(time, dt);
     effects.update(dt, time, traveler.tip());
     return {
       place,
       footfall,
-      landed: traveler.landed,
+      landed: traveler.landed && !traveler.swimming,
       cottage,
       ice,
       snowy,
@@ -449,9 +503,13 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       downstroke: flight.active ? flight.downstroke : 0,
     };
   }
+  syncCalendar();
   pose("yard");
   return {
     view,
+    syncCalendar,
+    welcome,
+    tintWand: effects.tintWand,
     get elapsed() {
       return time;
     },

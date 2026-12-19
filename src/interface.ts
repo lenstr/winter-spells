@@ -1,9 +1,13 @@
+import { houseById, crest } from "./houses";
+import { inMill } from "./mill";
 import { atlas, dialogue, journal, type Speaker } from "./journal";
 import type { createWorld } from "./world";
-import { distance, inCourtyard, inCottage, sites } from "./land";
+import { distance, inCourtyard, inCottage, sites, trackOffset } from "./land";
 import { course, iceLimit, raceLimit, spirits } from "./adventure";
 import * as T from "three";
 import { createWizard } from "./characters";
+import { schoolDate, seasonNames, type Season } from "./calendar";
+import { almanac, seasonSign } from "./almanac";
 import { icon } from "./icons";
 import {
   names,
@@ -47,7 +51,7 @@ export function setCaption(id: string, value: string) {
   }
 }
 
-function portraits(renderer: T.WebGLRenderer) {
+function portraits(renderer: T.WebGLRenderer, season: Season) {
   const stage = new T.Scene();
   const camera = new T.PerspectiveCamera(29, 1, 0.05, 12);
   camera.position.set(-0.55, 1.58, -1.89);
@@ -62,6 +66,7 @@ function portraits(renderer: T.WebGLRenderer) {
   stage.background = new T.Color(0x513666);
   const photos = heroes.map((_, i) => {
     const actor = createWizard(i);
+    actor.setSeason(season);
     stage.add(actor.root);
     renderer.render(stage, camera);
     const url = renderer.domElement.toDataURL();
@@ -84,7 +89,16 @@ export function gameUI(
   const { traveler, quests, actors } = world;
   const { flight, pos } = traveler;
   const { renderer, camera } = world.view;
-  const photos = portraits(renderer);
+  const portraitSets = new Map<Season, string[]>();
+  function photos() {
+    const season = schoolDate(save.day).season;
+    let set = portraitSets.get(season);
+    if (!set) {
+      set = portraits(renderer, season);
+      portraitSets.set(season, set);
+    }
+    return set;
+  }
   const modal = el("modal");
   const paper = el("paper");
   const context = el("context");
@@ -105,9 +119,34 @@ export function gameUI(
   let messageTimer: number | undefined;
   let mode = "";
   function updateProfile() {
+    const date = schoolDate(save.day);
+    const season = seasonNames[date.season];
+    const calendar = el("calendar");
+    if (calendar.dataset.season !== date.season) {
+      calendar.dataset.season = date.season;
+      el("seasonSign").innerHTML = seasonSign(date.season);
+    }
+    calendar.setAttribute(
+      "aria-label",
+      `Календарь · ${season} · ${date.label}`,
+    );
+    calendar.title = `Календарь · ${season} · ${date.label} · K`;
+    setCaption("date", date.label);
     el("audio").innerHTML = icon(save.muted ? "muted" : "sound");
     setCaption("name", heroes[save.hero]);
-    (el("face") as HTMLImageElement).src = photos[save.hero];
+    const house = houseById(save.house);
+    const insignia = el("insignia");
+    insignia.hidden = !house;
+    if (!house && insignia.dataset.house) {
+      delete insignia.dataset.house;
+      insignia.replaceChildren();
+      el("player").title = "Сменить волшебника · Tab";
+    } else if (house && insignia.dataset.house !== house.id) {
+      insignia.innerHTML = crest(house);
+      insignia.dataset.house = house.id;
+      el("player").title = `Факультет «${house.name}» · Сменить героя · Tab`;
+    }
+    (el("face") as HTMLImageElement).src = photos()[save.hero];
     setCaption("score", String(save.caught.length));
   }
   updateProfile();
@@ -137,7 +176,9 @@ export function gameUI(
     paper
       .querySelectorAll<HTMLInputElement>("input[type=range]")
       .forEach(paintLevel);
-    const primary = paper.querySelector<HTMLElement>(".cta, .row");
+    const primary = paper.querySelector<HTMLElement>(
+      '[aria-current="date"], .cta, .row',
+    );
     primary?.focus({ preventScroll: true });
   }
   function close() {
@@ -148,21 +189,27 @@ export function gameUI(
   }
   function menu() {
     const next = heroes[nextHero(save)];
+    const house = houseById(save.house);
     const chapter = (action: string, text: string) =>
       `<button class="chapter" data-action="${action}">${text}</button>`;
     show(
       "menu",
       "Зимние чары",
       `
-      <div class="kicker">Тайна лунных часов</div>
+      <div class="kicker">${house ? `Факультет «${house.name}»` : "Тайна лунных часов"}</div>
       <p class="lede">В Хогвартсе замерли лунные часы. Пройдите три испытания и соберите печати, чтобы часы пробили полночь.</p>
-      <button class="cta" data-action="close">Продолжить</button>
+      <div class="session">
+        <button class="cta" data-action="close">Продолжить</button>
+        <button class="cta secondary" data-action="restart">Начать заново</button>
+      </div>
       <nav class="chapters">
         ${hasAllAwards(save) ? chapter("finale", "Финал · Семь огней") : ""}
+        ${!house && save.day === 0 ? chapter("school", "Выбрать факультет") : ""}
         ${chapter("map", "Карта долины")}
         ${chapter("journal", "Дневник заданий")}
+        ${chapter("calendar", `Календарь · ${schoolDate(save.day).label}`)}
         ${chapter("hero", `Сменить героя · ${next}`)}
-        ${save.medals.includes("brew") ? chapter("sky", `Небо · ${save.aurora ? "Северное сияние" : "Закат"}`) : ""}
+        ${save.medals.includes("brew") ? chapter("sky", `Небо · ${save.aurora ? "Северное сияние" : "По сезону"}`) : ""}
       </nav>
       <div class="settings">
         <button data-action="photo">${icon("camera")}Фоторежим</button>
@@ -170,6 +217,17 @@ export function gameUI(
         <button data-action="mix">${icon(save.muted ? "muted" : "levels")}Звук и музыка</button>
         <button data-action="graphics">${icon("quality")}Графика · ${save.economy ? "лёгкая" : "высокая"}</button>
       </div>
+    `,
+    );
+  }
+  function confirmRestart() {
+    show(
+      "restart",
+      "Начать заново?",
+      `
+      <p>Ты снова окажешься во дворе 1 сентября и сможешь выбрать факультет. Текущий прогресс, награды и рекорды сотрутся.</p>
+      <button class="cta" data-action="menu">Отмена</button>
+      <button class="cta secondary" data-action="confirm-restart">Да, начать заново</button>
     `,
     );
   }
@@ -202,6 +260,7 @@ export function gameUI(
       keymap("Меню", [
         ["M", "Карта с маршрутами"],
         ["J", "Задания"],
+        ["K", "Календарь"],
         ["Tab", "Сменить героя"],
         ["V", "Звук"],
         ["P", "Фоторежим"],
@@ -237,6 +296,9 @@ export function gameUI(
   function map() {
     show("map", "Карта долины", atlas(pos, traveler.heading, save));
   }
+  function calendar() {
+    show("calendar", "Времена года", almanac(save.day));
+  }
   function diary() {
     show("journal", "Дневник заданий", journal(save));
   }
@@ -251,7 +313,7 @@ export function gameUI(
       "Семь огней",
       `
       <div class="summary">Все семь наград собраны</div>
-      <img class="newcomer" alt="Ива" src="${photos[2]}">
+      <img class="newcomer" alt="Ива" src="${photos()[2]}">
       <p>Семь искр вспыхнули над башнями. На их свет из-за гор вернулась Ива, хранительница северного сияния. Теперь она может путешествовать вместе с Мирой и Львом.</p>
       <button class="cta" data-action="iva">Играть за Иву</button>
       <button class="cta secondary" data-action="close">Продолжить игру</button>
@@ -308,7 +370,7 @@ export function gameUI(
     }
     announced = true;
     const recent = now - (heralds.get(location) ?? -Infinity) < 45000;
-    if (recent || location === "Снежная долина") {
+    if (recent || location === "Долина замка") {
       return;
     }
     heralds.set(location, now);
@@ -327,13 +389,17 @@ export function gameUI(
     const casting = !!trial && !trial.finished;
     let location = names[place];
     if (flight.active) {
-      location = "Над долиной";
+      location = trackOffset(pos.x, pos.z) > 0 ? "За виадуком" : "Над долиной";
+    } else if (trackOffset(pos.x, pos.z) > 0) {
+      location = "За виадуком";
+    } else if (inMill(pos)) {
+      location = "Внутри мельницы";
     } else if (outside && !inCourtyard(pos)) {
       location =
         Object.values(sites)
           .filter((p) => distance(p, pos) < 10)
           .sort((a, b) => distance(a, pos) - distance(b, pos))[0]?.title ??
-        "Снежная долина";
+        "Долина замка";
     }
     if (outside && !flight.active && pos.z < -19 && Math.abs(pos.x) < 10) {
       location = "Часовая галерея";
@@ -377,6 +443,10 @@ export function gameUI(
         ? "Зелье готово"
         : "Загляните в котёл";
     }
+    if (world.welcome.active) {
+      title = "Первое сентября";
+      objective = world.welcome.announcement || "Выберите факультет";
+    }
     if (casting) {
       objective =
         trial.place === "hall"
@@ -402,7 +472,7 @@ export function gameUI(
       objective = `Кольца · ${quests.count} / ${course.length}`;
     }
     if (quests.mode === "lake") {
-      title = "Светлячки на льду";
+      title = "Озёрные светлячки";
       objective = `Поймано · ${quests.count} / ${spirits}`;
     }
     setCaption("place", location);
@@ -433,7 +503,9 @@ export function gameUI(
       jump.hidden = mounted;
       el("wings").title = mounted ? "Приземлиться · B" : "Взлететь · B";
     }
-    const unavailable = String(traveler.airborne || flight.dismounting);
+    const unavailable = String(
+      traveler.airborne || flight.dismounting || traveler.swimming >= 0.4,
+    );
     if (jump.getAttribute("aria-disabled") !== unavailable) {
       jump.setAttribute("aria-disabled", unavailable);
     }
@@ -525,6 +597,7 @@ export function gameUI(
       p.y += actor.id === "skater" ? 2.19 : 2.73;
       p.project(camera);
       node.hidden =
+        world.welcome.active ||
         inCottage(pos) ||
         flight.active ||
         casting ||
@@ -547,8 +620,10 @@ export function gameUI(
     update,
     updateProfile,
     menu,
+    confirmRestart,
     mix,
     diary,
+    calendar,
     finale,
     talk,
     help,

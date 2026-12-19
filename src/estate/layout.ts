@@ -1,7 +1,14 @@
 import * as T from "three";
+import {
+  flightLimit,
+  southMeadow,
+  railway,
+  trackOffset,
+  valleyHalfWidth,
+} from "../land";
 import { randomSequence, tau, vec } from "../art";
 
-// One plan drives the tracks stamped in the snow, lanterns and tree clearings.
+// One plan drives the tracks on the ground, lanterns and tree clearings.
 function road(...points: [number, number][]) {
   const path = new T.CatmullRomCurve3(points.map(([x, z]) => vec(x, 0, z)));
   return path.getSpacedPoints(Math.ceil(path.getLength() / 0.6));
@@ -29,7 +36,26 @@ export function border(x: number, z: number) {
   return Math.max(Math.abs(x) - 68, Math.abs(z - 11) - 63);
 }
 
+// A one-cell shoulder keeps even the interpolated terrain under the
+// outermost footsteps at the valley's floor height. Retain the mountain
+// ridges outside the meadow and the tunnel portals at each end of the line.
 export function elevation(x: number, z: number) {
+  if (z <= southMeadow - 12) {
+    return mountainHeight(x, z);
+  }
+  const outside = Math.max(
+    Math.abs(x) - valleyHalfWidth(z),
+    z - flightLimit.south,
+  );
+  if (outside <= 1.8) {
+    return -0.04;
+  }
+  const slope = T.MathUtils.smoothstep(outside, 1.8, 27);
+  const approach = T.MathUtils.smoothstep(z, southMeadow - 12, southMeadow);
+  return T.MathUtils.lerp(mountainHeight(x, z), -0.04, approach * (1 - slope));
+}
+
+function mountainHeight(x: number, z: number) {
   const d = Math.max(0, border(x, z));
   if (d < 1) {
     return -0.04;
@@ -58,8 +84,8 @@ export function elevation(x: number, z: number) {
   }
   // Railway cut at both ends of the high viaduct. The ridge hides the
   // carriages beyond each stone portal, including from the highest flight.
-  const approach = Math.abs(Math.atan2(x, z + 106)) * 210;
-  const fromTrack = Math.abs(Math.hypot(x, z + 106) - 210);
+  const approach = Math.abs(Math.atan2(x, z - railway.centre)) * railway.radius;
+  const fromTrack = Math.abs(trackOffset(x, z));
   const taper = 1 - T.MathUtils.smoothstep(fromTrack, 7, 23);
   const cut = T.MathUtils.smoothstep(approach, 99, 113.8);
   const portal = 15.7 + 1.55 * Math.cos(0.65 * z) + 1.08 * strata;
@@ -82,8 +108,6 @@ export const crystals = [
   [-55, -20, 1.1],
   [-46, -21, 0.92],
 ];
-
-const buildings = [[53, -25, 3.64]];
 
 const clearings = [
   [-24, 42, 9.5],
@@ -151,12 +175,24 @@ function woodland() {
       trees.push([x, z, h]);
     }
   }
+  // These used to be distant silhouettes. Keep a clear sightline from
+  // the circle to the middle arch and give the other trees solid trunks.
+  for (let i = 0; i < 75; i++) {
+    const x = (rand() - 0.5) * 131;
+    const z = southMeadow + 1 + rand() * 18;
+    const height = 4.7 + rand() * 5.7;
+    if (Math.abs(x) < 6.5 || trackOffset(x, z) > -12) {
+      continue;
+    }
+    if (trees.every(([tx, tz]) => Math.hypot(tx - x, tz - z) > 5.5)) {
+      trees.push([x, z, height]);
+    }
+  }
   return trees;
 }
 
 export const trees = woodland();
 export const estateBlocks: number[][] = [
-  ...buildings,
   ...stones,
   ...crystals,
   ...lamps,

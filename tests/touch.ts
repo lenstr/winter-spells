@@ -23,7 +23,7 @@ try {
   await page.locator("#map").tap();
   await page.locator("[data-action=yard]").tap();
   await page.waitForFunction(
-    () => document.querySelector("#place")?.textContent === "Зимний двор",
+    () => document.querySelector("#place")?.textContent === "Двор замка",
   );
   await page.waitForFunction(
     () =>

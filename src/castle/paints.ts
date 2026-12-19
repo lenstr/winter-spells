@@ -323,6 +323,12 @@ export function makePaints(random: () => number) {
   stoneMaterial.bumpScale = 0.045;
   const roofMaterial = std(tiles(random));
   const flat = std(null);
+  // Snowdrifts and cornices can disappear. The staircase surface must
+  // stay at the same height under the player when the snow melts.
+  const drift = std(null);
+  drift.userData.snowCover = true;
+  const paving = std(null);
+  paving.userData.paving = true;
   const radiant = new THREE.MeshBasicMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,
@@ -377,7 +383,8 @@ export function makePaints(random: () => number) {
     dark: paint(flat, 0x443750),
     navy: paint(flat, 0x142849),
     roof: paint(roofMaterial, 0x41476e, 2.4),
-    snow: paint(flat, 0xf5f2ff),
+    snow: paint(drift, 0xf5f2ff),
+    paving: paint(paving, 0xf5f2ff),
     gold: paint(metal, 0xffbc53),
     iron: paint(flat, 0x412936),
     flame: paint(radiant, 0xffcf78, 1, 3.8),

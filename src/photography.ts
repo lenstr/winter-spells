@@ -140,7 +140,9 @@ export function photoMode(world: Awaited<ReturnType<typeof createWorld>>) {
     focus.setAttribute("aria-pressed", "false");
     starting.copy(camera, false);
     target.copy(traveler.pos);
-    target.y += traveler.flight.active ? 1.98 : 1.26 + traveler.jumpHeight;
+    target.y += traveler.flight.active
+      ? 1.98
+      : 1.26 + traveler.jumpHeight - traveler.swimming * 0.77;
     reset();
     composeFrame();
     caption.textContent = "Проведите по экрану, чтобы повернуть камеру";
