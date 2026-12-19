@@ -21,7 +21,7 @@ import {
 } from "./land";
 import { course, iceLimit, raceLimit, spirits } from "./adventure";
 import * as T from "three";
-import { createWizard } from "./characters";
+import type { portraitPose } from "./character/wardrobe";
 import {
   inSchool,
   schoolRoom,
@@ -81,7 +81,11 @@ export function setCaption(id: string, value: string) {
   }
 }
 
-function portraits(renderer: T.WebGLRenderer, season: Season) {
+function portraits(
+  renderer: T.WebGLRenderer,
+  season: Season,
+  models: ReturnType<typeof portraitPose>[],
+) {
   const stage = new T.Scene();
   const camera = new T.PerspectiveCamera(29, 1, 0.05, 12);
   camera.position.set(-0.55, 1.58, -1.89);
@@ -94,18 +98,12 @@ function portraits(renderer: T.WebGLRenderer, season: Season) {
   const size = renderer.getSize(new T.Vector2());
   renderer.setSize(196, 196, false);
   stage.background = new T.Color(0x513666);
-  const photos = heroes.map((_, i) => {
-    const actor = createWizard(i, second);
-    actor.setSeason(season);
-    stage.add(actor.root);
+  const photos = models.map((dress) => {
+    const model = dress(season);
+    stage.add(model);
     renderer.render(stage, camera);
     const url = renderer.domElement.toDataURL();
-    stage.remove(actor.root);
-    actor.root.traverse((node) => {
-      if (node instanceof T.Mesh) {
-        node.geometry.dispose();
-      }
-    });
+    stage.remove(model);
     return url;
   });
   renderer.setSize(size.width, size.height, false);
@@ -124,7 +122,7 @@ export function gameUI(
     const season = schoolDate(save.day).season;
     let set = portraitSets.get(season);
     if (!set) {
-      set = portraits(renderer, season);
+      set = portraits(renderer, season, traveler.portraits);
       portraitSets.set(season, set);
     }
     return set;

@@ -53,6 +53,7 @@ import { inMill, millCameraBlocked, millDoor, millCentre } from "./mill";
 import { elevation } from "./estate/layout";
 import { Jump } from "./jump";
 import { createWizard, createFox } from "./characters";
+import { portraitPose } from "./character/wardrobe";
 
 export function travelers(
   scene: T.Scene,
@@ -60,6 +61,7 @@ export function travelers(
   quarters: Quarters,
 ) {
   const heroes = [0, 1, 2].map((variant) => createWizard(variant, second));
+  const portraits = heroes.map((actor) => portraitPose(actor.root));
   const fox = second ? createKitten() : createFox();
   const print = printTrail();
   let snowCovered = false;
@@ -1070,6 +1072,7 @@ export function travelers(
     keys,
     stick,
     hero,
+    portraits,
     heroes,
     face,
     reset,
