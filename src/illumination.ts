@@ -4,6 +4,19 @@ import { paint, randomSequence, tau } from "./art";
 import { lamps, trees, stones, crystals } from "./estate/layout";
 import { waterReflection } from "./estate/water";
 
+// Three clamps a point light's contribution to zero at its cutoff.
+// Outside that sphere skip the whole BRDF, including the specular lobe.
+// Keep Three's original equations inside, and for unlimited lights.
+const nearbyLights = T.ShaderChunk.lights_fragment_begin.replace(
+  /getPointLightInfo\([^]*?RE_Direct\([^;]*;/,
+  `
+    if (pointLight.distance == 0. ||
+        length(pointLight.position - geometryPosition) < pointLight.distance) {
+      $&
+    }
+  `,
+);
+
 // The three independent channels store amber light, blue reflections and
 // contact shadows. One lookup lights both the snow and nearby characters.
 function lightField() {
@@ -261,14 +274,16 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
           uniform float winterSeconds;
           uniform bool snowCovered;
         ` +
-        shader.fragmentShader.replace(
-          "#include <opaque_fragment>",
-          fieldLighting +
-            clothing +
-            (snow ? snowLighting : "") +
-            reflectedLight +
-            "\n#include <opaque_fragment>",
-        );
+        shader.fragmentShader
+          .replace("#include <lights_fragment_begin>", nearbyLights)
+          .replace(
+            "#include <opaque_fragment>",
+            fieldLighting +
+              clothing +
+              (snow ? snowLighting : "") +
+              reflectedLight +
+              "\n#include <opaque_fragment>",
+          );
     };
   });
   return (time: number, winter: boolean) => {
