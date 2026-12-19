@@ -1,5 +1,6 @@
 import { canopyShade } from "./estate/forestPlan";
 import { sharePaintings } from "./canvas";
+import { sunLayer } from "./visibility";
 import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { warmup } from "./warmup";
@@ -178,6 +179,8 @@ export function createView(canvas: HTMLCanvasElement) {
   key.position.set(-19, 24, 7);
   key.target.position.set(0, 0, 1.5);
   key.castShadow = true;
+  key.shadow.camera.layers.mask = camera.layers.mask;
+  key.shadow.camera.layers.enable(sunLayer);
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, {
     left: -23,

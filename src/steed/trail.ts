@@ -2,7 +2,6 @@ import {
   AdditiveBlending,
   BufferGeometry,
   Color,
-  DoubleSide,
   Float32BufferAttribute,
   Group,
   Matrix4,
@@ -13,6 +12,7 @@ import {
   Vector3,
 } from "three";
 import { starMap } from "../art";
+import { separateFaces } from "../visibility";
 import type { Dyes } from "./plumage";
 import { outerTip } from "./wings";
 
@@ -53,19 +53,13 @@ export function wake(root: Group, wing: Mesh, dyes: Dyes) {
     depthWrite: false,
     vertexColors: true,
   };
-  const arc = new Mesh(
-    ribbon,
-    new MeshBasicMaterial({
-      ...effect,
-      side: DoubleSide,
-      forceSinglePass: true,
-    }),
-  );
+  const arc = new Mesh(ribbon, new MeshBasicMaterial(effect));
   const sparkle = new Points(
     dust,
     new PointsMaterial({ ...effect, size: 0.132, map: starMap }),
   );
   arc.frustumCulled = sparkle.frustumCulled = false;
+  const front = separateFaces(arc);
   root.add(arc, sparkle);
 
   const local = new Matrix4();
@@ -120,7 +114,7 @@ export function wake(root: Group, wing: Mesh, dyes: Dyes) {
       );
     }
     vertices.needsUpdate = motes.needsUpdate = true;
-    arc.material.opacity = strength * 0.52;
+    front.opacity = arc.material.opacity = strength * 0.52;
     sparkle.material.opacity = strength;
   };
 }

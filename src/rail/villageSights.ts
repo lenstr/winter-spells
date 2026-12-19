@@ -17,6 +17,7 @@ import {
 } from "../rooms/workshop";
 import type { Paint } from "./villageCraft";
 import { beaconFoot } from "../harbour/quayPlan";
+import { separateFaces } from "../visibility";
 
 function fountain(root: T.Group, p: Paint) {
   cylinder(root, p.stone, 0, 0.24, 0, 2.7, 2.91, 0.48, 40);
@@ -236,10 +237,10 @@ function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
     opacity: 0.08,
     blending: T.AdditiveBlending,
     depthWrite: false,
-    side: T.DoubleSide,
   });
-  cylinder(light, beam, 0, -1.1, 15, 4.5, 0.75, 30, 16).rotation.x =
-    turn / 4 + 0.079;
+  const cone = cylinder(light, beam, 0, -1.1, 15, 4.5, 0.75, 30, 16);
+  cone.rotation.x = turn / 4 + 0.079;
+  separateFaces(cone);
   return light;
 }
 

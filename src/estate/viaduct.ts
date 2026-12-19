@@ -1,5 +1,6 @@
 import * as T from "three";
 import { railway, viaductPiers } from "../land";
+import { batchSunShadows } from "../visibility";
 import type { Journey } from "../rail/journey";
 import {
   Scenery,
@@ -304,6 +305,12 @@ export function villageTrain() {
   for (const [index, car] of cars.entries()) {
     car.position.set((2 - index) * 6.57, -0.79, 18.64);
     slideDoors(car, 1);
+    for (const door of car.children) {
+      if (door instanceof T.Group) {
+        batchSunShadows(door);
+      }
+    }
+    batchSunShadows(car);
     root.add(car);
   }
   return root;

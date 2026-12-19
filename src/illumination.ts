@@ -3,6 +3,7 @@ import { mirrorUniforms, mirrorFragment, type Reflections } from "./mirrors";
 import { paint, randomSequence, tau } from "./art";
 import { lamps, trees, stones, crystals } from "./estate/layout";
 import { waterReflection } from "./estate/water";
+import { instancedDepth } from "./visibility";
 
 // Three clamps a point light's contribution to zero at its cutoff.
 // Outside that sphere skip the whole BRDF, including the specular lobe.
@@ -209,7 +210,6 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
   const clock = { value: 0 };
   const snowCovered = { value: false };
   const seen = new Set<T.Material>();
-  const instancedDepth = new T.MeshDepthMaterial();
   scene.traverse((node) => {
     if (!(node instanceof T.Mesh)) {
       return;

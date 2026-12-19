@@ -2,7 +2,73 @@ import { expect, test } from "bun:test";
 import * as T from "three";
 import { doorway } from "../src/academic/doorway";
 import { terrainStrip } from "../src/estate/terrainStrip";
-import { cullStatic, visibleGrove } from "../src/visibility";
+import {
+  batchSunShadows,
+  cullStatic,
+  separateFaces,
+  sunLayer,
+  visibleGrove,
+} from "../src/visibility";
+
+test("Тени вагонов сохраняют исходные матрицы и пропускают сменный снег", () => {
+  const car = new T.Group();
+  const box = new T.BoxGeometry();
+  function part(x: number) {
+    const material = new T.MeshStandardMaterial();
+    const mesh = new T.InstancedMesh(box, material, 2);
+    mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(x, 2, -1));
+    mesh.count = 1;
+    mesh.castShadow = true;
+    car.add(mesh);
+    return mesh;
+  }
+  const roof = part(0.1);
+  const rail = part(-0.4);
+  const snow = part(0.6);
+  snow.material.userData.snowCover = true;
+  const door = part(0.9);
+  door.position.x = 2;
+  const window = part(1.2);
+  window.material.alphaTest = 0.3;
+  batchSunShadows(car);
+  const cast = car.children.at(-1) as T.InstancedMesh;
+  expect(cast.geometry).toBe(box);
+  expect(cast.count).toBe(2);
+  expect(cast.instanceMatrix.array).toEqual(
+    new Float32Array([
+      ...roof.instanceMatrix.array.slice(0, 16),
+      ...rail.instanceMatrix.array.slice(0, 16),
+    ]),
+  );
+  expect(
+    [roof, rail, snow, door, window, cast].map((m) => m.castShadow),
+  ).toEqual([false, false, true, true, true, true]);
+  const eye = new T.Layers();
+  eye.enable(1);
+  expect(cast.layers.test(eye)).toBe(false);
+  eye.enable(sunLayer);
+  expect(cast.layers.test(eye)).toBe(true);
+});
+
+test("Обе стороны прозрачного следа следуют одной геометрии и одной позе", () => {
+  const arc = new T.Mesh(
+    new T.PlaneGeometry(),
+    new T.MeshBasicMaterial({ transparent: true, opacity: 0.75 }),
+  );
+  arc.frustumCulled = false;
+  const material = separateFaces(arc);
+  const front = arc.children[0] as T.Mesh;
+  arc.position.z = 3;
+  arc.rotation.x = 0.12;
+  arc.updateMatrixWorld();
+  expect(arc.material.side).toBe(T.BackSide);
+  expect(front.material).toBe(material);
+  expect(material.side).toBe(T.FrontSide);
+  expect(material.opacity).toBe(0.75);
+  expect(front.geometry).toBe(arc.geometry);
+  expect(front.frustumCulled).toBe(false);
+  expect(front.matrixWorld.equals(arc.matrixWorld)).toBe(true);
+});
 
 function lens(x: number) {
   const camera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 50);

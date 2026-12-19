@@ -2,6 +2,7 @@ import * as T from "three";
 import { inscription } from "../academic/gallery";
 import type { Season } from "../calendar";
 import { flowerBeds } from "../courtyardFlowers";
+import { separateFaces } from "../visibility";
 import {
   ball,
   bar,
@@ -348,7 +349,6 @@ function glasshouse(fixed: T.Group, p: Paint) {
     transparent: true,
     opacity: 0.68,
     depthWrite: false,
-    side: T.DoubleSide,
   });
   const shell = lathe(
     house,
@@ -363,6 +363,7 @@ function glasshouse(fixed: T.Group, p: Paint) {
     16,
   );
   shell.rotation.y = turn / 16;
+  separateFaces(shell);
   for (const [y, r] of [
     [height, 3.96],
     [5.72, 3.44],

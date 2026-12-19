@@ -160,10 +160,11 @@ export function masonry(repeatX: number, repeatY: number, color = 0xffffff) {
 }
 export const candle = lit(0xffac45, 3.8);
 export const lamp = lit(0xffad48, 2.7);
-// The same gold and candlelight appear on individual stars and on large
-// instanced decorations. Keep the two vertex shader layouts independent.
+// The same finishes appear on individual objects and on instanced
+// scenery. Keep the two vertex shader layouts independent, also when the
+// mill, pier and viaduct are drawn again in the lake reflection.
 const grouped = new Map<T.Material, T.Material>();
-for (const material of [gold, candle]) {
+for (const material of [gold, candle, timber, ivory]) {
   const copy = material.clone();
   copy.userData.drawOrder = material.id;
   grouped.set(material, copy);

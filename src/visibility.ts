@@ -1,5 +1,83 @@
 import * as T from "three";
 
+// Keep Three's back-then-front blending order on curved transparent
+// surfaces without flipping the material and reselecting its program
+// twice per draw. The two sides share a mesh buffer and follow one pivot.
+export function separateFaces(back: T.Mesh<T.BufferGeometry, T.Material>) {
+  back.material.side = T.BackSide;
+  const front = back.material.clone();
+  front.side = T.FrontSide;
+  const surface = new T.Mesh(back.geometry, front);
+  surface.frustumCulled = back.frustumCulled;
+  surface.renderOrder = back.renderOrder;
+  surface.layers.mask = back.layers.mask;
+  back.add(surface);
+  return front;
+}
+
+export const sunLayer = 2;
+export const instancedDepth = new T.MeshDepthMaterial();
+const silhouette = new T.MeshBasicMaterial();
+
+// Static Scenery siblings have identity transforms under one pivot.
+// The sun only needs their geometry and instance matrices. Preserve
+// independently hidden snow covers and all material-specific depth passes.
+export function batchSunShadows(parent: T.Group) {
+  const batches = new Map<T.BufferGeometry, T.InstancedMesh[]>();
+  const identity = new T.Matrix4();
+  for (const mesh of parent.children) {
+    if (!(mesh instanceof T.InstancedMesh) || !mesh.castShadow) {
+      continue;
+    }
+    const material = mesh.material;
+    if (
+      !(material instanceof T.MeshStandardMaterial) ||
+      material.transparent ||
+      material.side !== T.FrontSide ||
+      material.shadowSide !== null ||
+      material.alphaTest ||
+      material.displacementMap ||
+      mesh.customDepthMaterial
+    ) {
+      continue;
+    }
+    mesh.customDepthMaterial = instancedDepth;
+    if (mesh.matrixAutoUpdate) {
+      mesh.updateMatrix();
+    }
+    if (
+      material.userData.snowCover ||
+      !mesh.visible ||
+      !material.visible ||
+      !mesh.matrix.equals(identity)
+    ) {
+      continue;
+    }
+    const list = batches.get(mesh.geometry) ?? [];
+    list.push(mesh);
+    batches.set(mesh.geometry, list);
+  }
+  for (const [geometry, parts] of batches) {
+    if (parts.length < 2) {
+      continue;
+    }
+    const count = parts.reduce((total, part) => total + part.count, 0);
+    const cast = new T.InstancedMesh(geometry, silhouette, count);
+    let offset = 0;
+    for (const part of parts) {
+      const active = part.instanceMatrix.array.subarray(0, part.count * 16);
+      cast.instanceMatrix.array.set(active, offset);
+      offset += active.length;
+      part.castShadow = false;
+    }
+    cast.castShadow = true;
+    cast.customDepthMaterial = instancedDepth;
+    cast.layers.set(sunLayer);
+    cullStatic(cast);
+    parent.add(cast);
+  }
+}
+
 // A sphere around a road, a bridge or a row of fences extends far beyond
 // the actual geometry. Cache the tighter bounds until its parent moves.
 export function cullStatic(mesh: T.Mesh) {
