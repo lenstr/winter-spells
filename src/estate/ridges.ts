@@ -71,8 +71,13 @@ function range(layer: number, material: T.Material) {
   const shade = new T.Color();
   const floor = 118 + layer * 38;
   const depth = 61 + layer * 10;
-  for (let j = 0; j <= bands; j++) {
-    const progression = j / bands;
+  // The flying route looks back at these mountains from the east.
+  // Continue the eastern crests down to the valley instead of exposing
+  // the open backs of what used to be a distant silhouette.
+  const outerBands = 5;
+  for (let j = 0; j <= bands + outerBands; j++) {
+    const progression = Math.min(1, j / bands);
+    const descent = Math.max(0, (j - bands) / outerBands);
     for (let i = 0; i <= sectors; i++) {
       const angle = (tau * i) / sectors;
       const { height, horn, variation, folds } = skyline(
@@ -81,14 +86,22 @@ function range(layer: number, material: T.Material) {
         layer,
       );
       const radius = floor + progression * depth + 5.9 * variation - 8.6 * horn;
-      const [x, z] = ridgePoint(angle, radius);
-      positions.push(x, height, z);
+      const [east, north] = ridgePoint(angle, radius);
+      const pass =
+        T.MathUtils.smoothstep(east, 22, 72) *
+        (1 - T.MathUtils.smoothstep(Math.abs(north - 5), 103, 172));
+      const [x, z] = ridgePoint(angle, radius + 53 * descent * pass);
+      const lowland =
+        T.MathUtils.smoothstep(x, 169, 199) *
+        (1 - T.MathUtils.smoothstep(Math.abs(z), 52, 103));
+      const summit = T.MathUtils.lerp(height * (1 - pass * 0.53), -6, lowland);
+      positions.push(x, T.MathUtils.lerp(summit, -4, descent * pass), z);
       const crest = T.MathUtils.smoothstep(
         progression + 0.245 * folds + 0.1 * horn,
         0.807,
         1.249,
       );
-      shade.copy(shadow).lerp(lit, crest);
+      shade.copy(shadow).lerp(lit, crest * (1 - descent * pass));
       tones.push(shade.r, shade.g, shade.b);
       if (j > 0 && i > 0) {
         const index = positions.length / 3 - 1;

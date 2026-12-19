@@ -1,0 +1,218 @@
+.atlas-air .sky-rider {
+  position: absolute;
+  z-index: 2;
+  width: clamp(58px, 10.4vw, 112px);
+  height: auto;
+  max-height: 28%;
+  translate: -50% -50%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px #0f173a) drop-shadow(0 0 12px #ffd684aa);
+}
+.atlas-air .atlas-stop {
+  position: absolute;
+  top: 34%;
+  bottom: 10%;
+  width: 30%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: minmax(0, 1fr) 25%;
+  align-items: center;
+  border-radius: 1em;
+  font-size: clamp(14px, 1.9vw, 17px);
+}
+.atlas-air .atlas-stop > svg {
+  height: 100%;
+  width: 100%;
+  filter: drop-shadow(0 5px 5px #18264a8a);
+  transition: transform 0.2s ease-out;
+}
+.atlas-air .atlas-stop span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.56em;
+  height: 100%;
+  min-height: 42px;
+  max-height: 62px;
+  width: 100%;
+  max-width: 13.6em;
+  border: 1.5px solid var(--thread);
+  border-radius: 0.8em;
+  color: var(--thread-strong);
+  background: var(--grain), linear-gradient(115deg, #273e63, #141d40);
+  box-shadow:
+    inset 0 0 0 3px #15203c,
+    0 6px 12px #06112999;
+}
+.atlas-air .atlas-stop span svg {
+  width: 1.76em;
+  height: 1.76em;
+}
+.atlas-air [data-action="fly-0"] span {
+  color: #ffb5ce;
+}
+.atlas-air [data-action="fly-1"] span {
+  color: #9aeafe;
+}
+.atlas.atlas-air .atlas-stop:is(:hover, :focus-visible) {
+  background: transparent;
+}
+.atlas-air .atlas-stop:is(:hover, :focus-visible) span {
+  border-color: #ffe7a5;
+  background: var(--grain), linear-gradient(112deg, #78506a, #322447);
+  box-shadow:
+    inset 0 0 0 3px #352441,
+    0 0 12px #ffa34c88;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-air .atlas-stop:is(:hover, :focus-visible) > svg {
+    transform: translateY(-4px);
+  }
+}
+
+/* Allow up to five map tabs even when each player has half the screen. */
+#paper[data-view="map"]
+  .summary:has(.atlas-tabs button:nth-child(5))
+  .map-score {
+  display: none;
+}
+@media (max-width: 980px) {
+  #paper[data-view="map"]
+    .summary:has(.atlas-tabs button:nth-child(4))
+    .map-score {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  .atlas-tabs:has(button:nth-child(5)) button {
+    padding-inline: 0.78em;
+    font-size: 14px;
+  }
+  .atlas-air .atlas-stop {
+    font-size: 13px;
+  }
+}
+@media (max-width: 610px) {
+  .atlas-tabs:has(button:nth-child(4)) button {
+    font-size: 13px;
+    padding-inline: 0.7em;
+  }
+  .atlas-tabs:has(button:nth-child(5)) svg {
+    display: none;
+  }
+  .atlas-air .atlas-stop {
+    top: 32%;
+    grid-template-rows: minmax(0, 1fr) 29%;
+  }
+  .atlas-air .atlas-stop span {
+    flex-direction: column;
+    gap: 0.24em;
+    padding-inline: 2px;
+    max-height: 90px;
+  }
+  .atlas-air .atlas-stop span svg {
+    width: 1.58em;
+    height: 1.58em;
+  }
+}
+@media (max-width: 480px) {
+  .atlas-tabs:has(button:nth-child(4)) svg {
+    display: none;
+  }
+  .atlas-tabs:has(button:nth-child(5)) button {
+    padding-inline: clamp(3px, 1.65vw, 9px);
+    font-size: clamp(11px, 3.3vw, 13px);
+  }
+  .atlas-air .atlas-stop b {
+    font-size: clamp(12.5px, 3.65vw, 16px);
+    text-wrap: balance;
+  }
+  .atlas-air .atlas-stop {
+    grid-template-rows: minmax(0, 1fr) 34%;
+  }
+}
+@media (max-width: 360px) {
+  .atlas-tabs:has(button:nth-child(4)) button {
+    padding-inline: 0.5em;
+    font-size: 12px;
+  }
+  .atlas-tabs:has(button:nth-child(5)) button {
+    padding-inline: 0.38em;
+    font-size: 11px;
+  }
+}
+@media (max-height: 665px) {
+  #paper[data-view="map"]:has(.atlas-air) .ornament {
+    display: none;
+  }
+  #paper[data-view="map"]:has(.atlas-air) {
+    padding-block: 0.84em;
+    margin-block: 0.45em;
+  }
+  #paper[data-view="map"] .atlas-air {
+    height: min(64dvh, 100dvh - 177px);
+  }
+}
+@media (max-height: 530px) {
+  #paper[data-view="map"] .atlas-air {
+    height: clamp(185px, 100dvh - 104px, 360px);
+    margin-bottom: 0.4em;
+  }
+  .atlas-tabs:has(button:nth-child(4)) button {
+    font-size: 12px;
+    padding-inline: 0.63em;
+  }
+  .atlas-tabs:has(button:nth-child(5)) svg {
+    display: none;
+  }
+  .atlas-air .atlas-stop {
+    top: 35%;
+    bottom: 9%;
+    grid-template-rows: minmax(0, 1fr) 31%;
+  }
+  .atlas-air .atlas-stop span {
+    min-height: 31px;
+    flex-direction: row;
+    gap: 0.28em;
+  }
+  .atlas-air .atlas-stop b {
+    font-size: 1.1em;
+  }
+  .atlas-air .atlas-stop span svg {
+    width: 1.28em;
+    height: 1.28em;
+  }
+}
+@media (max-height: 530px) and (max-width: 485px) {
+  .atlas-air .atlas-stop span svg {
+    display: none;
+  }
+  .atlas-tabs:has(button:nth-child(5)) button {
+    font-size: 11px;
+    padding-inline: 0.35em;
+  }
+}
+@media (max-height: 530px) and (max-width: 355px) {
+  .atlas-tabs:has(button:nth-child(4)) {
+    translate: -0.86em 0;
+  }
+  .atlas-tabs:has(button:nth-child(4)) button {
+    padding-inline: 0.32em;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 530px) and (max-width: 610px) {
+  .atlas-tabs:has(button:nth-child(4)) svg {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 540px) {
+  .atlas-air .sky-star {
+    transform: scale(1.7, 0.76);
+  }
+  .atlas-air .map-moon {
+    transform: scale(1.18, 0.59);
+  }
+}

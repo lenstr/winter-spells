@@ -245,7 +245,8 @@ export function createView(canvas: HTMLCanvasElement) {
     const haze = outside
       ? T.MathUtils.lerp(
           palette.density - (away ? 0.0004 : 0),
-          palette.flightDensity,
+          palette.flightDensity *
+            (1 - 0.21 * T.MathUtils.smoothstep(pos.x, 80, 209)),
           altitude,
         )
       : 0.016;
@@ -433,7 +434,13 @@ export function createView(canvas: HTMLCanvasElement) {
   function draw() {
     cull();
     const daylight = season === "winter" ? 0 : daytime;
-    heavens.update(clock, northernLights, daylight);
+    heavens.update(
+      clock,
+      northernLights,
+      daylight,
+      fog.color,
+      camera.position.y,
+    );
     stars.points.visible = daylight < 0.5 || northernLights > 0.5;
     stars.update(clock, camera);
     contacts.uniforms.depthMap.value = composer.readBuffer.depthTexture;

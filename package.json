@@ -38,6 +38,7 @@
     "cuts": "bun run tests/cuts.ts",
     "brewing": "bun run build && bun run tests/brewing.ts",
     "routes": "bun run tests/routes.ts",
+    "city-flight": "bun run build && bun run tests/cityFlight.ts",
     "flight": "bun run build && bun run tests/flight.ts",
     "valley": "bun run build && bun run tests/valley.ts",
     "playthrough": "bun run build && bun run tests/playthrough.ts",

@@ -15,6 +15,7 @@ import { skyline } from "./castle/skyline";
 import { createEstate } from "./estate";
 import { destinations } from "./rail/destinations";
 import { locals } from "./locals";
+import { airLandscape } from "./skyway/landscape";
 import { waterPark } from "./aqua/park";
 import { parkCentre, parkRadius } from "./aqua/plan";
 import { createPeople } from "./people";
@@ -71,6 +72,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const walks = createWalks();
   const estate = createEstate(traveler.free, camera.position, traveler.journey);
   const resorts = destinations(scene, traveler.journey);
+  const flyover = airLandscape(scene);
   const people = createPeople();
   const neighbours = locals(scene);
   let park: ReturnType<typeof waterPark> | undefined;
@@ -492,6 +494,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     walks.update(time);
     post.update(time, dt, pos, traveler.heading, flight.active);
     estate.update(time, dt, pos);
+    flyover(pos, season ?? "autumn", time);
     resorts.update(time, season ?? "autumn", pos, traveler.ride);
     neighbourhood(time, pos, season ?? "autumn");
     const wing = quarters.door;

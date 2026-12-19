@@ -3,6 +3,7 @@ import { tickets } from "./rail/tickets";
 import { activityAt } from "./aqua/play";
 import { slides } from "./aqua/plan";
 import { towns } from "./rail/journey";
+import { inPass, landingSite, nearestStop, type AirStop } from "./skyway/plan";
 import { townStops } from "./rail/townPlan";
 import { split, second, toggleDuo, twoScreens } from "./duo";
 import { houseActions } from "./houseActions";
@@ -142,6 +143,13 @@ async function start() {
     trial = null;
     showResultAt = 0;
     quests.cancel();
+    if (flight.voyage !== undefined) {
+      if (flight.remaining < 7) {
+        ui.notify("Подожди до посадки");
+        return;
+      }
+      flight.steer();
+    }
     if (ride.active) {
       ui.notify("Сначала закончи прогулку");
       return;
@@ -266,6 +274,26 @@ async function start() {
     traveler.stop();
     ui.talk(actor);
   }
+  function startJourney(stop: AirStop) {
+    ui.close();
+    if (!traveler.flyTo(stop)) {
+      ui.notify(
+        flight.landing
+          ? "Подожди до посадки"
+          : "Для взлёта выйди на открытое место",
+      );
+      return;
+    }
+    cancelCast();
+    attending = false;
+    wantsFinale = false;
+    trial = null;
+    showResultAt = 0;
+    quests.cancel();
+    music.play("lift");
+    world.celebrate();
+    ui.notify("Курс · " + landingSite(stop).title);
+  }
   function flightAction() {
     if (flight.landing || traveler.airborne || quests.mode === "lake") {
       return;
@@ -294,11 +322,16 @@ async function start() {
     );
   }
   function context() {
+    if (flight.voyage !== undefined && flight.remaining > 7) {
+      return "Взять управление";
+    }
     if (trial || quests.mode || flight.landing || night.active) {
       return "";
     }
     if (flight.active) {
-      return "Начать гонку";
+      return inPass(pos)
+        ? "Сесть · " + landingSite(nearestStop(pos)).title
+        : "Начать гонку";
     }
     if (ride.active) {
       return ride.hint;
@@ -462,6 +495,15 @@ async function start() {
 
   function interact() {
     if (!context()) {
+      return;
+    }
+    if (flight.voyage !== undefined) {
+      flight.steer();
+      traveler.resetInputs();
+      return;
+    }
+    if (flight.active && inPass(pos)) {
+      flightAction();
       return;
     }
     if (ride.active) {
@@ -632,6 +674,14 @@ async function start() {
         return;
       }
       travel("aqua");
+      return;
+    }
+    if (action === "atlas-sky") {
+      ui.map("sky");
+      return;
+    }
+    if (action === "fly-home" || action === "fly-0" || action === "fly-1") {
+      startJourney(action === "fly-home" ? "home" : action === "fly-0" ? 0 : 1);
       return;
     }
     if (action === "atlas-town") {
@@ -1151,8 +1201,12 @@ async function start() {
           resolve(signal);
         }
       }
+      const approaching = flight.voyage;
       const descending = ride.active && !ride.balloon;
       const frame = world.update(dt, trial);
+      if (approaching !== undefined && !flight.active) {
+        music.play("star", 1.14, -4);
+      }
       if (descending && !ride.active) {
         music.play("star", 0.9, -4);
       }

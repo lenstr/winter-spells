@@ -17,6 +17,7 @@ import { createKitten } from "./kitten";
 import { companion } from "./companion";
 import { parasols, parkCentre } from "./aqua/plan";
 import { Excursion, slidePoint } from "./aqua/play";
+import { type AirStop } from "./skyway/plan";
 import { Journey, type Arrival } from "./rail/journey";
 import { frostTrails } from "./estate/skating";
 import { lookouts } from "./stargazing";
@@ -293,26 +294,51 @@ export function travelers(
       jump.start(pos.y)
     );
   }
+  function townLaunch() {
+    return (
+      journey.zone === "village" && !journey.shopAt(pos) && journey.legal(pos)
+    );
+  }
   function takeOff() {
     if (flight.active) {
       if (!flight.landing) {
+        resetInputs();
         flight.land();
       }
       return true;
     }
     if (
-      journey.locked ||
+      (journey.locked && !townLaunch()) ||
       ride.active ||
       inSchool(pos) ||
       quarters.inside(pos) ||
       jump.airborne ||
-      !flight.launch(yaw)
+      !flight.launch(yaw, townLaunch())
     ) {
       return false;
+    }
+    if (journey.zone === "village") {
+      stop();
+      journey.reset();
+      indoorTrail.length = 0;
+      indoors = false;
     }
     jump.reset();
     resetInputs();
     velocity.setScalar(0);
+    return true;
+  }
+
+  function flyTo(port: AirStop) {
+    if (flight.landing && flight.voyage === undefined) {
+      return false;
+    }
+    if (!flight.active && !takeOff()) {
+      return false;
+    }
+    resetInputs();
+    stop();
+    flight.flyTo(port);
     return true;
   }
   function blocked(point: T.Vector3) {
@@ -741,13 +767,25 @@ export function travelers(
           flight.land(sites[destination]);
         }
       }
+      const port = flight.voyage;
       flight.update(t, dt, keys, stick, ringGoal);
       wizard.update(t, 0, 0, true, flight.speed, flight.bank);
       yaw = bodyYaw = flight.yaw;
       if (!flight.active) {
         tilt = 0;
         walk = 0;
-        pup.reset(fox.root.position, pos, yaw);
+        if (port !== undefined && port !== "home") {
+          journey.town = port;
+          journey.alight();
+          indoorTrail.length = 0;
+          indoors = true;
+          fox.root.position.copy(pos);
+          fox.root.position.x -= 1.12;
+          fox.root.position.z += 0.7;
+          fox.root.rotation.y = yaw + 1.93;
+        } else {
+          pup.reset(fox.root.position, pos, yaw);
+        }
         if (destination) {
           planWalk(destination);
         }
@@ -1080,6 +1118,7 @@ export function travelers(
       return jump.landed;
     },
     takeOff,
+    flyTo,
     flight,
     get heading() {
       return yaw;
@@ -1114,12 +1153,13 @@ export function travelers(
     },
     get openSky() {
       return (
-        !journey.locked &&
         !ride.active &&
-        !inSchool(pos) &&
-        !quarters.inside(pos) &&
-        canSummon(pos.x, pos.z) &&
-        paths.free(pos.x, pos.z, 0.65)
+        (townLaunch() ||
+          (!journey.locked &&
+            !inSchool(pos) &&
+            !quarters.inside(pos) &&
+            canSummon(pos.x, pos.z) &&
+            paths.free(pos.x, pos.z, 0.65)))
       );
     },
     cameraBlocked: blocked,

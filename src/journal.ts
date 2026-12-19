@@ -3,6 +3,7 @@ import { schoolDate } from "./calendar";
 import { castlePlan, mapPosition, pins, railPlan, relief } from "./cartography";
 import { subjects, inSchool } from "./academic/plan";
 import { houseById, crest } from "./houses";
+import { airChart } from "./skyway/chart";
 import { townMap } from "./rail/townMap";
 import { home, towns, coachX, townX } from "./rail/journey";
 import { icon } from "./icons";
@@ -254,13 +255,14 @@ function valley(pos: Point, heading: number, save: Save) {
     <div class="legend">${legend}</div>`;
 }
 
-export type AtlasSection = "valley" | "castle" | "rail" | "town";
+export type AtlasSection = "valley" | "castle" | "rail" | "town" | "sky";
 
 function mapTabs(active: AtlasSection, save: Save, inTown: boolean) {
   const sections: [AtlasSection, string, string][] = [
     ["valley", "Долина", "map"],
     ["castle", "Замок", "yard"],
     ["rail", "Поезд", "express"],
+    ["sky", "Полёт", "wing"],
   ];
   if (inTown) {
     sections.unshift(["town", "Город", "spring"]);
@@ -361,6 +363,8 @@ export function atlas(
 ) {
   const tabs = mapTabs(section, save, Math.abs(pos.x - townX(0)) < 54);
   switch (section) {
+    case "sky":
+      return tabs + airChart(pos, heading);
     case "town":
       return tabs + townMap(pos, heading);
     case "valley":

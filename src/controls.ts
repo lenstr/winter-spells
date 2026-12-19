@@ -71,10 +71,10 @@ export function controls(
     ) {
       event.preventDefault();
     }
-    keys.add(code);
     if (event.repeat) {
       return;
     }
+    keys.add(code);
     const commands: Record<string, string> = {
       Tab: "hero",
       KeyB: "fly",

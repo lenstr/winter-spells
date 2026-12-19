@@ -403,15 +403,18 @@ export function outskirts(root: T.Group, p: Paint) {
 function ridgeline(root: T.Group, sea: boolean, layer: number) {
   const segments = 296;
   const levels = 8;
-  const geo = new T.PlaneGeometry(1, 1, segments, levels);
+  const outerLevels = 4;
+  const geo = new T.PlaneGeometry(1, 1, segments, levels + outerLevels);
   const position = geo.getAttribute("position");
   const color = new T.BufferAttribute(new Float32Array(position.count * 3), 3);
   const rock = new T.Color(layer ? 0x767194 : 0x403e6c);
   const snow = new T.Color(0xffe6dc);
   const shade = new T.Color();
   const scale = sea ? 0.66 : 1;
-  for (let row = 0; row <= levels; row++) {
-    const t = 1 - row / levels;
+  // The outer slopes are visible when the griffin approaches from outside.
+  for (let row = 0; row <= levels + outerLevels; row++) {
+    const t = Math.min(1, 1 - (row - outerLevels) / levels);
+    const descent = Math.max(0, 1 - row / outerLevels);
     for (let i = 0; i <= segments; i++) {
       const a = (-turn * i) / segments;
       const bearing = a + layer * 0.69;
@@ -421,15 +424,41 @@ function ridgeline(root: T.Group, sea: boolean, layer: number) {
       const height =
         (15 + 18 * top + 5.4 * folds + 4 * spurs + layer * 12) * scale;
       const y = -1 + t * height;
-      const r = (sea ? 56 : 91) + 35 * layer + t * 38 - 7 * folds + 6 * spurs;
+      const r = (sea ? 104 : 91) + 35 * layer + t * 38 - 7 * folds + 6 * spurs;
+      const z = Math.cos(a) * r - (sea ? 0 : 29);
+      const skyline = T.MathUtils.smoothstep(Math.abs(z - 5), 104, 151);
+      const heightScale = T.MathUtils.lerp(
+        sea ? 0.86 : 0.59,
+        sea ? 1 : 1.52,
+        skyline,
+      );
+      // The inlet points upstream, towards the river delta.
+      const inlet = sea
+        ? T.MathUtils.smoothstep(Math.cos(a + 2.1), 0.83, 0.965)
+        : 0;
+      // Leave a low opening through each flank of the town for the
+      // continuous river valley, including its outlying farms.
+      const riverGap = 1 - T.MathUtils.smoothstep(Math.abs(z), 51, 101);
+      const summit = T.MathUtils.lerp(
+        y * heightScale,
+        -5,
+        Math.max(inlet, riverGap),
+      );
       const index = row * (segments + 1) + i;
+      const run = descent * (37 + 6 * folds + 4 * spurs);
+      const outerFold =
+        Math.sin(Math.PI * descent) * Math.sin(31 * a + descent * 5);
       position.setXYZ(
         index,
-        Math.sin(a) * r,
-        sea ? y : y * 1.52,
-        Math.cos(a) * r - (sea ? 0 : 29),
+        Math.sin(a) * (r + run),
+        T.MathUtils.lerp(summit, -4, descent) + 2.3 * outerFold * (1 - inlet),
+        z + run * Math.cos(a),
       );
-      const cap = T.MathUtils.smoothstep(y / scale + 4 * spurs, 27, 36);
+      const cap = T.MathUtils.smoothstep(
+        y / scale + 4 * spurs - 25 * descent,
+        27,
+        36,
+      );
       shade
         .copy(rock)
         .lerp(snow, cap)
@@ -452,7 +481,7 @@ export function skyline(root: T.Group, p: Paint) {
   ridgeline(root, p.sea, 1);
   for (let i = 0; i < (p.sea ? 124 : 274); i++) {
     const a = turn * rand();
-    const r = (p.sea ? 35 : 71) + rand() * 26;
+    const r = (p.sea ? 62 : 71) + rand() * 26;
     const x = r * Math.sin(a);
     const z = r * Math.cos(a) - (p.sea ? 0 : 29);
     if (

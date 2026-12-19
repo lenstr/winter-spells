@@ -12,6 +12,7 @@ import {
   trackOffset,
 } from "../src/land";
 import { loadSave } from "../src/rules";
+import { townX } from "../src/rail/journey";
 import { createWorld } from "../src/world";
 
 async function fly() {
@@ -228,6 +229,109 @@ async function fly() {
       covered++;
     }
   }
+  // The eastern pass is outside the pedestrian map. Keep these steps
+  // independent of tick(): they must not inflate the viaduct crossings.
+  const { journey } = traveler;
+  const cityLandings: number[] = [];
+
+  function flyUntil(done: () => boolean, seconds: number, leg: string) {
+    for (let frame = 0; frame < seconds / dt; frame++) {
+      if (done()) {
+        return;
+      }
+      update(dt, null);
+    }
+    throw new Error(leg + " · маршрут прервался в точке " + pos.toArray());
+  }
+
+  function manualLeg(targetX: number) {
+    const east = pos.x < targetX;
+    if (!traveler.takeOff()) {
+      throw new Error("Грифон не взлетел в точке " + pos.toArray());
+    }
+    // Turn with the same mouse gesture used in the game. Do not select
+    // a destination or change the player's position between towns.
+    const heading = east ? -Math.PI / 2 : Math.PI / 2;
+    traveler.orbit((flight.yaw - heading) / 0.0056, 0);
+    keys.add("KeyW");
+    keys.add("ShiftLeft");
+    flyUntil(
+      () => (east ? pos.x >= targetX : pos.x <= targetX),
+      58,
+      east ? "Полёт на восток" : "Полёт на запад",
+    );
+    if (!flight.active || flight.landing || journey.locked) {
+      throw new Error("Потеряно ручное управление над перевалом");
+    }
+    traveler.resetInputs();
+    traveler.takeOff();
+    if (!flight.landing) {
+      throw new Error("Не началась посадка над " + pos.toArray());
+    }
+    flyUntil(() => !flight.active && !flight.dismounting, 15, "Посадка");
+  }
+
+  function walkInTown(stop: number) {
+    if (
+      journey.zone !== "village" ||
+      journey.town !== stop ||
+      Math.abs(pos.x - townX(stop)) > 12 ||
+      !journey.legal(pos) ||
+      !traveler.openSky
+    ) {
+      throw new Error("Не удалось приземлиться на площади " + pos.toArray());
+    }
+    const start = pos.clone();
+    keys.add("KeyW");
+    flyUntil(() => distance(start, pos) > 2.4, 2, "Прогулка по площади");
+    traveler.resetInputs();
+    if (!journey.legal(pos) || flight.active || Math.abs(pos.y) > 0.001) {
+      throw new Error("После посадки нельзя гулять в городе " + pos.toArray());
+    }
+    cityLandings.push(stop);
+  }
+
+  traveler.reset("yard", vec(3, 0, 25), -Math.PI / 2);
+  manualLeg(townX(0) - 5);
+  walkInTown(0);
+  manualLeg(townX(1) - 5);
+  walkInTown(1);
+  manualLeg(3);
+  if (journey.locked || !traveler.free(pos.x, pos.z) || Math.abs(pos.x) > 12) {
+    throw new Error("Не удалось вернуться в долину замка " + pos.toArray());
+  }
+
+  const meadow = sites.meadow;
+  traveler.reset(
+    "yard",
+    vec(meadow.x, floorHeight(meadow.x, meadow.z), meadow.z),
+    meadow.angle,
+  );
+  if (!traveler.flyTo(0)) {
+    throw new Error("Не удалось взять курс от лугов в Цветогорье");
+  }
+  flyUntil(() => !flight.active && !flight.dismounting, 56, "Полёт от лугов");
+  walkInTown(0);
+
+  // Take the reins before reaching the next town and turn back. Landing
+  // should now select the nearest square, not the old destination.
+  if (!traveler.flyTo(1)) {
+    throw new Error("Не удалось задать курс в Лунную Гавань");
+  }
+  flyUntil(() => pos.x > townX(0) + 145, 12, "Выход на перевал");
+  const takeoverX = pos.x;
+  if (flight.voyage !== 1) {
+    throw new Error("Курс потерян до перехвата управления");
+  }
+  keys.add("KeyS");
+  flyUntil(() => pos.x < takeoverX - 18, 4, "Перехват управления");
+  traveler.resetInputs();
+  if (!flight.active || flight.landing || flight.voyage !== undefined) {
+    throw new Error("Грифон продолжил полёт по карте");
+  }
+  traveler.takeOff();
+  flyUntil(() => !flight.active && !flight.dismounting, 18, "Обратная посадка");
+  walkInTown(0);
   view.draw();
   return {
     covered,
@@ -237,6 +341,7 @@ async function fly() {
     minAltitude,
     hillLanding,
     highestFootstep,
+    cityLandings,
   };
 }
 

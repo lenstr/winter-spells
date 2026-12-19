@@ -4,8 +4,6 @@ import { elevation } from "./estate/layout";
 import {
   canSummon,
   clearance,
-  flightHalfWidth,
-  flightLimit,
   floorHeight,
   trackOffset,
   distance,
@@ -13,6 +11,15 @@ import {
   type Point,
 } from "./land";
 import { createSteed } from "./steed";
+import {
+  inPass,
+  landingSite,
+  moveInSky,
+  nearestStop,
+  nextBeacon,
+  overflightHeight,
+  type AirStop,
+} from "./skyway/plan";
 
 const clamp = T.MathUtils.clamp;
 const damp = T.MathUtils.damp;
@@ -46,6 +53,9 @@ export function createFlight(
   let targetHeight = 0;
   let bank = 0;
   let landing: Point | undefined;
+  let voyage: AirStop | undefined;
+  const roofHeight = (x: number, z: number) =>
+    Math.max(clearance(x, z), overflightHeight(x, z));
   let age = 0;
   let returnTime = 0;
   let speed = 0;
@@ -54,6 +64,7 @@ export function createFlight(
   const deltaAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
   function reset() {
     active = false;
+    voyage = undefined;
     landing = undefined;
     returnTime = 0;
     bank = 0;
@@ -71,8 +82,12 @@ export function createFlight(
     camera.zoom = 1;
     camera.updateProjectionMatrix();
   }
-  function launch(heading: number) {
-    if (active || !canSummon(pos.x, pos.z) || !paths.free(pos.x, pos.z, 0.65)) {
+  function launch(heading: number, fromTown = false) {
+    if (
+      active ||
+      (!fromTown &&
+        (!canSummon(pos.x, pos.z) || !paths.free(pos.x, pos.z, 0.65)))
+    ) {
       return false;
     }
     active = true;
@@ -100,7 +115,26 @@ export function createFlight(
     hero.position.set(0, -1.58, 0);
     return true;
   }
+  function flyTo(stop: AirStop) {
+    if (!active || (landing && voyage === undefined)) {
+      return;
+    }
+    voyage = stop;
+    landing = landingSite(stop);
+  }
+  function steer() {
+    if (voyage === undefined || !landing || distance(pos, landing) < 7) {
+      return;
+    }
+    voyage = undefined;
+    landing = undefined;
+    targetHeight = pos.y;
+  }
   function land(destination: Point & { angle?: number } = pos) {
+    if (active && !landing && destination === pos && inPass(pos)) {
+      flyTo(nearestStop(pos));
+      return;
+    }
     if (active && !landing) {
       const lateral = destination.angle;
       const offset =
@@ -153,17 +187,35 @@ export function createFlight(
     const forward =
       held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown") - stick.y;
     const rise = held("Space") - held("KeyC", "ControlLeft", "ControlRight");
+    if (
+      voyage !== undefined &&
+      (Math.abs(turn) > 0.1 || Math.abs(forward) > 0.1 || rise)
+    ) {
+      steer();
+    }
     boost = Math.max(0, boost - dt);
     const surge = T.MathUtils.smoothstep(boost, 0, 1.14);
-    const cruise = (held("ShiftLeft", "ShiftRight") ? 25 : 16) + 3.85 * surge;
+    const wind =
+      T.MathUtils.smoothstep(pos.x, 78, 228) *
+      (1 - T.MathUtils.smoothstep(pos.z, 80, 113));
+    const cruise =
+      (held("ShiftLeft", "ShiftRight") ? 25 + 35 * wind : 16 + 21 * wind) +
+      3.85 * surge;
     const speedGoal = clamp(forward, -0.65, 1) * cruise;
     const desired = vec();
     let turnRate = turn * 1.72;
     const gap = landing ? distance(pos, landing) : Infinity;
     if (landing) {
-      desired.set(landing.x - pos.x, 0, landing.z - pos.z);
-      desired.multiplyScalar(Math.min(3, 19 / Math.max(0.001, gap)));
-      if (gap > 1.5) {
+      const beacon = nextBeacon(pos, landing);
+      desired.set(beacon.x - pos.x, 0, beacon.z - pos.z);
+      const cruiseSpeed =
+        voyage !== undefined || inPass(pos)
+          ? 19 + 36 * T.MathUtils.smoothstep(gap, 28, 139)
+          : 19;
+      desired.multiplyScalar(
+        Math.min(3, cruiseSpeed / Math.max(0.001, desired.length())),
+      );
+      if (gap > (voyage === undefined ? 1.5 : 12)) {
         const heading = Math.atan2(-desired.x, -desired.z);
         turnRate = clamp(deltaAngle(heading - yaw) * 4, -2.8, 2.8);
       } else {
@@ -193,25 +245,26 @@ export function createFlight(
     const inertia = (turnRate / 1.82 + gust * 0.82) * Math.min(1, speed + 0.07);
     bank = damp(bank, clamp(inertia, -1, 1), 4.6, dt);
     velocity.lerp(desired, 1 - Math.exp(-dt * (landing ? 8 : 4)));
-    const top = clearance(pos.x, pos.z);
+    const top = roofHeight(pos.x, pos.z);
     const approach = !!landing && gap < 0.7;
     const minHeight = Math.max(
       top,
-      clearance(pos.x + velocity.x * 0.5, pos.z + velocity.z * 0.5),
+      roofHeight(pos.x + velocity.x * 0.5, pos.z + velocity.z * 0.5),
     );
     const base = floorHeight(pos.x, pos.z);
-    const aim = approach ? base : Math.max(targetHeight, minHeight);
+    const cruising = voyage !== undefined;
+    const journeyHeight = cruising
+      ? T.MathUtils.lerp(21, 56, T.MathUtils.smoothstep(gap, 18, 141))
+      : targetHeight;
+    const aim = approach ? base : Math.max(journeyHeight, minHeight);
     const launchPower = T.MathUtils.smootherstep(age, 0.35, 0.77);
     const step = clamp((aim - pos.y) * 3, -13, 23 * launchPower) * dt;
     pos.y = Math.max(base, pos.y + step);
     if (pos.y > top - 0.8 && age > 0.4 && !approach) {
-      pos.z = clamp(
-        pos.z + velocity.z * dt,
-        flightLimit.north,
-        flightLimit.south,
-      );
-      const reach = flightHalfWidth(pos.z);
-      pos.x = clamp(pos.x + velocity.x * dt, -reach, reach);
+      moveInSky(pos, velocity.x * dt, velocity.z * dt, !!goal);
+    }
+    if (voyage !== undefined && gap < 12) {
+      yaw += deltaAngle(-yaw) * (1 - Math.exp(-dt * 3));
     }
     const mounting = T.MathUtils.smootherstep(age, 0, 0.61);
     const spread = T.MathUtils.smootherstep(age, 0.21, 0.8);
@@ -256,7 +309,13 @@ export function createFlight(
     const low = 1 - T.MathUtils.smoothstep(pos.y, 15, 27);
     const fullArm = 10.18 + momentum * 1.51 + (camera.aspect < 1 ? 3.5 : 0);
     const back = T.MathUtils.lerp(fullArm, 4.9, nearRail * low);
-    const arm = back * Math.cos(pitch);
+    // Look down towards the farmsteads while crossing the high pass.
+    // Leave the map approaches and the foot of the valley at eye level.
+    const overhead =
+      T.MathUtils.smoothstep(pos.x, 75, 192) *
+      T.MathUtils.smoothstep(pos.y, 24, 51);
+    const viewPitch = pitch + 0.46 * overhead;
+    const arm = back * Math.cos(viewPitch);
     const focus = vec(pos.x, pos.y + 2.42, pos.z);
     if (goal) {
       const lookAhead = clamp(
@@ -268,18 +327,19 @@ export function createFlight(
     }
     camera.position.set(
       pos.x + arm * Math.sin(yaw),
-      pos.y + 3.1 + back * Math.sin(pitch),
+      pos.y + 3.1 + back * Math.sin(viewPitch),
       pos.z + arm * Math.cos(yaw),
     );
-    focus.x -= Math.sin(yaw) * 4.8;
-    focus.z -= Math.cos(yaw) * 4.8;
+    const lookAhead = 4.8 - overhead * 1.52;
+    focus.x -= Math.sin(yaw) * lookAhead;
+    focus.z -= Math.cos(yaw) * lookAhead;
     camera.position.x -= bank * 1.711 * Math.cos(yaw);
     camera.position.z += bank * 1.711 * Math.sin(yaw);
     // The wings can clear a spire while the trailing camera is still below it.
     // Blend in this constraint after take-off so the launch remains at eye level.
     const airborne = T.MathUtils.smoothstep(pos.y - base, 7, 17);
     const eye = camera.position;
-    const ground = elevation(eye.x, eye.z);
+    const ground = inPass(pos) ? 0 : elevation(eye.x, eye.z);
     const roof = Math.max(clearance(eye.x, eye.z) - 1.4, ground + 3.5);
     camera.position.y += airborne * Math.max(0, roof - camera.position.y);
     // At the last landing strip the lens may be outside the walking
@@ -303,7 +363,10 @@ export function createFlight(
       body.scale.setScalar(1);
       hero.scale.setScalar(1);
       hero.getWorldPosition(dismountFrom);
-      const next = paths.dismount(landing, yaw);
+      const next =
+        voyage !== undefined
+          ? { x: landing.x - 2.95, z: landing.z + 0.6 }
+          : paths.dismount(landing, yaw);
       pos.set(next.x, floorHeight(next.x, next.z), next.z);
       scene.add(hero);
       hero.position.copy(pos);
@@ -312,6 +375,7 @@ export function createFlight(
       startRotation.copy(camera.quaternion);
       returnTime = 0.62;
       active = false;
+      voyage = undefined;
       landing = undefined;
     }
   }
@@ -319,6 +383,14 @@ export function createFlight(
     reset,
     launch,
     land,
+    flyTo,
+    steer,
+    get voyage() {
+      return voyage;
+    },
+    get remaining() {
+      return landing ? distance(pos, landing) : 0;
+    },
     orbit,
     update,
     idle,

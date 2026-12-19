@@ -1,3 +1,4 @@
+import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
 import { slides, parkRadius } from "./aqua/plan";
 import { inMill } from "./mill";
@@ -371,11 +372,14 @@ export function gameUI(
     }
     const chosen =
       section ??
-      (traveler.journey.inFlowerTown
-        ? "town"
-        : traveler.journey.abroad
-          ? "rail"
-          : "valley");
+      (traveler.flight.active &&
+      (traveler.flight.voyage !== undefined || inPass(pos))
+        ? "sky"
+        : traveler.journey.inFlowerTown
+          ? "town"
+          : traveler.journey.abroad
+            ? "rail"
+            : "valley");
     show(
       "map",
       chosen === "town" ? "Цветогорье" : "Карта мира",
@@ -739,6 +743,16 @@ export function gameUI(
       objective = flight.active
         ? "Спустись перед арками"
         : "Иди к двери под арками";
+    }
+    if (flight.active && inPass(pos)) {
+      location = flightName(pos);
+    }
+    if (flight.voyage !== undefined) {
+      title = landingSite(flight.voyage).title;
+      objective =
+        flight.remaining < 7
+          ? "Посадка"
+          : "Осталось · " + Math.ceil(flight.remaining) + " м";
     }
     if (traveler.ride.active) {
       title = traveler.ride.title;

@@ -54,18 +54,24 @@ export function destinations(scene: T.Scene, service: Journey) {
         car.update(time, service.motion, season);
       }
     }
-    if (service.zone === "village" && !villages.has(service.town)) {
-      const town = village(service.town);
-      if (service.inFlowerTown) {
+    // Prepare scenery while the rider is still above the distant hills.
+    // The railway and the aerial route share one instance of each town.
+    const overhead = [0, 1].find(
+      (index) => Math.abs(pos.x - townX(index)) < 270,
+    );
+    const nearby = service.zone === "village" ? service.town : overhead;
+    if (nearby !== undefined && !villages.has(nearby)) {
+      const town = village(nearby);
+      if (nearby === 0) {
         visit = flowerTown(town);
       }
-      town.root.position.x = townX(service.town);
+      town.root.position.x = townX(nearby);
       town.root.add(villageTrain());
       scene.add(town.root);
-      villages.set(service.town, town);
+      villages.set(nearby, town);
     }
     for (const [index, town] of villages) {
-      town.root.visible = service.zone === "village" && service.town === index;
+      town.root.visible = Math.abs(pos.x - townX(index)) < 299;
       if (town.root.visible) {
         town.update(time, season, { x: pos.x - townX(index), z: pos.z });
         if (index === 0) {
