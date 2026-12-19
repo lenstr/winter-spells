@@ -21,7 +21,8 @@ const { values, positionals: selected } = parseArgs({
 });
 const width = Number(process.env.WIDTH ?? 1920);
 assert.ok(Number.isInteger(width) && width >= 4);
-const height = Math.round((width * 9) / 16);
+const height = Number(process.env.HEIGHT ?? Math.round((width * 9) / 16));
+assert.ok(Number.isInteger(height) && height > 0);
 const count = Number(process.env.FRAMES ?? 180);
 assert.ok(Number.isInteger(count) && count > 0);
 const season = (process.env.SEASON ?? "autumn") as Season;
@@ -96,7 +97,13 @@ const pairs: Route[][] = [
 ];
 // Run a cold transition by itself to keep assets from other routes out
 // of the caches. The usual ten-scene benchmark stays comparable.
-const transitions: Route[] = ["approach", "train"];
+const transitions: Route[][] = [
+  ["approach"],
+  ["stairs"],
+  ["train"],
+  ["stairs", "forest"],
+  ["yard", "stairs"],
+];
 const script = process.env.BENCH_SCRIPT
   ? await Bun.file(process.env.BENCH_SCRIPT).text()
   : await bundleGame("tests/profileScene.ts");
@@ -288,7 +295,7 @@ try {
     selected.every((name) =>
       [
         ...solo,
-        ...transitions,
+        ...transitions.map((pair) => pair.join("+")),
         ...pairs.map((pair) => pair.join("+")),
       ].includes(name),
     ),
@@ -299,9 +306,9 @@ try {
   }
   await run(solo.map((name) => [name]));
   await run(pairs);
-  for (const route of transitions) {
-    if (selected.includes(route)) {
-      await run([[route]]);
+  for (const routes of transitions) {
+    if (selected.includes(routes.join("+"))) {
+      await run([routes]);
     }
   }
 } finally {

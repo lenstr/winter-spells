@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import * as T from "three";
+import { doorway } from "../src/academic/doorway";
 import { cullStatic, visibleGrove } from "../src/visibility";
 
 function lens(x: number) {
@@ -12,6 +13,40 @@ function lens(x: number) {
   );
   return new T.Frustum().setFromProjectionMatrix(projection);
 }
+
+test("Открытый проход в зал работает в обе стороны и сохраняет тени", () => {
+  const scene = new T.Group();
+  const edge = new T.Mesh(new T.BoxGeometry(0.6, 0.6, 0.6));
+  const centre = edge.clone();
+  const side = edge.clone();
+  scene.add(centre, edge, side);
+  cullStatic(edge);
+  const projection = new T.Matrix4().makeOrthographic(
+    -20,
+    20,
+    20,
+    -20,
+    -50,
+    50,
+  );
+  const light = new T.Frustum().setFromProjectionMatrix(projection);
+  const lens = light.clone();
+  const aperture = doorway([scene], light);
+  for (const sign of [-1, 1]) {
+    const eye = new T.Vector3(1, 6, 10 * sign);
+    centre.position.set(-1, 6, -10 * sign);
+    edge.position.set(2.8, 6, -10 * sign);
+    side.position.set(5, 6, -10 * sign);
+    scene.updateMatrixWorld();
+    aperture(eye, 0);
+    expect(centre.intersectsFrustum(lens)).toBe(true);
+    expect(edge.intersectsFrustum(lens)).toBe(true);
+    expect(side.intersectsFrustum(lens)).toBe(false);
+    expect(side.intersectsFrustum(light)).toBe(true);
+    aperture(eye);
+    expect(side.intersectsFrustum(lens)).toBe(true);
+  }
+});
 
 test("Длинные объекты за границей кадра по-прежнему отбрасывают тени", () => {
   const bridge = new T.Mesh(new T.BoxGeometry(1, 1, 30));

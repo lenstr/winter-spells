@@ -186,13 +186,15 @@ function firefly(parent: T.Group, index: number) {
   return { bug, blossom, stem, wings, aura, at: -1 };
 }
 
-export function playhouse() {
+export function* playhouse() {
   const root = new T.Group();
   root.position.set(0, 14, northDoor - 48);
   root.name = "Сад светлячков";
   const fixed = group(root);
   greenhouse(fixed);
+  yield;
   bake(fixed);
+  yield;
   const rainbow = group(root);
   for (const [i, hue] of hues.entries()) {
     const arc = new T.Mesh(
@@ -217,7 +219,11 @@ export function playhouse() {
   }
   bake(rainbow);
   rainbow.position.set(0, 0.96, -5.75);
-  const flowers = hues.map((_, i) => firefly(root, i));
+  const flowers: ReturnType<typeof firefly>[] = [];
+  for (let i = 0; i < hues.length; i++) {
+    yield;
+    flowers.push(firefly(root, i));
+  }
   let count = 0;
   let clock = 0;
   let finale = -1;

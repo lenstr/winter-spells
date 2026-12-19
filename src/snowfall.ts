@@ -88,6 +88,7 @@ export function snowfall() {
     seconds: { value: 0 },
     anchor: { value: vec() },
     screenHeight: { value: 720 },
+    inSchool: { value: false },
     leaves: { value: false },
     petals: { value: false },
     fireflies: { value: false },
@@ -108,8 +109,14 @@ export function snowfall() {
       attribute vec2 variation;
       uniform float seconds, screenHeight;
       uniform vec3 anchor;
+      uniform bool inSchool;
 
       bool underCover(vec3 p) {
+        // The courtyard and the indoor staircase share the same world
+        // coordinates. Only outdoor weather belongs beyond the arch.
+        if (inSchool && p.z < -28.) {
+          return true;
+        }
         vec2 gate = vec2(abs(p.x), p.z);
         vec2 window = vec2(gate.x - 26., p.z - 1.5);
         if (p.y < 11. && length(p.xz - vec2(53., -25.)) < 3.6) {
@@ -250,5 +257,5 @@ export function snowfall() {
     wind.seconds.value = seconds;
     wind.anchor.value.copy(hero);
   }
-  return { flakes, update, setSeason };
+  return { flakes, update, setSeason, inSchool: wind.inSchool };
 }

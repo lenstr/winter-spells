@@ -1,4 +1,5 @@
-import { inSchool } from "./academic/plan";
+import { doorway } from "./academic/doorway";
+import { inSchool, northDoor } from "./academic/plan";
 import { teachingWing } from "./academic/wing";
 import { assembly } from "./assembly";
 import { houseById } from "./houses";
@@ -64,7 +65,6 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   yard.add(path.flakes, grounds, castle.root, snow.flakes, garden.root);
   const quarters = new Quarters(save);
   const lodging = residences(scene, quarters, save);
-  const school = teachingWing(scene);
   const traveler = travelers(scene, camera, quarters);
   const effects = magic(scene);
   const post = owlPost(save);
@@ -131,15 +131,50 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const valley = new T.Box3(vec(-360, -80, -330), vec(360, 165, 590));
   const campus = new T.Box3(vec(-90, -35, -95), vec(90, 105, 85));
   const outside = [yard, post.root, quests.root];
+  const exterior = doorway(
+    [...outside, roofs, walks.root, estate.root],
+    view.shadowFrustum,
+  );
+  const libraryView = doorway([rooms.hall.root], view.shadowFrustum);
   view.beforeDraw((frustum, shadowCentre) => {
     const eye = camera.position;
     const library =
       eye.y > 4.05 && eye.y < 15.34 && Math.hypot(eye.x, eye.z + 37.4) < 8.51;
-    const inside =
-      (place === "hall" && (inSchool(eye) || inSchool(traveler.pos))) ||
-      !!quarters.inside(eye) ||
-      !!quarters.inside(traveler.pos) ||
-      (library && !frustum.intersectsBox(entrance));
+    const opening = frustum.intersectsBox(entrance);
+    const residence = !!quarters.inside(eye) || !!quarters.inside(traveler.pos);
+    const upstairs =
+      place === "hall" && (inSchool(eye) || inSchool(traveler.pos));
+    const inside = residence || ((upstairs || library) && !opening);
+    // The two openings of the clock passage are eight metres apart. Extend
+    // their sight lines towards the courtyard, including the photo camera.
+    const ahead = Math.max(0, eye.z + 19.35);
+    const throughClock =
+      opening &&
+      eye.z > -29 &&
+      Math.abs(eye.x) < 2 + 0.45 * ahead &&
+      eye.y < 8.5 + 0.62 * ahead;
+    const hallVisible =
+      place === "hall" ||
+      (traveler.pos.z < -10.6 && Math.abs(traveler.pos.x) < 12) ||
+      throughClock;
+    const fromHall = place === "hall" && eye.z < -30;
+    snow.inSchool.value = upstairs || fromHall;
+    exterior(eye, fromHall && !inside ? entrance.min.z : undefined);
+    castle.lookOutside(fromHall);
+    const throughSouth = eye.z > -26 && place === "yard";
+    libraryView(
+      eye,
+      throughSouth
+        ? entrance.max.z
+        : upstairs && eye.z < northDoor - 1
+          ? northDoor
+          : undefined,
+    );
+    rooms.hall.root.visible = hallVisible;
+    if (hallVisible && place !== "hall") {
+      rooms.hall.update(time, idle);
+    }
+    school.showEntrance(time, hallVisible && !residence, eye, frustum);
     const inTower = Math.abs(eye.x) > 18.4 && Math.abs(eye.z - 1.5) < 9.72;
     for (const group of outside) {
       group.visible = !inside;
@@ -162,6 +197,17 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   });
   let atKettle = false;
   const illuminate = paintWithLight(scene, view.mirrors);
+  const school = teachingWing(scene, view.warm);
+
+  // On the way back the towers and the griffin face the camera together.
+  // Link their programs separately while the player explores the school.
+  function* courtyardReturn() {
+    yield* view.warm(traveler.flight.body);
+    yield* view.warm(rooms.bells.root);
+    yield* view.warm(rooms.stars.root);
+  }
+  const returning = courtyardReturn();
+  let courtyardReady = false;
   const activity = [0, 0, 0, 0, 0];
   const idle = [0, 0, 0, 0, 0];
   let place: Place = "yard";
@@ -487,6 +533,9 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     rooms.hall.secrets(time, wing?.house.id, quarters.amount);
     lodging.update(time);
     school.update(time, pos, place === "hall" && !inResidence);
+    if (!courtyardReady && place === "hall") {
+      courtyardReady = !!returning.next().done;
+    }
     view.setLighting(
       place,
       pos,
@@ -521,18 +570,20 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     for (const id of roomIds) {
       const room = rooms[id];
 
-      // The library sits behind the opaque north façade. Its door is the only
-      // sight line into the hall. Preserve the open-sided towers from outside.
+      if (id === "hall") {
+        if (place === "hall") {
+          room.update(time, activity);
+        }
+        continue;
+      }
+      // Preserve the open-sided towers from outside.
       const behindGallery =
         Math.abs(camera.position.x) < 13.3 &&
         Math.abs(camera.position.z - 1.5) < 16 &&
         camera.position.y < 7.75 &&
         Math.abs(camera.position.z - 1.5) >
           2.38 + 0.42 * (14.55 - Math.abs(camera.position.x));
-      room.root.visible =
-        id === "hall"
-          ? !!inResidence || academic || (pos.z < -10.6 && Math.abs(pos.x) < 12)
-          : !behindGallery && (place === "yard" || id === place);
+      room.root.visible = !behindGallery && (place === "yard" || id === place);
       if (room.root.visible && distance(pos, chambers[id]) < 44) {
         room.update(time, id === place ? activity : idle);
       }

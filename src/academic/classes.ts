@@ -458,7 +458,7 @@ function furnishings(room: T.Group, p: Paint) {
     -Math.PI / 2;
 }
 
-export function classroom(index: number) {
+export function* classroom(index: number) {
   const root = new T.Group();
   root.name = names[index];
   const p: Paint = {
@@ -469,10 +469,15 @@ export function classroom(index: number) {
   };
   p.cloth.emissive.setHex(shade[index]).multiplyScalar(0.13);
   const room = group(root);
+  yield;
   facade(room, p);
+  yield;
   canopy(room, p);
+  yield;
   furnishings(room, p);
+  yield;
   bake(room);
+  yield;
   const update = exhibit(root, p);
   update(0);
   return { root, update };

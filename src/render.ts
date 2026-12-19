@@ -561,6 +561,7 @@ export function createView(canvas: HTMLCanvasElement) {
     skyReady,
     draw,
     beforeDraw,
+    shadowFrustum: key.shadow.getFrustum(),
     warm: warmup(renderer, scene, camera, buffer),
     setLighting,
     setSeason,

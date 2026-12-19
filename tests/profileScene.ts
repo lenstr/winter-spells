@@ -1,4 +1,5 @@
 import { randomSequence, vec } from "../src/art";
+import { playIndex } from "../src/academic/plan";
 import { firstDayOfSeason, type Season } from "../src/calendar";
 import { second, split } from "../src/duo";
 import { floorHeight, sites } from "../src/land";
@@ -16,6 +17,7 @@ export type Route =
   | "flight"
   | "harbour"
   | "approach"
+  | "stairs"
   | "train";
 
 export type Sample = {
@@ -135,9 +137,16 @@ async function setup() {
   // Exercise the same boarding, seat and exit actions as the train UI.
   function travel() {
     const { journey } = traveler;
-    if (route === "approach") {
+    if (route === "approach" || route === "stairs") {
       if (tick === 40) {
-        traveler.guide("forest");
+        if (route === "stairs") {
+          traveler.guide("hall", -1, undefined, playIndex);
+        } else {
+          traveler.guide("forest");
+        }
+        traveler.keys.add("KeyG");
+      } else if (route === "stairs" && tick === 220) {
+        traveler.guide("yard");
         traveler.keys.add("KeyG");
       }
     } else if (tick === 40) {
@@ -157,7 +166,8 @@ async function setup() {
   function step(): Sample {
     // Match the expedition tests on the long crossing. Turn the lens on
     // foot, including both edges of the frustum and the reflected scene.
-    const traveling = route === "approach" || route === "train";
+    const traveling =
+      route === "approach" || route === "train" || route === "stairs";
     const dt = route === "flight" || traveling ? 0.08 : 1 / 60;
     if (!traveling && route !== "flight") {
       traveler.orbit(2.4 * Math.cos(tick / 27), 0.39 * Math.sin(tick / 19));
@@ -192,6 +202,7 @@ async function setup() {
   return {
     start,
     step,
+    view,
     capture: () => canvas.toDataURL("image/png").split(",")[1],
     collect: () => timer?.collect(),
     flying: () => traveler.flight.active,

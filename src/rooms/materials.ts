@@ -249,10 +249,22 @@ function vineTint(colors: Record<Exclude<Season, "winter">, number>) {
   return material;
 }
 
-export function palette() {
+// The same wood and masonry appear in both towers and every classroom.
+// Only materials and their seasonal tints are local to each room.
+function makeRoomMaps() {
   const timber = grain();
   const stone = stoneBlocks();
   stone.repeat.set(1, 1.75);
+  const upright = timber.clone();
+  upright.rotation = Math.PI / 2;
+  upright.repeat.set(1, 3);
+  return { timber, stone, upright };
+}
+
+let roomMaps: ReturnType<typeof makeRoomMaps> | undefined;
+
+export function palette() {
+  const { timber, stone, upright } = (roomMaps ??= makeRoomMaps());
   const gold = surface(0xf6b04a, 0.7, 0.23);
   gold.emissive.set(0x381500);
   const brass = surface(0xc26321, 0.69, 0.34);
@@ -265,9 +277,6 @@ export function palette() {
     bumpScale: 0.024,
     roughness: 0.55,
   });
-  const upright = timber.clone();
-  upright.rotation = Math.PI / 2;
-  upright.repeat.set(1, 3);
   const beams = new T.MeshStandardMaterial({
     map: upright,
     color: 0xe6bf98,
