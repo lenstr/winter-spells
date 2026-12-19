@@ -25,7 +25,7 @@
     "photography": "bun run build && bun run tests/photography.ts",
     "finale": "bun run build && bun run tests/finale.ts",
     "collect": "bun run build && bun run tests/collect.ts",
-    "performance": "bun run build && bun run tests/performance.ts",
+    "performance": "bun run build && bun run tests/buffers.ts && bun run tests/performance.ts",
     "profile": "bun run tests/profile.ts",
     "campaign": "bun run build && bun run tests/campaign.ts",
     "standalone": "bun run build && bun run tests/standalone.ts",

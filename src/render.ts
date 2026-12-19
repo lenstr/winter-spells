@@ -106,6 +106,20 @@ function updateVisible(node: T.Object3D) {
   }
 }
 
+// PCF reads and filters the depth texture. WebGLRenderer also requires
+// a colour attachment, but no pass samples it or needs the other channels.
+function sunTarget(size: T.Vector2) {
+  const { x, y } = size;
+  const depth = new T.DepthTexture(x, y, T.UnsignedIntType);
+  depth.compareFunction = T.LessEqualCompare;
+  depth.minFilter = T.LinearFilter;
+  depth.magFilter = T.LinearFilter;
+  return new T.WebGLRenderTarget(x, y, {
+    format: T.RedFormat,
+    depthTexture: depth,
+  });
+}
+
 export function createView(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -190,6 +204,9 @@ export function createView(canvas: HTMLCanvasElement) {
     near: 0.5,
     far: 65,
   });
+  // Supplying our own target bypasses Three's first-frame camera setup.
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.map = sunTarget(key.shadow.mapSize);
   key.shadow.normalBias = 0.021;
   key.shadow.bias = -0.00019;
   key.shadow.radius = 2.2;
@@ -472,13 +489,9 @@ export function createView(canvas: HTMLCanvasElement) {
   const contacts = contactPass(camera);
   contacts.uniforms.depthMap.value = buffer.depthTexture;
   const bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.245, 0.35, 1.19);
-  for (const target of [
-    bloom.renderTargetBright,
-    ...bloom.renderTargetsHorizontal,
-    ...bloom.renderTargetsVertical,
-  ]) {
-    target.depthBuffer = false;
-  }
+  // The first horizontal blur is the last reader of the bright image.
+  // Its vertical pass can overwrite that same half-size HDR texture.
+  bloom.renderTargetBright = bloom.renderTargetsVertical[0];
   const output = new OutputPass();
   output.renderToScreen = true;
 
