@@ -1,0 +1,68 @@
+.game-update {
+  position: fixed;
+  inset: calc(max(env(safe-area-inset-top), var(--gap)) + 68px) 0 auto;
+  z-index: 20;
+  margin: auto;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  padding: 8px 9px 8px 1em;
+  color: var(--snow);
+  font-size: clamp(13px, 1.5vw, 16px);
+  background: var(--grain), var(--night-850);
+  border-radius: 17px;
+  outline: 1px dashed var(--thread-soft);
+  outline-offset: -5px;
+  box-shadow: 0 5px 24px #02071c88;
+}
+.game-update strong {
+  font: 700 1.24em/1.05 var(--display);
+}
+.game-update strong::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  background: var(--thread);
+  mask: var(--star) center / contain no-repeat;
+}
+.game-update button {
+  width: auto;
+  margin: 0;
+  padding: 0.65em 0.9em;
+  min-height: 44px;
+}
+.game-update [data-later],
+.settings [data-pwa] {
+  color: var(--thread-strong);
+}
+body:has(#modal:not([hidden]), #studio:not([hidden]), #loading) .game-update {
+  display: none;
+}
+@media (min-width: 650px) and (max-width: 940px) {
+  .game-update {
+    left: auto;
+    right: var(--gap);
+  }
+}
+@media (max-width: 649px) {
+  .game-update {
+    top: calc(max(env(safe-area-inset-top), var(--gap)) + 132px);
+  }
+}
+@media (max-width: 1050px) {
+  .game-update strong::before {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .game-update strong {
+    width: 6.2em;
+    text-align: center;
+  }
+}

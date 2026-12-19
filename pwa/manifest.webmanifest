@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Зимние чары — Тайна лунных часов",
+  "short_name": "Зимние чары",
+  "description": "Исследуйте волшебный замок, учите заклинания и запустите лунные часы. Игра для одного или двух волшебников.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1224",
+  "theme_color": "#0a1224",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512">
+  <title>Зимние чары</title>
+  <defs>
+    <!-- Maskable export uses viewBox="-64 -64 640 640" to keep the emblem inside the safe area. -->
+    <radialGradient id="sky" cx="50%" cy="64%" r="66%">
+      <stop stop-color="#ffbc70"/>
+      <stop offset=".24" stop-color="#e27889"/>
+      <stop offset=".43" stop-color="#795596"/>
+      <stop offset=".68" stop-color="#30316f"/>
+      <stop offset=".87" stop-color="#141d4a"/>
+      <stop offset="1" stop-color="#081333"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".28" y2="1">
+      <stop stop-color="#fffad5"/>
+      <stop offset=".24" stop-color="#ffd479"/>
+      <stop offset=".55" stop-color="#ed9738"/>
+      <stop offset=".8" stop-color="#ffdf90"/>
+      <stop offset="1" stop-color="#b25326"/>
+    </linearGradient>
+    <linearGradient id="wall" x2="1" y2=".1">
+      <stop stop-color="#22214b"/>
+      <stop offset=".25" stop-color="#484276"/>
+      <stop offset=".66" stop-color="#2b2c5e"/>
+      <stop offset="1" stop-color="#141736"/>
+    </linearGradient>
+    <linearGradient id="roof" x2=".92" y2=".4">
+      <stop stop-color="#9289d9"/>
+      <stop offset=".36" stop-color="#384482"/>
+      <stop offset=".75" stop-color="#20245f"/>
+      <stop offset="1" stop-color="#111733"/>
+    </linearGradient>
+    <linearGradient id="facade" x2="0" y2="1">
+      <stop stop-color="#513974"/>
+      <stop offset=".68" stop-color="#25224a"/>
+      <stop offset="1" stop-color="#0d1433"/>
+    </linearGradient>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#303266" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#141937"/>
+      <stop offset="1" stop-color="#070d24"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#fff3a1"/>
+      <stop offset=".18" stop-color="#ffb751" stop-opacity=".85"/>
+      <stop offset=".52" stop-color="#ff8941" stop-opacity=".37"/>
+      <stop offset="1" stop-color="#ff5c46" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pearl" cy=".4" r=".66">
+      <stop stop-color="#fffde4"/>
+      <stop offset=".62" stop-color="#ffe599"/>
+      <stop offset=".83" stop-color="#ffae4d"/>
+      <stop offset="1" stop-color="#d36027"/>
+    </radialGradient>
+    <path id="spark" d="M0-15 3-3 12 0 3 3 0 15-3 3-12 0-3-3Z"/>
+    <g id="window">
+      <ellipse rx="23" ry="38" fill="url(#aura)"/>
+      <path d="M-9 19V-5Q-9-13 0-22Q9-13 9-5V19Z" fill="url(#pearl)" stroke="#ffb061" stroke-width="2"/>
+    </g>
+    <!-- Tower windows are staggered around the projecting stone galleries. -->
+    <g id="tower">
+      <path d="M-40 144H40L45 344H-45Z" fill="url(#wall)"/>
+      <path d="M-42 150H-29L-31 317H-45Z" fill="#655c97" opacity=".65"/>
+      <path d="M39 149 42 310" stroke="#fdad81" stroke-width="3" opacity=".65"/>
+      <path d="M-48 109Q0 90 48 109L43 166Q0 152-43 166Z" fill="url(#wall)"/>
+      <path d="M-49 112Q0 95 49 112M-45 169Q0 155 45 169" stroke="#18173d" stroke-width="9" fill="none"/>
+      <path d="M-46 163Q0 147 46 163" stroke="url(#gold)" stroke-width="5" fill="none"/>
+      <path d="M-48 113Q0 97 48 113" stroke="#aba6da" stroke-width="6" fill="none"/>
+      <path d="M0-14V23" stroke="#ffcf72" stroke-width="4"/>
+      <circle cy="-12" r="6" fill="#fff1a8"/>
+      <path d="M-56 109Q-24 72 0 0Q19 63 56 109Q0 91-56 109Z" fill="url(#roof)" stroke="#151938" stroke-width="4"/>
+      <path d="M-52 105Q-24 71 0 0Q-4 58-26 99Z" fill="#d0d5ff"/>
+      <path d="M0 0Q20 67 55 107" fill="none" stroke="#ffd28a" stroke-width="4"/>
+      <path d="M-55 106Q0 89 55 106" stroke="#bfa9dc" stroke-linecap="round" stroke-width="6" fill="none"/>
+      <use xlink:href="#window" transform="translate(-23 135) scale(.6 .72)"/>
+      <use xlink:href="#window" transform="translate(0 131) scale(.78 .85)"/>
+      <use xlink:href="#window" transform="translate(23 135) scale(.6 .72)"/>
+      <use xlink:href="#window" y="215"/>
+      <use xlink:href="#window" transform="translate(-29 218) scale(.38 .78)"/>
+      <use xlink:href="#window" transform="translate(29 218) scale(.38 .78)"/>
+      <path d="M-44 259Q0 244 44 259" stroke="#7477aa" stroke-width="7" fill="none"/>
+    </g>
+    <g id="wing">
+      <use xlink:href="#tower" transform="translate(34 213) scale(.53)"/>
+      <use xlink:href="#tower" transform="translate(180 180) scale(.53)"/>
+      <path d="M-68 357 50 296 200 317V504H-68Z" fill="url(#facade)"/>
+      <path d="M-68 361 50 300 176 326" fill="none" stroke="#b6bcf0" stroke-width="9"/>
+      <use xlink:href="#window" x="30" y="369"/>
+      <use xlink:href="#tower" transform="translate(107 134)"/>
+      <path d="M-68 418 60 382 185 420V516H-68Z" fill="#1d2143"/>
+      <path d="M-68 418 60 382 185 420" fill="none" stroke="#767db0" stroke-width="10"/>
+      <use xlink:href="#window" transform="translate(65 429) scale(.66 .86)"/>
+      <use xlink:href="#window" transform="translate(105 441) scale(.66 .86)"/>
+    </g>
+    <path id="hours" d="M0-58V-47 M0 58V47 M-58 0H-47 M58 0H47"/>
+    <g id="dial">
+      <circle r="91" fill="#0c1231" stroke="url(#gold)" stroke-width="7"/>
+      <circle r="80" fill="none" stroke="#fdd084" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9.472"/>
+      <circle r="70" fill="url(#pearl)" stroke="url(#gold)" stroke-width="6"/>
+      <g fill="#e3914a" opacity=".26">
+        <circle cx="-24" cy="-19" r="17"/>
+        <circle cx="-30" cy="8" r="7"/>
+        <circle cx="18" cy="23" r="13"/>
+        <circle cx="8" cy="-37" r="7"/>
+        <circle cx="39" cy="-7" r="6"/>
+      </g>
+      <g fill="none" stroke="#9c4931" stroke-linecap="round">
+        <use xlink:href="#hours" stroke-width="5"/>
+        <use xlink:href="#hours" transform="rotate(30)" stroke-width="3.5"/>
+        <use xlink:href="#hours" transform="rotate(60)" stroke-width="3.5"/>
+      </g>
+      <path d="M-42-25-23-21 0-6 28-29 46-33 34-18 2 6-4 5-29-11Z" fill="#291630"/>
+      <circle r="11" fill="#311b32"/>
+      <circle r="5.5" fill="#ffb736"/>
+      <circle r="65" fill="none" stroke="#fff9cd" stroke-width="3"/>
+    </g>
+    <!-- Each facet meets at the centre of the cape's eight-point star. -->
+    <g id="star">
+      <path d="M0-101 15-33 56-56 33-15 103 0 33 15 56 56 15 33 0 96-15 33-56 56-33 15-103 0-33-15-56-56-15-33Z"
+            fill="url(#gold)" stroke="#ffe597" stroke-linejoin="round" stroke-width="4"/>
+      <path d="M0 0V-101L-15-33ZM0 0 56-56 15-33ZM0 0H103L33-15ZM0 0 56 56 33 15ZM0 0V96L15 33ZM0 0-56 56-15 33ZM0 0H-103L-33 15ZM0 0-56-56-33-15Z"
+            fill="#fff9c6"/>
+      <path d="M0-53 8-8 53 0 8 8 0 53-8 8-53 0-8-8Z" fill="#fff"/>
+    </g>
+  </defs>
+
+  <path fill="url(#sky)" d="M-64-64H576V576H-64Z"/>
+  <g fill="#dee6ff">
+    <circle cx="75" cy="57" r="3"/>
+    <circle cx="120" cy="96" r="2.5"/>
+    <circle cx="152" cy="46" r="2"/>
+    <circle cx="214" cy="28" r="3.5"/>
+    <circle cx="318" cy="92" r="3"/>
+    <circle cx="371" cy="55" r="4"/>
+    <circle cx="433" cy="91" r="2"/>
+    <circle cx="482" cy="54" r="3.3"/>
+    <circle cx="22" cy="118" r="3"/>
+    <circle cx="66" cy="195" r="2"/>
+    <circle cx="144" cy="167" r="3"/>
+    <circle cx="458" cy="173" r="3.5"/>
+    <use xlink:href="#spark" transform="translate(56 130) scale(.7)"/>
+    <use xlink:href="#spark" transform="translate(164 79) scale(.75)"/>
+    <use xlink:href="#spark" transform="translate(350 161) scale(.53)"/>
+    <use xlink:href="#spark" transform="translate(458 114) scale(.86)"/>
+  </g>
+  <path d="M107 122C170 21 342 21 405 122" stroke="#ffcf87" opacity=".66" stroke-width="2" fill="none"/>
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="translate(512 0) scale(-1 1)"/>
+  <path d="M137 513V282L256 195 375 282V513Z" fill="url(#facade)"/>
+  <path d="M137 469V289L256 202 375 289V469" stroke="#151838" stroke-width="21" fill="none"/>
+  <path d="M130 285 256 195 382 285" stroke="url(#gold)" stroke-width="11" fill="none"/>
+  <path d="M130 282 256 192 382 282" stroke="#fffce2" stroke-width="4" fill="none"/>
+  <g>
+    <use xlink:href="#window" x="156" y="362"/>
+    <use xlink:href="#window" x="356" y="362"/>
+    <use xlink:href="#window" x="156" y="425"/>
+    <use xlink:href="#window" x="356" y="425"/>
+  </g>
+  <path d="M-64 395H576V576H-64Z" fill="url(#night)"/>
+  <ellipse cx="256" cy="330" rx="150" ry="159" fill="url(#aura)"/>
+  <path d="M214 496V449Q214 408 256 384Q298 408 298 449V496Z" fill="#181333" stroke="#ffcd75" stroke-width="6"/>
+  <path d="M228 489V450Q228 424 256 405Q284 424 284 450V489Z" fill="url(#pearl)"/>
+  <ellipse cx="256" cy="474" rx="112" ry="109" fill="url(#aura)"/>
+  <path d="M0 576 208 471H304L512 576Z" fill="#745588"/>
+  <path d="M197 477H315M163 494H349M122 514H390M69 542H443M14 571H498" stroke="url(#gold)" stroke-width="7"/>
+  <use xlink:href="#dial" x="256" y="311"/>
+  <circle cx="256" cy="129" r="133" fill="url(#aura)"/>
+  <use xlink:href="#star" x="256" y="129"/>
+</svg>
