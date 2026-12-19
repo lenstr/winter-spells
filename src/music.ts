@@ -1,139 +1,219 @@
+import type { SoundName } from "../scripts/generate-sound";
+import type { Place } from "./rules";
+
+type Background = "theme" | "wind" | "hearth";
+type Effect = Exclude<SoundName, Background>;
+
+// Trim in dB relative to each recording. The quiet floor and snow recordings
+// need more gain than the close-up wand and harp.
+const trim: Record<Effect, number> = {
+  wand: -15,
+  bell: 16,
+  snow: 6,
+  floor: 10,
+  pages: -9,
+  star: -4,
+  lift: -15,
+  seal: -14,
+  fireworks: 16,
+};
+
+const bellFundamental = 2033;
+
+function gain(db: number) {
+  return 10 ** (db / 20);
+}
+
+async function decode(ctx: BaseAudioContext, name: SoundName, url: string) {
+  const binary = atob(url.slice(url.indexOf(",") + 1));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const buffer = await ctx.decodeAudioData(bytes.buffer);
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const samples = buffer.getChannelData(channel);
+    // Soften the isolated pops in the fire and the closing book.
+    if (name === "hearth" || name === "pages") {
+      const knee = name === "hearth" ? 0.085 : 0.43;
+      for (let i = 0; i < samples.length; i++) {
+        samples[i] = knee * Math.tanh(samples[i] / knee);
+      }
+    }
+    if (name === "wind" || name === "hearth" || name === "theme") {
+      // The ambience is looped. Round the MP3 boundaries to avoid clicks.
+      const edge = Math.floor(buffer.sampleRate * 0.012);
+      for (let i = 0; i < edge; i++) {
+        samples[i] *= i / edge;
+        samples[samples.length - 1 - i] *= i / edge;
+      }
+    }
+  }
+  return buffer;
+}
+
 export class Music {
-  private ctx?: AudioContext | OfflineAudioContext;
   constructor(
     private recording?: OfflineAudioContext,
     private clock?: () => number,
   ) {}
+
   private master?: GainNode;
-  private nextNote = 0;
-  private beat = 0;
-  private lastStep = 0;
-  muted = false;
+  private buffers = new Map<SoundName, AudioBuffer>();
+  private ambience = new Map<Background, AudioParam>();
+  private lastPlayed = new Map<Effect, number>();
+  private place?: Place;
+  private muted = false;
+  private paused = false;
+  private step = 0;
+  private levitation?: GainNode;
+
+  async prepare() {
+    // Decode before the first gesture without opening the speakers.
+    const decoder = this.recording ?? new OfflineAudioContext(1, 1, 44100);
+    await Promise.all(
+      Object.entries(SOUND_FILES).map(async ([id, url]) => {
+        const name = id as SoundName;
+        const buffer = await decode(decoder, name, url);
+        this.buffers.set(name, buffer);
+      }),
+    );
+  }
+
+  private get now() {
+    return this.clock?.() ?? this.master?.context.currentTime ?? 0;
+  }
 
   unlock() {
-    if (!this.ctx) {
-      const ctx = (this.ctx = this.recording ?? new AudioContext());
+    if (!this.master && this.buffers.size) {
+      const ctx = this.recording ?? new AudioContext();
       this.master = ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.46;
-      this.master.connect(ctx.destination);
-      const delay = ctx.createDelay();
-      const feedback = ctx.createGain();
-      feedback.gain.value = 0.18;
-      delay.delayTime.value = 0.34;
-      this.master.connect(delay);
-      delay.connect(feedback);
-      feedback.connect(delay);
-      feedback.connect(ctx.destination);
+      this.master.gain.value = this.muted || this.paused ? 0 : 1;
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -6;
+      compressor.knee.value = 6;
+      compressor.ratio.value = 10;
+      this.master.connect(compressor).connect(ctx.destination);
+      this.loop("theme");
+      this.loop("wind");
+      this.loop("hearth");
     }
-    if (!this.recording && this.ctx.state === "suspended") {
-      void this.ctx.resume();
+    const ctx = this.master?.context;
+    if (ctx && ctx instanceof AudioContext && ctx.state === "suspended") {
+      void ctx.resume();
     }
   }
+
+  private loop(name: Background) {
+    const buffer = this.buffers.get(name);
+    if (!this.master || !buffer) {
+      return;
+    }
+    const ctx = this.master.context;
+    const source = ctx.createBufferSource();
+    const level = ctx.createGain();
+    level.gain.value = 0;
+    this.ambience.set(name, level.gain);
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(level).connect(this.master);
+    source.start(this.now);
+  }
+
+  private fadeMaster() {
+    this.master?.gain.setTargetAtTime(
+      this.muted || this.paused ? 0 : 1,
+      this.now,
+      0.025,
+    );
+  }
+
   mute(value: boolean) {
     this.muted = value;
-    if (this.ctx && this.master) {
-      this.master.gain.setTargetAtTime(
-        value ? 0 : 0.46,
-        this.ctx.currentTime,
-        0.04,
-      );
+    this.fadeMaster();
+  }
+
+  pause(value: boolean) {
+    if (this.paused !== value) {
+      this.paused = value;
+      this.fadeMaster();
     }
   }
-  private tone(
-    hz: number,
-    duration: number,
-    volume: number,
-    wait = 0,
-    attack = 0.011,
-    type: OscillatorType = "sine",
-  ) {
-    const ctx = this.ctx;
-    if (!ctx || !this.master || this.muted) {
+
+  play(name: Effect, rate = 1, offsetDb = 0) {
+    const buffer = this.buffers.get(name);
+    if (!buffer || !this.master || this.muted) {
       return;
     }
-    const at = (this.clock?.() ?? ctx.currentTime) + wait;
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = hz;
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(volume, at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    osc.connect(gain);
-    gain.connect(this.master);
-    osc.start(at);
-    osc.stop(at + duration + 0.01);
+    const at = this.now;
+    const last = this.lastPlayed.get(name) ?? -Infinity;
+    if (at - last < (name === "bell" ? 0.045 : 0.095)) {
+      return;
+    }
+    this.lastPlayed.set(name, at);
+    const ctx = this.master.context;
+    const source = ctx.createBufferSource();
+    const level = ctx.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    level.gain.setValueAtTime(gain(trim[name] + offsetDb), at);
+    if (name === "bell") {
+      // The unfiltered upper partials overpower the note and can mask the next strike.
+      const tone = ctx.createBiquadFilter();
+      tone.type = "lowpass";
+      tone.frequency.value = bellFundamental * rate * 1.1;
+      tone.Q.value = 3;
+      source.connect(tone).connect(level);
+      level.gain.setTargetAtTime(0, at + 0.25, 0.22);
+    } else {
+      source.connect(level);
+    }
+    level.connect(this.master);
+    source.start(at);
+    if (name === "bell") {
+      source.stop(at + 1.65);
+    }
+    if (name === "lift") {
+      this.release();
+      this.levitation = level;
+    }
   }
+
+  release() {
+    this.levitation?.gain.setTargetAtTime(0, this.now, 0.06);
+    this.levitation = undefined;
+  }
+
   bell(index: number) {
-    const pitch = [392, 493.88, 587.33][index];
-    for (const [ratio, amp, time] of [
-      [1, 0.49, 2.25],
-      [2.003, 0.2, 1.62],
-      [2.76, 0.11, 0.73],
-      [4.12, 0.08, 0.54],
-    ]) {
-      this.tone(pitch * ratio, time, amp);
-    }
+    // The handbell's lower partial is 2033 Hz. Tune it to G4, B4 and D5.
+    const frequency = [392, 493.88, 587.33][index];
+    this.play("bell", frequency / bellFundamental);
   }
-  spark(key = 0) {
-    [1, 1.5, 2.5].forEach((ratio, i) =>
-      this.tone((523.25 + key * 65.4) * ratio, 0.52, 0.157, i * 0.064),
-    );
+
+  book(index: number) {
+    this.play("pages", [1, 1.1, 0.96, 1.05, 0.9][index]);
   }
-  miss() {
-    this.tone(261, 0.5, 0.18);
-    this.tone(196, 0.7, 0.19, 0.15);
-  }
-  fanfare() {
-    [392, 493.88, 587.33, 783.99, 987.77, 1174.66, 1567.98].forEach((hz, i) =>
-      this.tone(hz, 1.66, 0.25, i * 0.124),
-    );
-    this.tone(196, 3.4, 0.15, 0.57, 0.45, "triangle");
-  }
-  update(walking: boolean, snow: boolean, quiet: boolean) {
-    const ctx = this.ctx;
-    if (!ctx || this.muted) {
+
+  update({ place, footfall }: { place: Place; footfall: boolean }) {
+    if (!this.master) {
       return;
     }
-    const now = this.clock?.() ?? ctx.currentTime;
-    if (walking && now > this.lastStep + 0.28) {
-      this.lastStep = now;
-      const buffer = ctx.createBuffer(
-        1,
-        Math.floor(ctx.sampleRate * 0.136),
-        ctx.sampleRate,
+    if (place !== this.place) {
+      this.place = place;
+      const at = this.now;
+      const roomWind = { yard: 2, hall: 0, stars: 0.35, bells: 0.75 };
+      const score = place === "bells" ? -32 : -14;
+      this.ambience.get("theme")?.setTargetAtTime(gain(score), at, 0.22);
+      this.ambience.get("wind")?.setTargetAtTime(roomWind[place], at, 0.32);
+      this.ambience
+        .get("hearth")
+        ?.setTargetAtTime(place === "hall" ? 1.2 : 0, at, 0.32);
+    }
+    if (footfall) {
+      const rate = [0.96, 1.08, 1.01, 1.05, 0.92, 1.03][this.step % 6];
+      this.play(
+        place === "yard" ? "snow" : "floor",
+        rate,
+        this.step % 2 ? -1.5 : 0,
       );
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        data[i] = (Math.random() - 0.5) * Math.exp((-i * 5) / data.length);
-      }
-      const step = ctx.createBufferSource(),
-        filter = ctx.createBiquadFilter();
-      filter.frequency.value = snow ? 1560 : 620;
-      filter.type = "lowpass";
-      step.buffer = buffer;
-      step.connect(filter);
-      filter.connect(this.master!);
-      step.start(now);
+      this.step++;
     }
-    if (quiet || now < this.nextNote) {
-      return;
-    }
-    this.nextNote = now + 0.443;
-    const notes = [
-      7, 12, 14, 15, 19, 0, 14, 0, 3, 10, 12, 14, 17, 0, 15, 10, 5, 12, 14, 15,
-      20, 19, 17, 0, 3, 10, 15, 14, 12, 7, 0, 0,
-    ];
-    const base = 220;
-    const key = notes[this.beat % 32];
-    if (key) {
-      this.tone(base * 2 ** (key / 12), 1.85, 0.057, 0, 0.033);
-    }
-    if (this.beat % 8 === 0) {
-      const low = base * 2 ** ([-12, -17, -19, -14][(this.beat / 8) % 4] / 12);
-      this.tone(low, 4.7, 0.089, 0, 0.45, "triangle");
-      this.tone(1.5 * low, 3.64, 0.045, 0, 0.6);
-    }
-    this.beat++;
   }
 }

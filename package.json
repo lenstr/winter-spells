@@ -10,6 +10,8 @@
     "test": "bun test",
     "playthrough": "bun run build && bun run tests/playthrough.ts",
     "gallery": "bun run build && bun run tests/gallery.ts",
+    "audio": "bun run build && bun run tests/audio.ts",
+    "sounds": "bun run scripts/generate-sound.ts",
     "record": "bun run scripts/record.ts",
     "touch": "bun run build && bun run tests/touch.ts"
   },

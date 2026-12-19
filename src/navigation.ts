@@ -225,7 +225,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       18,
       dt,
     );
-    wizard.update(t, walk, wandPose);
+    const footfall = wizard.update(t, walk, wandPose);
     const friend = fox.root.position;
     const goal = pos
       .clone()
@@ -274,6 +274,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       watcher.update(t + 1, 0, Math.max(0, Math.sin(t * 1.36 + 3)));
     }
     follow(place, dt);
+    return footfall;
   }
   return {
     pos,
@@ -287,6 +288,5 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     resetInputs,
     walkFrame,
     tip: () => wizard.tip.getWorldPosition(vec()),
-    moving: () => walk > 0.18,
   };
 }

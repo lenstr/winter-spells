@@ -11,17 +11,18 @@ async function show() {
   const save = loadSave(null);
   const world = await createWorld(canvas, save);
   const { traveler, view } = world;
-  const audio = new OfflineAudioContext(1, seconds * sampleRate, sampleRate);
+  const audio = new OfflineAudioContext(2, seconds * sampleRate, sampleRate);
   let t = 0;
   let trial: Trial | null = null;
   const music = new Music(audio, () => t);
+  await music.prepare();
   music.unlock();
 
   function courtyard(frame: number) {
     if (frame === 18) {
       world.flash(1);
       save.caught.push(1);
-      music.spark();
+      music.play("star");
     }
     if (frame === 43) {
       traveler.keys.add("KeyW");
@@ -30,7 +31,7 @@ async function show() {
     if (frame === 84) {
       world.flash(4);
       save.caught.push(4);
-      music.spark(2);
+      music.play("star", 1.12);
     }
     if (frame === 168) {
       traveler.keys.clear();
@@ -47,7 +48,7 @@ async function show() {
       const book = [1, 3, 2, 4, 0][Math.floor(frame / 24)];
       world.flash(book);
       trial!.strike(book);
-      music.spark(book % 3);
+      music.book(book);
     }
     if (frame === 127) {
       world.celebrate();
@@ -61,7 +62,7 @@ async function show() {
     }
     if ([17, 56, 126].includes(frame)) {
       trial!.lifted = true;
-      music.spark(1);
+      music.play("lift");
     }
     if ([48, 75, 146].includes(frame)) {
       const outcome = trial!.strike(0);
@@ -69,7 +70,8 @@ async function show() {
         throw new Error("Пропущено лунное кольцо");
       }
       world.flash(0);
-      music.spark(2);
+      music.release();
+      music.play("star", 1.08);
     }
     if (frame === 152) {
       world.celebrate();
@@ -92,17 +94,15 @@ async function show() {
       save.seals.push("bells", "hall", "stars");
       save.caught = Array.from({ length: 9 }, (_, i) => i);
       world.move("yard");
-      music.fanfare();
+      music.play("fireworks");
+      music.play("seal");
     }
     if (frame === 57) {
       world.miss(innerWidth * 0.51, innerHeight * 0.32);
-      music.bell(0);
+      music.play("wand");
     }
     if (frame === 90) {
-      music.bell(1);
-    }
-    if (frame === 116) {
-      music.bell(2);
+      music.play("star");
     }
   }
 
@@ -121,8 +121,7 @@ async function show() {
       finale(frame - 660);
     }
     trial?.tick(1 / fps);
-    world.update(1 / fps, trial);
-    music.update(traveler.moving(), t < 6, t >= 17 && t < 22);
+    music.update(world.update(1 / fps, trial));
     const camera = view.camera;
     if (t < 6) {
       camera.position.x -= 0.37 * Math.cos(t * 0.69);
@@ -151,7 +150,14 @@ async function show() {
   }
   async function soundtrack() {
     const rendered = await audio.startRendering();
-    const pcm = new Uint8Array(rendered.getChannelData(0).buffer);
+    const left = rendered.getChannelData(0);
+    const right = rendered.getChannelData(1);
+    const stereo = new Float32Array(rendered.length * 2);
+    for (let i = 0; i < rendered.length; i++) {
+      stereo[i * 2] = left[i];
+      stereo[i * 2 + 1] = right[i];
+    }
+    const pcm = new Uint8Array(stereo.buffer);
     const parts: string[] = [];
     for (let i = 0; i < pcm.length; i += 16384) {
       parts.push(String.fromCharCode(...pcm.subarray(i, i + 16384)));

@@ -212,7 +212,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   function update(dt: number, trial: Trial | null) {
     time += dt;
     const holding = !!trial?.lifted;
-    traveler.walkFrame(time, dt, place, holding);
+    const footfall = traveler.walkFrame(time, dt, place, holding);
     if (place === "yard") {
       garden.update(time, camera, save.caught);
       const midnight =
@@ -252,6 +252,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       effects.follow(target.getWorldPosition(vec()));
     }
     effects.update(dt, time, traveler.tip());
+    return { place, footfall };
   }
   move("yard");
   return { view, traveler, move, door, pick, flash, miss, celebrate, update };

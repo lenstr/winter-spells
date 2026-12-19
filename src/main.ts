@@ -24,11 +24,18 @@ async function start() {
   decorate();
   const canvas = el("world") as HTMLCanvasElement;
   const save = readProgress();
+  const music = new Music();
+  const preparing = music.prepare().catch((error) => {
+    console.warn("Не удалось загрузить звук", error);
+  });
   const world = await createWorld(canvas, save);
+  await preparing;
   const { view, traveler } = world;
   const ui = gameUI(view.renderer, save);
-  const music = new Music();
   music.mute(save.muted);
+  document.addEventListener("visibilitychange", () => {
+    music.pause(document.hidden || ui.isOpen());
+  });
   let place: Place = "yard";
   let trial: Trial | null = null;
   let transitioning = false;
@@ -54,7 +61,8 @@ async function start() {
     ui.cast.classList.remove("casting");
     el("veil").classList.add("cover");
     el("message").hidden = true;
-    music.spark(2);
+    music.release();
+    music.play("wand", 0.81, -3);
     window.setTimeout(() => {
       place = to;
       world.move(place);
@@ -66,7 +74,7 @@ async function start() {
         if (place !== "yard") {
           ui.notify(descriptions[place], 4100);
         } else if (save.seals.length === 3) {
-          music.fanfare();
+          music.play("fireworks");
         }
       });
     }, 275);
@@ -82,7 +90,7 @@ async function start() {
     trial = new Trial(place);
     showResultAt = 0;
     if (place !== "bells") {
-      music.spark();
+      music.play("wand");
     }
   }
   function command(action: string) {
@@ -98,6 +106,7 @@ async function start() {
     }
     if (action === "menu" || action === "map" || action === "close") {
       traveler.resetInputs();
+      music.release();
       if (trial) {
         trial.lifted = false;
       }
@@ -129,7 +138,7 @@ async function start() {
         store();
         ui.close();
         world.celebrate();
-        music.spark();
+        music.play("star");
         break;
       case "sound":
         save.muted = !save.muted;
@@ -179,13 +188,13 @@ async function start() {
         }
         store();
         world.celebrate();
-        music.fanfare();
+        music.play("seal");
       } else {
-        music.miss();
+        music.play("wand", 0.67, -4);
       }
       showResultAt = elapsed + (finished ? 1.38 : 0.48);
     } else if (signal === "wrong" || signal === "miss") {
-      music.miss();
+      music.play("wand", 0.67, -4);
       ui.notify(
         signal === "wrong"
           ? "Ещё раз. Послушайте мелодию"
@@ -193,10 +202,10 @@ async function start() {
         1300,
       );
     } else if (signal === "round") {
-      music.spark(2);
+      if (trial.place === "stars") {
+        music.play("star", 1.08);
+      }
       ui.notify("Получилось!", 1000);
-    } else if (signal === "book") {
-      music.spark(trial.count % 3);
     }
   }
 
@@ -204,8 +213,10 @@ async function start() {
     if (trial?.place !== "stars" || trial.finished || paused()) {
       return false;
     }
-    trial.lifted = true;
-    music.spark(1);
+    if (!trial.lifted) {
+      trial.lifted = true;
+      music.play("lift");
+    }
     ui.cast.classList.add("casting");
     return true;
   }
@@ -214,6 +225,7 @@ async function start() {
     if (!trial?.lifted || paused()) {
       return;
     }
+    music.release();
     const outcome = trial.strike(0);
     if (outcome !== "miss") {
       world.flash(0);
@@ -226,12 +238,12 @@ async function start() {
     }
     world.flash(i);
     save.caught.push(i);
-    music.spark(save.caught.length % 3);
+    music.play("star", [1, 1.06, 1.12][save.caught.length % 3]);
     store();
     if (save.caught.length === 9) {
       ui.notify("Все девять звёзд зажжены!");
       world.celebrate();
-      music.fanfare();
+      music.play("seal");
     } else if (save.caught.length === 1) {
       ui.notify("Первая звезда! Найдите ещё восемь во дворе.");
     }
@@ -255,7 +267,7 @@ async function start() {
     }
     if (index < 0) {
       world.miss(x, y);
-      music.spark(1);
+      music.play("wand");
       return;
     }
     if (place === "yard") {
@@ -268,8 +280,10 @@ async function start() {
     world.flash(index);
     if (place === "bells") {
       music.bell(index);
-    } else if (!trial) {
-      music.spark();
+    } else if (place === "hall") {
+      music.book(index);
+    } else {
+      music.play("wand");
     }
     if (trial && !trial.finished) {
       resolve(trial.strike(index));
@@ -287,6 +301,7 @@ async function start() {
   function frame(now: number) {
     const dt = Math.max(0.001, Math.min(0.094, (now - previous) / 1000));
     previous = now;
+    music.pause(document.hidden || ui.isOpen());
     if (!paused()) {
       elapsed += dt;
       if (trial && !trial.finished) {
@@ -298,12 +313,7 @@ async function start() {
           resolve(signal);
         }
       }
-      world.update(dt, trial);
-      music.update(
-        traveler.moving(),
-        place === "yard",
-        trial?.place === "bells" && !trial.finished,
-      );
+      music.update(world.update(dt, trial));
       ui.update(place, trial, world.door(), view.camera);
       view.draw();
       if (showResultAt && elapsed >= showResultAt && trial) {
