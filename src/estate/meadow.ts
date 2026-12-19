@@ -13,6 +13,7 @@ import {
   valleyHalfWidth,
 } from "../land";
 import { crystals, roads, stones, trees } from "./layout";
+import { forestEdge } from "./forestPlan";
 
 const colors = {
   autumn: {
@@ -223,6 +224,9 @@ export function meadow(root: T.Group) {
       for (let j = 0; j < 8; j++) {
         const px = x + (drifts() - 0.5) * 6.7;
         const pz = z + (drifts() - 0.5) * 3.2;
+        if (forestEdge(px, pz) < 1.02) {
+          continue;
+        }
         const y = floorHeight(px, pz) - 0.073;
         tuft(px, pz, 0.27 + drifts() * 0.48, bloom && j % 2 === 0, y);
       }
@@ -234,6 +238,9 @@ export function meadow(root: T.Group) {
     const r = 2.4 + drifts() * 14;
     const x = sites.meadow.x + r * Math.sin(a);
     const z = sites.meadow.z + r * Math.cos(a);
+    if (forestEdge(x, z) < 1.02) {
+      continue;
+    }
     tuft(x, z, 0.33 + drifts() * 0.48, j % 4 === 0, floorHeight(x, z) - 0.062);
   }
   // Loose ribbons of wildflowers follow the slopes east of the clearing.

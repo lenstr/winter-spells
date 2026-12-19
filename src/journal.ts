@@ -241,8 +241,12 @@ function valley(pos: Point, heading: number, save: Save) {
         nearest = distance;
         offset = x < left ? -1 : 1;
       }
+      const label =
+        id === "forest"
+          ? `<span>${site.title}</span><span class="short-name">Лес</span>`
+          : site.title;
       return `<button type="button" class="pin pin-${id}${done ? " complete" : ""}" style="left:${left}%;top:${top}%" data-action="${id}" aria-label="${site.title}">
-      <i class="medal">${icon(done ? "done" : lakeIce ? "snow" : site.icon)}</i><small>${site.title}</small></button>`;
+      <i class="medal">${icon(done ? "done" : lakeIce ? "snow" : site.icon)}</i><small>${label}</small></button>`;
     })
     .join("");
   const shift = offset * Math.max(0, 1 - nearest / 6);

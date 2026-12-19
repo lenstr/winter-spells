@@ -31,6 +31,7 @@ export function enchantSky(material: T.MeshBasicMaterial) {
   const zenith = { value: new T.Color() };
   const horizon = { value: new T.Color() };
   const haze = { value: new T.Color() };
+  const shade = { value: 0 };
   const altitude = { value: 0 };
   const sunlight = { value: new T.Color() };
   const sunDirection = { value: new T.Vector3() };
@@ -52,6 +53,7 @@ export function enchantSky(material: T.MeshBasicMaterial) {
       zenith,
       horizon,
       altitude,
+      shade,
       haze,
       sunlight,
       sunDirection,
@@ -72,6 +74,7 @@ export function enchantSky(material: T.MeshBasicMaterial) {
         uniform float night;
         uniform float daylight;
         uniform float altitude;
+        uniform float shade;
         uniform vec3 haze;
         uniform vec3 zenith, horizon, sunlight, sunDirection;
         // The painted panorama has coral clouds and indigo ridges. Reuse
@@ -152,6 +155,8 @@ export function enchantSky(material: T.MeshBasicMaterial) {
           }
           float mist = 1. - smoothstep(-0.035, 0.165, ray.y);
           outgoingLight = mix(outgoingLight, haze, mist * altitude);
+          vec3 overcast = mix(haze, vec3(0.018, 0.043, 0.093), smoothstep(0.02, 0.78, ray.y));
+          outgoingLight = mix(outgoingLight, overcast + 0.07 * min(outgoingLight, vec3(1.)), shade);
           #include <opaque_fragment>
         `,
       );
@@ -162,7 +167,9 @@ export function enchantSky(material: T.MeshBasicMaterial) {
     sun: number,
     fog: T.Color,
     height: number,
+    cover: number,
   ) {
+    shade.value = cover;
     haze.value.copy(fog);
     altitude.value = T.MathUtils.smoothstep(height, 18, 46);
     seconds.value = time;

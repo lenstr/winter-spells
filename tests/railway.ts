@@ -9,10 +9,24 @@ try {
     viewport: { width: 390, height: 844 },
   });
   await page.setContent("<canvas></canvas>");
+  if (process.env.FOREST_SHOTS) {
+    await page.setViewportSize({ width: 1152, height: 648 });
+    await page.exposeFunction(
+      "saveForest",
+      async (name: string, src: string) => {
+        await Bun.write(
+          `test-results/forest/${name}.jpg`,
+          Buffer.from(src.split(",")[1], "base64"),
+        );
+      },
+    );
+  }
   await page.addScriptTag({
     content: await bundleGame("tests/railwayScene.ts"),
   });
   const result = await page.evaluate(() => window.railwayFlight);
+  assert.deepEqual(result.residents, ["Яр", "Вега", "Тихон"]);
+  assert.equal(result.forestSeasons, 4, "Лес должен быть виден во все сезоны");
   assert.equal(result.openClearings, 4 * 3, "Луг должен оставаться открытым");
   assert.equal(result.flights, 5);
   assert.equal(result.walks, 4);

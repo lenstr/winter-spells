@@ -17,6 +17,7 @@ export const pins: Record<Site, [number, number]> = {
   station: [61, 85],
   lake: [73, 66],
   meadow: [85, 85],
+  forest: [90, 60],
 };
 
 export function mapPosition(pos: Point) {
@@ -32,7 +33,7 @@ export function mapPosition(pos: Point) {
   for (const id of siteIds) {
     // The path past the bridge is compressed into the southeast of
     // the illustrated map. Do not bend the castle around this far pin.
-    if (id === "meadow") {
+    if (id === "meadow" || id === "forest") {
       continue;
     }
     const reference = sites[id];
@@ -50,6 +51,19 @@ export function mapPosition(pos: Point) {
   }
   const span = sites.meadow.z - sites.stones.z;
   const progress = (pos.z - sites.stones.z) / span;
+  if (pos.x < 0 && pos.z > 205 && pos.z < 333) {
+    const influence = Math.min(
+      1,
+      -pos.x / 11,
+      (pos.z - 205) / 30,
+      (333 - pos.z) / 30,
+    );
+    const [fx, fy] = pins.forest;
+    return [
+      clamp(85 + (fx - 85) * influence),
+      clamp(85 + (fy - 85) * influence),
+    ];
+  }
   const bend = Math.min(1, (pos.z - sites.station.z) / 68);
   const along = pins.stones[0] + (pins.meadow[0] - pins.stones[0]) * progress;
   const across = pins.stones[1] + (pins.meadow[1] - pins.stones[1]) * progress;

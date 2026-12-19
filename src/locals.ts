@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Season } from "./calendar";
 import { floorHeight, meadowStart } from "./land";
+import { centaurs } from "./estate/centaurs";
 import { resident } from "./people";
 import type { Look } from "./people/rig";
 import { townX } from "./rail/journey";
@@ -169,7 +170,7 @@ const neighbours: Local[] = [
       eyes: 0x7d5634,
     },
     lines: [
-      "За спиной у тебя виадук. Видишь, какие длинные тени от арок?",
+      "На западе, за тёмной аркой, начинается Запретный лес. На тропе у входа поздоровайся с Яром!",
       "У меня в гербарии семь видов клевера. А с четырьмя листочками пока ни одного.",
       "С высоты видно, как ветер бежит по траве. Похоже на волны!",
     ],
@@ -312,11 +313,13 @@ function meet(scene: T.Scene, info: Local, index: number) {
 }
 
 export function locals(scene: T.Scene) {
+  const keepers = centaurs(scene);
   const crowd = new Map<Local, ReturnType<typeof meet>>();
   let closest: ReturnType<typeof meet> | undefined;
   let now = 0;
 
   function update(time: number, pos: T.Vector3, season: Season) {
+    keepers.update(time, pos, season);
     now = time;
     closest = undefined;
     let closestDistance = Infinity;
@@ -358,5 +361,9 @@ export function locals(scene: T.Scene) {
     }
   }
 
-  return { update, nearby: (start = false) => closest?.say(now, start) };
+  return {
+    update,
+    nearby: (start = false) =>
+      keepers.nearby(start) ?? closest?.say(now, start),
+  };
 }

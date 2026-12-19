@@ -581,3 +581,15 @@
     padding-inline: 0.48em;
   }
 }
+
+.pin-forest .short-name {
+  display: none;
+}
+@media (max-width: 700px), (max-height: 570px) {
+  .pin-forest small span:first-child {
+    display: none;
+  }
+  .pin-forest .short-name {
+    display: inline;
+  }
+}

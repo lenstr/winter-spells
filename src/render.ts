@@ -1,3 +1,4 @@
+import { canopyShade } from "./estate/forestPlan";
 import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { contactPass, constellations } from "./atmosphere";
@@ -206,6 +207,8 @@ export function createView(canvas: HTMLCanvasElement) {
   let northernLights = 0;
   let season: Season = "winter";
   let daytime = 1;
+  let shade = 0;
+  const woodlandTint = new T.Color();
   function setSeason(next: Season) {
     season = next;
     heavens.setSeason(next);
@@ -235,12 +238,20 @@ export function createView(canvas: HTMLCanvasElement) {
       aurora ? 1 : 0,
       dt >= 1 ? 1 : 1 - Math.exp(-dt * 1.55),
     );
-    const fade = (color: T.Color, target: number) =>
-      color.lerp(tone.setHex(target), mix);
+    const cover = outside ? canopyShade(pos) : 0;
+    shade = T.MathUtils.lerp(shade, cover, mix);
+    function fade(color: T.Color, target: number, forest?: number) {
+      tone.setHex(target);
+      if (cover && forest !== undefined) {
+        tone.lerp(woodlandTint.setHex(forest), cover);
+      }
+      color.lerp(tone, mix);
+    }
     fade(sky.material.color, night ? 0x4a60b4 : 0xddd8ff);
     fade(
       fog.color,
       aurora ? 0x444e99 : outside ? palette.haze : night ? 0x6358a6 : 0x8e72aa,
+      0x405669,
     );
     const haze = outside
       ? T.MathUtils.lerp(
@@ -250,7 +261,11 @@ export function createView(canvas: HTMLCanvasElement) {
           altitude,
         )
       : 0.016;
-    fog.density = T.MathUtils.lerp(fog.density, haze, mix);
+    fog.density = T.MathUtils.lerp(
+      fog.density,
+      T.MathUtils.lerp(haze, 0.048, cover),
+      mix,
+    );
     if (outside) {
       if (pos.x > 400 || pos.z > 85) {
         origin.copy(pos);
@@ -279,26 +294,39 @@ export function createView(canvas: HTMLCanvasElement) {
     key.position.copy(key.target.position).add(destination.set(-19, 24, 7));
     key.intensity = T.MathUtils.lerp(
       key.intensity,
-      outside ? palette.strength - 0.64 * northernLights : hall ? 0.43 : 1.33,
+      outside
+        ? T.MathUtils.lerp(
+            palette.strength - 0.64 * northernLights,
+            0.72,
+            cover,
+          )
+        : hall
+          ? 0.43
+          : 1.33,
       mix,
     );
-    fade(key.color, outside ? palette.key : hall ? 0xffd8be : 0x9bacff);
+    fade(
+      key.color,
+      outside ? palette.key : hall ? 0xffd8be : 0x9bacff,
+      0xaacbfc,
+    );
     fade(
       fill.color,
       outside && aurora ? 0x6399f9 : outside ? palette.sky : 0xbeb9f7,
+      0x87a9d0,
     );
-    fade(fill.groundColor, outside ? palette.bounce : 0xd58370);
+    fade(fill.groundColor, outside ? palette.bounce : 0xd58370, 0x514b63);
     fill.intensity = T.MathUtils.lerp(
       fill.intensity,
       (outside ? 0.72 : 0.95) + (hdr ? 0 : 0.94),
       mix,
     );
-    fade(rim.color, outside ? palette.rim : 0xffc28b);
+    fade(rim.color, outside ? palette.rim : 0xffc28b, 0x86cbd7);
     const backlight = (outside ? palette.backlight : 0.63) + (hdr ? 0 : 0.42);
     rim.intensity = T.MathUtils.lerp(rim.intensity, backlight, mix);
     scene.environmentIntensity = T.MathUtils.lerp(
       scene.environmentIntensity,
-      outside ? 0.221 : 0.38,
+      outside ? 0.221 - 0.135 * cover : 0.38,
       mix,
     );
     const atMill = outside && Math.hypot(pos.x - 53, pos.z + 25) < 12;
@@ -440,8 +468,10 @@ export function createView(canvas: HTMLCanvasElement) {
       daylight,
       fog.color,
       camera.position.y,
+      shade,
     );
-    stars.points.visible = daylight < 0.5 || northernLights > 0.5;
+    stars.points.visible =
+      shade < 0.4 && (daylight < 0.5 || northernLights > 0.5);
     stars.update(clock, camera);
     contacts.uniforms.depthMap.value = composer.readBuffer.depthTexture;
     sky.position.copy(camera.position);

@@ -1,19 +1,37 @@
 import { describe, expect, test } from "bun:test";
 import * as T from "three";
 import {
+  forestGate,
+  forestObstacles,
+  motherTree,
+  trails,
+} from "../src/estate/forestPlan";
+import {
   canSummon,
   clearance,
   distance,
   floorHeight,
   immersion,
   pathways,
+  sites,
 } from "../src/land";
 import { Excursion } from "../src/rail/excursion";
 import { townX } from "../src/rail/journey";
 import { landmarks } from "../src/rail/townPlan";
 
 describe("Дальние луга", () => {
-  const paths = pathways([]);
+  const paths = pathways(forestObstacles);
+  test("из лугов можно войти в Запретный лес и пройти по всем тропам", () => {
+    expect(paths.clearLine(sites.meadow, sites.forest)).toBe(true);
+    expect(paths.clearLine(sites.forest, forestGate)).toBe(true);
+    expect(paths.free(motherTree.x, motherTree.z)).toBe(false);
+    for (const trail of trails) {
+      for (let i = 1; i < trail.length; i++) {
+        expect(paths.clearLine(trail[i - 1], trail[i])).toBe(true);
+      }
+    }
+  });
+
   test("восточный луг сухой, с естественным склоном и свободной посадкой", () => {
     const terrain = [];
     for (const x of [28, 43, 58]) {

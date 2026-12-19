@@ -16,6 +16,8 @@ import { createEstate } from "./estate";
 import { destinations } from "./rail/destinations";
 import { locals } from "./locals";
 import { airLandscape } from "./skyway/landscape";
+import { canopyShade } from "./estate/forestPlan";
+import { enchantedForest } from "./estate/forest";
 import { createPeople } from "./people";
 import { challenges } from "./adventure";
 import {
@@ -70,6 +72,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const estate = createEstate(traveler.free, camera.position, traveler.journey);
   const resorts = destinations(scene, traveler.journey);
   const flyover = airLandscape(scene);
+  const forest = enchantedForest(scene);
   const people = createPeople();
   const neighbours = locals(scene);
   const welcome = assembly(view, traveler, people, effects, (active) => {
@@ -472,6 +475,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     post.update(time, dt, pos, traveler.heading, flight.active);
     estate.update(time, dt, pos);
     flyover(pos, season ?? "autumn", time);
+    forest(pos, season ?? "autumn", time);
     resorts.update(time, season ?? "autumn", pos, traveler.ride);
     neighbours.update(time, pos, season ?? "autumn");
     const wing = quarters.door;
@@ -496,7 +500,9 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       fireworks.update(time - victoryStart);
     }
     garden.update(time, camera, save.caught, traveler.guidedStar);
-    snow.flakes.visible = traveler.journey.zone !== "coach";
+    snow.flakes.visible =
+      traveler.journey.zone !== "coach" &&
+      (season !== "summer" || canopyShade(pos) === 0);
     snow.update(time, pos);
     if (path.flakes.visible) {
       path.update(time);

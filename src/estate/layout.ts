@@ -1,4 +1,5 @@
 import * as T from "three";
+import { forestObstacles } from "./forestPlan";
 import {
   flightLimit,
   stationLane,
@@ -199,6 +200,7 @@ function woodland() {
 
 export const trees = woodland();
 export const estateBlocks: number[][] = [
+  ...forestObstacles,
   ...stones,
   [2.77, 51.25, 0.24],
   ...crystals,

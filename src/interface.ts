@@ -1,3 +1,4 @@
+import { forestEdge, motherTree } from "./estate/forestPlan";
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
 import { inMill } from "./mill";
@@ -499,7 +500,10 @@ export function gameUI(
     const casting = !!trial && !trial.finished;
     let location = names[place];
     if (pos.z > meadowStart) {
-      location = sites.meadow.title;
+      location =
+        forestEdge(pos.x, pos.z) < 1.07
+          ? sites.forest.title
+          : sites.meadow.title;
     } else if (flight.active) {
       location = trackOffset(pos.x, pos.z) > 0 ? "За виадуком" : "Над долиной";
     } else if (trackOffset(pos.x, pos.z) > 0) {
@@ -556,6 +560,11 @@ export function gameUI(
       objective = save.medals.includes("brew")
         ? "Зелье готово"
         : "Загляните в котёл";
+    }
+    if (location === sites.forest.title && !route && !flight.active) {
+      title =
+        distance(pos, motherTree) < 11 ? "Древний дуб" : "Тропа кентавров";
+      objective = "Заговори с кентавром · " + (second ? "Enter" : "F");
     }
     if (casting) {
       objective =

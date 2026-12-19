@@ -1,5 +1,11 @@
+import { Raycaster } from "three";
 import { vec } from "../src/art";
 import { firstDayOfSeason, seasons } from "../src/calendar";
+import {
+  centaurGlades,
+  forestGate,
+  motherTree,
+} from "../src/estate/forestPlan";
 import { elevation } from "../src/estate/layout";
 import {
   distance,
@@ -186,6 +192,17 @@ async function fly() {
   if (distance(pos, sites.meadow) > 0.1 || pos.z <= oldSouth) {
     throw new Error("Не удалось дойти от замка до лугов " + pos.toArray());
   }
+  const forest = view.scene.getObjectByName(sites.forest.title);
+  if (!forest) {
+    throw new Error("На лугах нет Запретного леса");
+  }
+  const { x: treeX, z: treeZ } = motherTree;
+  const trunk = new Raycaster(
+    vec(treeX + 8, floorHeight(treeX, treeZ) + 2, treeZ),
+    vec(-1, 0, 0),
+    0,
+    11,
+  );
   // Sample the old gate, central clearing and former tower footing.
   const clearings = [
     { x: 38.44, z: 238.36 },
@@ -193,6 +210,7 @@ async function fly() {
     { x: 43, z: 270.3 },
   ];
   let openClearings = 0;
+  let forestSeasons = 0;
   for (const season of seasons) {
     save.day = firstDayOfSeason(season);
     syncCalendar();
@@ -201,6 +219,15 @@ async function fly() {
     if (!reply?.name || !reply.text.trim()) {
       throw new Error("Не удалось поговорить на лугах в сезон " + season);
     }
+    forest.updateWorldMatrix(true, true);
+    if (
+      !forest.visible ||
+      !trunk.intersectObject(forest, true).length ||
+      traveler.free(treeX, treeZ)
+    ) {
+      throw new Error("В лесу пропало старое дерево в сезон " + season);
+    }
+    forestSeasons++;
     if (view.scene.getObjectByName("Аквапарк")) {
       throw new Error("На восточном лугу остался купол");
     }
@@ -209,6 +236,52 @@ async function fly() {
         throw new Error("Преграда на лугу " + JSON.stringify(point));
       }
       openClearings++;
+    }
+  }
+
+  traveler.guide("forest");
+  followRoute();
+  if (distance(pos, sites.forest) > 0.1) {
+    throw new Error("Не удалось дойти до Запретного леса");
+  }
+  keys.add("KeyW");
+  until(() => pos.x < forestGate.x - 4, 5);
+  traveler.resetInputs();
+
+  const residents: string[] = [];
+  for (const clearing of centaurGlades) {
+    const x = clearing.x;
+    const z = clearing.z + 2.92;
+    traveler.reset("yard", vec(x, floorHeight(x, z), z), 0);
+    for (let i = 0; i < 36; i++) {
+      tick();
+    }
+    const keeper = neighbours.nearby();
+    if (
+      !keeper ||
+      !view.scene.getObjectByName(keeper.name)?.visible ||
+      !traveler.free(x, z) ||
+      traveler.free(x, clearing.z)
+    ) {
+      throw new Error("На поляне не встретился кентавр " + pos.toArray());
+    }
+    residents.push(keeper.name);
+    const lines = new Set(
+      Array.from({ length: 3 }, () => neighbours.nearby(true)?.text),
+    );
+    if (
+      lines.size !== 3 ||
+      lines.has(undefined) ||
+      neighbours.nearby()?.text !== keeper.text
+    ) {
+      throw new Error("У кентавра пропали реплики " + keeper.name);
+    }
+    if (window.saveForest) {
+      view.draw();
+      await window.saveForest(
+        keeper.name,
+        document.querySelector("canvas")!.toDataURL("image/jpeg", 0.9),
+      );
     }
   }
 
@@ -329,7 +402,9 @@ async function fly() {
   walkInTown(0);
   view.draw();
   return {
+    residents,
     openClearings,
+    forestSeasons,
     flights,
     walks,
     farthest,
@@ -342,6 +417,7 @@ async function fly() {
 
 declare global {
   interface Window {
+    saveForest?: (name: string, src: string) => Promise<void>;
     railwayFlight: ReturnType<typeof fly>;
   }
 }

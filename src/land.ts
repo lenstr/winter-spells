@@ -44,6 +44,13 @@ export const sites = {
     angle: Math.PI / 2,
   },
   lake: { x: 21, z: 39.5, title: "Лунное озеро", icon: "waves", angle: -1.86 },
+  forest: {
+    x: -11,
+    z: 247,
+    angle: Math.PI / 2,
+    title: "Запретный лес",
+    icon: "forest",
+  },
   station: {
     x: 25.5,
     z: 89.4,
@@ -386,6 +393,12 @@ export function clearance(x: number, z: number) {
   return Math.max(
     z > meadowStart ? floorHeight(x, z) + 14 : 14,
     towerLimit,
+    26 -
+      Math.hypot(
+        Math.max(0, Math.abs(x + 60) - 50),
+        Math.max(0, Math.abs(z - 271) - 61),
+      ) *
+        0.85,
     28 - 0.6 * Math.hypot(Math.max(0, Math.abs(x - 14) - 12), z - 97),
     44 - spires * 0.94,
     30 - facade * 0.85,
