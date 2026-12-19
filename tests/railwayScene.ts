@@ -1,5 +1,5 @@
-import { Group, Raycaster } from "three";
-import { vec } from "../src/art";
+import { Color, Group, InstancedMesh, Matrix4, Raycaster } from "three";
+import { cube, Scenery, standard, vec } from "../src/art";
 import { firstDayOfSeason, seasons } from "../src/calendar";
 import {
   paintFloor,
@@ -36,6 +36,39 @@ import {
   star,
 } from "../src/rooms/workshop";
 import { createWorld } from "../src/world";
+
+function checkSpines() {
+  const shelf = new Group();
+  const books = new Scenery();
+  const material = standard(0xffffff, 0.46);
+  const red = new Color(0xff0000);
+  const blue = new Color(0x0000ff);
+  books.put(cube, { material, tint: red }, -1, 0, 0);
+  books.put(cube, material, 0, 0, 0);
+  books.put(cube, { material, tint: blue }, 1, 0, 0);
+  books.bake(shelf);
+  const [coloured, plain] = shelf.children;
+  if (
+    shelf.children.length !== 2 ||
+    !(coloured instanceof InstancedMesh) ||
+    !(plain instanceof InstancedMesh) ||
+    coloured.count !== 2 ||
+    !coloured.castShadow ||
+    plain.count !== 1 ||
+    plain.instanceColor
+  ) {
+    throw new Error("Перепутаны однотонные и цветные корешки");
+  }
+  const color = new Color();
+  const pose = new Matrix4();
+  for (const [i, expected] of [red, blue].entries()) {
+    coloured.getMatrixAt(i, pose);
+    coloured.getColorAt(i, color);
+    if (!color.equals(expected) || pose.elements[12] !== 2 * i - 1) {
+      throw new Error("Изменился порядок книг на полке");
+    }
+  }
+}
 
 function checkWorkshop() {
   const street = new Group();
@@ -130,6 +163,7 @@ async function checkPainting(plan: FloorPlan | Street) {
 }
 
 async function fly() {
+  checkSpines();
   checkWorkshop();
   await checkPainting({
     palette: { floor: "#342c40", path: "#836355" },

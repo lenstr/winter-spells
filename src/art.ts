@@ -206,7 +206,11 @@ type Part = {
   geometry: T.BufferGeometry;
   material: T.Material;
   matrices: T.Matrix4[];
+  tints?: T.Color[];
 };
+type Finish = T.Material | { material: T.MeshStandardMaterial; tint: T.Color };
+const tintedDepth = new T.MeshDepthMaterial();
+
 export class Scenery {
   private parts = new Map<string, Part>();
   private transform = new T.Object3D();
@@ -214,7 +218,7 @@ export class Scenery {
 
   put(
     geometry: T.BufferGeometry,
-    material: T.Material,
+    finish: Finish,
     x: number,
     y: number,
     z: number,
@@ -228,11 +232,16 @@ export class Scenery {
     if (geometry === pebble && Math.max(sx, sy, sz) <= 0.22) {
       geometry = seedBead;
     }
-    const key = geometry.id + ":" + material.uuid;
+    const tinted = "tint" in finish;
+    const material = tinted ? finish.material : finish;
+    const key = geometry.id + ":" + material.uuid + (tinted ? ":tint" : "");
     let pile = this.parts.get(key);
     if (!pile) {
       pile = { geometry, material, matrices: [] };
       this.parts.set(key, pile);
+    }
+    if (tinted) {
+      (pile.tints ??= []).push(finish.tint);
     }
     const transform = this.transform;
     transform.position.set(x, y, z);
@@ -267,13 +276,17 @@ export class Scenery {
   }
 
   bake(parent: T.Object3D) {
-    for (const { geometry, material, matrices } of this.parts.values()) {
+    for (const { geometry, material, matrices, tints } of this.parts.values()) {
       const mesh = new T.InstancedMesh(
         geometry,
         grouped.get(material) ?? material,
         matrices.length,
       );
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+      if (tints) {
+        tints.forEach((tint, i) => mesh.setColorAt(i, tint));
+        mesh.customDepthMaterial = tintedDepth;
+      }
       mesh.castShadow =
         !material.transparent &&
         material instanceof T.MeshStandardMaterial &&

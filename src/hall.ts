@@ -34,6 +34,13 @@ const indigo = standard(0x212348, 0.52);
 const coverColors = [
   0xa22237, 0x214788, 0x14746a, 0x522655, 0x983f1e, 0x392136,
 ].map((c) => standard(c, 0.46));
+// Each sliding bookcase keeps its own pivot. Within a case the spines
+// have identical shading, so a single draw can carry all six colours.
+const binding = standard(0xffffff, 0.46);
+const spines = coverColors.map(({ color }) => ({
+  material: binding,
+  tint: color,
+}));
 const paper = standard(0xffe6b6);
 const inset = standard(0x261423);
 const flame = lit(0xffb533, 6);
@@ -52,7 +59,7 @@ function bookRow(
     const w = Math.min(0.08 + 0.2 * rand(), right - edge);
     const x = edge + w * 0.5;
     const h = 0.29 + rand() * 0.27;
-    const color = coverColors[Math.floor(rand() * coverColors.length)];
+    const color = spines[Math.floor(rand() * spines.length)];
     set.put(cube, color, x, y + 0.05 + h * 0.5, 0.34, w, h, 0.32);
     for (const row of [0.22, 0.84]) {
       set.put(cube, gold, x, y + 0.05 + h * row, 0.509, w * 0.86, 0.019, 0.012);
