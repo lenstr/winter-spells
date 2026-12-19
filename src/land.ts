@@ -44,6 +44,7 @@ export const sites = {
     angle: Math.PI / 2,
   },
   lake: { x: 21, z: 39.5, title: "Лунное озеро", icon: "waves", angle: -1.86 },
+  road: { x: 65, z: 20, angle: -Math.PI / 2, title: "К фермам", icon: "wind" },
   forest: {
     x: -11,
     z: 247,

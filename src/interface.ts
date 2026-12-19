@@ -365,14 +365,20 @@ export function gameUI(
       (traveler.flight.active &&
       (traveler.flight.voyage !== undefined || inPass(pos))
         ? "sky"
-        : traveler.journey.zone === "village"
-          ? "town"
-          : traveler.journey.abroad
-            ? "rail"
-            : "valley");
+        : traveler.journey.onRoad
+          ? "walk"
+          : traveler.journey.zone === "village"
+            ? "town"
+            : traveler.journey.abroad
+              ? "rail"
+              : "valley");
     show(
       "map",
-      chosen === "town" ? traveler.journey.currentTown : "Карта мира",
+      chosen === "town"
+        ? traveler.journey.currentTown
+        : chosen === "walk"
+          ? "Пешком через фермы"
+          : "Карта мира",
       atlas(pos, traveler.heading, save, chosen),
     );
     if (section) {
@@ -708,6 +714,13 @@ export function gameUI(
       objective = flight.active
         ? "Спустись перед арками"
         : "Иди к двери под арками";
+    }
+    if (traveler.hiking !== undefined) {
+      title =
+        traveler.hiking === "home" && route
+          ? sites[route].title
+          : landingSite(traveler.hiking).title;
+      objective = "Иди по стрелке · " + (second ? "L" : "G");
     }
     if (flight.active && inPass(pos)) {
       location = flightName(pos);

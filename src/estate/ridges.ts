@@ -95,7 +95,13 @@ function range(layer: number, material: T.Material) {
         T.MathUtils.smoothstep(x, 169, 199) *
         (1 - T.MathUtils.smoothstep(Math.abs(z), 52, 103));
       const summit = T.MathUtils.lerp(height * (1 - pass * 0.53), -6, lowland);
-      positions.push(x, T.MathUtils.lerp(summit, -4, descent * pass), z);
+      const trail =
+        x > 80 ? 1 - T.MathUtils.smoothstep(Math.abs(z - 20), 14, 29) : 0;
+      positions.push(
+        x,
+        T.MathUtils.lerp(summit, -4, Math.max(descent * pass, trail)),
+        z,
+      );
       const crest = T.MathUtils.smoothstep(
         progression + 0.245 * folds + 0.1 * horn,
         0.807,

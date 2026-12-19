@@ -2,15 +2,16 @@ import { icon } from "../icons";
 import type { Point } from "../land";
 import { towns, townX } from "../rail/journey";
 
+type Mode = "sky" | "walk";
 const stops = [
-  { action: "fly-home", x: 0, label: "Замок", icon: "yard" },
-  { action: "fly-0", x: townX(0), label: towns[0], icon: "spring" },
-  { action: "fly-1", x: townX(1), label: towns[1], icon: "waves" },
+  { id: "home", x: 0, label: "Замок", icon: "yard" },
+  { id: "0", x: townX(0), label: towns[0], icon: "spring" },
+  { id: "1", x: townX(1), label: towns[1], icon: "waves" },
 ];
 const width = 800;
 const height = 440;
 const stopY = 115;
-const lift = 100;
+const lift = { sky: 100, walk: -36 };
 
 function stopX(index: number) {
   return 136 + 264 * index;
@@ -18,30 +19,45 @@ function stopX(index: number) {
 
 // Each leg gets equal space on the chart. The moving crest follows exactly
 // the same quadratic arc as the dotted line, at the traveller's world X.
-function route() {
+function route(mode: Mode) {
   return stops
     .slice(1)
     .map((_, i) => {
       const from = stopX(i);
       const to = stopX(i + 1);
-      return `M${from} ${stopY}Q${(from + to) / 2} ${stopY - lift} ${to} ${stopY}`;
+      return `M${from} ${stopY}Q${(from + to) / 2} ${stopY - lift[mode]} ${to} ${stopY}`;
     })
     .join("");
 }
 
-function rider(pos: Point, heading: number) {
+function rider(pos: Point, heading: number, mode: Mode) {
   const i = pos.x < stops[1].x ? 0 : 1;
   const span = stops[i + 1].x - stops[i].x;
   const t = Math.max(0, Math.min(1, (pos.x - stops[i].x) / span));
   const x = stopX(i) + (stopX(i + 1) - stopX(i)) * t;
-  const y = stopY - 2 * lift * t * (1 - t);
+  const y = stopY - 2 * lift[mode] * t * (1 - t);
   const direction = -Math.sin(heading);
   const west =
     Math.abs(direction) < 0.001 ? pos.x >= stops[2].x : direction < 0;
   return `<svg class="sky-rider" viewBox="-56 -46 112 92" style="left:${(100 * x) / width}%;top:${(100 * y) / height}%" role="img" aria-label="Ты здесь">
     <circle r="37" fill="#192752" stroke="#f1ae61" stroke-width="2.5"/>
     <circle r="33" fill="#304c79" stroke="#ffe8aa" stroke-dasharray="1 3"/>
-    <g transform="scale(${west ? -1 : 1} 1)" stroke-linejoin="round" stroke="#553849" stroke-width="1.5">
+    ${mode === "walk" ? boot(west) : griffin(west)}
+  </svg>`;
+}
+
+function boot(west: boolean) {
+  return `<g transform="scale(${west ? -1 : 1} 1)" stroke-linejoin="round" stroke="#613036" stroke-width="2">
+    <path d="M-23-20H3L5-4Q10 3 19 3Q27 3 27 15H-22Q-24 8-20 1Z" fill="#c77744"/>
+    <path d="M-23-20H-4L-6 3L-17 13H-22Q-24 8-20 1Z" fill="#924041"/>
+    <path d="M-25-24H5V-14H-25ZM-23 13H28Q28 21 18 21H4L-5 18V21H-23Z" fill="#ffd788"/>
+    <path d="M-3-7L5-10M-2 0L6-4M5 5L11 0" fill="none" stroke="#fff1ba" stroke-width="3"/>
+    <path d="M16-29L19-21L27-18L19-15L16-7L13-15L5-18L13-21Z" stroke="none" fill="#ffe698"/>
+  </g>`;
+}
+
+function griffin(west: boolean) {
+  return `<g transform="scale(${west ? -1 : 1} 1)" stroke-linejoin="round" stroke="#553849" stroke-width="1.5">
       <path d="M-1 0Q-25-37 16-43Q22-27 4 1Z" fill="#d29553"/>
       <path d="M-12 14Q-31 6-37 24Q-43 32-49 19Q-54 42-32 31Q-23 13-9 24Z" fill="#f3a955"/>
       <path d="M-21 6Q-15-3 5 1L16-6Q25 11 10 18L5 31H-6L-1 19Q-15 14-22 26L-32 24Z" fill="#dc8b45"/>
@@ -52,12 +68,11 @@ function rider(pos: Point, heading: number) {
       <path d="M7 3Q13 7 22-1M1-19L5-13" fill="none" stroke="#d19c61" stroke-width="2.4"/>
       <circle cx="21" cy="-12" r="3.9" fill="#27304c"/>
       <circle cx="22" cy="-13" r="1.45" fill="white" stroke="none"/>
-    </g>
-  </svg>`;
+    </g>`;
 }
 
 function sky() {
-  const path = route();
+  const path = route("sky");
   const stars = stops
     .map(
       (_, i) => `<g transform="translate(${stopX(i)} ${stopY})">
@@ -100,6 +115,72 @@ function sky() {
     <path d="${path}" fill="none" stroke="#0f1f42" stroke-width="10" opacity=".35"/>
     <path d="${path}" fill="none" stroke="#ffdc8d" stroke-width="3.5" stroke-dasharray="4 10"/>
     ${stars}
+  </svg>`;
+}
+
+function mill(x: number, y: number, scale: number) {
+  const sails = [0, 90, 180, 270]
+    .map(
+      (angle) =>
+        `<path transform="rotate(${angle})" d="M0 0V-40H10V-13H0M0-22H10M0-31H10" fill="#ffefc0"/>`,
+    )
+    .join("");
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <g class="map-miniature" stroke="#674451" stroke-width="2.2">
+      <path d="M-21 0L-14-53H14L21 0Z" fill="#ffe2a1"/>
+      <path d="M-21-51L0-71L21-51Z" fill="#bf5250"/>
+      <path d="M-6 0V-12Q0-21 6-12V0" fill="#99514c"/>
+      <g transform="translate(0 -45) rotate(34)">
+        ${sails}
+        <circle r="5" fill="#f3a750"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+function countryside() {
+  const path = route("walk");
+  const markers = stops
+    .map(
+      (_, i) =>
+        `<g transform="translate(${stopX(i)} ${stopY})">
+      <circle r="12" fill="#2b4645" stroke="#ffe2a1" stroke-width="3"/>
+      <path d="M0-10L4-3L11 0L4 3L0 10L-4 3L-11 0L-4-3Z" fill="#ffdc8d"/>
+    </g>`,
+    )
+    .join("");
+  return `<svg class="relief" aria-hidden="true" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="lane-sky" x2="0" y2="1">
+        <stop stop-color="#52819c"/><stop offset="1" stop-color="#ffdb9d"/>
+      </linearGradient>
+      <linearGradient id="lane-grass" x2="0" y2="1">
+        <stop stop-color="#bbc574"/><stop offset=".52" stop-color="#4d8364"/>
+        <stop offset="1" stop-color="#163f4b"/>
+      </linearGradient>
+      <pattern id="lane-firs" patternUnits="userSpaceOnUse" width="72" height="74">
+        <path d="M0 74V52L11 20L20 48L34 2L52 50L60 30L72 52V74Z" fill="#245755"/>
+        <path d="M18 74L22 40L30 59L45 22L61 74Z" fill="#1e454b"/>
+      </pattern>
+    </defs>
+    <rect width="800" height="150" fill="url(#lane-sky)"/>
+    <g class="map-moon">
+      <circle cx="711" cy="56" r="44" fill="#ffdb91" opacity=".36"/>
+      <circle cx="711" cy="56" r="29" fill="#fff5c3"/>
+    </g>
+    <path d="M0 82L95 20L167 77L202 56L264 101L358 26L399 59L435 25L509 81L557 42L629 90L653 72L690 86L785 38L800 56V157H0Z" fill="#627287"/>
+    <path d="M59 44L95 20L139 54L109 45L93 36L83 47ZM322 55L358 26L391 52L355 40L345 52ZM408 50L435 25L460 44L436 38L428 47Z" fill="#ffefcf"/>
+    <path d="M0 100Q120 67 258 104T465 89Q580 77 643 93T800 76V440H0Z" fill="url(#lane-grass)"/>
+    <path d="M0 179Q110 111 282 179T540 162Q643 104 800 164V293Q623 205 483 245T193 230Q101 209 0 237Z" fill="#d9ad54"/>
+    <path d="M0 215Q113 151 254 204T519 213Q639 132 800 195M0 230Q109 177 250 227M552 214Q663 150 800 211" fill="none" stroke="#fddc82" stroke-width="5"/>
+    ${mill(207, 100, 0.94)}${mill(571, 101, 0.78)}
+    <path d="M0 279Q130 204 226 261Q339 200 509 281Q698 198 800 242V440H0Z" fill="#356257"/>
+    <path d="M0 220H800V294H0Z" fill="url(#lane-firs)"/>
+    <path d="M0 318Q155 233 292 299T576 294Q682 259 800 311V440H0Z" fill="#203f4b"/>
+    <path d="${path}" fill="none" stroke="#855d3f" stroke-width="16"/>
+    <path d="${path}" fill="none" stroke="#ffda91" stroke-width="12"/>
+    <path d="${path}" fill="none" stroke="#874936" stroke-width="3.6" stroke-dasharray="3 9"/>
+    ${markers}
   </svg>`;
 }
 
@@ -167,9 +248,14 @@ function harbour() {
 }
 
 const views = [citadel, flowers, harbour];
-function destination(i: number) {
+function destination(i: number, mode: Mode) {
   const stop = stops[i];
-  return `<button type="button" class="atlas-stop" style="left:${(100 * stopX(i)) / width}%" data-action="${stop.action}" aria-label="${stop.label}" aria-description="Выбери место. Грифон взлетит и отнесёт тебя туда.">
+  const prefix = mode === "walk" ? "walk" : "fly";
+  const hint =
+    mode === "walk"
+      ? "Показать пеший маршрут. Иди по стрелке."
+      : "Выбери место. Грифон взлетит и отнесёт тебя туда.";
+  return `<button type="button" class="atlas-stop" style="left:${(100 * stopX(i)) / width}%" data-action="${prefix}-${stop.id}" aria-label="${stop.label}" aria-description="${hint}">
     <svg aria-hidden="true" viewBox="-120 -151 240 196" stroke-linecap="round" stroke-linejoin="round" stroke="#ffdc9a" stroke-width="2">
       ${views[i]()}
     </svg>
@@ -177,12 +263,30 @@ function destination(i: number) {
   </button>`;
 }
 
-export function airChart(pos: Point, heading: number): string {
+function travelLegend(mode: Mode) {
+  const walking = mode === "walk";
+  const guide = walking
+    ? "Выбери место и иди по стрелке мимо ферм и мельниц."
+    : "Лети на восток от замка или выбери место на карте.";
+  const toggle = walking
+    ? `${icon("wing")} На грифоне`
+    : `${icon("meadow")} Пешком`;
+  return `<div class="legend travel-legend">
+    <span>${guide}</span>
+    <button type="button" class="atlas-stop travel-toggle" data-action="atlas-${walking ? "sky" : "walk"}">${toggle}</button>
+  </div>`;
+}
+
+export function airChart(
+  pos: Point,
+  heading: number,
+  mode: Mode = "sky",
+): string {
   const order = pos.x < 180 ? [1, 2, 0] : [0, 1, 2];
-  return `<div class="atlas atlas-air">
-    ${sky()}
-    ${rider(pos, heading)}
-    ${order.map(destination).join("")}
+  return `<div class="atlas atlas-air${mode === "walk" ? " atlas-walk" : ""}">
+    ${mode === "walk" ? countryside() : sky()}
+    ${rider(pos, heading, mode)}
+    ${order.map((i) => destination(i, mode)).join("")}
   </div>
-  <div class="legend">Можно лететь самому на восток от замка или выбрать место на карте.</div>`;
+  ${travelLegend(mode)}`;
 }

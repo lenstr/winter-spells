@@ -260,14 +260,15 @@ function valley(pos: Point, heading: number, save: Save) {
     <div class="legend">${legend}</div>`;
 }
 
-export type AtlasSection = "valley" | "castle" | "rail" | "town" | "sky";
+export type AtlasSection =
+  "valley" | "castle" | "rail" | "town" | "sky" | "walk";
 
 function mapTabs(active: AtlasSection, save: Save, inTown: boolean) {
   const sections: [AtlasSection, string, string][] = [
     ["valley", "Долина", "map"],
     ["castle", "Замок", "yard"],
     ["rail", "Поезд", "express"],
-    ["sky", "Полёт", "wing"],
+    [active === "walk" ? "walk" : "sky", "Полёт", "wing"],
   ];
   if (inTown) {
     sections.unshift(["town", "Город", "spring"]);
@@ -370,7 +371,8 @@ export function atlas(
   const tabs = mapTabs(section, save, atSea || Math.abs(pos.x - townX(0)) < 54);
   switch (section) {
     case "sky":
-      return tabs + airChart(pos, heading);
+    case "walk":
+      return tabs + airChart(pos, heading, section);
     case "town":
       return tabs + (atSea ? harbourMap(pos, heading) : townMap(pos, heading));
     case "valley":

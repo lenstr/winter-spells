@@ -49,10 +49,10 @@
   width: 1.76em;
   height: 1.76em;
 }
-.atlas-air [data-action="fly-0"] span {
+.atlas-air :is([data-action="fly-0"], [data-action="walk-0"]) span {
   color: #ffb5ce;
 }
-.atlas-air [data-action="fly-1"] span {
+.atlas-air :is([data-action="fly-1"], [data-action="walk-1"]) span {
   color: #9aeafe;
 }
 .atlas.atlas-air .atlas-stop:is(:hover, :focus-visible) {
@@ -68,6 +68,54 @@
 @media (prefers-reduced-motion: no-preference) {
   .atlas-air .atlas-stop:is(:hover, :focus-visible) > svg {
     transform: translateY(-4px);
+  }
+}
+
+.travel-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 2.4vw, 22px);
+  text-wrap: balance;
+}
+.travel-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.52em;
+  padding: 0.57em 1.15em;
+  border: 1.5px solid var(--thread);
+  border-radius: 0.8em;
+  background: var(--grain), linear-gradient(115deg, #274461, #1a284a);
+  box-shadow: inset 0 0 0 3px #14203d;
+  color: var(--thread-strong);
+  font: 600 1.06em/1.26 var(--text);
+}
+.travel-toggle svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.travel-toggle:is(:focus-visible, :hover) {
+  color: var(--lantern-ink);
+  border-color: #ffe9b7;
+  background: linear-gradient(#ffdf9a, #f7b157);
+  box-shadow: inset 0 -2px 0 #b6512655;
+}
+@media (max-width: 680px) {
+  .travel-legend {
+    text-align: left;
+  }
+  .travel-toggle {
+    padding-inline: 0.75em;
+    gap: 0.33em;
+  }
+}
+@media (max-width: 390px) {
+  .travel-toggle {
+    padding-block: 0.85em;
+  }
+  .travel-toggle svg {
+    display: none;
   }
 }
 
@@ -151,12 +199,12 @@
     margin-block: 0.45em;
   }
   #paper[data-view="map"] .atlas-air {
-    height: min(64dvh, 100dvh - 177px);
+    height: min(64dvh, 100dvh - 197px);
   }
 }
 @media (max-height: 530px) {
   #paper[data-view="map"] .atlas-air {
-    height: clamp(185px, 100dvh - 104px, 360px);
+    height: clamp(176px, 100dvh - 128px, 360px);
     margin-bottom: 0.4em;
   }
   .atlas-tabs:has(button:nth-child(4)) button {

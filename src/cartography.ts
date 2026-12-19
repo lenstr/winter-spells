@@ -18,6 +18,7 @@ export const pins: Record<Site, [number, number]> = {
   lake: [73, 66],
   meadow: [85, 85],
   forest: [90, 60],
+  road: [89, 32],
 };
 
 export function mapPosition(pos: Point) {

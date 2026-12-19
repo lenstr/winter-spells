@@ -15,6 +15,7 @@ import { skyline } from "./castle/skyline";
 import { createEstate } from "./estate";
 import { destinations } from "./rail/destinations";
 import { locals } from "./locals";
+import { trail } from "./skyway/trail";
 import { airLandscape } from "./skyway/landscape";
 import { canopyShade } from "./estate/forestPlan";
 import { enchantedForest } from "./estate/forest";
@@ -72,6 +73,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const estate = createEstate(traveler.free, camera.position, traveler.journey);
   const resorts = destinations(scene, traveler.journey);
   const flyover = airLandscape(scene);
+  const roadside = trail(scene);
   const forest = enchantedForest(scene);
   const people = createPeople();
   const neighbours = locals(scene);
@@ -474,7 +476,9 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     walks.update(time);
     post.update(time, dt, pos, traveler.heading, flight.active);
     estate.update(time, dt, pos);
-    flyover(pos, season ?? "autumn", time);
+    const inCoach = traveler.journey.zone === "coach";
+    flyover(pos, season ?? "autumn", time, inCoach);
+    roadside(pos, season ?? "autumn", time, inCoach);
     forest(pos, season ?? "autumn", time);
     resorts.update(time, season ?? "autumn", pos, traveler.ride);
     neighbours.update(time, pos, season ?? "autumn");

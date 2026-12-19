@@ -162,6 +162,14 @@ async function start() {
       }
       return;
     }
+    const valleyPin =
+      to !== "station" && !shelf && subject === undefined && star < 0;
+    if (journey.onRoad || (journey.zone === "village" && valleyPin)) {
+      const pin = valleyPin || to === "station" ? to : "yard";
+      traveler.hike("home", pin);
+      ui.notify("Пешком · " + sites[pin].title);
+      return;
+    }
     if (journey.locked) {
       if (journey.atStation) {
         journey.ascending = to === "station";
@@ -174,7 +182,7 @@ async function start() {
       if (to !== "station") {
         ui.notify(
           journey.abroad
-            ? "Сначала вернись на поезде к замку"
+            ? "К замку можно вернуться пешком или на поезде"
             : "Сначала спустись с платформы",
         );
       }
@@ -659,6 +667,35 @@ async function start() {
         ui.notify("Сегодня · " + schoolDate(save.day).label);
         return;
       }
+    }
+    if (action === "atlas-walk") {
+      ui.map("walk");
+      return;
+    }
+    if (action === "walk-home" || action === "walk-0" || action === "walk-1") {
+      const goal =
+        action === "walk-home" ? "home" : action === "walk-0" ? 0 : 1;
+      ui.close();
+      if (!traveler.hike(goal)) {
+        ui.notify(
+          flight.active
+            ? "Сначала приземлись"
+            : journey.atStation || journey.zone === "coach"
+              ? "Сначала выйди со станции"
+              : ride.active
+                ? "Сначала закончи прогулку"
+                : "Ты уже рядом",
+        );
+        return;
+      }
+      cancelCast();
+      attending = false;
+      wantsFinale = false;
+      trial = null;
+      showResultAt = 0;
+      quests.cancel();
+      ui.notify("Пешком · " + landingSite(goal).title);
+      return;
     }
     if (action === "atlas-sky") {
       ui.map("sky");

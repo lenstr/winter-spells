@@ -1,4 +1,5 @@
 import * as T from "three";
+import { inscription } from "../academic/gallery";
 import {
   ball,
   bar,
@@ -8,10 +9,13 @@ import {
   mesh,
   panel,
   rng,
+  star,
   turn,
 } from "../rooms/workshop";
 import type { Paint } from "./villageCraft";
 import { boulevardLights } from "./streets";
+import { towns } from "./journey";
+import { gates, meadowTown, roadAt } from "../skyway/road";
 
 function casement(
   root: T.Group,
@@ -173,6 +177,12 @@ function chalet(root: T.Group, p: Paint, index: number) {
 }
 
 export function streets(root: T.Group, p: Paint) {
+  if (p.sea) {
+    // The promenade railing ends on these two miniature lighthouses.
+    const gate = group(root, -53, 0, gates.harbour.z);
+    gate.rotation.y = Math.PI / 2;
+    roadGate(gate, p, inscription("К фермам"), inscription(towns[1]));
+  }
   const rows = p.sea ? [0, 1, 2, 3, 4] : [0, 1, 3, 4];
   for (const side of [-1, 1]) {
     for (const i of rows) {
@@ -224,7 +234,12 @@ export function streets(root: T.Group, p: Paint) {
 }
 
 // Houses beyond the railings sit on the hill behind the walks.
-function hillsideHouse(street: T.Group, p: Paint, index: number) {
+function hillsideHouse(
+  street: T.Group,
+  p: Paint,
+  index: number,
+  roadSide: number,
+) {
   const h = 5.9 + 1.6 * (index % 3);
   const stone = p.walls[index % p.walls.length];
   const tile = p.tiles[(index * 5 + 1) % p.tiles.length];
@@ -236,7 +251,39 @@ function hillsideHouse(street: T.Group, p: Paint, index: number) {
   peak.lineTo(4, 0);
   peak.lineTo(0, rise);
   peak.closePath();
-  mesh(street, new T.ShapeGeometry(peak), stone, 0, h, 0.01);
+  const gable = new T.ShapeGeometry(peak);
+  mesh(street, gable, stone, 0, h, 0.01);
+  if (roadSide) {
+    // Both the gable and the side wall now face an arriving traveller.
+    const rear = group(street, 0, 0, -6.46);
+    rear.rotation.y = Math.PI;
+    mesh(rear, gable, stone, 0, h, 0.01);
+    block(rear, p.wood, 0, h + 1.72, 0.1, 0.24, 3.72, 0.21);
+    const flank = group(street, 4.01 * roadSide, 0, -3.22);
+    flank.rotation.y = (roadSide * Math.PI) / 2;
+    for (const [wall, width] of [
+      [rear, 8],
+      [flank, 6.44],
+    ] as const) {
+      block(wall, p.wood, 0, 3.2, 0.09, width, 0.29, 0.26);
+      for (const side of [-1, 1]) {
+        const x = side * width * 0.25;
+        block(
+          wall,
+          p.iron,
+          side * (width / 2 - 0.16),
+          h / 2,
+          0.05,
+          0.24,
+          h,
+          0.2,
+        );
+        casement(wall, p, x, 1.93, tile);
+        casement(wall, p, x, h - 1.42, tile);
+        flowerBox(wall, p, x, 0.91, 1.7);
+      }
+    }
+  }
   block(street, p.iron, 0, h, -3, 8.57, 0.33, 6.76);
   block(street, p.wood, 0, 3.2, 0.09, 8.2, 0.29, 0.26);
   block(street, p.iron, 0, 1.47, 0.07, 2.01, 2.94, 0.28);
@@ -275,7 +322,68 @@ function hillsideHouse(street: T.Group, p: Paint, index: number) {
   }
 }
 
-function alpineFence(row: T.Group, p: Paint, width: number) {
+const gateHalfSpan = 3.56;
+
+// Local +Z faces the village. Keep the signs above a following camera,
+// with the name of the destination legible from either approach.
+function roadGate(
+  root: T.Group,
+  p: Paint,
+  outward: T.Material,
+  inward: T.Material,
+) {
+  const frame = p.sea ? p.iron : p.wood;
+  for (const side of [-1, 1]) {
+    const post = group(root, side * gateHalfSpan);
+    block(post, p.stone, 0, 0.65, 0, 0.96, 1.4, 0.96);
+    block(post, p.iron, 0, 1.34, 0, 1.03, 0.19, 1.03);
+    block(post, p.brass, 0, 1.47, 0, 0.94, 0.075, 0.94);
+    if (p.sea) {
+      cylinder(post, p.pale, 0, 3.46, 0, 0.29, 0.43, 4.02, 10);
+      for (let i = 0; i < 3; i++) {
+        const radius = 0.421 - 0.043 * i;
+        cylinder(
+          post,
+          p.tiles[0],
+          0,
+          2.03 + 1.23 * i,
+          0,
+          radius,
+          radius + 0.02,
+          0.54,
+          10,
+        );
+      }
+    } else {
+      block(post, frame, 0, 3.42, 0, 0.51, 4.09, 0.51);
+      for (const face of [-1, 1]) {
+        const crate = group(post, 0, 0, face * 0.29);
+        crate.rotation.y = face > 0 ? 0 : Math.PI;
+        flowerBox(crate, p, 0, 1.41, 0.81);
+        block(crate, p.berry, 0, 3.47, 0, 0.63, 1.82, 0.08);
+        star(crate, p.brass, 0, 3.49, 0.062, 0.276);
+      }
+    }
+    block(post, frame, 0, 5.79, 0, 0.73, 1.06, 0.73);
+    for (const y of [5.26, 6.28]) {
+      block(post, p.brass, 0, y, 0, 0.91, 0.13, 0.91);
+    }
+    cylinder(post, p.sea ? p.azure : p.lamp, 0, 6.81, 0, 0.41, 0.38, 0.94, 8);
+    cylinder(post, p.tiles[0], 0, 7.59, 0, 0.052, 0.68, 0.72, 8);
+    ball(post, p.brass, 0, 7.98, 0, 0.13);
+    for (const dx of [-0.29, 0.29]) {
+      for (const dz of [-0.29, 0.29]) {
+        cylinder(post, p.iron, dx, 6.81, dz, 0.043, 0.043, 0.97, 6);
+      }
+    }
+  }
+  block(root, frame, 0, 5.95, 0, 7.2, 0.32, 0.31);
+  block(root, p.brass, 0, 5.67, 0, 5.36, 1.04, 0.38);
+  panel(root, outward, 0, 5.67, 0.21, 5.22, 0.91);
+  panel(root, inward, 0, 5.67, -0.21, 5.22, 0.91).rotation.y = Math.PI;
+}
+
+function alpineFence(row: T.Group, p: Paint, width: number, gateEdge = 0) {
   // A low masonry plinth and crossed wooden rails, with a lantern every
   // third pillar. The edge remains open enough to see the gardens beyond.
   block(row, p.stone, 0, 0.17, 0, width, 0.46, 0.39);
@@ -299,6 +407,9 @@ function alpineFence(row: T.Group, p: Paint, width: number) {
         );
         beam.rotation.z = direction * Math.atan2(0.82, step);
       }
+    }
+    if ((i === 0 && gateEdge === -1) || (i === bays && gateEdge === 1)) {
+      continue;
     }
     if (i % 3 !== 1) {
       block(row, p.iron, x, 0.76, 0, 0.24, 1.52, 0.25);
@@ -351,9 +462,30 @@ function fruitTree(row: T.Group, p: Paint, x: number, z: number, size: number) {
   }
 }
 
-function neighbourhood(row: T.Group, p: Paint, width: number, seed: number) {
+function neighbourhood(
+  row: T.Group,
+  p: Paint,
+  width: number,
+  seed: number,
+  gate?: { x: number; outward: T.Material; inward: T.Material },
+) {
   const random = rng(seed);
-  alpineFence(row, p, width);
+  if (gate) {
+    for (const side of [-1, 1]) {
+      const start = gate.x + side * gateHalfSpan;
+      const end = (side * width) / 2;
+      const section = group(row, (start + end) / 2);
+      alpineFence(section, p, Math.abs(end - start), -side);
+    }
+    roadGate(group(row, gate.x), p, gate.outward, gate.inward);
+  } else {
+    alpineFence(row, p, width);
+  }
+  function plant(x: number, depth: number, size: number) {
+    if (!gate || Math.abs(gate.x - x) > 3.1 + size * 3.5) {
+      fruitTree(row, p, x, depth, size);
+    }
+  }
   const plots = Math.floor(width / 12);
   for (let i = 0; i < plots; i++) {
     const x = width * ((i + 0.5) / plots - 0.5);
@@ -361,21 +493,37 @@ function neighbourhood(row: T.Group, p: Paint, width: number, seed: number) {
       const home = group(row, x, 0, -3 - random() * 3.5);
       home.rotation.y = (random() - 0.5) * 0.24;
       home.scale.setScalar(0.91 + 0.24 * random());
-      hillsideHouse(home, p, i + seed);
+      // Set back only the houses next to the road. Keep the same random
+      // sequence for every other roof and tree along this street.
+      let roadSide = 0;
+      if (gate && Math.abs(x - gate.x) < 8) {
+        roadSide = Math.sign(gate.x - x);
+        home.position.x = gate.x - roadSide * 8;
+        home.rotation.y = 0;
+        home.scale.setScalar(0.92);
+      }
+      hillsideHouse(home, p, i + seed, roadSide);
     }
-    fruitTree(row, p, x + 4.4, -3.15, 0.81 + random() * 0.52);
+    plant(x + 4.4, -3.15, 0.81 + random() * 0.52);
     if (i % 4 === 2) {
-      fruitTree(row, p, x - 1.4, -6, 1.4);
+      plant(x - 1.4, -6, 1.4);
     }
   }
 }
 
 export function outskirts(root: T.Group, p: Paint) {
   neighbourhood(group(root, 0, 0, -74.8), p, 105.6, 761);
+  const outward = inscription("К фермам");
+  const inward = inscription(towns[0]);
   for (const side of [-1, 1]) {
     const sideStreet = group(root, side * 52.8, 0, -31.2);
     sideStreet.rotation.y = (-side * Math.PI) / 2;
-    neighbourhood(sideStreet, p, 87.2, side > 0 ? 391 : 408);
+    const exit = side > 0 ? gates.east : gates.west;
+    neighbourhood(sideStreet, p, 87.2, side > 0 ? 391 : 408, {
+      x: side * (exit.z - sideStreet.position.z),
+      outward,
+      inward,
+    });
     const station = group(root, side * 37.4, 0, 12.4);
     station.rotation.y = Math.PI;
     alpineFence(station, p, 30.8);
@@ -492,6 +640,18 @@ export function skyline(root: T.Group, p: Paint) {
       continue;
     }
     const height = 5 + rand() * (p.sea ? 13 : 18);
+    // Keep the full breadth of the low pine branches off the farm paths.
+    if (!p.sea) {
+      const exit = x > 0 ? gates.east : gates.west;
+      const approach = roadAt(meadowTown + x);
+      const clearance = 3.1 + height * 0.25;
+      if (
+        Math.abs(z - exit.z) < clearance ||
+        Math.abs(z - approach.z) < clearance
+      ) {
+        continue;
+      }
+    }
     cylinder(
       root,
       p.pine,

@@ -2,39 +2,25 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Season } from "../calendar";
 import { elevation } from "../estate/layout";
-import { townX, coachX } from "../rail/journey";
+import {
+  channel,
+  countryLane,
+  roadAt,
+  farmSites as homesteads,
+  meadowTown,
+  port,
+  outerBank,
+} from "./road";
 import { painting, rng } from "../rooms/workshop";
-import { homesteads, clearingEdge, homestead } from "./farms";
+import { clearingEdge, homestead } from "./farms";
 
 const { smoothstep, lerp } = T.MathUtils;
 const { sin, cos, abs } = Math;
-const meadowTown = townX(0);
-const port = townX(1);
 const west = 96;
 const tileSize = 180;
-const outerBank = 390;
+
 const spacing = 3;
 const east = west + tileSize * 12;
-
-// Feed the river from the eastern pass, bend round the flower town
-// and join the harbour upstream of the stone quay. The alpine lake
-// stands just above the town's existing large, flat foundation.
-function channel(x: number) {
-  const turn = smoothstep(x, 1350, 1570);
-  const bay = smoothstep(x, 1530, 1660);
-  const bend = 44 * sin(x * 0.021) + 10 * cos(x * 0.053);
-  const detour = 1 - smoothstep(abs(x - meadowTown), 86, 225);
-  const river = lerp(bend, 81 + bend * 0.34, detour);
-  const centre = lerp(river, -86 + 16 * sin(x * 0.041), turn);
-  const width = 8.8 + 2.8 * cos(x * 0.046) + 12 * sin(x * 0.012) ** 8;
-  const shore = -48 + 12 * sin(x * 0.054) + 8 * sin(x * 0.127);
-  const dock = 1 - smoothstep(abs(x - port), 54, 89);
-  const low = lerp(centre - width, -outerBank, bay);
-  const high = lerp(centre + width, lerp(shore, -13, dock), bay);
-  // Keep the entire estuary above the old harbour water (-0.47) and
-  // below the quay (-0.16), including the approach from the west.
-  return { low, high, level: lerp(0.23, -0.42, turn) };
-}
 
 function townDistance(x: number, z: number) {
   const alpine = Math.max(abs(x - meadowTown) - 65, abs(z + 32) - 56);
@@ -204,6 +190,7 @@ function valleyTile(
   for (let col = 0; col <= columns; col++) {
     const x = start + col * spacing;
     const water = channel(x);
+    const road = countryLane(x) ? roadAt(x) : undefined;
     const farm = homesteads.find((f) => abs(f.x - x) < 61);
     for (let row = 0; row <= rows; row++) {
       const index = row * (columns + 1) + col;
@@ -213,7 +200,19 @@ function valleyTile(
       const bank = Math.max(water.low - z, z - water.high);
       const cultivated = (1 - smoothstep(edge, 0, 20)) * smoothstep(bank, 0, 4);
       // Include a full grid cell beyond the last foot of every building.
-      const y = farm ? lerp(natural, farm.y, cultivated) : natural;
+      const fieldHeight = farm ? lerp(natural, farm.y, cultivated) : natural;
+      const fromLane = road ? abs(road.z - z) : Infinity;
+      const shoulder = 1 - smoothstep(fromLane, 10, 19);
+      // Carve only the passing trail through each ridge. At the river
+      // retain the channel below the bridge and taper the embankments.
+      const level = road ? road.y - 0.085 : 0;
+      const roadbed =
+        road?.bridge && bank < 3 ? Math.min(fieldHeight, level) : level;
+      const y = lerp(
+        fieldHeight,
+        roadbed,
+        shoulder * (1 - smoothstep(x, 1742, 1748)),
+      );
       position.setXYZ(index, x, y, z);
       // Avoid stretching the fields vertically across the pass.
       uv.setXY(
@@ -231,6 +230,7 @@ function valleyTile(
         0.07 * cos(x * 0.24 + z * 0.13) +
         0.049 * sin(x * 0.84 - z * 1.76);
       if (
+        fromLane < 10 ||
         edge < 11 ||
         col === columns ||
         x < 202 ||
@@ -339,8 +339,7 @@ export function airLandscape(scene: T.Scene) {
     number,
     { root: T.Group; animate: ReturnType<typeof homestead> }
   >();
-  return (pos: T.Vector3, season: Season, time: number) => {
-    const coach = abs(pos.x - coachX) < 20 && pos.y < 25;
+  return (pos: T.Vector3, season: Season, time: number, coach: boolean) => {
     root.visible = pos.x > 45 && !coach;
     if (!root.visible) {
       return;

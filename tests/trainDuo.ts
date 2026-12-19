@@ -155,6 +155,46 @@ try {
   const [still, exploring] = await positions();
   assert.ok(exploring.z < arrived.z - 3, "Второй игрок идёт по площади");
   assert.ok(Math.hypot(still.x - walking.x, still.z - walking.z) < 0.02);
+  // Each half can plan a different route, then choose when to walk it.
+  for (const [view, mapKey, stop] of [
+    [left, "KeyM", "1"],
+    [right, "KeyO", "home"],
+  ] as const) {
+    await keyboard.press(mapKey);
+    await advance(5);
+    for (const id of ["atlas-sky", "atlas-walk", "walk-" + stop]) {
+      const button = view.locator('#paper [data-action="' + id + '"]');
+      assert.ok(await button.isVisible(), "Не видна кнопка " + id);
+      if (id === "walk-" + stop) {
+        await capture("walk-" + stop);
+      }
+      await button.evaluate((element: HTMLElement) => element.click());
+      await advance(5);
+    }
+    assert.ok(await view.locator("#routeCompass").isVisible());
+  }
+  await advance(20);
+  const [beforeLeft, beforeRight] = await positions();
+  assert.ok(Math.abs(beforeLeft.x - still.x) < 0.02);
+  assert.ok(Math.abs(beforeRight.x - exploring.x) < 0.02);
+
+  await keyboard.down("KeyG");
+  await keyboard.down("KeyL");
+  await advance(149);
+  await keyboard.up("KeyG");
+  await keyboard.up("KeyL");
+  await advance(6);
+  const [outward, returning] = await positions();
+  await capture("two-roads");
+  assert.ok(outward.x > 70 && returning.x < 1148, "Оба игрока вышли на тропу");
+  assert.ok(outward.petDistance < 8 && returning.petDistance < 8);
+  assert.equal(await left.locator("#questTitle").innerText(), "Лунная Гавань");
+  assert.equal(await right.locator("#questTitle").innerText(), "Двор замка");
+  await walk("ArrowRight", 12);
+  const [paused, resumed] = await positions();
+  assert.ok(Math.hypot(paused.x - outward.x, paused.z - outward.z) < 0.05);
+  assert.ok(Math.hypot(resumed.x - returning.x, resumed.z - returning.z) > 1);
+  assert.ok(await right.locator("#routeCompass").isVisible());
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

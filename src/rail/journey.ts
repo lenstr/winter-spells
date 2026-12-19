@@ -1,3 +1,4 @@
+import { countryLane, gates, roadAt, roadGap } from "../skyway/road";
 import { distance, railway, sites, type Point } from "../land";
 import { TownPlan, landmarks, type Landmark } from "./townPlan";
 import { harbourPlan, harbourStops, type HarbourStop } from "../harbour/plan";
@@ -12,7 +13,7 @@ export const trainStop = 25.71;
 const travelSeconds = 7;
 const travelStart = 1.2;
 type Stop = -1 | 0 | 1;
-type Zone = "grounds" | "station" | "coach" | "village";
+type Zone = "road" | "grounds" | "station" | "coach" | "village";
 type Foot = Point & { y: number };
 export type Arrival = Foot & { angle: number };
 
@@ -140,10 +141,20 @@ export class Journey {
   portStop: HarbourStop = "platform";
   private port?: TownPlan;
   private get streetPlan() {
-    if (this.town === 1) {
+    return this.planFor(this.town);
+  }
+  private planFor(town: number) {
+    if (town === 1) {
       return (this.port ??= harbourPlan());
     }
     return this.plan;
+  }
+
+  streetRoute(town: number, from: Point, to: Point) {
+    const offset = townX(town);
+    return this.planFor(town)
+      .route({ x: from.x - offset, z: from.z }, { x: to.x - offset, z: to.z })
+      .map(({ x, z }) => ({ x: x + offset, z }));
   }
 
   shopAt(p: Point) {
@@ -177,10 +188,7 @@ export class Journey {
   route(from: Point) {
     const goal = this.target;
     if (this.zone === "village") {
-      const offset = townX(this.town);
-      return this.streetPlan
-        .route({ x: from.x - offset, z: from.z }, this.townTarget)
-        .map((point) => ({ x: point.x + offset, z: point.z }));
+      return this.streetRoute(this.town, from, goal);
     }
     if (this.zone === "coach") {
       return [{ x: from.x, z: -1.6 }, goal];
@@ -188,6 +196,9 @@ export class Journey {
     return platformRoute(from, this.ascending);
   }
 
+  get onRoad() {
+    return this.zone === "road";
+  }
   get abroad() {
     return this.zone === "coach" || this.zone === "village";
   }
@@ -312,6 +323,9 @@ export class Journey {
   }
 
   hint(p: Point) {
+    if (this.onRoad) {
+      return "";
+    }
     if (this.zone === "grounds") {
       if (distance(p, sites.station) < 2.52 && p.z < 91.55) {
         return this.doorOpen ? "" : "Открыть дверь станции";
@@ -345,6 +359,13 @@ export class Journey {
   }
 
   get status() {
+    if (this.onRoad) {
+      return [
+        "Дорога у реки",
+        "Через фермы",
+        "Карта пути · " + (this.secondPlayer ? "O" : "M"),
+      ];
+    }
     if (this.zone === "village") {
       return [
         this.currentTown,
@@ -455,6 +476,9 @@ export class Journey {
   }
 
   legal(p: Point) {
+    if (this.onRoad) {
+      return countryLane(p.x) && roadGap(p) <= 1.85;
+    }
     if (this.zone === "coach") {
       return aisle(p);
     }
@@ -470,7 +494,66 @@ export class Journey {
     }
     return onStairs(p) || onPlatform(p);
   }
+  // Only the four open gates connect different walking surfaces. The
+  // train carriage shares its X coordinate with a bend, but lives indoors.
+  private entersRoad(from: Point, next: Point) {
+    function crosses(gate: Point, direction: 1 | -1) {
+      return (
+        (from.x - gate.x) * direction <= 0 &&
+        (next.x - gate.x) * direction > 0 &&
+        Math.abs(next.z - gate.z) <= 1.83
+      );
+    }
+    if (this.zone === "grounds") {
+      return crosses(gates.castle, 1);
+    }
+    if (this.zone !== "village") {
+      return false;
+    }
+    return this.town === 1
+      ? crosses(gates.harbour, -1)
+      : crosses(gates.west, -1) || crosses(gates.east, 1);
+  }
+
+  crossRoad(pos: Point, next: Point) {
+    if (!this.onRoad) {
+      if (!this.entersRoad(pos, next)) {
+        return false;
+      }
+      this.zone = "road";
+      this.town = -1;
+    }
+    // Slide along the verge instead of getting stuck when holding left
+    // or right through a bend. Uphill footsteps use the same surface.
+    const lane = roadAt(next.x);
+    next.z = Math.max(lane.z - 1.76, Math.min(lane.z + 1.76, next.z));
+    if (next.x <= gates.castle.x) {
+      this.reset();
+    } else if (
+      next.x >= gates.harbour.x ||
+      (next.x >= gates.west.x && next.x <= gates.east.x)
+    ) {
+      this.town = next.x >= gates.harbour.x ? 1 : 0;
+      this.alight();
+    }
+    return true;
+  }
   move(pos: Point, next: Point) {
+    if (this.onRoad) {
+      // A bend can be steeper than 1:1. Keep the runner and the pet at
+      // their usual pace when the edge redirects a horizontal step.
+      const stride = Math.hypot(next.x - pos.x, next.z - pos.z);
+      const centre = roadAt(next.x).z;
+      const dz =
+        Math.max(centre - 1.76, Math.min(centre + 1.76, next.z)) - pos.z;
+      const projected = Math.hypot(next.x - pos.x, dz);
+      if (projected > stride) {
+        next.x = pos.x + ((next.x - pos.x) * stride) / projected;
+      }
+    }
+    if (this.crossRoad(pos, next)) {
+      return true;
+    }
     if (!this.locked) {
       return false;
     }
@@ -496,6 +579,9 @@ export class Journey {
     return true;
   }
   height(p: Point) {
+    if (this.onRoad) {
+      return roadAt(p.x).y;
+    }
     if (this.atStation) {
       return rampHeight(p);
     }
@@ -514,6 +600,13 @@ export class Journey {
         (p.z > -0.44 &&
           (Math.abs(Math.abs(x) - 3) < 0.15 || Math.abs(x) > 8.95))
       );
+    }
+    if (
+      this.onRoad ||
+      (countryLane(p.x) && p.x >= gates.castle.x && roadGap(p) < 4)
+    ) {
+      const lane = roadAt(p.x);
+      return p.y < lane.y + 0.18 || Math.abs(p.z - lane.z) > 6.6;
     }
     if (this.zone === "village") {
       const x = p.x - townX(this.town);

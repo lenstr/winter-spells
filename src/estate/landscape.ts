@@ -540,6 +540,9 @@ export function woodland(root: T.Group) {
   const transform = new T.Object3D();
   const color = new T.Color();
   distant.forEach(([x, z, h]) => {
+    if (x > 65 && Math.abs(z - 20) < 11) {
+      return;
+    }
     const base = elevation(x, z);
     const y = base - 0.22 * h;
     transform.position.set(x, y, z);

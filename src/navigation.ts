@@ -16,6 +16,7 @@ import { second, split } from "./duo";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
 import { Excursion } from "./rail/excursion";
+import { hikeRoute, square } from "./skyway/walk";
 import { type AirStop } from "./skyway/plan";
 import { Journey, type Arrival } from "./rail/journey";
 import { frostTrails } from "./estate/skating";
@@ -89,6 +90,7 @@ export function travelers(
   const pup = companion(paths);
   const flight = createFlight(scene, camera, wizardGroup, pos, paths, second);
   let destination: Site | undefined;
+  let hiking: AirStop | undefined;
   let shelf: Door | undefined;
   let route: Point[] = [];
   let lesson: number | undefined;
@@ -127,6 +129,7 @@ export function travelers(
     const outdoors = place === "yard";
     const start = sites[place];
     destination = undefined;
+    hiking = undefined;
     guidedStar = -1;
     route = [];
     const startX = outdoors && second ? start.x + 1.62 : start.x;
@@ -172,10 +175,14 @@ export function travelers(
     shelf = undefined;
     lesson = undefined;
     destination = undefined;
+    hiking = undefined;
   }
   let lastPlan = 0;
   let following = false;
   function walkTarget(site: Site) {
+    if (hiking !== undefined) {
+      return hiking === "home" ? sites[site] : square(hiking);
+    }
     if (journey.locked) {
       return journey.target;
     }
@@ -185,6 +192,18 @@ export function travelers(
     return shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
   }
   function planWalk(site: Site) {
+    if (hiking !== undefined) {
+      const exit = inSchool(pos) ? schoolRoute(pos) : quarters.exit(pos);
+      const path = hikeRoute(
+        exit.at(-1) ?? pos,
+        hiking,
+        journey,
+        paths,
+        sites[site],
+      );
+      route = [...exit, ...path];
+      return;
+    }
     if (journey.locked) {
       route = journey.route(pos);
       return;
@@ -207,7 +226,33 @@ export function travelers(
     const goal = walkTarget(site);
     route = [...wayOut, ...paths.route(origin, goal)];
   }
+  function hike(goal: AirStop, valleyGoal: Site = "yard") {
+    if (
+      flight.active ||
+      ride.active ||
+      journey.atStation ||
+      journey.zone === "coach"
+    ) {
+      return false;
+    }
+    stop();
+    resetInputs();
+    velocity.setScalar(0);
+    hiking = goal;
+    destination = goal === "home" ? valleyGoal : "road";
+    planWalk(destination);
+    if (!route.length) {
+      stop();
+      return false;
+    }
+    return true;
+  }
   function guide(site: Site, star = -1, book?: Door, subject?: number) {
+    if (journey.onRoad) {
+      hike("home", site);
+      return;
+    }
+    hiking = undefined;
     if (journey.locked) {
       site = "station";
       star = -1;
@@ -240,7 +285,7 @@ export function travelers(
     }
     if (t - lastPlan > 0.42 && !quarters.inside(pos)) {
       lastPlan = t;
-      if (inSchool(pos) || journey.locked) {
+      if (hiking !== undefined || inSchool(pos) || journey.locked) {
         planWalk(site);
         return;
       }
@@ -280,7 +325,9 @@ export function travelers(
   }
   function townLaunch() {
     return (
-      journey.zone === "village" && !journey.shopAt(pos) && journey.legal(pos)
+      (journey.onRoad || journey.zone === "village") &&
+      !journey.shopAt(pos) &&
+      journey.legal(pos)
     );
   }
   function takeOff() {
@@ -301,7 +348,7 @@ export function travelers(
     ) {
       return false;
     }
-    if (journey.zone === "village") {
+    if (journey.onRoad || journey.zone === "village") {
       stop();
       journey.reset();
       indoorTrail.length = 0;
@@ -788,8 +835,9 @@ export function travelers(
       planWalk(destination);
     }
     following = walkingByCompass;
-    const top =
-      held("ShiftLeft", "ShiftRight") || stick.length() > 0.91 ? 7.35 : 4.12;
+    const wasOnRoad = journey.onRoad;
+    const running = held("ShiftLeft", "ShiftRight") || stick.length() > 0.91;
+    const top = running ? (wasOnRoad ? 10.2 : 7.35) : 4.12;
     const swimFactor = 1 - swimming * 0.42;
     move
       .applyAxisAngle(T.Object3D.DEFAULT_UP, yaw)
@@ -801,7 +849,7 @@ export function travelers(
       const waypoint = route[0];
       if (waypoint) {
         const gap = distance(pos, waypoint);
-        const travelSpeed = 8.5 * swimFactor;
+        const travelSpeed = (wasOnRoad ? 11 : 8.5) * swimFactor;
         const speed = Math.min(gap / dt, travelSpeed);
         velocity
           .set(waypoint.x - pos.x, 0, waypoint.z - pos.z)
@@ -817,7 +865,10 @@ export function travelers(
           turnTo(Math.atan2(-velocity.x, -velocity.z), 6);
         }
         tilt = T.MathUtils.damp(tilt, lookout?.tilt ?? 0.036, 4, dt);
-      } else if (journey.zone === "village" && distance(pos, site) > 0.72) {
+      } else if (
+        (journey.zone === "village" || hiking !== undefined) &&
+        distance(pos, site) > 0.72
+      ) {
         // A discontinued path must never become a straight line through a house.
         stop();
         velocity.setScalar(0);
@@ -866,6 +917,12 @@ export function travelers(
       walkingByCompass
     ) {
       journey.reset();
+    }
+    if (walkingByCompass && hiking !== undefined) {
+      journey.crossRoad(pos, next);
+    }
+    if (wasOnRoad !== journey.onRoad && hiking === undefined) {
+      stop();
     }
     const studying = inSchool(next);
     next.y =
@@ -1005,6 +1062,10 @@ export function travelers(
     journey,
     ride,
     beginRide,
+    hike,
+    get hiking() {
+      return hiking;
+    },
     relocate,
     keys,
     stick,

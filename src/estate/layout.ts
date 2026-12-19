@@ -34,6 +34,7 @@ export const roads = [
   road([-47, 22], [-49, 37], [-41, 52], [-23, 58], [-12, 64], [0, 63]),
   road([48, 20], [52, 33], [54, 46], [42, 59], [27, 62], [15, 59], [0, 63]),
   road(...stationLane),
+  road([48, 20], [56, 20], [64, 20], [70, 20]),
 ];
 
 export function border(x: number, z: number) {
@@ -45,7 +46,12 @@ export function border(x: number, z: number) {
 // ridges outside the meadow and the tunnel portals at each end of the line.
 export function elevation(x: number, z: number) {
   if (z <= southMeadow - 12) {
-    return mountainHeight(x, z);
+    const natural = mountainHeight(x, z);
+    if (x < 68) {
+      return natural;
+    }
+    const cut = 1 - T.MathUtils.smoothstep(Math.abs(z - 20), 10, 23);
+    return T.MathUtils.lerp(natural, -0.09, cut);
   }
   const outside = Math.max(
     Math.abs(x) - valleyHalfWidth(z),

@@ -20,6 +20,13 @@ export function destinations(scene: T.Scene, service: Journey) {
   const villages = new Map<number, ReturnType<typeof village>>();
   let visit: ReturnType<typeof flowerTown> | undefined;
   let sail: ReturnType<typeof cruises> | undefined;
+  // A route to the coast can cross the market before we can see the town.
+  service.plan = new TownPlan([
+    ...marketObstacles,
+    ...gardenObstacles,
+    ...festivalBlocks,
+    ...streetObstacles,
+  ]);
   function flowerTown(town: ReturnType<typeof village>) {
     const fixed = new T.Group();
     town.root.add(fixed);
@@ -27,12 +34,6 @@ export function destinations(scene: T.Scene, service: Journey) {
     const west = market(town.root, fixed, town.palette);
     const north = festival(town.root, town.palette);
     bake(fixed);
-    service.plan = new TownPlan([
-      ...marketObstacles,
-      ...gardenObstacles,
-      ...festivalBlocks,
-      ...streetObstacles,
-    ]);
     return (time: number, season: Season, ride: Excursion) => {
       east(time, season);
       west(time, season);

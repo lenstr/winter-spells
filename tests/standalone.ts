@@ -3,6 +3,7 @@ import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { siteIds } from "../src/land";
 import { launchBrowser, testEngine } from "./browser";
 
 // Portability is a release requirement. A spaces-and-Cyrillic temp path
@@ -51,7 +52,15 @@ try {
   await page.keyboard.press("KeyC");
   await page.locator("#score").filter({ hasText: "1" }).waitFor();
   await page.keyboard.press("m");
-  assert.equal(await page.locator(".pin").count(), 16);
+  const pins = await page
+    .locator(".pin")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute("data-action")),
+    );
+  assert.deepEqual(pins.sort(), [...siteIds].sort());
+  for (const name of ["road", "forest"]) {
+    assert.ok(await page.locator(".pin-" + name).isVisible());
+  }
   await page.reload();
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
   assert.equal(await page.locator("#score").innerText(), "1");

@@ -14,19 +14,7 @@ import { cottage } from "./cottages";
 import { herd } from "./herd";
 import { gardens } from "./gardens";
 
-// Each clearing sits on the inside of a bend in the river. Keep the
-// pastures on the side facing the flight path.
-export const homesteads = [
-  { x: 244, z: 25, y: 3.3, stock: "cow", mill: true },
-  { x: 369, z: -37, y: 5.5, stock: "sheep", mill: false },
-  { x: 520, z: 26, y: 4.2, stock: "sheep", mill: true },
-  { x: 670, z: -25, y: 3.6, stock: "cow", mill: true },
-  { x: 818, z: 18, y: 5.1, stock: "cow", mill: false },
-  { x: 999, z: -16, y: 4.8, stock: "sheep", mill: true },
-  { x: 1458, z: 14, y: 4.3, stock: "cow", mill: true },
-  { x: 1570, z: -14, y: 3.4, stock: "sheep", mill: false },
-  { x: 1695, z: 14, y: 3.8, stock: "sheep", mill: true },
-] as const;
+import { farmSites as homesteads } from "./road";
 type Farm = (typeof homesteads)[number];
 
 export function clearingEdge(farm: Farm, x: number, z: number) {

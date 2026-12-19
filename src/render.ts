@@ -349,7 +349,7 @@ export function createView(canvas: HTMLCanvasElement) {
                 : outsideLamps
               : insideLamps;
     sconces.forEach((lamp, i) => {
-      if (Math.abs(pos.x - 600) < 12) {
+      if (Math.abs(pos.x - 600) < 12 && Math.abs(pos.z) < 4 && pos.y < 1) {
         lamp.position.set(
           i === 3 ? 600 : 594 + 6 * i,
           3.42,
