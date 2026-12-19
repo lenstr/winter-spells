@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mist } from "../art";
 import type { Season } from "../calendar";
+import type { Warm } from "../warmup";
 import {
   bake,
   bar,
@@ -349,7 +350,7 @@ function section(root: T.Group, from: number, to: number, p: Palette) {
   }
 }
 
-export function trail(scene: T.Scene) {
+export function trail(scene: T.Scene, warm: Warm) {
   const root = new T.Group();
   root.name = "Тропа через фермы";
   root.visible = false;
@@ -371,16 +372,51 @@ export function trail(scene: T.Scene) {
     }
   }
   let palette: Palette | undefined;
-  return (pos: T.Vector3, season: Season, time: number, coach: boolean) => {
-    root.visible = pos.x > 10 && !coach;
-    if (!root.visible) {
-      return;
+  function* approach(x: number): Generator<"building" | void> {
+    const paints = (palette ??= trailPalette());
+    for (const chunk of chunks) {
+      if (!chunk.model && chunk.from - x < 385 && x - chunk.to < 385) {
+        yield "building";
+        chunk.model = group(root);
+        section(chunk.model, chunk.from, chunk.to, paints);
+      }
     }
+    yield "building";
+    yield* warm(root);
+  }
+  let preparing: ReturnType<typeof approach> | undefined;
+  let entry: number | undefined;
+  return (
+    x: number | undefined,
+    season: Season,
+    time: number,
+    next?: number,
+  ) => {
+    if (x === undefined || x <= 10) {
+      root.visible = false;
+      if (next === undefined) {
+        return false;
+      }
+      if (entry !== next) {
+        entry = next;
+        preparing = approach(next);
+      }
+      const step = preparing?.next();
+      if (step?.done) {
+        preparing = undefined;
+      }
+      // Uploads can overlap with construction of the nearby terrain.
+      return step?.value === "building";
+    }
+    // A train can also drop the player at the far end of the road.
+    // Only the sections in view are required for an instant arrival.
+    root.visible = true;
+    preparing = undefined;
     palette ??= trailPalette();
     palette.dirt.color.setHex(season === "winter" ? 0xe0efff : 0xffffff);
     palette.glow.opacity = 0.75 + 0.09 * Math.sin(time * 2.35);
     for (const chunk of chunks) {
-      const visible = chunk.from - pos.x < 385 && pos.x - chunk.to < 385;
+      const visible = chunk.from - x < 385 && x - chunk.to < 385;
       if (visible && !chunk.model) {
         chunk.model = group(root);
         section(chunk.model, chunk.from, chunk.to, palette);
@@ -389,5 +425,6 @@ export function trail(scene: T.Scene) {
         chunk.model.visible = visible;
       }
     }
+    return false;
   };
 }

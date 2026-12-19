@@ -88,7 +88,7 @@ export async function compareMotion(
                 if (gl.getError() !== gl.NO_ERROR) {
                   throw new Error("Не удалось прочитать кадр WebGL");
                 }
-                return sample.x;
+                return sample;
               }
               return { game, data, width, height, draw };
             }),
@@ -113,7 +113,15 @@ export async function compareMotion(
             ) {
               throw new Error("Различаются размеры буферов");
             }
-            if (a.draw() !== b.draw() || a.game.flying() !== b.game.flying()) {
+            const from = a.draw();
+            const to = b.draw();
+            // Older frozen scenes recorded only the east-west position.
+            if (
+              from.x !== to.x ||
+              (from.y !== undefined && from.y !== to.y) ||
+              (from.z !== undefined && from.z !== to.z) ||
+              a.game.flying() !== b.game.flying()
+            ) {
               throw new Error("Разошлись маршруты на кадре " + tick);
             }
             for (let k = 0; k < a.data.length; k++) {

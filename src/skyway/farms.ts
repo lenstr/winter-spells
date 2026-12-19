@@ -186,7 +186,8 @@ function chimneySmoke(parent: T.Group, tips: T.Vector3[]) {
   };
 }
 
-export function homestead(parent: T.Group, farm: Farm) {
+export function* homestead(farm: Farm) {
+  const parent = new T.Group();
   const root = group(parent, farm.x, farm.y, farm.z);
   root.name = "Ферма · " + farm.x;
   if (farm.z > 0) {
@@ -200,6 +201,7 @@ export function homestead(parent: T.Group, farm: Farm) {
   pasture(sheepfold);
   const animals = group(root, barnRow, 0.035, 10.2);
   const graze = herd(animals, farm.stock, farm.x);
+  yield;
   const tips: T.Vector3[] = [];
   const millX = -side * 26;
   const millZ = random() > 0.5 ? -7 : 8;
@@ -217,6 +219,7 @@ export function homestead(parent: T.Group, farm: Farm) {
     tips.push(tip.applyMatrix4(house.matrix));
     return { x, z };
   });
+  yield;
   gardens(
     root,
     fixed,
@@ -229,9 +232,10 @@ export function homestead(parent: T.Group, farm: Farm) {
   for (let i = 0; i < 3; i++) {
     hay(fixed, -side * 7.7, 6 + i * 3.58);
   }
+  yield;
   const roof = pack(fixed);
   const smoke = chimneySmoke(root, tips);
-  return (time: number, season: Season) => {
+  function animate(time: number, season: Season) {
     if (roof) {
       roof.material = season === "winter" ? snow : tiles;
     }
@@ -240,5 +244,6 @@ export function homestead(parent: T.Group, farm: Farm) {
     }
     smoke(time);
     graze(time);
-  };
+  }
+  return { root: parent, animate };
 }

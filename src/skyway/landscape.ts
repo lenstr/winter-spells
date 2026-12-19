@@ -1,6 +1,9 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Season } from "../calendar";
+import { prepare } from "../preparation";
+import { townX, type Journey } from "../rail/journey";
+import type { Warm } from "../warmup";
 import { elevation } from "../estate/layout";
 import {
   channel,
@@ -13,6 +16,8 @@ import {
 } from "./road";
 import { painting, rng } from "../rooms/workshop";
 import { cullStatic, visibleGrove } from "../visibility";
+// Keep the road materials ahead of the farm meshes at shared edges.
+import { trail } from "./trail";
 import { clearingEdge, homestead } from "./farms";
 
 const { smoothstep, lerp } = T.MathUtils;
@@ -22,6 +27,35 @@ const tileSize = 180;
 
 const spacing = 3;
 const east = west + tileSize * 12;
+const columns = tileSize / spacing;
+const rows = (2 * outerBank) / spacing;
+const vertexCount = (columns + 1) * (rows + 1);
+
+// Every tile has the same topology. Share the index buffer and write the
+// actual terrain straight into its attributes, keeping PlaneGeometry's
+// diagonal and winding so the normals on the ridges do not change.
+function gridIndex() {
+  const index =
+    vertexCount > 65535
+      ? new Uint32Array(6 * columns * rows)
+      : new Uint16Array(6 * columns * rows);
+  let at = 0;
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const top = row * (columns + 1) + column;
+      const bottom = top + columns + 1;
+      index[at++] = top;
+      index[at++] = bottom;
+      index[at++] = top + 1;
+      index[at++] = bottom;
+      index[at++] = bottom + 1;
+      index[at++] = top + 1;
+    }
+  }
+  return new T.BufferAttribute(index, 1);
+}
+
+let terrainIndex: T.BufferAttribute | undefined;
 
 function townDistance(x: number, z: number) {
   const alpine = Math.max(abs(x - meadowTown) - 65, abs(z + 32) - 56);
@@ -169,18 +203,19 @@ function treeShape(broad: boolean) {
 
 type Sapling = { matrix: T.Matrix4; leaf: number; light: number };
 
-function valleyTile(
+function* valleyTile(
   start: number,
   ground: T.Material,
   shapes: T.BufferGeometry[],
   canopy: T.Material,
 ) {
   const root = new T.Group();
-  const columns = tileSize / spacing;
-  const rows = (2 * outerBank) / spacing;
-  const field = new T.PlaneGeometry(1, 1, columns, rows);
-  const position = field.getAttribute("position");
-  const uv = field.getAttribute("uv");
+  const field = new T.BufferGeometry();
+  const position = new T.BufferAttribute(new Float32Array(vertexCount * 3), 3);
+  const uv = new T.BufferAttribute(new Float32Array(vertexCount * 2), 2);
+  field.setIndex((terrainIndex ??= gridIndex()));
+  field.setAttribute("position", position);
+  field.setAttribute("uv", uv);
   const colors = new T.BufferAttribute(new Float32Array(position.count * 3), 3);
   const banks = new Float32Array(position.count);
   const glades = new Float32Array(position.count);
@@ -189,6 +224,9 @@ function valleyTile(
   const woods: Sapling[][] = [[], []];
   const plant = new T.Object3D();
   for (let col = 0; col <= columns; col++) {
+    if (col && col % 16 === 0) {
+      yield;
+    }
     const x = start + col * spacing;
     const water = channel(x);
     const road = countryLane(x) ? roadAt(x) : undefined;
@@ -271,6 +309,7 @@ function valleyTile(
       });
     }
   }
+  yield;
   field.setAttribute("color", colors);
   field.computeVertexNormals();
   const terrain = new T.Mesh(field, ground);
@@ -278,9 +317,16 @@ function valleyTile(
   root.add(terrain);
   const groves = woods.map((plants, kind) => {
     const trees = new T.InstancedMesh(shapes[kind], canopy, plants.length);
-    plants.forEach(({ matrix }, i) => trees.setMatrixAt(i, matrix));
+    const paletteIndex = new Uint8Array(plants.length);
+    const brightness = new Float64Array(plants.length);
+    plants.forEach(({ matrix, leaf, light }, i) => {
+      trees.setMatrixAt(i, matrix);
+      paletteIndex[i] = leaf;
+      brightness[i] = light;
+    });
     root.add(visibleGrove(trees));
-    return { trees, plants };
+    // Seasonal changes need just the tints. Release the temporary matrices.
+    return { trees, paletteIndex, brightness };
   });
   const tone = new T.Color();
   const shale = new T.Color(0x736582);
@@ -309,10 +355,11 @@ function valleyTile(
       colors.setXYZ(i, tone.r, tone.g, tone.b);
     }
     colors.needsUpdate = true;
-    for (const { trees, plants } of groves) {
-      plants.forEach(({ leaf, light }, i) =>
-        trees.setColorAt(i, tone.copy(shades[leaf]).multiplyScalar(light)),
-      );
+    for (const { trees, paletteIndex, brightness } of groves) {
+      for (let i = 0; i < trees.count; i++) {
+        tone.copy(shades[paletteIndex[i]]).multiplyScalar(brightness[i]);
+        trees.setColorAt(i, tone);
+      }
       if (trees.instanceColor) {
         trees.instanceColor.needsUpdate = true;
       }
@@ -321,7 +368,41 @@ function valleyTile(
   return { root, refresh };
 }
 
-export function airLandscape(scene: T.Scene) {
+// Prepare a narrow strip beyond the visible valley. Keep a parcel off
+// the scene until its first appearance, including on direct arrival.
+function parcel<T extends { root: T.Group }>(
+  parent: T.Group,
+  build: Generator<void, T>,
+  warm: Warm,
+) {
+  const task = prepare(build, (model) => warm(model.root));
+  let model: T | undefined;
+  function show(visible: boolean) {
+    if (visible && !model) {
+      model = task.finish();
+      parent.add(model.root);
+    }
+    if (model) {
+      model.root.visible = visible;
+    }
+    return visible ? model : undefined;
+  }
+  return { show, advance: task.advance };
+}
+
+// Tiles share their materials and textures. Warm whichever one is built
+// first, whether the player walked, flew or took a train to the coast.
+function warmFirst(warm: Warm): Warm {
+  let started = false;
+  return function* (root) {
+    if (!started) {
+      started = true;
+      yield* warm(root);
+    }
+  };
+}
+
+export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
   const root = new T.Group();
   root.name = "Речная долина";
   root.visible = false;
@@ -337,48 +418,73 @@ export function airLandscape(scene: T.Scene) {
     vertexColors: true,
     flatShading: true,
   });
-  const tiles = new Map<number, ReturnType<typeof valleyTile>>();
-  const villages = new Map<
-    number,
-    { root: T.Group; animate: ReturnType<typeof homestead> }
-  >();
-  return (pos: T.Vector3, season: Season, time: number, coach: boolean) => {
-    root.visible = pos.x > 45 && !coach;
-    if (!root.visible) {
+  const roadside = trail(scene, warm);
+  let season: Season = "autumn";
+  function* field(start: number) {
+    const tile = yield* valleyTile(start, ground, trees, canopy);
+    yield;
+    tile.refresh(season);
+    return tile;
+  }
+  const warmTile = warmFirst(warm);
+  const warmFarm = warmFirst(warm);
+  const tiles = Array.from({ length: (east - west) / tileSize }, (_, i) => {
+    const start = west + tileSize * i;
+    return {
+      center: start + tileSize / 2,
+      ...parcel(root, field(start), warmTile),
+    };
+  });
+  const villages = homesteads.map((farm) => ({
+    center: farm.x,
+    ...parcel(root, homestead(farm), warmFarm),
+  }));
+  return (
+    pos: T.Vector3,
+    climate: Season,
+    time: number,
+    eastbound: boolean,
+  ) => {
+    season = climate;
+    // The coach is a separate interior. Prepare the next station instead
+    // of the land beneath the coach's arbitrary world position.
+    const x = journey.zone === "coach" ? undefined : pos.x;
+    const stop = journey.to ?? journey.town;
+    const station = x === undefined && stop >= 0 ? townX(stop) : undefined;
+    const approaching = x !== undefined && (eastbound || x > 4);
+    const busyOnRoad = roadside(x, season, time, approaching ? 10 : station);
+    root.visible = x !== undefined && x > 45;
+    const focus = station ?? x;
+    if (focus === undefined || (!eastbound && focus <= 14)) {
       return;
     }
-    // A tile is generated only when it first enters the far plane.
-    // Reuse it for the return trip and the second split-screen viewport.
-    for (let x = west; x < east; x += tileSize) {
-      const inRange = abs(x + tileSize / 2 - pos.x) < 385 + tileSize / 2;
-      let tile = tiles.get(x);
-      if (inRange && !tile) {
-        tile = valleyTile(x, ground, trees, canopy);
-        root.add(tile.root);
-        tiles.set(x, tile);
-      }
-      if (tile) {
-        tile.root.visible = inRange;
-        if (inRange) {
-          tile.refresh(season);
-        }
+    let buildingField = busyOnRoad;
+    for (const tile of tiles) {
+      const gap = abs(tile.center - focus) - (385 + tileSize / 2);
+      const visible = root.visible && gap < 0;
+      const model = tile.show(visible);
+      if (model) {
+        model.refresh(season);
+      } else if (gap < 45 && !buildingField) {
+        buildingField = tile.advance();
       }
     }
-    for (const farm of homesteads) {
-      const inRange = abs(farm.x - pos.x) < 318 && pos.x > 80;
-      let village = villages.get(farm.x);
-      if (!village && inRange) {
-        const parcel = new T.Group();
-        root.add(parcel);
-        village = { root: parcel, animate: homestead(parcel, farm) };
-        villages.set(farm.x, village);
+    // At takeoff the river and two farms come into view within seconds
+    // of one another. Let their independent jobs progress together.
+    let buildingVillage =
+      eastbound && !root.visible ? busyOnRoad : buildingField;
+    for (const farm of villages) {
+      const gap = abs(farm.center - focus) - 318;
+      const visible = x !== undefined && x > 80 && gap < 0;
+      const model = farm.show(visible);
+      if (model) {
+        model.animate(time, season);
+      } else if (gap < 45 && !buildingVillage) {
+        buildingVillage = farm.advance();
       }
-      if (village) {
-        village.root.visible = inRange;
-        if (inRange) {
-          village.animate(time, season);
-        }
-      }
+    }
+    if (!root.visible) {
+      return;
     }
     river.material.map!.offset.set(time * 0.026, time * 0.005);
     river.material.color.setHex(season === "winter" ? 0xc0eaff : 0xffffff);

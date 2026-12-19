@@ -18,7 +18,8 @@ import { coachX, townX, type Journey } from "./journey";
 // Only build each destination on its first visit. All groups share the
 // existing renderer, lights, player, wardrobe, pet and season.
 export function destinations(scene: T.Scene, service: Journey, warm: Warm) {
-  let car: ReturnType<typeof coach> | undefined;
+  const carriage = prepare(coach(), (car) => warm(car.root));
+  let car: ReturnType<typeof carriage.finish> | undefined;
   const villages: (Village | undefined)[] = [];
   const pending = [0, 1].map((index) =>
     prepare(build(index), (town) => warm(town.root)),
@@ -86,10 +87,14 @@ export function destinations(scene: T.Scene, service: Journey, warm: Warm) {
     pos: T.Vector3,
     ride: Excursion,
   ) {
-    if (service.zone === "coach" && !car) {
-      car = coach();
-      car.root.position.x = coachX;
-      scene.add(car.root);
+    if (!car) {
+      if (service.zone === "coach") {
+        car = carriage.finish();
+        car.root.position.x = coachX;
+        scene.add(car.root);
+      } else if (service.atStation || service.doorOpen) {
+        carriage.advance();
+      }
     }
     if (car) {
       car.root.visible = service.zone === "coach";

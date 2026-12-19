@@ -32,8 +32,11 @@ export function warmup(
     // Let the driver start linking a few programs per frame. A town shares
     // its materials across hundreds of meshes, so use one example of each.
     const models = [...examples.values()];
+    const links: T.WebGLProgram[] = [];
     while (models.length) {
       const previous = renderer.getRenderTarget();
+      const programs = renderer.info.programs;
+      const first = programs?.length ?? 0;
       renderer.setRenderTarget(target);
       try {
         for (let i = 0; i < 10 && models.length; i++) {
@@ -41,6 +44,9 @@ export function warmup(
         }
       } finally {
         renderer.setRenderTarget(previous);
+      }
+      if (programs) {
+        links.push(...programs.slice(first));
       }
       yield;
     }
@@ -70,6 +76,23 @@ export function warmup(
       if (texture) {
         renderer.initTexture(texture);
       }
+      yield;
+    }
+    // Three discovers the uniform and attribute locations on first use.
+    // Resolve only the variants we just linked, one per spare frame.
+    for (const program of links) {
+      if (!program.program || !renderer.info.programs?.includes(program)) {
+        continue;
+      }
+      // Avoid forcing an unfinished parallel compile to block this frame.
+      if (
+        "isReady" in program &&
+        typeof program.isReady === "function" &&
+        !program.isReady()
+      ) {
+        continue;
+      }
+      program.getUniforms();
       yield;
     }
   };

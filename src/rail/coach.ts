@@ -222,12 +222,13 @@ function partition(root: T.Group, p: Fittings, x: number) {
   }
 }
 
-export function coach() {
+export function* coach() {
   const root = new T.Group();
   root.name = "Спальный вагон";
   const p = fittings();
   const folds = drapery();
   const interior = group(root);
+  yield;
   for (let i = 0; i < 16; i++) {
     block(interior, p.oak, 0, -0.055, i * 0.5 - 3.75, 20, 0.11, 0.493);
   }
@@ -248,11 +249,15 @@ export function coach() {
     coachLamp(end, p, 0, 1.31, 0.288);
   }
   for (let i = 0; i < 3; i++) {
+    yield;
     cabin(interior, p, folds, i);
   }
+  yield;
   vestibule(interior, p, folds);
+  yield;
   bake(interior);
   folds.dispose();
+  yield;
   const update = countryside(root);
   return {
     root,

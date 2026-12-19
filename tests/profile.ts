@@ -94,6 +94,9 @@ const pairs: Route[][] = [
   ["gate", "forest"],
   ["forest", "harbour"],
 ];
+// Run a cold transition by itself to keep assets from other routes out
+// of the caches. The usual ten-scene benchmark stays comparable.
+const transitions: Route[] = ["approach", "train"];
 const script = process.env.BENCH_SCRIPT
   ? await Bun.file(process.env.BENCH_SCRIPT).text()
   : await bundleGame("tests/profileScene.ts");
@@ -283,7 +286,11 @@ const browser = await chromium.launch(browserOptions);
 try {
   assert.ok(
     selected.every((name) =>
-      [...solo, ...pairs.map((pair) => pair.join("+"))].includes(name),
+      [
+        ...solo,
+        ...transitions,
+        ...pairs.map((pair) => pair.join("+")),
+      ].includes(name),
     ),
   );
   await mkdir(folder, { recursive: true });
@@ -292,6 +299,11 @@ try {
   }
   await run(solo.map((name) => [name]));
   await run(pairs);
+  for (const route of transitions) {
+    if (selected.includes(route)) {
+      await run([[route]]);
+    }
+  }
 } finally {
   await browser.close();
 }

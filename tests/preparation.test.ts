@@ -29,10 +29,10 @@ test("На подходе за кадр выполняется один этап
     "texture",
   ].entries()) {
     expect(steps).toHaveLength(i);
-    task.advance();
+    expect(task.advance()).toBe(true);
     expect(steps.at(-1)).toBe(step);
   }
-  task.advance();
+  expect(task.advance()).toBe(false);
   const town = task.finish();
   expect(task.finish()).toBe(town);
   expect(steps).toHaveLength(5);
@@ -45,7 +45,7 @@ test("Прямое прибытие на любом этапе достраив�
       task.advance();
     }
     expect(task.finish().name).toBe("Лунная Гавань");
-    task.advance();
+    expect(task.advance()).toBe(false);
     expect(steps.slice(0, 3)).toEqual(["paving", "houses", "port"]);
     expect(steps).toHaveLength(Math.max(3, frames));
   }

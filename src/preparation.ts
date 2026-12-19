@@ -15,9 +15,15 @@ export function prepare<T>(
       if (state.done) {
         uploads = warm?.(state.value);
       }
-    } else if (uploads?.next().done) {
+      return true;
+    }
+    if (!uploads) {
+      return false;
+    }
+    if (uploads.next().done) {
       uploads = undefined;
     }
+    return true;
   }
 
   function finish() {

@@ -7,7 +7,16 @@ import { loadSave } from "../src/rules";
 import { createWorld } from "../src/world";
 
 export type Route =
-  "yard" | "gate" | "hall" | "bells" | "lake" | "forest" | "flight" | "harbour";
+  | "yard"
+  | "gate"
+  | "hall"
+  | "bells"
+  | "lake"
+  | "forest"
+  | "flight"
+  | "harbour"
+  | "approach"
+  | "train";
 
 export type Sample = {
   update: number;
@@ -15,6 +24,8 @@ export type Sample = {
   calls: number;
   triangles: number;
   x: number;
+  y: number;
+  z: number;
   gpu?: number;
 };
 
@@ -98,6 +109,10 @@ async function setup() {
     } else if (route === "harbour") {
       traveler.journey.town = 1;
       traveler.relocate(traveler.journey.alight());
+    } else if (route === "approach") {
+      traveler.reset("yard", vec(sites.yard.x, 0, 4), Math.PI);
+    } else if (route === "train") {
+      traveler.relocate(traveler.journey.alight());
     }
     view.setLighting(place, traveler.pos, 1);
     for (let i = 0; i < 30; i++) {
@@ -108,16 +123,43 @@ async function setup() {
     }
   }
 
+  // Keep the first 40 ticks stationary for the usual shader warm-up.
+  // Exercise the same boarding, seat and exit actions as the train UI.
+  function travel() {
+    const { journey } = traveler;
+    if (route === "approach") {
+      if (tick === 40) {
+        traveler.guide("forest");
+        traveler.keys.add("KeyG");
+      }
+    } else if (tick === 40) {
+      traveler.relocate(journey.board());
+    } else if (tick === 56) {
+      traveler.relocate(journey.sit(traveler.pos));
+    } else if (tick === 72) {
+      journey.depart(1);
+    } else if (tick === 175) {
+      if (!journey.arrived || journey.town !== 1) {
+        throw new Error("Поезд не прибыл в Гавань");
+      }
+      traveler.relocate(journey.alight());
+    }
+  }
+
   function step(): Sample {
     // Match the expedition tests on the long crossing. Turn the lens on
     // foot, including both edges of the frustum and the reflected scene.
-    const dt = route === "flight" ? 0.08 : 1 / 60;
-    if (route !== "flight") {
+    const traveling = route === "approach" || route === "train";
+    const dt = route === "flight" || traveling ? 0.08 : 1 / 60;
+    if (!traveling && route !== "flight") {
       traveler.orbit(2.4 * Math.cos(tick / 27), 0.39 * Math.sin(tick / 19));
     }
-    tick++;
     renderer.info.reset();
     const before = performance.now();
+    if (traveling) {
+      travel();
+    }
+    tick++;
     refresh?.(dt, false);
     advance(dt);
     const query = timer?.begin();
@@ -131,6 +173,8 @@ async function setup() {
       calls,
       triangles,
       x: traveler.pos.x,
+      y: traveler.pos.y,
+      z: traveler.pos.z,
     };
     if (query) {
       timer!.end(query, sample);
