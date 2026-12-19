@@ -138,12 +138,15 @@ function signFace(left: string, right: string) {
   return new T.MeshBasicMaterial({ map });
 }
 
-function trailPalette() {
+function trailSigns() {
   const towns = ["Замок", "Цветогорье", "Лунная Гавань"];
-  const signs = [0, 1].map((i) => [
+  return [0, 1].map((i) => [
     signFace(towns[i], towns[i + 1]),
     signFace(towns[i + 1], towns[i]),
   ]);
+}
+
+function trailPalette(signs = trailSigns()) {
   const glow = new T.PointsMaterial({
     map: mist,
     color: 0xffb643,
@@ -373,16 +376,28 @@ export function trail(scene: T.Scene, warm: Warm) {
   }
   let palette: Palette | undefined;
   function* approach(x: number): Generator<"building" | void> {
-    const paints = (palette ??= trailPalette());
+    if (!palette) {
+      // Font rasterisation and the twelve thousand flecks on the path
+      // would otherwise coincide with the start of the takeoff animation.
+      const signs = trailSigns();
+      yield "building";
+      palette = trailPalette(signs);
+    }
     for (const chunk of chunks) {
       if (!chunk.model && chunk.from - x < 385 && x - chunk.to < 385) {
         yield "building";
         chunk.model = group(root);
-        section(chunk.model, chunk.from, chunk.to, paints);
+        section(chunk.model, chunk.from, chunk.to, palette);
       }
     }
     yield "building";
-    yield* warm(root);
+    // Enumerating the road geometry and linking its first programs costs
+    // a full step. Later uploads can share a frame with the first field.
+    const uploads = warm(root);
+    if (!uploads.next().done) {
+      yield "building";
+      yield* uploads;
+    }
   }
   let preparing: ReturnType<typeof approach> | undefined;
   let entry: number | undefined;

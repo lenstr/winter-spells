@@ -420,10 +420,12 @@ export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
   });
   const roadside = trail(scene, warm);
   let season: Season = "autumn";
+  let firstFieldReady = false;
   function* field(start: number) {
     const tile = yield* valleyTile(start, ground, trees, canopy);
     yield;
     tile.refresh(season);
+    firstFieldReady = true;
     return tile;
   }
   const warmTile = warmFirst(warm);
@@ -458,6 +460,9 @@ export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
     if (focus === undefined || (!eastbound && focus <= 14)) {
       return;
     }
+    // The first river tile and the first herd are the two costliest jobs
+    // at takeoff. Start the herd on the next frame, during texture uploads.
+    const overlap = eastbound && !root.visible && firstFieldReady;
     let buildingField = busyOnRoad;
     for (const tile of tiles) {
       const gap = abs(tile.center - focus) - (385 + tileSize / 2);
@@ -469,10 +474,7 @@ export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
         buildingField = tile.advance();
       }
     }
-    // At takeoff the river and two farms come into view within seconds
-    // of one another. Let their independent jobs progress together.
-    let buildingVillage =
-      eastbound && !root.visible ? busyOnRoad : buildingField;
+    let buildingVillage = overlap ? busyOnRoad : buildingField;
     for (const farm of villages) {
       const gap = abs(farm.center - focus) - 318;
       const visible = x !== undefined && x > 80 && gap < 0;
