@@ -46,27 +46,15 @@ const masonry = new T.MeshLambertMaterial({ vertexColors: true });
 const windows = new T.MeshBasicMaterial({ color: new T.Color(3.8, 1.8, 0.43) });
 const snow = new T.MeshLambertMaterial({ color: 0xe9efff });
 function pack(model: T.Group) {
-  model.traverse((child) => {
-    if (!(child instanceof T.Mesh)) {
-      return;
-    }
-    const finish: T.MeshStandardMaterial = child.material;
+  bake(model, undefined, (finish) => {
     if (finish.emissive.getHex() !== 0) {
-      child.material = windows;
-      return;
+      return { material: windows };
     }
-    const geometry: T.BufferGeometry = child.geometry.clone();
-    const count = geometry.getAttribute("position").count;
-    const tint = new T.BufferAttribute(new Float32Array(count * 3), 3);
-    const { r, g, b } = finish.color;
-    for (let i = 0; i < count; i++) {
-      tint.setXYZ(i, r, g, b);
-    }
-    geometry.setAttribute("color", tint);
-    child.geometry = geometry;
-    child.material = finish.userData.snowRoof ? tiles : masonry;
+    return {
+      material: finish.userData.snowRoof ? tiles : masonry,
+      tint: finish.color,
+    };
   });
-  bake(model);
   return model.children.find(
     (child) => child instanceof T.Mesh && child.material === tiles,
   ) as T.Mesh | undefined;

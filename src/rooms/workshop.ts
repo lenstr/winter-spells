@@ -1,5 +1,5 @@
 import * as T from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { combine, type Piece } from "./batch";
 
 import { cube, plane as unitPlane, up } from "../art";
 import { cullStatic } from "../visibility";
@@ -260,71 +260,54 @@ export function star(
   return obj;
 }
 
+type Finish = (material: T.MeshStandardMaterial) => {
+  material: T.Material;
+  tint?: T.Color;
+};
+
 // Collapse the static hierarchy while retaining a separate mesh for each material.
-export function bake(root: T.Group, exterior?: T.Group) {
+export function bake(root: T.Group, exterior?: T.Group, finish?: Finish) {
   root.updateWorldMatrix(true, true);
   const inverse = root.matrixWorld.clone().invert();
-  const byMaterial = new Map<T.Material, T.BufferGeometry[]>();
-  const size = new T.Vector3();
+  const byMaterial = new Map<T.Material, Piece[]>();
   root.traverse((child) => {
     if (!(child instanceof T.Mesh)) {
       return;
     }
-    const geo = child.geometry.clone() as T.BufferGeometry;
+    const surface = finish?.(child.material);
+    const material = surface?.material ?? child.material;
+    const list = byMaterial.get(material) ?? [];
     const transform = new T.Matrix4().multiplyMatrices(
       inverse,
       child.matrixWorld,
     );
-    geo.applyMatrix4(transform);
-    // Merging a reflected staircase removes the object's negative scale.
-    // Restore the front faces that the renderer would otherwise reverse.
-    if (transform.determinant() < 0) {
-      const count = geo.index?.count ?? geo.getAttribute("position").count;
-      const winding = Array.from(
-        { length: count },
-        (_, i) => geo.index?.getX(i) ?? i,
-      );
-      for (let i = 0; i < count; i += 3) {
-        [winding[i + 1], winding[i + 2]] = [winding[i + 2], winding[i + 1]];
-      }
-      geo.setIndex(winding);
-    }
-    const list = byMaterial.get(child.material) ?? [];
-    list.push(geo);
-    byMaterial.set(child.material, list);
+    list.push({ geometry: child.geometry, transform, tint: surface?.tint });
+    byMaterial.set(material, list);
   });
   root.clear();
+  const size = new T.Vector3();
+  const bounds = new T.Box3();
   for (const [mat, parts] of byMaterial) {
-    // Extrusions are unindexed. Give them a trivial index instead of
-    // expanding every cylinder, arch, ring and box that shares their material.
-    for (const part of parts) {
-      if (part.index === null) {
-        const count = part.attributes.position.count;
-        const indices =
-          count > 65535 ? new Uint32Array(count) : new Uint16Array(count);
-        for (let i = 0; i < count; i++) {
-          indices[i] = i;
-        }
-        part.setIndex(new T.BufferAttribute(indices, 1));
-      }
-    }
-    // From across the lake, keep the same arches, windows, main lights and
-    // shelves. Individual needles, chains and books no longer cover a pixel.
+    const geometry = combine(parts);
+    // Keep the original tower silhouette selection. Test the actual
+    // transformed vertices, including oblique arches, in the final buffer.
     if (exterior) {
+      let offset = 0;
+      const positions = geometry.attributes.position.array;
       const large = parts.filter((part) => {
-        part.computeBoundingBox();
-        part.boundingBox!.getSize(size);
+        const end = offset + 3 * part.geometry.attributes.position.count;
+        bounds.setFromArray(positions.subarray(offset, end)).getSize(size);
+        offset = end;
         const area = size.x * size.y + size.y * size.z + size.z * size.x;
         const emissive = mat instanceof T.MeshBasicMaterial && !mat.transparent;
         return size.lengthSq() > 1.17 || area > (emissive ? 0.094 : 0.673);
       });
       if (large.length) {
-        const shell = mesh(exterior, mergeGeometries(large), mat, 0, 0, 0);
+        const shell = mesh(exterior, combine(large), mat, 0, 0, 0);
         shell.receiveShadow = !mat.transparent;
         cullStatic(shell);
       }
     }
-    const geometry = parts.length === 1 ? parts[0] : mergeGeometries(parts);
     const combined = mesh(root, geometry, mat, 0, 0, 0);
     combined.receiveShadow = !mat.transparent;
     if (mat.onBeforeCompile === T.Material.prototype.onBeforeCompile) {
