@@ -16,14 +16,11 @@ import { createEstate } from "./estate";
 import { destinations } from "./rail/destinations";
 import { locals } from "./locals";
 import { airLandscape } from "./skyway/landscape";
-import { waterPark } from "./aqua/park";
-import { parkCentre, parkRadius } from "./aqua/plan";
 import { createPeople } from "./people";
 import { challenges } from "./adventure";
 import {
   chambers,
   meadowStart,
-  parkDistance,
   distance,
   inCourtyard,
   inCottage,
@@ -75,26 +72,6 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const flyover = airLandscape(scene);
   const people = createPeople();
   const neighbours = locals(scene);
-  let park: ReturnType<typeof waterPark> | undefined;
-  function neighbourhood(time: number, pos: T.Vector3, season: Season) {
-    const range = parkDistance(pos);
-    if (!park && range < 249) {
-      park = waterPark();
-      park.root.position.copy(parkCentre);
-      scene.add(park.root);
-    }
-    if (park) {
-      park.root.visible = range < 249;
-      if (park.root.visible) {
-        park.update(time);
-      }
-    }
-    neighbours.update(time, pos, season);
-    if (traveler.ride.splash) {
-      traveler.ride.splash = false;
-      effects.burst(pos, 0x68dfff, 105, 1.56, 1.38);
-    }
-  }
   const welcome = assembly(view, traveler, people, effects, (active) => {
     setAssemblyGrounds(grounds, active);
     garden.root.visible = !active;
@@ -496,7 +473,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     estate.update(time, dt, pos);
     flyover(pos, season ?? "autumn", time);
     resorts.update(time, season ?? "autumn", pos, traveler.ride);
-    neighbourhood(time, pos, season ?? "autumn");
+    neighbours.update(time, pos, season ?? "autumn");
     const wing = quarters.door;
     rooms.hall.secrets(time, wing?.house.id, quarters.amount);
     lodging.update(time);
@@ -519,9 +496,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       fireworks.update(time - victoryStart);
     }
     garden.update(time, camera, save.caught, traveler.guidedStar);
-    snow.flakes.visible =
-      traveler.journey.zone !== "coach" &&
-      !(parkDistance(pos) < parkRadius && pos.y < 25);
+    snow.flakes.visible = traveler.journey.zone !== "coach";
     snow.update(time, pos);
     if (path.flakes.visible) {
       path.update(time);
@@ -573,7 +548,6 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       place === "yard" &&
       !cottage &&
       !traveler.journey.locked &&
-      parkDistance(pos) > parkRadius &&
       !inMill(pos) &&
       !ice &&
       !inPassage(pos.x, pos.z);

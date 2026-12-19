@@ -16,7 +16,6 @@ export const pins: Record<Site, [number, number]> = {
   stones: [37, 85],
   station: [61, 85],
   lake: [73, 66],
-  aqua: [90, 56],
   meadow: [85, 85],
 };
 

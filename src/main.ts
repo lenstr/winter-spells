@@ -1,7 +1,6 @@
 import { partner } from "./partner";
 import { tickets } from "./rail/tickets";
-import { activityAt } from "./aqua/play";
-import { slides } from "./aqua/plan";
+import { activityAt } from "./rail/excursion";
 import { towns } from "./rail/journey";
 import { inPass, landingSite, nearestStop, type AirStop } from "./skyway/plan";
 import { townStops } from "./rail/townPlan";
@@ -343,9 +342,6 @@ async function start() {
     if (play) {
       return play;
     }
-    if (distance(pos, sites.aqua) < 3.54) {
-      return "Выбрать горку";
-    }
     const neighbour = world.neighbours.nearby();
     if (neighbour) {
       return "Поговорить · " + neighbour.name;
@@ -516,10 +512,6 @@ async function start() {
       }
       return;
     }
-    if (!flight.active && distance(pos, sites.aqua) < 3.54) {
-      ui.park();
-      return;
-    }
     if (!flight.active && journey.hint(pos)) {
       useStation();
       return;
@@ -665,16 +657,6 @@ async function start() {
         ui.notify("Сегодня · " + schoolDate(save.day).label);
         return;
       }
-    }
-    if (/^slide-[0-2]$/.test(action) && ui.mode() === "park") {
-      const index = Number(action.at(-1));
-      if (slides[index] && !journey.locked && !flight.active && !ride.active) {
-        ui.close();
-        traveler.guide("aqua", -1, undefined, undefined, index);
-        return;
-      }
-      travel("aqua");
-      return;
     }
     if (action === "atlas-sky") {
       ui.map("sky");
@@ -1202,13 +1184,9 @@ async function start() {
         }
       }
       const approaching = flight.voyage;
-      const descending = ride.active && !ride.balloon;
       const frame = world.update(dt, trial);
       if (approaching !== undefined && !flight.active) {
         music.play("star", 1.14, -4);
-      }
-      if (descending && !ride.active) {
-        music.play("star", 0.9, -4);
       }
       if (journey.pendingChoice) {
         showTimetable();

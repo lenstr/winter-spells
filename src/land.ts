@@ -1,5 +1,4 @@
 import { steed } from "./duo";
-import { parkCentre, parkEntry, parkRadius, pools } from "./aqua/plan";
 import { canWalkMill, millCentre, millDoor } from "./mill";
 import type { Place, Room } from "./rules";
 
@@ -45,13 +44,6 @@ export const sites = {
     angle: Math.PI / 2,
   },
   lake: { x: 21, z: 39.5, title: "Лунное озеро", icon: "waves", angle: -1.86 },
-  aqua: {
-    x: parkCentre.x + parkEntry.x,
-    z: parkCentre.z + parkEntry.z,
-    title: "Аквапарк",
-    icon: "drops",
-    angle: Math.PI,
-  },
   station: {
     x: 25.5,
     z: 89.4,
@@ -157,27 +149,7 @@ export function onPier({ x, z }: Point) {
 }
 
 // Ease from wading to swimming at the bank and over the sides of the jetty.
-export function parkDistance(point: Point) {
-  return Math.hypot(point.x - parkCentre.x, point.z - parkCentre.z);
-}
-export function poolDepth(point: Point) {
-  if (parkDistance(point) > parkRadius) {
-    return 0;
-  }
-  const x = point.x - parkCentre.x;
-  const z = point.z - parkCentre.z;
-  for (const pool of pools) {
-    const depth = pool.radius - Math.hypot(x - pool.x, z - pool.z);
-    if (depth > 0) {
-      return smooth(depth / 1.26);
-    }
-  }
-  return 0;
-}
 export function immersion(point: Point) {
-  if (point.z > meadowStart) {
-    return poolDepth(point);
-  }
   const fromShore = shoreDistance(point);
   if (fromShore <= 0) {
     return 0;
@@ -253,9 +225,7 @@ function meadowHeight(x: number, z: number) {
   const across = Math.cos(x * 0.059 + Math.sin(z * 0.043));
   const along = Math.cos((z - sites.meadow.z) * 0.07 + x * 0.027);
   const ripples = Math.sin(z * 0.115 - x * 0.098);
-  const slope = fade * (2.65 + 1.18 * across + 0.98 * along + 0.46 * ripples);
-  const blend = smooth((parkDistance({ x, z }) - 32) / 16);
-  return parkCentre.y + (slope - parkCentre.y) * blend;
+  return fade * (2.65 + 1.18 * across + 0.98 * along + 0.46 * ripples);
 }
 
 const pierCount = 22;
@@ -377,9 +347,6 @@ function atStationWall(x: number, z: number) {
 }
 
 export function canSummon(x: number, z: number) {
-  if (parkDistance({ x, z }) < parkRadius + 5) {
-    return false;
-  }
   if (x > -1 && x < 32 && z > 86 && z < 104) {
     return false;
   }
@@ -419,7 +386,6 @@ export function clearance(x: number, z: number) {
   return Math.max(
     z > meadowStart ? floorHeight(x, z) + 14 : 14,
     towerLimit,
-    33 - Math.max(0, parkDistance({ x, z }) - 17) * 0.71,
     28 - 0.6 * Math.hypot(Math.max(0, Math.abs(x - 14) - 12), z - 97),
     44 - spires * 0.94,
     30 - facade * 0.85,

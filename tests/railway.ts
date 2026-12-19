@@ -13,7 +13,7 @@ try {
     content: await bundleGame("tests/railwayScene.ts"),
   });
   const result = await page.evaluate(() => window.railwayFlight);
-  assert.ok(result.covered >= 4 * 3, "Проверить купол во все сезоны");
+  assert.equal(result.openClearings, 4 * 3, "Луг должен оставаться открытым");
   assert.equal(result.flights, 5);
   assert.equal(result.walks, 4);
   assert.ok(result.farthest > 230, "Мало места за виадуком");

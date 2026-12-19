@@ -1,6 +1,4 @@
 const artwork: Record<string, string> = {
-  drops:
-    '<path d="M3 19q2-3 5 0t5 0 5 0 4 0M3 14q2-3 5 0t5 0 5 0 4 0M6 4c10 0 6 9 15 7M3 12V3q1-2 3 0v9m-3-3h3M3 6h3"/><circle cx="16" cy="4" r="2"/>',
   meadow:
     '<path d="M1 18Q6 10 12 16Q17 12 23 16M2 21H22M12 16V9M12 13q-4 0-5-3M12 11l5-3"/><path d="M10 4q2-5 4 0q6-1 2 3q2 5-4 2q-6 3-4-2Q4 3 10 4Z" fill="currentColor" fill-opacity=".4"/>',
   express:

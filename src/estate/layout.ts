@@ -1,5 +1,4 @@
 import * as T from "three";
-import { parkBlocks } from "../aqua/plan";
 import {
   flightLimit,
   stationLane,
@@ -200,7 +199,6 @@ function woodland() {
 
 export const trees = woodland();
 export const estateBlocks: number[][] = [
-  ...parkBlocks,
   ...stones,
   [2.77, 51.25, 0.24],
   ...crystals,

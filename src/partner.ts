@@ -119,9 +119,7 @@ function publish(
   out.swim = swimming;
   out.sitting = world.traveler.journey.sitting
     ? world.traveler.journey.seatProgress
-    : world.traveler.ride.active
-      ? world.traveler.ride.seated
-      : 0;
+    : 0;
   out.jump = jumpProgress;
   out.compression = compression;
   out.height = jumpHeight;

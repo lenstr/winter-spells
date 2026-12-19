@@ -1,6 +1,5 @@
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
-import { slides, parkRadius } from "./aqua/plan";
 import { inMill } from "./mill";
 import {
   atlas,
@@ -12,7 +11,6 @@ import {
 import type { createWorld } from "./world";
 import {
   distance,
-  parkDistance,
   floorHeight,
   inCourtyard,
   inCottage,
@@ -361,15 +359,6 @@ export function gameUI(
     );
   }
   function map(section?: AtlasSection) {
-    if (
-      section === undefined &&
-      parkDistance(pos) < parkRadius + 2 &&
-      !traveler.flight.active &&
-      !traveler.ride.active
-    ) {
-      park();
-      return;
-    }
     const chosen =
       section ??
       (traveler.flight.active &&
@@ -390,23 +379,6 @@ export function gameUI(
         .querySelector<HTMLButtonElement>(".atlas-tabs [aria-pressed=true]")
         ?.focus({ preventScroll: true });
     }
-  }
-  function park() {
-    traveler.resetInputs();
-    const descriptions = [
-      "Плавные повороты",
-      "По спирали над водой",
-      "Крутой спуск с трамплином",
-    ];
-    const choices = slides.map((slide, index) => {
-      return `<button class="row" data-action="slide-${index}"><i class="medal" style="color:#${slide.color.toString(16).padStart(6, "0")}">${icon("drops")}</i><span><strong>${slide.title}</strong><small>${descriptions[index]}</small></span>${icon("right")}</button>`;
-    });
-    show(
-      "park",
-      "Выбери горку",
-      choices.join("") +
-        `<button class="cta secondary" data-action="atlas-valley">Карта мира</button>`,
-    );
   }
   let chosenDay = save.day;
   function calendar() {
@@ -702,22 +674,6 @@ export function gameUI(
           ? "Все 5 цветов раскрылись"
           : "Светлячки · " + world.bloom + " из 5";
     }
-    if (parkDistance(pos) < parkRadius + 1 && !flight.active && !route) {
-      location = "Аквапарк";
-      title = "Водные горки";
-      const mapKey = second ? "O" : "M";
-      objective =
-        traveler.swimming > 0.3
-          ? "Плыви к лестнице · Горки " + mapKey
-          : "Выбери горку · " + mapKey;
-    }
-    if (route === "aqua") {
-      title =
-        traveler.slide === undefined
-          ? "Аквапарк"
-          : slides[traveler.slide].title;
-      objective = "Иди по стрелке · " + (second ? "L" : "G");
-    }
     const trip = traveler.journey.status;
     if (trip) {
       [location, title, objective] = trip;
@@ -931,7 +887,6 @@ export function gameUI(
     talk,
     help,
     map,
-    park,
     close,
     result,
     cast,

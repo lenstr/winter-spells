@@ -11,7 +11,6 @@ import {
   shoreline,
   sites,
   valleyHalfWidth,
-  parkDistance,
 } from "../land";
 import { crystals, roads, stones, trees } from "./layout";
 
@@ -224,9 +223,6 @@ export function meadow(root: T.Group) {
       for (let j = 0; j < 8; j++) {
         const px = x + (drifts() - 0.5) * 6.7;
         const pz = z + (drifts() - 0.5) * 3.2;
-        if (parkDistance({ x: px, z: pz }) < 29) {
-          continue;
-        }
         const y = floorHeight(px, pz) - 0.073;
         tuft(px, pz, 0.27 + drifts() * 0.48, bloom && j % 2 === 0, y);
       }
@@ -238,14 +234,16 @@ export function meadow(root: T.Group) {
     const r = 2.4 + drifts() * 14;
     const x = sites.meadow.x + r * Math.sin(a);
     const z = sites.meadow.z + r * Math.cos(a);
-    if (parkDistance({ x, z }) >= 29) {
-      tuft(
-        x,
-        z,
-        0.33 + drifts() * 0.48,
-        j % 4 === 0,
-        floorHeight(x, z) - 0.062,
-      );
+    tuft(x, z, 0.33 + drifts() * 0.48, j % 4 === 0, floorHeight(x, z) - 0.062);
+  }
+  // Loose ribbons of wildflowers follow the slopes east of the clearing.
+  for (let row = 0; row < 3; row++) {
+    for (let j = 0; j < 146; j++) {
+      const x = 14 + drifts() * 61;
+      const crest = Math.sin(x * 0.12 + row * 0.7);
+      const z =
+        sites.meadow.z - 13 + row * 12 + crest * 6 + (drifts() - 0.5) * 7;
+      tuft(x, z, 0.32 + drifts() * 0.36, j % 3 !== 0, floorHeight(x, z) - 0.07);
     }
   }
   set.bake(patch);

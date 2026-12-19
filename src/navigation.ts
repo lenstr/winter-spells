@@ -15,8 +15,7 @@ import {
 import { second, split } from "./duo";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
-import { parasols, parkCentre } from "./aqua/plan";
-import { Excursion, slidePoint } from "./aqua/play";
+import { Excursion } from "./rail/excursion";
 import { type AirStop } from "./skyway/plan";
 import { Journey, type Arrival } from "./rail/journey";
 import { frostTrails } from "./estate/skating";
@@ -40,8 +39,6 @@ import {
   onPier,
   immersion,
   onLake,
-  poolDepth,
-  parkDistance,
   pathways,
   placeAt,
   sites,
@@ -95,7 +92,6 @@ export function travelers(
   let shelf: Door | undefined;
   let route: Point[] = [];
   let lesson: number | undefined;
-  let chute: number | undefined;
   const guideLight = footpath(scene);
   let metresLeft = 0;
   let guidedStar = -1;
@@ -124,7 +120,6 @@ export function travelers(
     quarters.reset();
     journey.reset();
     ride.reset();
-    chute = undefined;
     indoorTrail.length = 0;
     indoors = false;
     shelf = undefined;
@@ -176,15 +171,11 @@ export function travelers(
     route = [];
     shelf = undefined;
     lesson = undefined;
-    chute = undefined;
     destination = undefined;
   }
   let lastPlan = 0;
   let following = false;
   function walkTarget(site: Site) {
-    if (chute !== undefined) {
-      return slidePoint(chute);
-    }
     if (journey.locked) {
       return journey.target;
     }
@@ -216,14 +207,7 @@ export function travelers(
     const goal = walkTarget(site);
     route = [...wayOut, ...paths.route(origin, goal)];
   }
-  function guide(
-    site: Site,
-    star = -1,
-    book?: Door,
-    subject?: number,
-    slide?: number,
-  ) {
-    chute = slide;
+  function guide(site: Site, star = -1, book?: Door, subject?: number) {
     if (journey.locked) {
       site = "station";
       star = -1;
@@ -351,19 +335,6 @@ export function travelers(
     if (inClass !== undefined) {
       return inClass;
     }
-    if (
-      y > parkCentre.y + 2.18 &&
-      y < parkCentre.y + 3.68 &&
-      parkDistance(point) < 28
-    ) {
-      const dx = x - parkCentre.x;
-      const dz = z - parkCentre.z;
-      if (
-        parasols.some((shade) => Math.hypot(dx - shade.x, dz - shade.z) < 2.57)
-      ) {
-        return true;
-      }
-    }
     const inWing = quarters.blocksCamera(point);
     if (inWing !== undefined) {
       return inWing;
@@ -472,7 +443,6 @@ export function travelers(
     const lateral = vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const backward = vec(Math.sin(yaw), 0, Math.cos(yaw));
     // Keep the lens above the flume's exit while the swimmer surfaces.
-    const pool = swimming > 0 && parkDistance(pos) < 28 ? swimming : 0;
     const interior =
       wing || journey.zone === "coach"
         ? 1
@@ -493,20 +463,18 @@ export function travelers(
       Math.min(3.368, range),
       interior,
     );
-    const distance =
-      T.MathUtils.lerp(desiredRange, 2.92, pool) * Math.cos(tilt);
+    const distance = desiredRange * Math.cos(tilt);
     const desired = pivot
       .clone()
       .addScaledVector(backward, distance)
-      .addScaledVector(lateral, offset * (1 - 0.64 * pool));
+      .addScaledVector(lateral, offset);
     desired.y =
       pos.y +
       jump.height * 0.21 -
       swimming * 0.53 +
       (yard ? 2.16 : 2.06) -
       Math.sin(tilt) * (desiredRange - 1) +
-      interior * 0.49 +
-      pool * 0.68;
+      interior * 0.49;
     // Centre the boom before it reaches the side arch. At the edge of the
     // corridor a shoulder offset would otherwise point through the wall.
     const arch = Math.abs(Math.abs(pos.x) - 15.8);
@@ -614,12 +582,7 @@ export function travelers(
     camera.rotation.x = T.MathUtils.lerp(
       tilt * 0.62 - Math.atan2(lift + 0.31 * swimming, distance),
       lookDown,
-      Math.max(
-        close,
-        interior * 0.62,
-        journey.atStation ? 0.91 : 0,
-        pool * 0.85,
-      ),
+      Math.max(close, interior * 0.62, journey.atStation ? 0.91 : 0),
     );
     if (shop) {
       camera.rotation.y += 0.21 * arm;
@@ -712,9 +675,6 @@ export function travelers(
     wizardGroup.position.copy(pos);
     wizardGroup.rotation.y = yaw = bodyYaw = ride.yaw;
     wizard.update(t, ride.stride, 0);
-    if (ride.seated) {
-      wizard.sit(ride.seated);
-    }
     fox.root.position.copy(ride.friend);
     fox.root.rotation.y = yaw;
     fox.update(t, ride.stride);
@@ -725,15 +685,9 @@ export function travelers(
       arm = 1;
       resetInputs();
       indoorTrail.length = 0;
-      if (journey.inFlowerTown) {
-        fox.root.position.copy(pos);
-        fox.root.position.x += 1.17;
-        indoors = true;
-      } else {
-        pup.reset(fox.root.position, pos, yaw);
-        swimming = poolDepth(pos);
-        indoors = false;
-      }
+      fox.root.position.copy(pos);
+      fox.root.position.x += 1.17;
+      indoors = true;
     }
   }
 
@@ -938,11 +892,7 @@ export function travelers(
     const delta = bodyYaw - wizardGroup.rotation.y;
     wizardGroup.rotation.y +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16));
-    const depth = jump.airborne
-      ? 0
-      : snowCovered
-        ? poolDepth(pos)
-        : immersion(pos);
+    const depth = jump.airborne || snowCovered ? 0 : immersion(pos);
     // Keep the navigation plane at y=0. Only the rendered body and the
     // camera settle into the water when the ice thaws under a stationary hero.
     swimming = T.MathUtils.damp(swimming, depth, 12, dt);
@@ -1005,7 +955,7 @@ export function travelers(
       }
       run = pup.follow(friend, pos, yaw, dt);
       fox.root.rotation.y = pup.heading;
-      paddling = snowCovered ? poolDepth(friend) : immersion(friend);
+      paddling = snowCovered ? 0 : immersion(friend);
       const foxDeck = !snowCovered && onPier(friend) ? 0.027 : 0;
       friend.y =
         floorHeight(friend.x, friend.z) +
@@ -1034,7 +984,7 @@ export function travelers(
       );
       tiltOnHills(mark);
     }
-    if (snowCovered && !journey.locked && parkDistance(pos) > 28) {
+    if (snowCovered && !journey.locked) {
       print.update(
         t,
         footfall ? contact : undefined,
@@ -1055,9 +1005,6 @@ export function travelers(
     journey,
     ride,
     beginRide,
-    get slide() {
-      return chute;
-    },
     relocate,
     keys,
     stick,
@@ -1167,7 +1114,7 @@ export function travelers(
     setSeason(season: Season) {
       snowCovered = season === "winter";
       if (snowCovered) {
-        swimming = poolDepth(pos);
+        swimming = 0;
       }
       for (const actor of heroes) {
         actor.setSeason(season);

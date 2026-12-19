@@ -1,7 +1,5 @@
-import { Mesh, Raycaster } from "three";
 import { vec } from "../src/art";
 import { firstDayOfSeason, seasons } from "../src/calendar";
-import { parkCentre, pools, slides } from "../src/aqua/plan";
 import { elevation } from "../src/estate/layout";
 import {
   distance,
@@ -17,10 +15,8 @@ import { createWorld } from "../src/world";
 
 async function fly() {
   const save = loadSave(null);
-  const { traveler, view, update, syncCalendar } = await createWorld(
-    document.querySelector("canvas")!,
-    save,
-  );
+  const { traveler, view, update, syncCalendar, neighbours } =
+    await createWorld(document.querySelector("canvas")!, save);
   const { pos, flight, keys } = traveler;
   const previous = pos.clone();
   const dt = 1 / 30;
@@ -190,47 +186,46 @@ async function fly() {
   if (distance(pos, sites.meadow) > 0.1 || pos.z <= oldSouth) {
     throw new Error("Не удалось дойти от замка до лугов " + pos.toArray());
   }
-  // The park should stay covered when the calendar changes in place.
-  // Raycast the actual glass after instancing and geometry batching.
-  const park = view.scene.getObjectByName("Аквапарк");
-  if (!park) {
-    throw new Error("На лугах нет аквапарка");
-  }
-  const points = pools.map((pool) => vec(pool.x, 1, pool.z));
-  for (const slide of slides) {
-    points.push(...slide.curve.getSpacedPoints(12));
-  }
-  const ray = new Raycaster();
-  ray.ray.direction.set(0, 1, 0);
-  let covered = 0;
+  // Sample the old gate, central clearing and former tower footing.
+  const clearings = [
+    { x: 38.44, z: 238.36 },
+    { x: 43, z: 262 },
+    { x: 43, z: 270.3 },
+  ];
+  let openClearings = 0;
   for (const season of seasons) {
     save.day = firstDayOfSeason(season);
     syncCalendar();
     tick();
-    park.updateWorldMatrix(true, true);
-    const glass: Mesh[] = [];
-    park.traverseVisible((node) => {
-      if (
-        node instanceof Mesh &&
-        node.material.name === "Стекло купола" &&
-        node.material.visible &&
-        node.material.opacity > 0
-      ) {
-        glass.push(node);
+    const reply = neighbours.nearby(true);
+    if (!reply?.name || !reply.text.trim()) {
+      throw new Error("Не удалось поговорить на лугах в сезон " + season);
+    }
+    if (view.scene.getObjectByName("Аквапарк")) {
+      throw new Error("На восточном лугу остался купол");
+    }
+    for (const point of clearings) {
+      if (!traveler.free(point.x, point.z)) {
+        throw new Error("Преграда на лугу " + JSON.stringify(point));
       }
-    });
-    for (const point of points) {
-      ray.ray.origin.copy(point).add(parkCentre);
-      if (!ray.intersectObjects(glass, false).length) {
-        throw new Error(
-          "Нет стекла над точкой " + point.toArray() + " в сезон " + season,
-        );
-      }
-      covered++;
+      openClearings++;
     }
   }
-  // The eastern pass is outside the pedestrian map. Keep these steps
-  // independent of tick(): they must not inflate the viaduct crossings.
+
+  // Walk the whole length of the eastern clearing, then land there too.
+  traveler.reset("yard", vec(43, floorHeight(43, 232), 232), Math.PI);
+  keys.add("KeyW");
+  keys.add("ShiftLeft");
+  until(() => pos.z >= 273, 8);
+  traveler.resetInputs();
+  if (traveler.swimming || !traveler.takeOff()) {
+    throw new Error("На восточном лугу нельзя взлететь с земли");
+  }
+  until(() => pos.y > floorHeight(pos.x, pos.z) + 8);
+  landHere();
+
+  // Keep the city flights independent of tick(): they must not inflate
+  // the viaduct crossings.
   const { journey } = traveler;
   const cityLandings: number[] = [];
 
@@ -334,7 +329,7 @@ async function fly() {
   walkInTown(0);
   view.draw();
   return {
-    covered,
+    openClearings,
     flights,
     walks,
     farthest,

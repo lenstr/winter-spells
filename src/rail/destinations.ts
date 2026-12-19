@@ -8,7 +8,7 @@ import { festival, festivalBlocks } from "./balloons";
 import { market, marketObstacles } from "./market";
 import { garden, gardenObstacles } from "./garden";
 import { bake } from "../rooms/workshop";
-import type { Excursion } from "../aqua/play";
+import type { Excursion } from "./excursion";
 import { village } from "./villages";
 import { coachX, townX, type Journey } from "./journey";
 
