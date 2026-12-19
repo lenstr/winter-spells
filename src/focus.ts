@@ -64,6 +64,14 @@ export function nextLandmark(origin: [number, number], code: string) {
 }
 
 function navigateAtlas(page: HTMLElement, code: string) {
+  if (code === "ArrowUp" && page.querySelector(".pin-hall:focus")) {
+    page.querySelector<HTMLButtonElement>(".school-link")?.focus();
+    return;
+  }
+  if (code === "ArrowDown" && page.querySelector(".school-link:focus")) {
+    page.querySelector<HTMLButtonElement>(".pin-hall")?.focus();
+    return;
+  }
   const marker = page.querySelector<HTMLElement>(".pin:focus, .you")!;
   const origin: [number, number] = [
     parseFloat(marker.style.left),
@@ -73,6 +81,40 @@ function navigateAtlas(page: HTMLElement, code: string) {
   if (next) {
     page.querySelector<HTMLElement>(".pin-" + next)?.focus();
   }
+}
+
+function practiceKey(page: HTMLElement, event: KeyboardEvent) {
+  const practice = page.querySelector<HTMLElement>(".practice");
+  if (!practice) {
+    return false;
+  }
+  const options = Array.from(
+    practice.querySelectorAll<HTMLButtonElement>("[data-answer]"),
+  );
+  if (!options.length) {
+    return false;
+  }
+  const { code } = event;
+  const course = practice.dataset.course;
+  const moves =
+    course === "1"
+      ? ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]
+      : course === "3"
+        ? ["ArrowUp", "ArrowRight", "ArrowDown"]
+        : [];
+  const answer = moves.indexOf(code);
+  if (answer !== -1) {
+    if (!event.repeat) {
+      options[answer].click();
+    }
+    return true;
+  }
+  const current = options.findIndex(
+    (option) => option === document.activeElement,
+  );
+  const delta = code === "ArrowLeft" || code === "ArrowUp" ? -1 : 1;
+  options[(current + delta + options.length) % options.length].focus();
+  return true;
 }
 
 export function panelKey(event: KeyboardEvent) {
@@ -102,12 +144,18 @@ export function panelKey(event: KeyboardEvent) {
     range.dispatchEvent(new Event("input", { bubbles: true }));
     return true;
   }
+  if (page?.dataset.view === "lesson" && practiceKey(page, event)) {
+    return true;
+  }
   if (page?.dataset.view === "map") {
     navigateAtlas(page, key);
     return true;
   }
   if (
-    (page?.dataset.view === "journal" || (split && page)) &&
+    (page?.dataset.view === "journal" ||
+      page?.dataset.view === "schedule" ||
+      page?.dataset.view === "lesson" ||
+      (split && page)) &&
     (key === "ArrowUp" || key === "ArrowDown")
   ) {
     return moveFocus(key === "ArrowUp");

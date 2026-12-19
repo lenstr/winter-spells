@@ -6,6 +6,7 @@ import { distance, inCourtyard, inCottage, sites, trackOffset } from "./land";
 import { course, iceLimit, raceLimit, spirits } from "./adventure";
 import * as T from "three";
 import { createWizard } from "./characters";
+import { inSchool, schoolRoom, schoolLocation } from "./academic/plan";
 import { split, second, steed } from "./duo";
 import { compass } from "./compass";
 import { schoolDate, seasonNames, type Season } from "./calendar";
@@ -116,6 +117,7 @@ export function gameUI(
       player: "Сменить волшебника · U",
       map: "Карта замка · O",
       journal: "Дневник · Y",
+      schedule: "Уроки и расписание · Z",
       audio: "Звук · ,",
       pause: "Меню · H",
       lower: "Снижение · Backspace",
@@ -126,6 +128,7 @@ export function gameUI(
       el(id).title = title;
     }
     el("calendar").setAttribute("aria-keyshortcuts", "I");
+    el("schedule").setAttribute("aria-keyshortcuts", "Z");
     jump.setAttribute("aria-keyshortcuts", "Shift");
     el("hints").innerHTML = `
       <span><kbd>← ↑ ↓ →</kbd> Ходьба</span>
@@ -234,6 +237,7 @@ export function gameUI(
         ${hasAllAwards(save) ? chapter("finale", "Финал · Семь огней") : ""}
         ${!house && save.day === 0 ? chapter("school", "Выбрать факультет") : ""}
         ${house ? chapter("book", "К книге факультета") : ""}
+        ${chapter("schedule", "Расписание · " + save.lessons.length + " из 4")}
         ${chapter("duo", split ? "Играть одному" : "Второй игрок")}
         ${chapter("map", "Карта долины")}
         ${chapter("journal", "Дневник заданий")}
@@ -295,6 +299,7 @@ export function gameUI(
         [second ? "O" : "M", "Карта с маршрутами"],
         [second ? "Y" : "J", "Задания"],
         [second ? "I" : "K", "Календарь"],
+        [second ? "Z" : "T", "Уроки и расписание"],
         [second ? "U" : "Tab", "Сменить героя"],
         [second ? "," : "V", "Звук"],
         [second ? "." : "P", "Фоторежим"],
@@ -528,9 +533,46 @@ export function gameUI(
       title = quarters.door.house.name;
       objective = "Пройди за стеллаж";
     }
+    const studying = place === "hall" && inSchool(pos);
+    if (studying) {
+      const school = schoolRoom(pos);
+      location = schoolLocation(pos);
+      title = school?.teacher ?? "Расписание";
+      objective = `Уроки · ${save.lessons.length} из 4`;
+      if (school) {
+        if (save.lessons.includes(school.index)) {
+          objective = "Урок пройден · Можно повторить";
+        } else {
+          objective = hint ? school.title : "Подойди к учителю";
+        }
+      }
+    }
+    el("hud").classList.toggle("class-route", !!traveler.subject);
+    const showPlan = studying && !route;
+    if (el("quest").dataset.plan !== String(showPlan)) {
+      el("quest").dataset.plan = String(showPlan);
+      el("quest").setAttribute(
+        "aria-label",
+        showPlan ? "Расписание" : "Дневник заданий",
+      );
+    }
     if (route) {
-      title = traveler.seekingShelf ? "Книга факультета" : sites[route].title;
+      title =
+        traveler.subject?.title ??
+        (traveler.seekingShelf ? "Книга факультета" : sites[route].title);
       objective = "В пути · Иди по стрелке";
+      if (traveler.subject) {
+        if (studying) {
+          objective =
+            schoolRoom(pos) === traveler.subject
+              ? "Подойди к учителю"
+              : `${traveler.subject.floor}-й этаж · ${traveler.subject.teacher}`;
+        } else if (place === "hall" && !room) {
+          objective = "Иди к арке «Учебное крыло»";
+        } else {
+          objective = "В пути · В Большой зал под часами";
+        }
+      }
     }
     if (traveler.guidedStar >= 0) {
       title = "Звёздная россыпь";
@@ -558,7 +600,7 @@ export function gameUI(
           ? "Левитация"
           : place === "bells"
             ? "Чарозвон"
-            : room
+            : room || studying
               ? "Сияние"
               : place === "hall" || quests.mode === "lake"
                 ? "Пленение"
@@ -698,6 +740,7 @@ export function gameUI(
     }
   }
   return {
+    show,
     notify,
     update,
     updateProfile,

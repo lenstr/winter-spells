@@ -237,7 +237,11 @@ export function atlas(pos: Point, heading: number, save: Save) {
     })
     .join("");
   const shift = offset * Math.max(0, 1 - nearest / 6);
-  return `<div class="summary">Печати · ${save.seals.length} / 3 <i class="divider" aria-hidden="true">${icon("star8")}</i> Награды · ${save.medals.length} / ${entries(save).length}</div>
+  return `<div class="summary">
+      <span class="map-score">Печати · ${save.seals.length} / 3</span>
+      <button type="button" class="school-link" data-action="schedule">${icon("academy")} Учебное крыло ${icon("right")}</button>
+      <span class="map-score">Награды · ${save.medals.length} / ${entries(save).length}</span>
+    </div>
     <div class="atlas" data-season="${schoolDate(save.day).season}">
       ${relief()}
       <i class="rose">${icon("compass")}</i>

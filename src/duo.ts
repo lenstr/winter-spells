@@ -33,6 +33,7 @@ const secondKeys: Record<string, string> = {
   KeyI: "KeyK",
   KeyH: "Escape",
   KeyY: "KeyJ",
+  KeyZ: "KeyT",
   Home: "KeyQ",
   End: "KeyE",
   Slash: "ShiftRight",

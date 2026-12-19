@@ -1,3 +1,5 @@
+import { inSchool } from "./academic/plan";
+import { teachingWing } from "./academic/wing";
 import { assembly } from "./assembly";
 import { houseById } from "./houses";
 import { inMill } from "./mill";
@@ -56,6 +58,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   yard.add(path.flakes, grounds, castle.root, snow.flakes, garden.root);
   const quarters = new Quarters(save);
   const lodging = residences(scene, quarters, save);
+  const school = teachingWing(scene);
   const traveler = travelers(scene, camera, quarters);
   const effects = magic(scene);
   const post = owlPost(save);
@@ -126,6 +129,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     );
     frustum.setFromProjectionMatrix(projection);
     const inside =
+      (place === "hall" && (inSchool(eye) || inSchool(traveler.pos))) ||
       !!quarters.inside(eye) ||
       !!quarters.inside(traveler.pos) ||
       (library && !frustum.intersectsBox(entrance));
@@ -163,6 +167,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     path.flakes.visible = winter;
     traveler.setSeason(next);
     people.setSeason(next);
+    school.setSeason(next);
     setRoomSeason(rooms.bells.root, next);
     setRoomSeason(rooms.stars.root, next);
     snow.setSeason(next);
@@ -206,7 +211,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     );
   }
   function getTargets(): T.Object3D[] {
-    if (quarters.inside(traveler.pos)) {
+    if (inSchool(traveler.pos) || quarters.inside(traveler.pos)) {
       return [];
     }
     if (quests.mode === "lake") {
@@ -413,7 +418,12 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     }
     quarters.update(dt, pos);
     const inResidence = quarters.inside(pos);
-    const next = flight.active ? "yard" : inResidence ? "hall" : placeAt(pos);
+    const academic = !flight.active && inSchool(pos);
+    const next = flight.active
+      ? "yard"
+      : inResidence || academic
+        ? "hall"
+        : placeAt(pos);
     if (place !== next) {
       activity.fill(0);
       if (next === "yard") {
@@ -437,6 +447,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     const wing = quarters.door;
     rooms.hall.secrets(time, wing?.house.id, quarters.amount);
     lodging.update(time);
+    school.update(time, pos, place === "hall" && !inResidence);
     view.setLighting(
       place,
       pos,
@@ -478,7 +489,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
           2.38 + 0.42 * (14.55 - Math.abs(camera.position.x));
       room.root.visible =
         id === "hall"
-          ? !!inResidence || (pos.z < -10.6 && Math.abs(pos.x) < 12)
+          ? !!inResidence || academic || (pos.z < -10.6 && Math.abs(pos.x) < 12)
           : !behindGallery && (place === "yard" || id === place);
       if (room.root.visible && distance(pos, chambers[id]) < 44) {
         room.update(time, id === place ? activity : idle);

@@ -788,3 +788,55 @@ export function createPeople() {
   }
   return { root, actors, people, update, setSeason };
 }
+
+// Faculty teaching in the north wing have their own models and greetings.
+// Their world positions never take part in the courtyard procession.
+export function professor(
+  index: number,
+  name: string,
+  home: Point,
+  yaw: number,
+) {
+  const robes = [
+    colours(
+      "mentor",
+      0x176642,
+      0x293f26,
+      0xffd75a,
+      0x713017,
+      0x9c5b3e,
+      0x36855b,
+    ),
+    colours(
+      "librarian",
+      0x6438a1,
+      0x381a51,
+      0xef9047,
+      0xd18d59,
+      0xffcc99,
+      0x36629c,
+    ),
+    colours(
+      "astronomer",
+      0x274686,
+      0x211d58,
+      0xb380ee,
+      0x39211f,
+      0xcb8358,
+      0x358a8b,
+    ),
+    colours(
+      "warden",
+      0x167778,
+      0x16416c,
+      0x7dede8,
+      0xccc1a9,
+      0xc08661,
+      0x276bbc,
+    ),
+  ];
+  return resident(
+    { name, role: "Преподаватель", home, yaw, scale: 1.04, look: robes[index] },
+    index + 21,
+  );
+}

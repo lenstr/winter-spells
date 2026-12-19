@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { openGame } from "./browser";
 
-// The six-entry menu hides the introduction on short screens.
+// The full menu hides the introduction on short screens.
 const { browser, page, errors } = await openGame(1280, 900);
 const session = await page.context().newCDPSession(page);
 const key = (name: string) => page.keyboard.press(name);
@@ -89,6 +89,14 @@ try {
   await key("ArrowRight");
   assert.ok(await focusIs(".pin-bells"));
   await tabTo(".pin-stones");
+  await tabTo(".pin-hall");
+  await key("ArrowUp");
+  assert.ok(await focusIs(".school-link"));
+  await key("ArrowDown");
+  assert.ok(await focusIs(".pin-hall"));
+  await key("ArrowUp");
+  await key("Enter");
+  assert.ok(await focusIs(".day-plan .row"));
   await key("Escape");
   await key("p");
   await tabTo("#studio input");

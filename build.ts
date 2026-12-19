@@ -44,7 +44,7 @@ licenses += await Bun.file("node_modules/three/LICENSE").text();
 const [page, css, script] = await Promise.all([
   Bun.file("index.html").text(),
   Promise.all(
-    ["game", "compass", "dream", "duo"].map((style) =>
+    ["game", "compass", "dream", "duo", "academic/lessons"].map((style) =>
       Bun.file(`src/${style}.css`).text(),
     ),
   ).then((sheets) => sheets.join("\n")),

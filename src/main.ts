@@ -3,6 +3,8 @@ import { split, second, toggleDuo, twoScreens } from "./duo";
 import { houseActions } from "./houseActions";
 import { secretDoors, type Door } from "./quarters";
 import { sorting } from "./sorting";
+import { inSchool, nearbyProfessor } from "./academic/plan";
+import { lesson, schedule } from "./academic/lessons";
 import { nextDay, schoolDate } from "./calendar";
 import { dream } from "./dream";
 import { icon } from "./icons";
@@ -113,7 +115,7 @@ async function start() {
   function paused() {
     return contextLost || ui.isOpen() || studio.active;
   }
-  function travel(to: Site, star = -1, shelf?: Door) {
+  function travel(to: Site, star = -1, shelf?: Door, subject?: number) {
     wantsFinale = false;
     attending = false;
     welcome.disperse();
@@ -124,7 +126,7 @@ async function start() {
     trial = null;
     showResultAt = 0;
     quests.cancel();
-    traveler.guide(to, star, shelf);
+    traveler.guide(to, star, shelf, subject);
   }
   function hunt() {
     const next = findStar(pos, save.caught);
@@ -265,6 +267,15 @@ async function start() {
     if (letter) {
       return letter;
     }
+    if (place === "hall" && inSchool(pos)) {
+      const course = nearbyProfessor(pos);
+      if (!course) {
+        return "";
+      }
+      return save.lessons.includes(course.index)
+        ? "Повторить урок"
+        : "Начать урок";
+    }
     if (place === "hall") {
       const offer = lodging.hint();
       if (offer !== undefined) {
@@ -283,8 +294,35 @@ async function start() {
     }
     return "";
   }
+  function beginLesson() {
+    const course = nearbyProfessor(pos);
+    if (!course || traveler.airborne || trial || flight.active) {
+      return;
+    }
+    traveler.rest();
+    cancelCast();
+    const practice = lesson(
+      course.index,
+      save.day,
+      () => {
+        if (!save.lessons.includes(course.index)) {
+          save.lessons.push(course.index);
+          store();
+        }
+        world.celebrate();
+        music.play("seal");
+      },
+      (good) => music.play(good ? "star" : "pages", good ? 0.76 : 0.6),
+    );
+    ui.show("lesson", course.title, practice.html);
+    practice.bind(el("paper"));
+  }
   function interact() {
     if (!context()) {
+      return;
+    }
+    if (place === "hall" && inSchool(pos)) {
+      beginLesson();
       return;
     }
     if (place === "hall" && lodging.use()) {
@@ -317,7 +355,7 @@ async function start() {
     }
   }
   function begin() {
-    if (place === "yard" || world.quarters.inside(pos)) {
+    if (place === "yard" || world.quarters.inside(pos) || inSchool(pos)) {
       return;
     }
     ui.close();
@@ -384,6 +422,10 @@ async function start() {
     if (showResultAt && (action === "context" || action === "start")) {
       return;
     }
+    if (/^class-[0-3]$/.test(action)) {
+      travel("hall", -1, undefined, Number(action.at(-1)));
+      return;
+    }
     if (siteIds.includes(action as Site)) {
       travel(action as Site);
       return;
@@ -392,7 +434,11 @@ async function start() {
       talk(action.slice(5));
       return;
     }
-    if (["menu", "map", "close", "journal", "calendar"].includes(action)) {
+    if (
+      ["menu", "map", "close", "journal", "calendar", "schedule"].includes(
+        action,
+      )
+    ) {
       traveler.resetInputs();
       cancelCast();
     }
@@ -415,6 +461,13 @@ async function start() {
       case "confirm-restart":
         if (ui.mode() === "restart") {
           restart();
+        }
+        break;
+      case "schedule":
+        if (ui.mode() === "schedule") {
+          ui.close();
+        } else {
+          ui.show("schedule", "Расписание", schedule(save.day, save.lessons));
         }
         break;
       case "duo":
@@ -634,10 +687,14 @@ async function start() {
       return;
     }
     if (place === "hall" && !trial) {
+      if (inSchool(pos) && nearbyProfessor(pos)) {
+        beginLesson();
+        return;
+      }
       if (lodging.use(clientX, clientY)) {
         return;
       }
-      if (world.quarters.inside(pos)) {
+      if (world.quarters.inside(pos) || inSchool(pos)) {
         world.miss(clientX ?? innerWidth / 2, clientY ?? innerHeight / 2);
         music.play("wand");
         return;
@@ -788,6 +845,7 @@ async function start() {
       const transition = night.update(dt);
       if (transition === "day") {
         save.day = nextDay(save.day);
+        save.lessons = [];
         world.syncCalendar();
         store();
         music.release();
@@ -838,7 +896,7 @@ async function start() {
         trial = null;
         showResultAt = 0;
         if (place !== "yard") {
-          if (!traveler.seekingShelf) {
+          if (!traveler.seekingShelf && !traveler.subject) {
             ui.notify(descriptions[place], 3500);
           }
         } else if (save.seals.length === 3) {

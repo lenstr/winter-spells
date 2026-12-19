@@ -62,8 +62,14 @@ async function checkArrows() {
 async function split() {
   const children = page.locator("iframe");
   await children.nth(1).waitFor({ timeout: 26000 });
-  const first = page.frame({ name: "winter-first" })!;
-  const second = page.frame({ name: "winter-second" })!;
+  async function viewport(index: number) {
+    const element = await children.nth(index).elementHandle();
+    const frame = await element.contentFrame();
+    assert.ok(frame, "Ожидалось игровое окно");
+    return frame;
+  }
+  const first = await viewport(0);
+  const second = await viewport(1);
   for (const frame of [first, second]) {
     await frame
       .locator("#player")
@@ -104,8 +110,10 @@ try {
     "#sorting[data-stage=decision][data-house=grove]",
   );
   await capture("accepted");
-  await first.locator("#skipSorting").click();
-  await second.locator("#skipSorting").click();
+  await keyboard.press("Escape");
+  await keyboard.press("KeyH");
+  await first.locator("#hud").waitFor();
+  await second.locator("#hud").waitFor();
   await first.waitForSelector("#routeCompass");
   await second.waitForSelector("#routeCompass");
   await first.locator("#partnerName").filter({ hasText: "Лина" }).waitFor();
@@ -213,6 +221,41 @@ try {
   );
   await capture("late");
   await checkArrows();
+
+  // Open the second student's timetable and enter a tower by keyboard.
+  // This also catches accidental routing of Enter to the first viewport.
+  await keyboard.press("KeyZ");
+  await late.second.locator(".day-plan").waitFor();
+  await keyboard.press("ArrowDown");
+  await keyboard.press("ArrowDown");
+  await keyboard.press("Enter");
+  await late.second.locator("#questTitle").getByText("Башня звёзд").waitFor();
+  await keyboard.down("KeyL");
+  await late.second
+    .locator("#context")
+    .filter({ hasText: "Начать урок" })
+    .waitFor({ timeout: 40000 });
+  await keyboard.up("KeyL");
+  await keyboard.press("Enter");
+  await late.second.locator(".practice").waitFor();
+  assert.equal(await late.first.locator("#place").textContent(), "Двор замка");
+  await page.waitForTimeout(430);
+  await capture("school");
+  for (const answer of [1, 3, 0, 4, 2]) {
+    for (let i = 0; i < answer; i++) {
+      await keyboard.press("ArrowRight");
+    }
+    await keyboard.press("Enter");
+  }
+  await late.second.locator(".practice [data-action=schedule]").waitFor();
+  const records = await page.evaluate(() =>
+    ["winter-spells.v1", "winter-spells.second.v1"].map(
+      (key) => JSON.parse(localStorage.getItem(key)!).lessons,
+    ),
+  );
+  assert.deepEqual(records, [[], [2]]);
+  await keyboard.press("KeyH");
+  await late.second.locator("#modal").waitFor({ state: "hidden" });
   assert.deepEqual(errors, []);
   console.log(
     "Проверены два распределения, управление, полёты, выход и оба сохранения",

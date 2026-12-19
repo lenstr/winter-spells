@@ -1,4 +1,5 @@
 import * as T from "three";
+import { inscription } from "./academic/gallery";
 import type { House } from "./houses";
 import { secretDoors } from "./quarters";
 import { secretShelf } from "./secretShelf";
@@ -16,6 +17,7 @@ import {
   lit,
   masonry,
   paint,
+  plane,
   randomSequence,
   ring,
   rod,
@@ -200,6 +202,24 @@ export function createHall() {
       const sliding = new Scenery();
       library(set, rand, sliding);
       shelves.push(secretShelf(root, set, wall, sliding, door.house));
+    } else if (i === 0) {
+      set.put(cube, wall, 0, 8.2, -0.38, 5.24, 7.6, 0.64);
+      set.put(block, bronze, 0, 5.07, 0.075, 3.99, 0.82, 0.26);
+      set.put(
+        plane,
+        inscription("Учебное крыло"),
+        0,
+        5.07,
+        0.21,
+        3.91,
+        0.739,
+        1,
+      );
+      for (const side of [-1, 1]) {
+        set.put(cube, wall, side * 2.11, 2.2, -0.38, 1.02, 4.4, 0.64);
+        set.put(rod, gold, side * 1.682, 2.2, 0.067, 0.073, 4.4, 0.073);
+        lantern(set, side * 1.979, 2.79, 0.381, 1.34);
+      }
     } else if (i === 6) {
       set.put(cube, wall, 0, 8.06, -0.38, 5.24, 7.88, 0.64);
       set.put(star, candle, 0, 4.95, 0.38, 0.62);

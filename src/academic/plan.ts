@@ -1,0 +1,211 @@
+import type { Point } from "../land";
+
+export const northDoor = -46.96;
+export const entrance = { x: 0, y: 4, z: northDoor + 3, angle: 0 };
+
+export const subjects = [
+  { title: "Травология", teacher: "Профессор Липа", tint: 0x9bfdab },
+  { title: "Чары", teacher: "Профессор Светлин", tint: 0xffba70 },
+  { title: "Башня звёзд", teacher: "Профессор Астра", tint: 0xa8bcff },
+  { title: "Башня ветров", teacher: "Профессор Вихрь", tint: 0x7dfffb },
+].map((subject, index) => {
+  const left = index % 2 === 0;
+  const side = left ? -1 : 1;
+  const floor = index < 2 ? 2 : 3;
+  const y = floor === 2 ? 9 : 14;
+  const z = northDoor - (index < 2 ? 23 : 39);
+  const angle = (-side * Math.PI) / 2;
+  return {
+    ...subject,
+    index,
+    side,
+    floor,
+    y,
+    z,
+    angle,
+    desk: { x: side * 17.85, y, z, angle },
+    tutor: { x: side * 20.4, y, z: z + side * 1.72 },
+  };
+});
+
+// d is measured in metres past the north arch of the library, along -Z.
+// The staircase collision surface passes through the middle of each tread.
+export function schoolFloor(p: Point) {
+  const d = northDoor - p.z;
+  if (Math.abs(p.x) > 10) {
+    return d < 31 ? 9 : 14;
+  }
+  return (
+    4 +
+    Math.max(0, Math.min(5, (d - 4) * 0.5)) +
+    Math.max(0, Math.min(5, (d - 26) * 0.5))
+  );
+}
+
+export function inSchool(p: Point) {
+  const d = northDoor - p.z;
+  if (d < -1.65 || d > 44.6) {
+    return false;
+  }
+  const x = Math.abs(p.x);
+  // The two diagonal common rooms meet the first landing at its
+  // outside corners. Only the aisle between the rails belongs to school.
+  if (d < 4) {
+    return x <= 1.96;
+  }
+  if (x <= 2.4) {
+    return d <= 41.6;
+  }
+  const off = Math.min(Math.abs(d - 23), Math.abs(d - 39));
+  return x <= 11 ? off < 2.3 : x < 23.2 && off < 5.55 && d > 19.38;
+}
+export function schoolRoom(p: Point) {
+  const d = northDoor - p.z;
+  if (d < -1.65 || d > 44.6) {
+    return;
+  }
+  if (Math.abs(p.x) >= 11 && inSchool(p)) {
+    return subjects[(d < 31 ? 0 : 2) + (p.x > 0 ? 1 : 0)];
+  }
+}
+export function nearbyProfessor(p: Point) {
+  const room = schoolRoom(p);
+  if (room && Math.hypot(room.tutor.x - p.x, room.tutor.z - p.z) < 3.78) {
+    return room;
+  }
+}
+export function schoolLocation(p: Point) {
+  const d = northDoor - p.z;
+  const room = schoolRoom(p);
+  if (room) {
+    return room.title;
+  }
+  if (d < 4) {
+    return "Учебное крыло";
+  }
+  if (d < 14 || (d > 26 && d < 36)) {
+    return "Парадная лестница";
+  }
+  return d < 26 ? "Второй этаж" : "Третий этаж";
+}
+
+function open(p: Point, lens = false) {
+  const x = Math.abs(p.x);
+  const d = northDoor - p.z;
+  const inset = lens ? 0.12 : 0.46;
+  if (d < -1.65) {
+    return Math.hypot(p.x, p.z + 37.4) < 8.26;
+  }
+  if (d < 0.7) {
+    return x < 1.6 - inset;
+  }
+  if (d < 41.5 - inset && x < 2.4 - inset) {
+    return true;
+  }
+  const off = Math.min(Math.abs(d - 23), Math.abs(d - 39));
+  if (x < 10.5) {
+    return off < 2.2 - inset;
+  }
+  if (x < 11.55) {
+    return off < 1.6 - inset;
+  }
+  if (x > 23 - inset || off > 5.5 - inset || off + x > 26.7 - inset) {
+    return false;
+  }
+  if (lens) {
+    return true;
+  }
+  // Leave the aisles clear of the furniture, the teacher and the model
+  // on the back wall. The width here matches the gaps between desks.
+  if (x > 20 || (x > 13.4 && off > 1.92)) {
+    return false;
+  }
+  const subject = subjects[(d < 31 ? 0 : 2) + (p.x > 0 ? 1 : 0)];
+  return (
+    off < 3.51 &&
+    Math.hypot(p.x - subject.tutor.x, p.z - subject.tutor.z) > 0.88
+  );
+}
+
+export function schoolMove(pos: Point, next: Point) {
+  if (!inSchool(pos)) {
+    const threshold = northDoor + 1.65;
+    const throughArch =
+      pos.z >= threshold &&
+      pos.z < northDoor + 3 &&
+      Math.abs(pos.x) < 2.35 &&
+      Math.abs(next.x) < 1.62 &&
+      next.z <= threshold;
+    if (!throughArch) {
+      return false;
+    }
+  }
+  if (open(next)) {
+    return true;
+  }
+  if (open({ x: next.x, z: pos.z })) {
+    next.z = pos.z;
+  } else if (open({ x: pos.x, z: next.z })) {
+    next.x = pos.x;
+  } else {
+    next.x = pos.x;
+    next.z = pos.z;
+  }
+  return true;
+}
+export function schoolCamera(p: Point & { y: number }) {
+  if (!inSchool(p)) {
+    return;
+  }
+  const h = p.y - schoolFloor(p);
+  const arch =
+    Math.abs(northDoor - p.z) < 0.56 || Math.abs(Math.abs(p.x) - 11) < 0.52;
+  return !open(p, true) || h < 0.37 || h > (arch ? 4.05 : 5.74);
+}
+
+// A small spine with two junctions is sufficient: the side corridors never
+// cross one another. Keep a waypoint at each change of slope for the lights.
+export function schoolRoute(from: Point, index?: number) {
+  const destination = index === undefined ? undefined : subjects[index];
+  const points: { x: number; y: number; z: number }[] = [];
+  function add(x: number, z: number) {
+    const y = schoolFloor({ x, z });
+    const last = points.at(-1) ?? from;
+    if (Math.hypot(x - last.x, z - last.z) > 0.01) {
+      points.push({ x, y, z });
+    }
+  }
+  let start = from.z;
+  if (Math.abs(from.x) > 1.94) {
+    const branch = northDoor - (northDoor - start < 31 ? 23 : 39);
+    if (Math.abs(from.x) > 9) {
+      add(from.x, branch);
+    }
+    if (
+      destination &&
+      branch === destination.z &&
+      from.x * destination.side > 0
+    ) {
+      add(destination.desk.x, branch);
+      return points;
+    }
+    add(0, branch);
+    start = branch;
+  } else if (Math.abs(from.x) > 1 && start > northDoor - 3) {
+    add(0, start);
+  }
+  const end = destination?.z ?? entrance.z;
+  const rising = start > end;
+  const stops = [0, 4, 14, 26, 36];
+  for (const d of rising ? stops : stops.reverse()) {
+    const z = northDoor - d;
+    if ((z - start) * (z - end) < 0) {
+      add(0, z);
+    }
+  }
+  add(0, end);
+  if (destination) {
+    add(destination.desk.x, end);
+  }
+  return points;
+}

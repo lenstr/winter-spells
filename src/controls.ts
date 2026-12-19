@@ -25,6 +25,7 @@ export function controls(
     KeyM: "map",
     KeyJ: "journal",
     KeyK: "calendar",
+    KeyT: "schedule",
   };
   window.addEventListener("pointerdown", unlock, { capture: true });
   window.addEventListener("keydown", (event) => {
@@ -102,6 +103,7 @@ export function controls(
   for (const [id, action] of Object.entries({
     player: "hero",
     calendar: "calendar",
+    schedule: "schedule",
     map: "map",
     audio: "sound",
     pause: "menu",
@@ -110,7 +112,10 @@ export function controls(
     wings: "fly",
     context: "context",
   })) {
-    el(id).onclick = () => command(action);
+    el(id).onclick = () =>
+      command(
+        id === "quest" && el(id).dataset.plan === "true" ? "schedule" : action,
+      );
   }
   el("paper").onclick = (event) => {
     const button = (event.target as Element).closest("button");

@@ -86,6 +86,7 @@ export interface Save {
   attended?: boolean;
   beds?: Record<number, number>;
   day: number;
+  lessons: number[];
   caught: number[];
   seals: Room[];
   hero: number;
@@ -135,6 +136,7 @@ function savedBeds(input: unknown) {
 export function loadSave(stored: string | null): Save {
   const fresh: Save = {
     day: 0,
+    lessons: [],
     caught: [],
     seals: [],
     hero: 0,
@@ -172,6 +174,9 @@ export function loadSave(stored: string | null): Save {
       attended: data.attended === true || undefined,
       beds: houseById(data.house) ? savedBeds(data.beds) : undefined,
       day: readDay(data.day),
+      lessons: [0, 1, 2, 3].filter(
+        (id) => Array.isArray(data.lessons) && data.lessons.includes(id),
+      ),
       caught,
       seals: places.filter(
         (p): p is Room => p !== "yard" && data.seals.includes(p),

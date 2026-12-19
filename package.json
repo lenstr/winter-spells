@@ -10,6 +10,8 @@
     "test": "bun test",
     "assembly": "bun run build && bun run tests/assembly.ts",
     "duo": "bun run build && bun run tests/duo.ts",
+    "academy": "bun run build && bun run tests/academy.ts",
+    "class-tour": "bun run build && bun run scripts/academyTour.ts",
     "quarters": "bun run build && bun run tests/quarters.ts",
     "railway": "bun run tests/railway.ts",
     "calendar": "bun run build && bun run tests/calendar.ts",

@@ -2,6 +2,7 @@ import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
 import { contactPass, constellations } from "./atmosphere";
 import * as T from "three";
+import { inSchool, schoolRoom, schoolFloor } from "./academic/plan";
 import type { Door } from "./quarters";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -216,6 +217,8 @@ export function createView(canvas: HTMLCanvasElement) {
     const outside = kind === "yard";
     const night = kind === "bells";
     const hall = kind === "hall";
+    const academic = hall && inSchool(pos);
+    const classroom = academic ? schoolRoom(pos) : undefined;
     const hut = outside && pos.y < 3.19 && inCottage(pos);
     const away = pos.z > 19 || Math.abs(pos.x) > 36;
     const mix = dt >= 1 ? 1 : 1 - Math.exp(-dt * 2.83);
@@ -251,6 +254,13 @@ export function createView(canvas: HTMLCanvasElement) {
     if (wing) {
       const focus = wing.world(0, 8);
       origin.set(focus.x, focus.y, focus.z);
+    }
+    if (academic) {
+      if (classroom) {
+        origin.set(classroom.side * 17.6, classroom.y, classroom.z);
+      } else {
+        origin.copy(pos);
+      }
     }
     key.target.position.lerp(origin, mix);
     key.position.copy(key.target.position).add(destination.set(-19, 24, 7));
@@ -300,10 +310,15 @@ export function createView(canvas: HTMLCanvasElement) {
     sconces.forEach((lamp, i) => {
       const [x, y, z, power] = sources[i];
       if (i === 1) {
-        fade(lamp.color, wing?.layout.colour ?? 0xff963a);
+        fade(lamp.color, classroom?.tint ?? wing?.layout.colour ?? 0xff963a);
       }
       destination.set(x, y, z);
-      if (wing) {
+      if (academic) {
+        if (classroom) {
+          destination.applyAxisAngle(T.Object3D.DEFAULT_UP, classroom.angle);
+        }
+        destination.add(origin);
+      } else if (wing) {
         const lamp = wing.world(x, -z, y);
         destination.set(lamp.x, lamp.y, lamp.z);
       } else if (!outside) {
@@ -311,17 +326,36 @@ export function createView(canvas: HTMLCanvasElement) {
           .applyAxisAngle(T.Object3D.DEFAULT_UP, chambers[kind].angle)
           .add(origin);
       }
-      lamp.position.lerp(destination, mix);
+      // Keep the corridor lights near the sconces rather than letting
+      // the centre light catch up with the player's head on a staircase.
+      if (academic && !classroom) {
+        const across = Math.abs(pos.x) > 2.35;
+        const lateral = (i % 2 === 0 ? -1 : 1) * 1.98;
+        const advance = i < 2 ? -3.9 : 3.9;
+        destination.set(
+          pos.x + (across ? advance : lateral),
+          0,
+          pos.z + (across ? lateral : advance),
+        );
+        destination.y = schoolFloor(destination) + 3.7;
+      }
+      lamp.position.lerp(destination, academic ? Math.max(mix, 0.54) : mix);
       lamp.intensity = T.MathUtils.lerp(
         lamp.intensity,
-        (hut || wing) && i === 0
-          ? power *
+        academic
+          ? classroom
+            ? i === 2
+              ? 14
+              : power * 0.76
+            : 18
+          : (hut || wing) && i === 0
+            ? power *
               (1 +
                 0.14 * Math.sin(clock * 9.71) +
                 0.085 * Math.sin(clock * 13.4))
-          : hall && !wing && i === 2
-            ? 34
-            : power,
+            : hall && !wing && i === 2
+              ? 34
+              : power,
         mix,
       );
     });

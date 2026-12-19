@@ -1,5 +1,6 @@
 import * as T from "three";
 import { firstNames, secondNames } from "./duo";
+import { inSchool } from "./academic/plan";
 import { shadow } from "./art";
 import { schoolDate } from "./calendar";
 import { createFox, createWizard } from "./characters";
@@ -61,6 +62,9 @@ function zone({ traveler, quarters }: World) {
   const pos = traveler.pos;
   if (traveler.flight.active) {
     return 0;
+  }
+  if (inSchool(pos)) {
+    return 40;
   }
   const room = quarters.room(pos);
   if (room && quarters.door) {

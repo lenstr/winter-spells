@@ -1,4 +1,14 @@
 import * as T from "three";
+import {
+  entrance,
+  inSchool,
+  northDoor,
+  schoolCamera,
+  schoolFloor,
+  schoolMove,
+  schoolRoute,
+  subjects,
+} from "./academic/plan";
 import { second, split } from "./duo";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
@@ -71,6 +81,7 @@ export function travelers(
   let destination: Site | undefined;
   let shelf: Door | undefined;
   let route: Point[] = [];
+  let lesson: number | undefined;
   const guideLight = footpath(scene);
   let metresLeft = 0;
   let guidedStar = -1;
@@ -98,6 +109,7 @@ export function travelers(
   function reset(place: Place, at?: T.Vector3, angle?: number) {
     quarters.reset();
     shelf = undefined;
+    lesson = undefined;
     const outdoors = place === "yard";
     const start = sites[place];
     destination = undefined;
@@ -144,17 +156,38 @@ export function travelers(
     }
     route = [];
     shelf = undefined;
+    lesson = undefined;
     destination = undefined;
   }
   let lastPlan = 0;
   let following = false;
+  function walkTarget(site: Site) {
+    if (lesson !== undefined) {
+      return subjects[lesson].desk;
+    }
+    return shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
+  }
   function planWalk(site: Site) {
-    const wayOut = quarters.exit(pos);
+    const inside = inSchool(pos);
+    if (lesson !== undefined && inside) {
+      route = schoolRoute(pos, lesson);
+      return;
+    }
+    const wayOut = inside ? schoolRoute(pos) : quarters.exit(pos);
     const origin = wayOut.at(-1) ?? pos;
-    const goal = shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
+    if (lesson !== undefined) {
+      route = [
+        ...wayOut,
+        ...paths.route(origin, entrance),
+        ...schoolRoute(entrance, lesson),
+      ];
+      return;
+    }
+    const goal = walkTarget(site);
     route = [...wayOut, ...paths.route(origin, goal)];
   }
-  function guide(site: Site, star = -1, book?: Door) {
+  function guide(site: Site, star = -1, book?: Door, subject?: number) {
+    lesson = subject;
     shelf = book;
     resetInputs();
     guidedStar = star;
@@ -170,7 +203,7 @@ export function travelers(
   // A destination only marks a path. Walking by hand, turning the camera,
   // stopping to cast and taking a different street must all keep it visible.
   function followMarker(t: number, site: Site) {
-    const goal = shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
+    const goal = walkTarget(site);
     if (distance(pos, goal) < (shelf ? 0.94 : 0.72) && !quarters.inside(pos)) {
       stop(true);
       return;
@@ -180,6 +213,10 @@ export function travelers(
     }
     if (t - lastPlan > 0.42 && !quarters.inside(pos)) {
       lastPlan = t;
+      if (inSchool(pos)) {
+        planWalk(site);
+        return;
+      }
       const next = route[0];
       if (
         !next ||
@@ -219,7 +256,12 @@ export function travelers(
       }
       return true;
     }
-    if (quarters.inside(pos) || jump.airborne || !flight.launch(yaw)) {
+    if (
+      inSchool(pos) ||
+      quarters.inside(pos) ||
+      jump.airborne ||
+      !flight.launch(yaw)
+    ) {
       return false;
     }
     jump.reset();
@@ -229,6 +271,10 @@ export function travelers(
   }
   function blocked(point: T.Vector3) {
     const { x, y, z } = point;
+    const inClass = schoolCamera(point);
+    if (inClass !== undefined) {
+      return inClass;
+    }
     const inWing = quarters.blocksCamera(point);
     if (inWing !== undefined) {
       return inWing;
@@ -298,15 +344,17 @@ export function travelers(
             6.6,
           )
         : 0;
-    const solo = nearDoor
-      ? 0.16
-      : wing
-        ? 0.73
-        : camera.aspect > 1.17
-          ? yard
-            ? 1.42
-            : 1.49
-          : 0.5;
+    const solo = inSchool(pos)
+      ? 0.27
+      : nearDoor
+        ? 0.16
+        : wing
+          ? 0.73
+          : camera.aspect > 1.17
+            ? yard
+              ? 1.42
+              : 1.49
+            : 0.5;
     const shoulder = T.MathUtils.lerp(solo, second ? -0.7 : 0.7, pair);
     const terrace =
       pos.z < -13 && pos.z > -17.5
@@ -386,6 +434,9 @@ export function travelers(
     view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
     if (!jump.airborne) {
       view.y += 0.027 * walk * Math.sin(wizard.stride * 2 + 0.4);
+    }
+    if (inSchool(view)) {
+      view.y = Math.min(view.y, schoolFloor(view) + 4.04);
     }
     if (wing || quarters.inside(view)) {
       const room = quarters.room(pos);
@@ -521,7 +572,7 @@ export function travelers(
     const next = pos.clone();
     if (walkingByCompass && destination) {
       const lookout = lookouts[guidedStar];
-      const site = shelf?.approach ?? lookout ?? sites[destination];
+      const site = walkTarget(destination);
       const waypoint = route[0];
       if (waypoint) {
         const gap = distance(pos, waypoint);
@@ -558,23 +609,30 @@ export function travelers(
       velocity.lerp(move, 1 - Math.exp(-dt * traction));
       next.addScaledVector(velocity, dt);
       // Guide the last metre into the narrow arch without changing the camera.
+      const enteringHall =
+        next.z < -15 && next.z > -19.1 && Math.abs(next.x) < 2.1;
+      const enteringSchool =
+        next.z < northDoor + 3.9 &&
+        next.z > northDoor + 1.65 &&
+        Math.abs(next.x) < 1.76;
       if (
-        next.z < -15 &&
-        next.z > -19.1 &&
+        (enteringHall || enteringSchool) &&
         velocity.z < -0.5 &&
-        Math.abs(next.x) < 2.1 &&
         Math.abs(velocity.x) < 0.6
       ) {
         next.x = T.MathUtils.damp(next.x, 0, 8, dt);
       }
-      if (!quarters.move(pos, next)) {
+      if (!schoolMove(pos, next) && !quarters.move(pos, next)) {
         paths.slide(next, pos);
       }
     }
-    next.y = quarters.floor(next, pos) ?? floorHeight(next.x, next.z);
+    const studying = inSchool(next);
+    next.y = studying
+      ? schoolFloor(next)
+      : (quarters.floor(next, pos) ?? floorHeight(next.x, next.z));
     jump.update(dt, next.y);
     const wing = quarters.inside(next);
-    const place = wing ? "hall" : placeAt(next);
+    const place = wing || studying ? "hall" : placeAt(next);
     const speed = Math.min(
       1,
       pos.distanceTo(next) / Math.max(0.0001, dt * 5.4),
@@ -641,7 +699,11 @@ export function travelers(
     const friend = fox.root.position;
     // The fox waits by the book while its owner is in a private wing.
     const book = quarters.door?.approach;
-    const waiting = wing && book ? vec(book.x, book.y, book.z) : pos;
+    const waiting = studying
+      ? vec(entrance.x, entrance.y, entrance.z)
+      : wing && book
+        ? vec(book.x, book.y, book.z)
+        : pos;
     const run = pup.follow(friend, waiting, yaw, dt);
     fox.root.rotation.y = pup.heading;
     const paddling = snowCovered ? 0 : immersion(friend);
@@ -721,6 +783,9 @@ export function travelers(
     guide,
     stop,
     leap,
+    get subject() {
+      return lesson === undefined ? undefined : subjects[lesson];
+    },
     get seekingShelf() {
       return !!shelf;
     },
@@ -751,8 +816,7 @@ export function travelers(
         return;
       }
       if (!turn) {
-        const site =
-          shelf?.approach ?? lookouts[guidedStar] ?? sites[destination];
+        const site = walkTarget(destination);
         return yaw - site.angle;
       }
       const angle = Math.atan2(turn.x - pos.x, pos.z - turn.z) + yaw;
@@ -769,6 +833,7 @@ export function travelers(
     },
     get openSky() {
       return (
+        !inSchool(pos) &&
         !quarters.inside(pos) &&
         canSummon(pos.x, pos.z) &&
         paths.free(pos.x, pos.z, 0.65)

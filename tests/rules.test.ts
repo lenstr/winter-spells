@@ -166,6 +166,7 @@ describe("Полночный перезвон", () => {
 describe("Сохранение", () => {
   const fresh: Save = {
     day: 0,
+    lessons: [],
     caught: [],
     seals: [],
     hero: 0,
@@ -221,6 +222,7 @@ describe("Сохранение", () => {
   test("восстанавливает настройки, задания, награды и рекорды трёх игр", () => {
     const save: Save = {
       day: 61,
+      lessons: [0, 3],
       caught: [0, stars.length - 1],
       seals: ["hall", "stars", "bells"],
       hero: 1,
@@ -244,6 +246,7 @@ describe("Сохранение", () => {
       caught: [-1, 2, 2, stars.length],
       seals: ["yard", "bells", "bells", "unknown"],
       hero: 3,
+      lessons: [1, "0", -1, 3, 5, 1.2, 3],
       muted: "false",
       economy: 1,
       record: "17",
@@ -256,6 +259,7 @@ describe("Сохранение", () => {
     expect(loadSave(stored)).toEqual({
       ...fresh,
       caught: [2],
+      lessons: [1, 3],
       seals: ["bells"],
       beacons: [0, 2],
       medals: ["keeper"],
