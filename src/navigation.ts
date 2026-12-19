@@ -817,7 +817,7 @@ export function travelers(
           turnTo(Math.atan2(-velocity.x, -velocity.z), 6);
         }
         tilt = T.MathUtils.damp(tilt, lookout?.tilt ?? 0.036, 4, dt);
-      } else if (journey.inFlowerTown && distance(pos, site) > 0.72) {
+      } else if (journey.zone === "village" && distance(pos, site) > 0.72) {
         // A discontinued path must never become a straight line through a house.
         stop();
         velocity.setScalar(0);

@@ -1,5 +1,8 @@
 const artwork: Record<string, string> = {
   forest: '<path d="M12 2 7 9h2l-5 7h3l-3 3h16l-3-3h3l-5-7h2ZM12 19v3"/>',
+  boat: '<path d="M3 16h18l-3 5H6Zm8-2H4l7-10Zm3-10v10h6Z"/>',
+  shell:
+    '<path d="M9 21 3 12C-1 6 6 2 9 4a4 4 0 0 1 6 0c3-2 10 2 6 8l-6 9Zm3-3V4m-2 14L5 7m9 11 5-11"/>',
   meadow:
     '<path d="M1 18Q6 10 12 16Q17 12 23 16M2 21H22M12 16V9M12 13q-4 0-5-3M12 11l5-3"/><path d="M10 4q2-5 4 0q6-1 2 3q2 5-4 2q-6 3-4-2Q4 3 10 4Z" fill="currentColor" fill-opacity=".4"/>',
   express:

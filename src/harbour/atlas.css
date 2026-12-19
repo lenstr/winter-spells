@@ -1,0 +1,67 @@
+.atlas-harbour .atlas-stop {
+  color: #fff3d8;
+  background: var(--grain), linear-gradient(#245071, #101b40);
+  border-color: #b7dece;
+  text-shadow: 0 1px 3px #081633;
+}
+.atlas-harbour .atlas-stop[data-action="port-promenade"] {
+  max-width: 59%;
+}
+.atlas-harbour .atlas-stop[data-action="port-promenade"] > i,
+.atlas-harbour .atlas-stop[data-action="port-pier"] > i {
+  color: #88edff;
+}
+.atlas-harbour .atlas-stop[data-action="port-shells"] > i {
+  color: #ffadd3;
+}
+.atlas-harbour .atlas-stop[data-action="port-coral"] > i {
+  color: #ffad87;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bay-sloop {
+    transform-origin: center bottom;
+    transform-box: fill-box;
+    animation: bay-bob 4.5s ease-in-out infinite alternate;
+  }
+  .bay-pulse {
+    animation: bay-flash 3.8s ease-in-out infinite;
+  }
+}
+@keyframes bay-bob {
+  from {
+    transform: translateY(3px) rotate(3deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+}
+@keyframes bay-flash {
+  0%,
+  62%,
+  100% {
+    opacity: 0.35;
+  }
+  13%,
+  34% {
+    opacity: 1;
+  }
+}
+@media (max-width: 610px) and (min-height: 531px) {
+  .atlas-harbour
+    .atlas-stop:is([data-action="port-beacon"], [data-action="port-pier"]) {
+    max-width: 39%;
+  }
+  .atlas-harbour .atlas-stop[data-action="port-promenade"] {
+    flex-direction: row;
+  }
+  .atlas-harbour .bay-beacon,
+  .atlas-harbour .bay-sloop,
+  .atlas-harbour .bay-moon,
+  .atlas-harbour .bay-shell,
+  .atlas-harbour .bay-crescent,
+  .atlas-harbour .bay-train {
+    transform-origin: center;
+    transform-box: fill-box;
+    scale: 1.26 0.75;
+  }
+}

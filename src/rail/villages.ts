@@ -20,6 +20,7 @@ import {
 import { outskirts, skyline, streets } from "./villageHouses";
 import { alpine, harbour } from "./villageSights";
 import { cottages } from "./cottages";
+import { quay } from "../harbour/quay";
 
 function station(root: T.Group, p: Paint) {
   if (!p.sea) {
@@ -129,11 +130,14 @@ export function village(index: number) {
     outskirts(backdrop, p);
   }
   panel(fixed, p.pavingStone, 0, 0, 0, 36, 36).rotation.x = -Math.PI / 2;
-  block(fixed, p.stone, 0, -0.32, -1, 40, 0.58, 38);
+  if (!sea) {
+    block(fixed, p.stone, 0, -0.32, -1, 40, 0.58, 38);
+  }
   station(fixed, p);
   garlands(fixed, p);
   streets(fixed, p);
   const shops = sea ? undefined : cottages(root, fixed, p);
+  const waterfront = sea ? quay(root, fixed, p) : undefined;
   skyline(backdrop, p);
   panel(fixed, p.shadow, 0, 0.026, 0, 8.94, 8.94).rotation.x = -Math.PI / 2;
   const animate = sea ? harbour(root, fixed, p) : alpine(root, fixed, p);
@@ -150,6 +154,7 @@ export function village(index: number) {
       current = season;
     }
     animate(time);
+    waterfront?.(time);
     shops?.(time, visitor);
   }
   return { root, update, palette: p };

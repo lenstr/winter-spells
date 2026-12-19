@@ -5,6 +5,7 @@ import { subjects, inSchool } from "./academic/plan";
 import { houseById, crest } from "./houses";
 import { airChart } from "./skyway/chart";
 import { townMap } from "./rail/townMap";
+import { harbourMap } from "./harbour/atlas";
 import { home, towns, coachX, townX } from "./rail/journey";
 import { icon } from "./icons";
 import {
@@ -329,7 +330,7 @@ function castleMap(save: Save) {
 
 function railwayMap(pos: Point, save: Save) {
   const atVillage = towns.findIndex(
-    (_, index) => Math.abs(pos.x - townX(index)) < (index === 0 ? 54 : 25),
+    (_, index) => Math.abs(pos.x - townX(index)) < 54,
   );
   const guide =
     atVillage >= 0
@@ -365,12 +366,13 @@ export function atlas(
   save: Save,
   section: AtlasSection = "valley",
 ) {
-  const tabs = mapTabs(section, save, Math.abs(pos.x - townX(0)) < 54);
+  const atSea = Math.abs(pos.x - townX(1)) < 54;
+  const tabs = mapTabs(section, save, atSea || Math.abs(pos.x - townX(0)) < 54);
   switch (section) {
     case "sky":
       return tabs + airChart(pos, heading);
     case "town":
-      return tabs + townMap(pos, heading);
+      return tabs + (atSea ? harbourMap(pos, heading) : townMap(pos, heading));
     case "valley":
       return tabs + valley(pos, heading, save);
     case "castle":

@@ -1,5 +1,6 @@
 import { distance, railway, sites, type Point } from "../land";
 import { TownPlan, landmarks, type Landmark } from "./townPlan";
+import { harbourPlan, harbourStops, type HarbourStop } from "../harbour/plan";
 
 export const towns = ["Цветогорье", "Лунная Гавань"];
 export const home = "Звёздный мост";
@@ -136,6 +137,14 @@ export class Journey {
   ascending = true;
   plan = new TownPlan();
   landmark: Landmark = "platform";
+  portStop: HarbourStop = "platform";
+  private port?: TownPlan;
+  private get streetPlan() {
+    if (this.town === 1) {
+      return (this.port ??= harbourPlan());
+    }
+    return this.plan;
+  }
 
   shopAt(p: Point) {
     if (!this.inFlowerTown || Math.abs(p.z - landmarks.tea.z) > 2.35) {
@@ -150,15 +159,14 @@ export class Journey {
     return this.zone === "village" && this.town === 0;
   }
   get townTarget() {
-    return landmarks[this.landmark];
+    return this.town === 1
+      ? harbourStops[this.portStop]
+      : landmarks[this.landmark];
   }
 
   get target() {
-    if (this.inFlowerTown) {
-      return { ...this.townTarget, x: townX(0) + this.townTarget.x };
-    }
     if (this.zone === "village") {
-      return { x: townX(this.town), z: 15, angle: Math.PI };
+      return { ...this.townTarget, x: townX(this.town) + this.townTarget.x };
     }
     if (this.zone === "coach") {
       return { x: coachX, z: -3, angle: 0 };
@@ -168,21 +176,11 @@ export class Journey {
 
   route(from: Point) {
     const goal = this.target;
-    if (this.inFlowerTown) {
-      const offset = townX(0);
-      return this.plan
+    if (this.zone === "village") {
+      const offset = townX(this.town);
+      return this.streetPlan
         .route({ x: from.x - offset, z: from.z }, this.townTarget)
         .map((point) => ({ x: point.x + offset, z: point.z }));
-    }
-    if (this.zone === "village") {
-      const side = from.x >= goal.x ? 1 : -1;
-      const path: Point[] = [];
-      // Route round the monument on the same side as the traveller.
-      if (from.z < 3.6) {
-        const x = goal.x + 5 * side;
-        path.push({ x, z: from.z }, { x, z: 5 });
-      }
-      return [...path, goal];
     }
     if (this.zone === "coach") {
       return [{ x: from.x, z: -1.6 }, goal];
@@ -348,14 +346,11 @@ export class Journey {
 
   get status() {
     if (this.zone === "village") {
-      if (this.inFlowerTown) {
-        return [
-          this.currentTown,
-          "Прогулка по городу",
-          "Карта города · " + (this.secondPlayer ? "O" : "M"),
-        ];
-      }
-      return [this.currentTown, "Обратный поезд", "Ищи табличку «К поезду»"];
+      return [
+        this.currentTown,
+        this.inFlowerTown ? "Прогулка по городу" : "Прогулка у моря",
+        "Карта города · " + (this.secondPlayer ? "O" : "M"),
+      ];
     }
     if (this.zone === "coach") {
       if (this.to !== undefined) {
@@ -455,6 +450,7 @@ export class Journey {
     }
     this.zone = "village";
     this.landmark = "platform";
+    this.portStop = "platform";
     return { x: townX(this.town), y: 0, z: 13.12, angle: 0 };
   }
 
@@ -464,15 +460,7 @@ export class Journey {
     }
     if (this.zone === "village") {
       const x = p.x - townX(this.town);
-      if (this.inFlowerTown) {
-        return this.plan.allows(x, p.z);
-      }
-      return (
-        Math.abs(x) <= 17 &&
-        p.z >= -18 &&
-        p.z <= 16.87 &&
-        Math.hypot(x, p.z) > 3.4
-      );
+      return this.streetPlan.allows(x, p.z);
     }
     if (!this.atStation) {
       return false;
@@ -529,16 +517,11 @@ export class Journey {
     }
     if (this.zone === "village") {
       const x = p.x - townX(this.town);
-      if (this.inFlowerTown) {
-        return p.y < 0.25 || !this.plan.allows(x, p.z, 0.12);
+      if (this.town === 1 && p.z < -19) {
+        // Keep the third-person camera over the sea while looking inland.
+        return p.y < 0.24 || (p.y < 25 && Math.hypot(x + 10, p.z + 34) < 3.86);
       }
-      return (
-        Math.abs(x) > 18.4 ||
-        p.z > 17.31 ||
-        p.z < -19.3 ||
-        p.y < 0.25 ||
-        Math.hypot(x, p.z) < 3.04
-      );
+      return p.y < 0.25 || !this.streetPlan.allows(x, p.z, 0.12);
     }
     if (this.atStation) {
       if (p.z > track(p.x) - 1.51 && p.y > 17) {

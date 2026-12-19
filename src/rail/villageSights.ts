@@ -16,6 +16,7 @@ import {
   turn,
 } from "../rooms/workshop";
 import type { Paint } from "./villageCraft";
+import { beaconFoot } from "../harbour/quayPlan";
 
 function fountain(root: T.Group, p: Paint) {
   cylinder(root, p.stone, 0, 0.24, 0, 2.7, 2.91, 0.48, 40);
@@ -181,8 +182,16 @@ function sailboat(
 }
 
 function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
-  const tower = group(fixed, -10, 0, -34);
-  cylinder(tower, p.stone, 0, 0.47, 0, 5.2, 6.91, 2.7, 12);
+  const { x, z, radius } = beaconFoot;
+  const tower = group(fixed, x, 0, z);
+  cylinder(tower, p.stone, 0, 0.47, 0, 3.64, radius, 2.7, 24);
+  block(tower, p.iron, 0, 1.59, 3.54, 2.1, 3.18, 0.42);
+  block(tower, p.wood, 0, 1.49, 3.76, 1.68, 2.98, 0.12);
+  cylinder(tower, p.brass, 0, 2.16, 3.85, 0.49, 0.49, 0.11, 16).rotation.x =
+    Math.PI / 2;
+  cylinder(tower, p.light, 0, 2.16, 3.91, 0.36, 0.36, 0.1, 16).rotation.x =
+    Math.PI / 2;
+  ball(tower, p.brass, 0.55, 1.09, 3.85, 0.12);
   for (let i = 0; i < 6; i++) {
     cylinder(
       tower,
@@ -195,8 +204,10 @@ function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
       2.7,
       24,
     );
-    block(tower, p.iron, 0, 3.17 + i * 2.7, 3.29 - i * 0.25, 0.82, 1.65, 0.21);
-    block(tower, p.light, 0, 3.17 + i * 2.7, 3.43 - i * 0.25, 0.58, 1.28, 0.08);
+    const port = group(tower);
+    port.rotation.y = i % 2 ? 0 : Math.PI / 2;
+    block(port, p.iron, 0, 3.17 + i * 2.7, 3.29 - i * 0.25, 0.82, 1.65, 0.21);
+    block(port, p.light, 0, 3.17 + i * 2.7, 3.43 - i * 0.25, 0.58, 1.28, 0.08);
   }
   cylinder(tower, p.slate, 0, 18.4, 0, 3.21, 2.0, 0.91, 20);
   cylinder(tower, p.brass, 0, 18.87, 0, 3.21, 3.21, 0.17, 20);
@@ -218,7 +229,7 @@ function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
   cylinder(tower, p.slate, 0, 23.24, 0, 0.17, 2.6, 2.66, 16);
   ball(tower, p.brass, 0, 24.76, 0, 0.39);
   panel(tower, p.halo, 0, 20.5, 1.48, 12.6, 12.6);
-  const light = group(root, -10, 20.44, -34);
+  const light = group(root, x, 20.44, z);
   const beam = new T.MeshBasicMaterial({
     color: 0xffe6aa,
     transparent: true,
@@ -236,9 +247,9 @@ export function harbour(root: T.Group, fixed: T.Group, p: Paint) {
   const dial = moon(root, fixed, p);
   const beacon = lightHouse(root, fixed, p);
   const ships = [
-    sailboat(root, p, 7, -27, 1.07),
-    sailboat(root, p, 21, -45, 1.64),
-    sailboat(root, p, -22, -48, 0.91),
+    sailboat(root, p, -31, -33, 1.07),
+    sailboat(root, p, -42, -71, 1.64),
+    sailboat(root, p, 38, -77, 0.91),
   ];
   const rand = rng(33);
   const ripples = painting(512, 512, (ctx) => {
@@ -263,24 +274,6 @@ export function harbour(root: T.Group, fixed: T.Group, p: Paint) {
     metalness: 0.18,
   });
   panel(fixed, water, 0, -0.47, -99, 360, 198).rotation.x = -Math.PI / 2;
-  for (let i = -6; i <= 6; i++) {
-    const x = i * 3;
-    cylinder(fixed, p.wood, x, 0.345, -18.48, 0.19, 0.23, 1.52, 10);
-    cylinder(fixed, p.brass, x, 1.12, -18.48, 0.21, 0.21, 0.14, 10);
-    if (i < 6) {
-      curve(
-        fixed,
-        p.iron,
-        [
-          [x, 0.92, -18.48],
-          [x + 1.5, 0.42, -18.48],
-          [x + 3, 0.92, -18.48],
-        ],
-        0.045,
-        9,
-      );
-    }
-  }
   return (time: number) => {
     dial.rotation.y = 0.49 * Math.sin(time * 0.49);
     dial.position.y = 3.28 + 0.138 * Math.cos(time * 1.1);

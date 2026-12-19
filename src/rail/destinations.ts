@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Season } from "../calendar";
 import { villageTrain } from "../estate/viaduct";
 import { coach } from "./coach";
+import { cruises } from "../harbour/cruise-view";
 import { TownPlan } from "./townPlan";
 import { streetObstacles } from "./streets";
 import { festival, festivalBlocks } from "./balloons";
@@ -18,6 +19,7 @@ export function destinations(scene: T.Scene, service: Journey) {
   let car: ReturnType<typeof coach> | undefined;
   const villages = new Map<number, ReturnType<typeof village>>();
   let visit: ReturnType<typeof flowerTown> | undefined;
+  let sail: ReturnType<typeof cruises> | undefined;
   function flowerTown(town: ReturnType<typeof village>) {
     const fixed = new T.Group();
     town.root.add(fixed);
@@ -64,6 +66,8 @@ export function destinations(scene: T.Scene, service: Journey) {
       const town = village(nearby);
       if (nearby === 0) {
         visit = flowerTown(town);
+      } else {
+        sail = cruises(town.root, town.palette);
       }
       town.root.position.x = townX(nearby);
       town.root.add(villageTrain());
@@ -76,6 +80,8 @@ export function destinations(scene: T.Scene, service: Journey) {
         town.update(time, season, { x: pos.x - townX(index), z: pos.z });
         if (index === 0) {
           visit?.(time, season, ride);
+        } else {
+          sail?.(time, ride.cruise);
         }
       }
     }

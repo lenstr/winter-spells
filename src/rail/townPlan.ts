@@ -135,8 +135,8 @@ export class TownPlan {
   private queue = new Int32Array(cells);
   private lastGoal = -1;
 
-  constructor(extra: TownObstacle[] = []) {
-    this.obstacles = [...squareObstacles(), ...extra];
+  constructor(extra: TownObstacle[] = [], square = squareObstacles()) {
+    this.obstacles = [...square, ...extra];
     for (const object of this.obstacles) {
       const horizontal =
         ("radius" in object ? object.radius : object.halfX) + 0.75;

@@ -4,6 +4,7 @@ import { activityAt } from "./rail/excursion";
 import { towns } from "./rail/journey";
 import { inPass, landingSite, nearestStop, type AirStop } from "./skyway/plan";
 import { townStops } from "./rail/townPlan";
+import { harbourKeys } from "./harbour/plan";
 import { split, second, toggleDuo, twoScreens } from "./duo";
 import { houseActions } from "./houseActions";
 import { secretDoors, type Door } from "./quarters";
@@ -178,6 +179,7 @@ async function start() {
         );
       }
       journey.landmark = "platform";
+      journey.portStop = "platform";
       traveler.guide("station");
       return;
     }
@@ -670,6 +672,20 @@ async function start() {
       ui.map("town");
       return;
     }
+    if (
+      action.startsWith("port-") &&
+      journey.zone === "village" &&
+      journey.town === 1 &&
+      !ride.active
+    ) {
+      const point = harbourKeys.find((id) => action === "port-" + id);
+      if (point) {
+        ui.close();
+        journey.portStop = point;
+        traveler.guide("station");
+      }
+      return;
+    }
     if (action.startsWith("town-") && journey.inFlowerTown && !ride.active) {
       const point = townStops.find((id) => action === "town-" + id);
       if (point) {
@@ -695,7 +711,7 @@ async function start() {
     }
     if (action === "route-0" || action === "route-1") {
       const town = action === "route-0" ? 0 : 1;
-      if (journey.inFlowerTown && town === 0) {
+      if (journey.zone === "village" && journey.town === town) {
         ui.map("town");
         return;
       }
@@ -1184,9 +1200,13 @@ async function start() {
         }
       }
       const approaching = flight.voyage;
+      const sailing = !!ride.cruise;
       const frame = world.update(dt, trial);
       if (approaching !== undefined && !flight.active) {
         music.play("star", 1.14, -4);
+      }
+      if (sailing && !ride.active) {
+        music.play("star", 0.9, -4);
       }
       if (journey.pendingChoice) {
         showTimetable();

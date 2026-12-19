@@ -365,14 +365,14 @@ export function gameUI(
       (traveler.flight.active &&
       (traveler.flight.voyage !== undefined || inPass(pos))
         ? "sky"
-        : traveler.journey.inFlowerTown
+        : traveler.journey.zone === "village"
           ? "town"
           : traveler.journey.abroad
             ? "rail"
             : "valley");
     show(
       "map",
-      chosen === "town" ? "Цветогорье" : "Карта мира",
+      chosen === "town" ? traveler.journey.currentTown : "Карта мира",
       atlas(pos, traveler.heading, save, chosen),
     );
     if (section) {
@@ -691,7 +691,7 @@ export function gameUI(
         title = shop.title;
       }
       if (route) {
-        if (traveler.journey.inFlowerTown) {
+        if (traveler.journey.zone === "village") {
           title = traveler.journey.townTarget.title;
           objective = "Иди за искрами · " + (second ? "L" : "G");
         } else if (traveler.journey.atStation) {
