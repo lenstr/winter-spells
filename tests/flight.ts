@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { openGame } from "./browser";
+import { campaignProfile, openGame } from "./browser";
 
 const { page, browser, errors, travel } = await openGame(960, 540);
 const keys = page.keyboard;
@@ -103,12 +103,15 @@ async function land() {
 
 async function readRecord() {
   await keys.press("KeyJ");
-  await waitText("#paper .summary", "Награды · 1 / 6");
+  await waitText(
+    "#paper .summary",
+    campaignProfile ? "Награды · 5 / 7" : "Награды · 1 / 7",
+  );
   const race = page
     .locator("#paper .row.complete")
     .filter({ hasText: "Выше шпилей" });
   const text = await race.locator("small").innerText();
-  assert.match(text, /Выполнено · Лучший полёт · \d+\.\d с/);
+  assert.match(text, /Выполнено · Лучший полёт · \d+,\d\sс/);
   await keys.press("Escape");
   return text;
 }

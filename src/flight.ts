@@ -27,6 +27,13 @@ export function createFlight(
   scene.add(body);
   const velocity = vec();
   const startView = vec();
+  const mountingFrom = vec();
+  const dismountFrom = vec();
+  const birdFrom = vec();
+  let approachOnFoot = false;
+  let gust = 0;
+  let boost = 0;
+  let momentum = 0;
   const startRotation = new T.Quaternion();
   let active = false;
   let lift = 0;
@@ -53,11 +60,18 @@ export function createFlight(
     landing = undefined;
     startView.copy(camera.position);
     startRotation.copy(camera.quaternion);
+    approachOnFoot = body.visible && distance(body.position, pos) < 4.4;
+    mountingFrom.copy(pos);
+    birdFrom.copy(body.position);
+    returnTime = 0;
+    boost = 0;
+    momentum = 0;
     body.visible = true;
     body.position.copy(pos);
     body.rotation.set(0, yaw, 0);
     mount.seat.add(hero);
     hero.rotation.set(0, 0, 0);
+    hero.scale.setScalar(1);
     hero.position.set(0, -1.58, 0);
     return true;
   }
@@ -76,6 +90,7 @@ export function createFlight(
   }
   function orbit(dx: number, dy: number) {
     yaw -= dx * 0.0056;
+    gust = clamp(gust - dx * 0.017, -1, 1);
     pitch = clamp(pitch + dy * 0.004, -0.12, 1.04);
   }
   function idle(t: number, dt: number) {
@@ -86,7 +101,11 @@ export function createFlight(
     // Ease back into the walking camera after dismounting.
     if (returnTime > 0) {
       returnTime = Math.max(0, returnTime - dt);
-      const amount = T.MathUtils.smoothstep(returnTime, 0, 0.62);
+      const amount = T.MathUtils.smootherstep(returnTime, 0, 0.62);
+      const hop = Math.sin(Math.PI * amount);
+      hero.position.lerp(dismountFrom, amount);
+      hero.position.y += 0.417 * hop;
+      hero.rotation.z = -0.114 * hop;
       camera.position.lerp(startView, amount);
       camera.quaternion.slerp(startRotation, amount);
       camera.updateMatrixWorld();
@@ -109,7 +128,9 @@ export function createFlight(
     const forward =
       held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown") - stick.y;
     const rise = held("Space") - held("KeyC", "ControlLeft", "ControlRight");
-    const cruise = held("ShiftLeft", "ShiftRight") ? 25 : 16;
+    boost = Math.max(0, boost - dt);
+    const surge = T.MathUtils.smoothstep(boost, 0, 1.14);
+    const cruise = (held("ShiftLeft", "ShiftRight") ? 25 : 16) + 3.85 * surge;
     const speedGoal = clamp(forward, -0.65, 1) * cruise;
     const desired = vec();
     let turnRate = turn * 1.72;
@@ -143,7 +164,9 @@ export function createFlight(
     if (landing) {
       yaw += turnRate * dt;
     }
-    bank = damp(bank, clamp((turnRate * speed) / 1.82, -1, 1), 4.6, dt);
+    gust = damp(gust, 0, 6.2, dt);
+    const inertia = (turnRate / 1.82 + gust * 0.82) * Math.min(1, speed + 0.07);
+    bank = damp(bank, clamp(inertia, -1, 1), 4.6, dt);
     velocity.lerp(desired, 1 - Math.exp(-dt * (landing ? 8 : 4)));
     const top = clearance(pos.x, pos.z);
     const approach = !!landing && gap < 0.7;
@@ -152,16 +175,31 @@ export function createFlight(
       clearance(pos.x + velocity.x * 0.5, pos.z + velocity.z * 0.5),
     );
     const aim = approach ? 0 : Math.max(targetHeight, minHeight);
-    const launchPower = T.MathUtils.smoothstep(age, 0.08, 0.48);
+    const launchPower = T.MathUtils.smootherstep(age, 0.35, 0.77);
     const step = clamp((aim - pos.y) * 3, -13, 23 * launchPower) * dt;
     pos.y = Math.max(0, pos.y + step);
     if (pos.y > top - 0.8 && age > 0.4 && !approach) {
       pos.x = clamp(pos.x + velocity.x * dt, -78, 78);
       pos.z = clamp(pos.z + velocity.z * dt, -68, 82);
     }
-    lift = T.MathUtils.smoothstep(pos.y, 0, 3.8);
-    speed = velocity.length() / 25;
-    body.position.copy(pos);
+    const mounting = T.MathUtils.smootherstep(age, 0, 0.61);
+    const spread = T.MathUtils.smootherstep(age, 0.21, 0.8);
+    lift = Math.max(
+      T.MathUtils.smoothstep(pos.y, 0, 3.8),
+      age < 0.92 && !approach ? spread * 0.74 : 0,
+    );
+    speed = Math.min(1, velocity.length() / 25);
+    momentum = damp(momentum, speed * lift, 3.6, dt);
+    if (approachOnFoot && mounting < 1) {
+      body.position.lerpVectors(birdFrom, pos, mounting);
+    } else {
+      body.position.copy(pos);
+    }
+    const size = approachOnFoot
+      ? 1
+      : 0.021 + 0.979 * T.MathUtils.smootherstep(age, 0.05, 0.387);
+    body.scale.setScalar(size);
+    hero.scale.setScalar(1 / size);
     body.position.y += lift * 0.19 * Math.sin(t * 2.7);
     body.rotation.set(
       clamp((step / dt) * 0.014, -0.18, 0.19),
@@ -169,8 +207,17 @@ export function createFlight(
       bank * 0.38,
     );
     mount.update(t, lift, speed, bank);
-    hero.position.y = -0.52 - (1 - T.MathUtils.smoothstep(age, 0, 0.34)) * 0.98;
-    const back = 10.4 + speed * 2.4 + (camera.aspect < 1 ? 3.5 : 0);
+    hero.position.set(0, -0.52, 0);
+    if (mounting < 1) {
+      const inSaddle = mount.seat.worldToLocal(mountingFrom.clone());
+      hero.position.lerp(inSaddle, 1 - mounting);
+      hero.position.y += (Math.sin(Math.PI * mounting) * 0.378) / size;
+      hero.rotation.z =
+        (birdFrom.x > pos.x ? -1 : 1) * Math.sin(Math.PI * mounting) * 0.171;
+    } else {
+      hero.rotation.z = 0;
+    }
+    const back = 10.18 + momentum * 1.51 + (camera.aspect < 1 ? 3.5 : 0);
     const arm = back * Math.cos(pitch);
     const focus = vec(pos.x, pos.y + 2.42, pos.z);
     if (goal) {
@@ -188,8 +235,15 @@ export function createFlight(
     );
     focus.x -= Math.sin(yaw) * 4.8;
     focus.z -= Math.cos(yaw) * 4.8;
+    camera.position.x -= bank * 1.711 * Math.cos(yaw);
+    camera.position.z += bank * 1.711 * Math.sin(yaw);
+    // The wings can clear a spire while the trailing camera is still below it.
+    // Blend in this constraint after take-off so the launch remains at eye level.
+    const airborne = T.MathUtils.smoothstep(pos.y, 7, 17);
+    const roof = clearance(camera.position.x, camera.position.z) - 1.4;
+    camera.position.y += airborne * Math.max(0, roof - camera.position.y);
     camera.lookAt(focus);
-    camera.rotateZ(bank * 0.053);
+    camera.rotateZ(bank * 0.084);
     const ease = 1 - T.MathUtils.smoothstep(age, 0, 1.18);
     // Keep the rider in frame while the camera pulls back to reveal the wings.
     camera.position.lerp(startView, ease);
@@ -199,6 +253,9 @@ export function createFlight(
     if (landing && approach && pos.y < 0.12) {
       body.position.set(landing.x, 0, landing.z);
       body.rotation.set(0, yaw, 0);
+      body.scale.setScalar(1);
+      hero.scale.setScalar(1);
+      hero.getWorldPosition(dismountFrom);
       const next = paths.dismount(landing, yaw);
       pos.set(next.x, 0, next.z);
       scene.add(hero);
@@ -218,6 +275,12 @@ export function createFlight(
     update,
     idle,
     body,
+    accelerate() {
+      boost = 1.51;
+    },
+    get velocity() {
+      return momentum;
+    },
     get active() {
       return active;
     },
@@ -229,6 +292,9 @@ export function createFlight(
     },
     get speed() {
       return speed;
+    },
+    get downstroke() {
+      return mount.downstroke;
     },
     get bank() {
       return bank;

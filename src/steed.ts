@@ -9,6 +9,7 @@ import { wings } from "./steed/wings";
 export function createSteed() {
   const root = new Group();
   root.name = "Иней";
+  root.userData.mobile = true;
   const body = bone(root, [0, 0, 0]);
   const seat = trunk(body);
   const limbs = legs(body);
@@ -29,6 +30,7 @@ export function createSteed() {
   root.add(hoofShade);
   let previous = 0;
   let phase = 0;
+  let downstroke = 0;
 
   function update(time: number, airborne: number, speed: number, bank: number) {
     const dt = MathUtils.clamp(time - previous, 0, 0.1);
@@ -38,6 +40,7 @@ export function createSteed() {
     const glide =
       speed * MathUtils.smoothstep(Math.sin(time * 1.09), -0.3, 0.82);
     const power = 1 - glide * 0.87;
+    downstroke = flight * power * Math.pow(Math.max(0, -Math.cos(phase)), 3);
     const breath = Math.sin(time * 2.34);
     const lift = -Math.sin(phase - 0.6) * power;
     const look = Math.sin(time * 0.83);
@@ -75,5 +78,12 @@ export function createSteed() {
     }
   }
   update(0, 0, 0, 0);
-  return { root, seat, update };
+  return {
+    root,
+    seat,
+    update,
+    get downstroke() {
+      return downstroke;
+    },
+  };
 }

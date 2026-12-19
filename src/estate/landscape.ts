@@ -1,4 +1,6 @@
 import * as T from "three";
+import { nearbyTrees, needleMap } from "./spruce";
+import { distantRange } from "./ridges";
 import { paint, randomSequence, tau } from "../art";
 import {
   border,
@@ -128,7 +130,13 @@ function frost() {
 }
 
 export function terrain() {
-  const field = new T.PlaneGeometry(terrainWidth, terrainWidth, 258, 258);
+  const resolution = 258;
+  const field = new T.PlaneGeometry(
+    terrainWidth,
+    terrainWidth,
+    resolution,
+    resolution,
+  );
   field.rotateX(-Math.PI / 2);
   field.translate(0, 0, 11);
   const positions = field.getAttribute("position");
@@ -162,74 +170,95 @@ export function terrain() {
     bumpScale: 0.022,
     roughness: 0.76,
   });
-  const mesh = new T.Mesh(field, surface);
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
-// One mesh per tree species. Layered, irregular skirts have a white crest,
-// a dark fringe and a hollow underside shading the trunk.
-function spruce(close: boolean) {
-  const random = randomSequence(close ? 8526 : 512);
-  const pos: number[] = [];
-  const colors: number[] = [];
-  const indices: number[] = [];
-  const sides = close ? 14 : 8;
-  const levels = close ? 6 : 4;
-  const color = new T.Color();
-  let previousRadius = 0;
-  function course(
-    radius: number,
-    y: number,
-    tint: number,
-    droop: number,
-    offset: number,
-    join = true,
-  ) {
-    const start = pos.length / 3;
-    for (let j = 0; j < sides; j++) {
-      const a = (tau * j) / sides + offset;
-      const r = radius * (j % 2 ? 0.8 : 1) * (0.95 + random() * 0.1);
-      const h = y + droop * ((j % 2) * 0.75 + random() * 0.42);
-      pos.push(r * Math.sin(a), h, r * Math.cos(a));
-      color.setHex(tint).multiplyScalar(0.83 + random() * 0.17);
-      colors.push(color.r, color.g, color.b);
-      if (join) {
-        const current = start + j;
-        const next = start + ((j + 1) % sides);
-        indices.push(current - sides, current, next);
-        // No second triangle at the apex of a branch cluster.
-        if (previousRadius > 0) {
-          indices.push(current - sides, next, next - sides);
+  surface.userData.snowField = true;
+  // Share the vertex data and normals at tile seams. Separate index ranges
+  // allow both the main view and the water pass to skip invisible mountains.
+  const chunks = new T.Group();
+  const step = resolution / 6;
+  const point = new T.Vector3();
+  for (let row = 0; row < resolution; row += step) {
+    for (let column = 0; column < resolution; column += step) {
+      const shape = new T.BufferGeometry();
+      for (const [name, attribute] of Object.entries(field.attributes)) {
+        shape.setAttribute(name, attribute);
+      }
+      const faces: number[] = [];
+      const bounds = new T.Box3();
+      for (let j = 0; j <= step; j++) {
+        for (let i = 0; i <= step; i++) {
+          const index = (row + j) * (resolution + 1) + column + i;
+          bounds.expandByPoint(point.fromBufferAttribute(positions, index));
+          if (i < step && j < step) {
+            const next = index + resolution + 1;
+            faces.push(index, next, index + 1, next, next + 1, index + 1);
+          }
         }
       }
+      shape.setIndex(faces);
+      shape.boundingBox = bounds;
+      shape.boundingSphere = bounds.getBoundingSphere(new T.Sphere());
+      const tile = new T.Mesh(shape, surface);
+      tile.receiveShadow = true;
+      chunks.add(tile);
     }
-    previousRadius = radius;
   }
-  if (close) {
-    course(0.02, 0.49, 0x452633, 0, 0, false);
-    course(0.034, -0.02, 0x6a4341, 0, 0);
-  }
+  return chunks;
+}
+
+// The outer forest is visible from the saddle. Use two triangles per
+// half-branch and the same cutout sprays as the high-detail courtyard trees.
+function distantSpruce() {
+  const rand = randomSequence(512);
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const colors: number[] = [];
+  const faces: number[] = [];
+  const levels = 7;
   for (let tier = 0; tier < levels; tier++) {
-    const t = tier / levels;
-    const r = (0.225 - t * 0.18) * (0.96 + random() * 0.09);
-    const y = 0.104 + t * 0.79;
-    const a = tier * 1.77;
-    const top = tier === levels - 1 ? 1 : y + 0.23;
-    course(0, top, 0xf2f9ff, 0, a, false);
-    if (close) {
-      course(r * 0.67, y + 0.087, 0xd9e8ff, 0.034, a);
-    }
-    course(r * 0.902, y + 0.05, 0xe9f9ff, 0.047, a);
-    course(r, y + 0.009, 0x205249, 0.046, a);
-    if (close) {
-      course(0.012, y + 0.02, 0x0b3433, 0, a);
+    const progress = tier / levels;
+    const spread = 0.246 * (1 - 0.912 * progress);
+    const count = Math.floor(8.7 - progress * 3.6);
+    for (let side = 0; side < count; side++) {
+      const angle = ((side + rand() * 0.32) * tau) / count + tier * 1.24;
+      const sine = Math.sin(angle);
+      const cosine = Math.cos(angle);
+      const radius = spread * (0.84 + rand() * 0.24);
+      const width = radius * 0.69;
+      const y = 0.098 + progress * 0.827 + rand() * 0.021;
+      const depth = 0.217 - progress * 0.04;
+      const first = pos.length / 3;
+      for (const row of [0, 1]) {
+        for (const lateral of [-1, 0, 1]) {
+          const x = lateral * width * (row === 0 ? 0.36 : 1.04);
+          const z = radius * row;
+          const h = y + depth * (1 - row) - Math.abs(lateral) * 0.032;
+          pos.push(sine * z + cosine * x, h, cosine * z - sine * x);
+          uv.push(0.5 + 0.5 * lateral, row);
+          const tint = (row === 0 ? 0.33 : 0.87) + 0.11 * progress;
+          colors.push(tint, tint, tint * 1.06);
+        }
+      }
+      faces.push(
+        first,
+        first + 3,
+        first + 1,
+        first + 1,
+        first + 3,
+        first + 4,
+        first + 1,
+        first + 4,
+        first + 2,
+        first + 2,
+        first + 4,
+        first + 5,
+      );
     }
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices);
+  geometry.setIndex(faces);
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -243,32 +272,44 @@ export function woodland(root: T.Group) {
     const d = border(x, z);
     const underSpires = Math.abs(x) < 58 && z < -52 && z > -66;
     if (d > 1 && d < 41 && !underSpires) {
-      distant.push([x, z, 3.7 + rand() * 10.1]);
+      const height = 3.7 + rand() * 10.1;
+      if (Math.abs(Math.hypot(x, z + 106) - 210) > 6) {
+        distant.push([x, z, height]);
+      }
     }
   }
-  const material = new T.MeshStandardMaterial({ vertexColors: true });
-  for (const forest of [trees, distant]) {
-    const mesh = new T.InstancedMesh(
-      spruce(forest === trees),
-      material,
-      forest.length,
-    );
-    const transform = new T.Object3D();
-    const color = new T.Color();
-    forest.forEach(([x, z, h], i) => {
-      const base = elevation(x, z);
-      const y = forest === trees ? base : base - 0.22 * h;
-      transform.position.set(x, y, z);
-      transform.rotation.y = rand() * tau;
-      const width = h * (0.81 + rand() * 0.42);
-      transform.scale.set(width, h, width);
-      transform.updateMatrix();
-      mesh.setMatrixAt(i, transform.matrix);
-      mesh.setColorAt(
-        i,
-        color.setHSL(0.6 + rand() * 0.11, 0.41, 0.86 + rand() * 0.14),
-      );
-    });
+  const material = new T.MeshLambertMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    map: needleMap,
+    alphaTest: 0.28,
+  });
+  root.add(distantRange());
+  nearbyTrees(root);
+  const tree = distantSpruce();
+  const sectors = new Map<number, { matrix: T.Matrix4; tint: T.Color }[]>();
+  const transform = new T.Object3D();
+  const color = new T.Color();
+  distant.forEach(([x, z, h]) => {
+    const base = elevation(x, z);
+    const y = base - 0.22 * h;
+    transform.position.set(x, y, z);
+    transform.rotation.y = rand() * tau;
+    const width = h * (0.81 + rand() * 0.42);
+    transform.scale.set(width, h, width);
+    transform.updateMatrix();
+    color.setHSL(0.6 + rand() * 0.11, 0.41, 0.86 + rand() * 0.14);
+    const cell = Math.floor((x + 120) / 54) + 8 * Math.floor((z + 120) / 54);
+    const batch = sectors.get(cell) ?? [];
+    batch.push({ matrix: transform.matrix.clone(), tint: color.clone() });
+    sectors.set(cell, batch);
+  });
+  for (const entries of sectors.values()) {
+    const mesh = new T.InstancedMesh(tree, material, entries.length);
+    for (const [i, { matrix, tint }] of entries.entries()) {
+      mesh.setMatrixAt(i, matrix);
+      mesh.setColorAt(i, tint);
+    }
     root.add(mesh);
   }
 }

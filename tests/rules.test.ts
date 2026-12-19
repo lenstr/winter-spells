@@ -1,5 +1,21 @@
 import { describe, expect, test } from "bun:test";
-import { loadSave, stars, Trial, type Save } from "../src/rules";
+import {
+  raceTime,
+  awards,
+  hasAllAwards,
+  heroes,
+  nextHero,
+  loadLevels,
+  loadSave,
+  stars,
+  Trial,
+  type Save,
+} from "../src/rules";
+
+test("Время испытания содержит десятую долю секунды и не отделяется от единицы", () => {
+  expect(raceTime(8)).toBe("8,0\u00a0с");
+  expect(raceTime(14.86)).toBe("14,9\u00a0с");
+});
 
 describe("Беглые книги", () => {
   test("засчитывает каждую из пяти книг один раз и завершает игру до отбоя", () => {
@@ -152,6 +168,7 @@ describe("Сохранение", () => {
     seals: [],
     hero: 0,
     muted: false,
+    levels: loadLevels(),
     economy: false,
     record: 0,
     beacons: [],
@@ -160,6 +177,7 @@ describe("Сохранение", () => {
     raceBest: 0,
     lakeBest: 0,
     medals: [],
+    aurora: false,
   };
 
   test("при отсутствии данных или повреждённом JSON начинает новую игру", () => {
@@ -206,12 +224,14 @@ describe("Сохранение", () => {
       muted: true,
       economy: true,
       record: 16.25,
+      levels: { score: 68, environment: 0, effects: 100 },
       beacons: [0, 2],
       errands: true,
       letter: true,
       raceBest: 65.25,
       lakeBest: 11.4,
-      medals: ["mentor", "skater", "race", "stars"],
+      medals: ["mentor", "skater", "race", "stars", "brew"],
+      aurora: true,
     };
     expect(loadSave(JSON.stringify(save))).toEqual(save);
   });
@@ -238,4 +258,57 @@ describe("Сохранение", () => {
       medals: ["keeper"],
     });
   });
+});
+
+describe("Семь огней", () => {
+  test("засчитывает только полный набор разных наград", () => {
+    const save = loadSave(null);
+    save.medals = awards.slice(1);
+    save.medals.push(...save.medals, "unknown");
+    expect(hasAllAwards(save)).toBe(false);
+    save.hero = 2;
+    expect(loadSave(JSON.stringify(save)).hero).toBe(0);
+    save.hero = 1;
+    expect(nextHero(save)).toBe(0);
+    save.medals.push(awards[0]);
+    expect(hasAllAwards(save)).toBe(true);
+    save.hero = nextHero(save);
+    expect(heroes[save.hero]).toBe("Ива");
+    expect(loadSave(JSON.stringify(save)).hero).toBe(2);
+    expect(nextHero(save)).toBe(0);
+  });
+
+  test("зелье открывает сияние, выбранное небо сохраняется", () => {
+    const settings = { caught: [], seals: [], aurora: true };
+    expect(loadSave(JSON.stringify(settings)).aurora).toBe(false);
+    const brewed = { ...settings, medals: ["brew"] };
+    expect(loadSave(JSON.stringify(brewed)).aurora).toBe(true);
+    expect(loadSave(JSON.stringify({ ...brewed, aurora: false })).aurora).toBe(
+      false,
+    );
+  });
+});
+
+test("поддерживает независимые уровни звука старых и повреждённых сохранений", () => {
+  expect(loadLevels({ score: -5, effects: 750, environment: 71.88 })).toEqual({
+    score: 0,
+    environment: 72,
+    effects: 100,
+  });
+  for (const input of [
+    null,
+    undefined,
+    24,
+    "quiet",
+    { score: NaN, effects: "0", environment: false },
+  ]) {
+    expect(loadLevels(input)).toEqual({
+      score: 100,
+      effects: 100,
+      environment: 100,
+    });
+  }
+  const first = loadSave(null);
+  first.levels.score = 5;
+  expect(loadSave(null).levels.score).toBe(100);
 });

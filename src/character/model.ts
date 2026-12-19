@@ -19,14 +19,16 @@ export type Point = [number, number, number];
 export const tau = Math.PI * 2;
 
 function weave() {
-  const size = 128;
+  const size = 256;
   const pixels = new Uint8Array(size * size * 4);
   let seed = 41;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       seed = (seed * 16807) % 2147483647;
-      const threads = ((x + (y & 1)) & 3) === 0;
-      const light = 221 + (threads ? 12 : -16) + (seed % 23);
+      // Opposite diagonals make pairs of stitches in each row of knit.
+      const bend = Math.abs((x % 8) - 4);
+      const loop = 0.5 + 0.5 * Math.cos(tau * (y * 0.125 - bend * 0.22));
+      const light = 171 + loop * 52 + (seed % 33);
       const offset = (y * size + x) * 4;
       pixels.fill(light, offset, offset + 3);
       pixels[offset + 3] = 255;
@@ -37,12 +39,13 @@ function weave() {
   map.magFilter = LinearFilter;
   map.minFilter = LinearMipmapLinearFilter;
   map.generateMipmaps = true;
-  map.repeat.set(4, 2);
+  map.repeat.set(3.12, 1.32);
+  map.anisotropy = 4;
   map.needsUpdate = true;
   return map;
 }
 
-const materials = {
+export const materials = {
   satin: new MeshStandardMaterial({ vertexColors: true, roughness: 0.69 }),
   wool: new MeshStandardMaterial({
     vertexColors: true,
@@ -57,6 +60,11 @@ const materials = {
   }),
   gloss: new MeshStandardMaterial({ vertexColors: true, roughness: 0.25 }),
 };
+
+materials.wool.userData.fabric = true;
+materials.wool.bumpMap = materials.wool.map;
+materials.wool.bumpScale = 0.009;
+materials.satin.userData.silk = true;
 
 type Finish = keyof typeof materials;
 

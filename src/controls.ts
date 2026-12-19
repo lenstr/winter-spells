@@ -1,12 +1,15 @@
+import { panelKey } from "./focus";
 import { el } from "./interface";
 import type { travelers } from "./navigation";
 
 interface Actions {
   unlock: () => void;
   paused: () => boolean;
+  specialKey: (event: KeyboardEvent) => boolean;
   command: (name: string) => void;
   cast: (x?: number, y?: number, note?: number) => void;
   release: () => void;
+  cancelCast: () => void;
   startLift: () => boolean;
 }
 
@@ -23,6 +26,16 @@ export function controls(
       return;
     }
     unlock();
+    if (panelKey(event)) {
+      event.preventDefault();
+      return;
+    }
+    if (actions.specialKey(event)) {
+      if (!["Tab", "Enter", "Space"].includes(event.code)) {
+        event.preventDefault();
+      }
+      return;
+    }
     const code = event.code;
     if (code === "Escape") {
       if (!event.repeat) {
@@ -59,6 +72,7 @@ export function controls(
       Tab: "hero",
       KeyB: "fly",
       KeyV: "sound",
+      KeyP: "photo",
       KeyF: "context",
       KeyR: "replay",
     };
@@ -136,9 +150,13 @@ export function controls(
       cast();
     }
   };
-  button.onpointerup = button.onpointercancel = () => {
+  button.onpointerup = () => {
     keys.delete("Space");
     release();
+  };
+  button.onpointercancel = () => {
+    keys.delete("Space");
+    actions.cancelCast();
   };
   let drag:
     | { id: number; x: number; y: number; travel: number; lift: boolean }
@@ -183,7 +201,7 @@ export function controls(
   };
   canvas.onpointercancel = () => {
     drag = undefined;
-    release();
+    actions.cancelCast();
   };
   canvas.onwheel = (e) => {
     if (!paused()) {
@@ -221,7 +239,7 @@ export function controls(
     drag = undefined;
     center();
     player.resetInputs();
-    release();
+    actions.cancelCast();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && !paused()) {

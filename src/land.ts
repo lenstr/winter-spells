@@ -34,6 +34,13 @@ export const sites = {
   garden: { x: 29, z: -15.3, title: "Сад", icon: "heart", angle: -Math.PI / 2 },
   perch: { x: 1.6, z: 23.6, title: "Иней", icon: "wing", angle: -2.35 },
   hut: { x: -16.92, z: 39.56, title: "Дом лесничего", icon: "hut", angle: 1.8 },
+  brew: {
+    x: -23.445,
+    z: 42.47,
+    title: "Зельеварня",
+    icon: "potion",
+    angle: Math.PI / 2,
+  },
   lake: { x: 21, z: 39.5, title: "Лунный лёд", icon: "snow", angle: -1.86 },
   stones: {
     x: 0,
@@ -76,8 +83,41 @@ export function floorHeight(x: number, z: number) {
   return z <= -12 || Math.abs(x) < 4.03 + z / 12 ? staircase(z) : 0;
 }
 
+// The geometry uses local +Y before rotating down to the x/z ground plane.
+const lakeShape = { x: 30, z: 42, radiusX: 15.15, radiusZ: 11.46 };
+function shoreRadius(a: number) {
+  return (
+    1 +
+    0.067 * Math.cos(3 * a) +
+    0.05 * Math.sin(7 * a) +
+    0.017 * Math.cos(13 * a)
+  );
+}
+export function shoreline(a: number) {
+  const scale = shoreRadius(a);
+  return [
+    lakeShape.radiusX * Math.cos(a) * scale,
+    lakeShape.radiusZ * Math.sin(a) * scale,
+  ];
+}
+export function onIce(point: Point) {
+  const x = (point.x - lakeShape.x) / lakeShape.radiusX;
+  const z = (lakeShape.z - point.z) / lakeShape.radiusZ;
+  if (Math.abs(x) > 1.14 || Math.abs(z) > 1.14) {
+    return false;
+  }
+  return Math.hypot(x, z) < shoreRadius(Math.atan2(z, x));
+}
+
+export function inCottage({ x, z }: Point) {
+  return x >= -27.23 && x <= -20.64 && Math.abs(z - 42) < 3.64;
+}
+export function cottageDoor({ x, z }: Point) {
+  return x >= -21.97 && x < -19.48 && Math.abs(z - 42) < 1.17;
+}
 export function inPassage(x: number, z: number) {
   return (
+    cottageDoor({ x, z }) ||
     (z < -17.9 && z > -29 && Math.abs(x) < 1.55) ||
     (Math.abs(x) > 12.5 && Math.abs(x) < 19 && Math.abs(z - 1.5) < 1.8)
   );
@@ -88,6 +128,15 @@ export function onFloor(x: number, z: number) {
   const ax = Math.abs(x);
   if (ax > 68 || z > 74 || z < -52) {
     return false;
+  }
+  // Cabin coordinates are measured from the centre of its floor, looking west.
+  const forward = x + 24;
+  const sideways = Math.abs(z - 42);
+  if (forward > -3.97 && forward < 4.39 && sideways < 4.17) {
+    return (
+      (sideways < 0.815 && forward > 1.92) ||
+      (sideways < 2.31 && forward > -1.02 && forward < 2.36)
+    );
   }
   if (z > 19.65 || (ax > 37 && z > -11) || (ax > 46 && z > -35) || ax > 58) {
     return true;
@@ -124,6 +173,9 @@ export function onFloor(x: number, z: number) {
 }
 
 export function canSummon(x: number, z: number) {
+  if (Math.abs(x + 24) < 5.9 && Math.abs(z - 42) < 5.65) {
+    return false;
+  }
   return (
     (Math.abs(x) < 11.6 && z > 1 && z < 16.8) || z > 22 || Math.abs(x) > 48
   );
@@ -140,6 +192,11 @@ export function clearance(x: number, z: number) {
     44 - spires * 0.94,
     30 - facade * 0.85,
     23 - halls * 0.7,
+    // Small spires over the round towers and both flanks of the gatehouse.
+    29.7 - 0.77 * Math.hypot(ax - 26, z - 1.5),
+    28.55 - 0.82 * Math.hypot(ax - 15.46, z - 17.92),
+    // The railway bends inside the swept width of the wings in both corners.
+    38.9 - 0.83 * Math.hypot(ax - 80, z - 83.5),
     21 - Math.hypot(x - 53, z + 25) * 0.4,
   );
 }
@@ -170,14 +227,14 @@ export function pathways(obstacles: number[][]) {
       ([cx, cz, r]) => (cx - x) ** 2 + (cz - z) ** 2 < (r + margin) ** 2,
     );
   }
-  function clearLine(from: Point, to: Point) {
+  function clearLine(from: Point, to: Point, margin = 0.31) {
     const steps = Math.ceil(distance(from, to) / 0.07);
     for (let i = 1; i <= steps; i++) {
       const u = i / steps;
       const x = from.x + (to.x - from.x) * u;
       const z = from.z + (to.z - from.z) * u;
       if (
-        !free(x, z, 0.31) ||
+        !free(x, z, margin) ||
         !onFloor(x - 0.045, z) ||
         !onFloor(x + 0.045, z) ||
         !onFloor(x, z - 0.045) ||
@@ -262,8 +319,26 @@ export function pathways(obstacles: number[][]) {
     }
     return walkable[index] > 0;
   }
+  // A diagonal shortcut technically fits through the arcade, but runs along
+  // the lantern plinths and puts them between the camera and the player.
   function route(from: Point, destination: Point) {
     const goal = nearest(destination);
+    const outer = { x: 0, z: -17.76 };
+    const inner = { x: 0, z: -29.62 };
+    const crosses = (outside: Point, inside: Point) =>
+      outside.z > outer.z &&
+      inside.z < inner.z &&
+      Math.hypot(inside.x, inside.z + 37.4) < 8.26;
+    if (crosses(from, goal)) {
+      return [...between(from, outer), inner, ...between(inner, goal)];
+    }
+    if (crosses(goal, from)) {
+      return [...between(from, inner), outer, ...between(outer, goal)];
+    }
+    return between(from, goal);
+  }
+
+  function between(from: Point, goal: Point) {
     if (clearLine(from, goal)) {
       return [goal];
     }
@@ -313,5 +388,5 @@ export function pathways(obstacles: number[][]) {
     }
     return corners;
   }
-  return { free, slide, route, nearest, dismount };
+  return { free, slide, clearLine, route, nearest, dismount };
 }

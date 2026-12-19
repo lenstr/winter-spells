@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { companion } from "../src/companion";
 import { chromium } from "playwright-core";
 import {
   distance,
@@ -8,6 +9,7 @@ import {
   sites,
   type Point,
 } from "../src/land";
+import { lookouts } from "../src/stargazing";
 import { chromePath } from "./browser";
 
 // The scenery and character modules initialise canvas textures on import. Load their real
@@ -51,20 +53,62 @@ async function loadObstacles() {
 const obstacles = await loadObstacles();
 const paths = pathways(obstacles);
 let checked = 0;
+let furthest = 0;
+let leftBehind = 0;
+const cub = companion(paths);
+function checkFox(route: Point[], origin: Point, label: string) {
+  const dt = 1 / 25;
+  const fox = { x: origin.x, z: origin.z };
+  let yaw = 0;
+  let previous: Point = origin;
+  cub.reset(fox, origin, yaw);
+  function checkStep(position: Point) {
+    const from = { ...fox };
+    cub.follow(fox, position, yaw, dt);
+    assert.ok(distance(from, fox) <= 11.901 * dt, label + " · рывок");
+    assert.ok(
+      paths.free(fox.x, fox.z),
+      label + " · препятствие на пути лисёнка",
+    );
+    furthest = Math.max(furthest, distance(fox, position));
+  }
+  for (const end of route) {
+    const steps = Math.max(1, Math.ceil(distance(previous, end) / (8.5 * dt)));
+    yaw = Math.atan2(previous.x - end.x, previous.z - end.z);
+    for (let i = 1; i <= steps; i++) {
+      const x = previous.x + (end.x - previous.x) * (i / steps);
+      const z = previous.z + (end.z - previous.z) * (i / steps);
+      checkStep({ x, z });
+    }
+    previous = end;
+  }
+  for (let i = 0; i < 60; i++) {
+    checkStep(previous);
+  }
+  leftBehind = Math.max(leftBehind, distance(fox, previous));
+  assert.ok(
+    distance(fox, previous) < 2.78,
+    label + " · лисёнок отстал · " + distance(fox, previous),
+  );
+}
 assert.ok(siteIds.length >= 12);
-for (const from of siteIds) {
-  for (const to of siteIds) {
+const destinations = new Map<string, Point>(
+  siteIds.map((id) => [id, sites[id]]),
+);
+lookouts.forEach((point, i) => destinations.set("star" + i, point));
+for (const [from, origin] of destinations) {
+  for (const [to, stop] of destinations) {
     if (from === to) {
       continue;
     }
     const label = `${from} → ${to}`;
-    const route = paths.route(sites[from], sites[to]);
+    const route = paths.route(origin, stop);
     const goal = route.at(-1);
     assert.ok(
-      goal && distance(goal, sites[to]) < 0.001,
+      goal && distance(goal, stop) < 0.001,
       `${label}: цель недоступна`,
     );
-    let start: Point = sites[from];
+    let start: Point = origin;
     for (const end of route) {
       // Check the whole segment at 1 cm intervals, including both endpoints.
       const steps = Math.max(1, Math.ceil(distance(start, end) / 0.01));
@@ -80,9 +124,14 @@ for (const from of siteIds) {
       }
       start = end;
     }
+    checkFox(route, origin, label);
     checked++;
   }
 }
+assert.ok(furthest < 5.3, "Лисёнок слишком далеко отстаёт на ходу");
+console.log(
+  `Расстояние до лисёнка на ходу ${furthest.toFixed(2)}, после остановки ${leftBehind.toFixed(2)} м`,
+);
 console.log(
   `Проверено маршрутов: ${checked}, препятствий: ${obstacles.length}`,
 );

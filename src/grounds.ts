@@ -11,7 +11,6 @@ import {
   fir,
   gold,
   ivory,
-  lamp,
   lantern,
   lightSprite,
   masonry,
@@ -28,6 +27,10 @@ import {
   timber,
   vec,
 } from "./art";
+import { eaves, festiveSprigs } from "./castle/arcade";
+import { courtGarden, seats } from "./estate/greenery";
+import { nearbyTrees } from "./estate/spruce";
+import { courtyardSnow } from "./frost";
 import { pine } from "./pines";
 
 const navy = standard(0x132b56);
@@ -66,7 +69,7 @@ function powder() {
   const floor = new T.Mesh(
     new T.PlaneGeometry(32, 38),
     new T.MeshStandardMaterial({
-      map: tex,
+      map: courtyardSnow(),
       bumpMap: tex,
       bumpScale: 0.065,
       roughness: 0.7,
@@ -74,6 +77,7 @@ function powder() {
   );
   floor.rotation.x = -Math.PI * 0.5;
   floor.position.set(0, -0.008, 0);
+  floor.material.userData.snowField = true;
   floor.receiveShadow = true;
   return floor;
 }
@@ -94,6 +98,44 @@ function vault() {
     bevelSegments: 2,
   });
 }
+function stainedGlass() {
+  const rand = randomSequence(38369);
+  const texture = paint(512, (ctx) => {
+    const glow = ctx.createRadialGradient(204, 327, 76, 254, 241, 373);
+    glow.addColorStop(0, "#ffca6e");
+    glow.addColorStop(0.69, "#ff953c");
+    glow.addColorStop(0.92, "#d65915");
+    glow.addColorStop(1, "#682036");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 7400; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      ctx.fillStyle = rand() < 0.45 ? "#a442121b" : "#fff7c127";
+      ctx.fillRect(x, y, rand() * 13, rand() * 5);
+    }
+    for (const border of [14, 33]) {
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#853e2b";
+      ctx.strokeRect(border, 0.5 * border, 512 - 2 * border, 512 - border);
+    }
+    ctx.lineWidth = 4;
+    for (let i = 0; i <= 12; i++) {
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(32, i * 56 - 84);
+        ctx.lineTo(480, i * 56 - 84 + sign * 167);
+        ctx.strokeStyle = "#9f482281";
+        ctx.stroke();
+      }
+    }
+  });
+  return new T.MeshBasicMaterial({
+    map: texture,
+    color: new T.Color().setScalar(1.76),
+  });
+}
+const glass = stainedGlass();
 const arch = vault();
 const archStone = standard(0xbd9e94);
 const frame = standard(0x9b786d);
@@ -107,6 +149,7 @@ function wreath(
   z: number,
   rand: () => number,
 ) {
+  festiveSprigs(s, x, y, z);
   for (let j = 0; j < 68; j++) {
     const t = j / 67;
     const xx = x + 6.6 * (t - 0.5);
@@ -157,6 +200,35 @@ function wreath(
   s.put(ball, gold, x, y - 0.56, z + 0.4, 0.12);
 }
 
+function towerSigils() {
+  const shape = new T.Shape();
+  shape.absarc(0, 0, 0.54, 0.36 * Math.PI, 1.64 * Math.PI, false);
+  shape.bezierCurveTo(-0.4, -0.23, -0.38, 0.31, 0.23, 0.487);
+  shape.closePath();
+  const moon = new T.ExtrudeGeometry(shape, {
+    depth: 0.07,
+    bevelSegments: 2,
+    bevelSize: 0.014,
+    bevelThickness: 0.018,
+  });
+  const profile = [
+    [0, 0.38],
+    [0.12, 0.38],
+    [0.25, 0.27],
+    [0.31, 0.04],
+    [0.34, -0.2],
+    [0.475, -0.37],
+    [0.465, -0.42],
+    [0, -0.42],
+  ];
+  const bell = new T.LatheGeometry(
+    profile.reverse().map(([r, y]) => new T.Vector2(r, y)),
+    24,
+  );
+  return { moon, bell };
+}
+const sigils = towerSigils();
+
 function portal(s: Scenery, x: number, z: number, kind: number) {
   const surround = kind === 1 ? navy : timber;
   for (const sign of [-1, 1]) {
@@ -168,11 +240,33 @@ function portal(s: Scenery, x: number, z: number, kind: number) {
     }
     lantern(s, x + sign * 2.15, 2.38, z + 0.24, 1.15);
   }
-  s.put(goldTrim, frame, x, 3.51, z + 0.11, 1.86, 1.86, 2.8);
-  s.put(goldTrim, candle, x, 3.51, z + 0.25, 1.63, 1.63, 0.8);
-  s.put(rod, surround, x, 3.51, z + 0.22, 1.54, 0.1, 1.54, Math.PI / 2);
-  s.put(ring, gold, x, 3.51, z + 0.3, 0.89);
-  s.put(star, candle, x, 3.51, z + 0.31, 0.67, 0.79, 0.4);
+  const y = 4.82;
+  s.put(arch, frame, x, 3.37, z + 0.05, 0.56, 0.47, 0.25);
+  s.put(arch, gold, x, 3.37, z + 0.09, 0.53, 0.445, 0.23);
+  s.put(block, frame, x, 3.42, z + 0.15, 3.95, 0.19, 0.41);
+  s.put(cube, gold, x, 3.32, z + 0.16, 3.9, 0.065, 0.49);
+  s.put(rod, surround, x, y, z + 0.275, 0.928, 0.202, 0.928, Math.PI / 2);
+  s.put(goldTrim, gold, x, y, z + 0.39, 0.959);
+  s.put(ring, candle, x, y, z + 0.391, 0.813);
+  for (let n = 0; n < 12; n++) {
+    const a = (2 * Math.PI * n) / 12;
+    s.put(
+      pebble,
+      gold,
+      x + 1.052 * Math.cos(a),
+      y + 1.052 * Math.sin(a),
+      z + 0.38,
+      0.053,
+    );
+  }
+  if (kind === 1) {
+    s.put(sigils.moon, candle, x, y, z + 0.404);
+    s.put(star, candle, x + 0.334, y + 0.146, z + 0.5, 0.168, 0.206, 0.24);
+  } else {
+    s.put(sigils.bell, candle, x, y + 0.072, z + 0.43, 1, 1, 0.39);
+    s.put(ball, gold, x, y - 0.418, z + 0.505, 0.133);
+    s.put(ring, gold, x, y + 0.48, z + 0.45, 0.15, 0.15, 0.52);
+  }
 }
 
 function gallery(set: Scenery, sign: number, rand: () => number) {
@@ -198,21 +292,20 @@ function gallery(set: Scenery, sign: number, rand: () => number) {
     set.put(cube, walls, x, 9.1, -2.16, 6.6, 4.8, 2.31);
     set.put(block, ivory, x, 7.19, -0.75, 6.6, 0.37, 2.74);
     set.put(block, snow, x, 7.47, -0.74, 6.66, 0.25, 2.79);
-    set.put(cube, roof, x, 12, -2.16, 6.6, 2.7, 3.54, 0.42);
-    set.put(block, snow, x, 12.37, -1.52, 6.6, 0.26, 4.6, 1.026);
+    eaves(set, x, glass, i);
     set.put(arch, archStone, x, 3.33, -0.36);
     set.put(arch, frame, x, 3.32, 0.08, 0.936, 0.955, 0.37);
     for (const a of [-1, 1]) {
       const px = x + 1.37 * a;
       set.put(block, bronze, px, 9.38, -0.97, 1.3, 2.96, 0.21);
-      set.put(cube, lamp, px, 9.38, -0.84, 1, 2.67, 0.05);
+      set.put(cube, glass, px, 9.38, -0.84, 1, 2.67, 0.05);
       set.put(rod, bronze, px, 9.38, -0.778, 0.052, 2.78, 0.052);
       set.put(cube, bronze, px, 9.81, -0.77, 1.06, 0.092, 0.08);
       if (!i) {
         continue;
       }
       set.put(block, bronze, px, 2.73, -0.84, 1.75, 3.85, 0.29);
-      set.put(cube, lamp, px, 2.76, -0.68, 1.44, 3.47, 0.07);
+      set.put(cube, glass, px, 2.76, -0.68, 1.44, 3.47, 0.07);
       for (let j = 0; j < 3; j++) {
         for (const slope of [-1, 1]) {
           set.put(
@@ -308,6 +401,8 @@ function gift(
   }
 }
 
+const rolledSnow = new T.SphereGeometry(1, 28, 21);
+const rose = standard(0xffa3a2);
 function snowman(set: Scenery, x: number, z: number) {
   set.frame.makeRotationY(-0.44).setPosition(x, 0, z);
   for (const [y, r] of [
@@ -315,10 +410,41 @@ function snowman(set: Scenery, x: number, z: number) {
     [1.16, 0.464],
     [1.83, 0.385],
   ]) {
-    set.put(ball, snow, 0, y, 0, r, r * 0.94, r);
+    set.put(rolledSnow, snow, 0, y, 0, r, r * 0.94, r);
   }
   for (const a of [-1, 1]) {
-    set.put(ball, obsidian, 0.147 * a, 1.89, 0.36, 0.047);
+    set.put(
+      ball,
+      obsidian,
+      0.147 * a,
+      1.89,
+      0.35,
+      0.042,
+      0.062,
+      0.031,
+      0.208,
+      a * 0.4,
+    );
+    set.put(ball, snow, 0.147 * a - 0.007, 1.918, 0.38, 0.015);
+    set.put(
+      ball,
+      rose,
+      0.212 * a,
+      1.778,
+      0.319,
+      0.066,
+      0.034,
+      0.012,
+      -0.16,
+      a * 0.57,
+    );
+    set.put(pebble, bronze, 0.093 * a, 1.67, 0.36, 0.024);
+    set.beam(
+      vec(0.795 * a, 1.553, 0.1),
+      vec(0.845 * a, 1.679, 0.191),
+      0.018,
+      timber,
+    );
     set.beam(vec(0.34 * a, 1.24, 0), vec(0.86 * a, 1.58, 0.11), 0.038, timber);
     set.beam(
       vec(0.71 * a, 1.48, 0.085),
@@ -338,7 +464,53 @@ function snowman(set: Scenery, x: number, z: number) {
   set.put(rod, navy, 0.026, 2.34, 0, 0.318, 0.43, 0.318, 0, 0, -0.11);
   set.put(rod, cherry, 0.014, 2.26, 0, 0.324, 0.117, 0.324, 0, 0, -0.11);
   set.put(ball, snow, 0.054, 2.559, 0, 0.31, 0.06, 0.31);
-  set.put(ball, cherry, 0, 1.529, 0, 0.437, 0.159, 0.417);
+  set.put(star, gold, -0.074, 2.238, 0.328, 0.086);
+  for (const y of [1.476, 1.547, 1.606]) {
+    set.put(
+      rolledSnow,
+      cherry,
+      0,
+      y,
+      0,
+      0.44,
+      0.081,
+      0.425,
+      0,
+      0,
+      (y - 1.55) * 0.82,
+    );
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = 0.024 * k;
+    set.put(
+      rod,
+      cherry,
+      -0.446 + a,
+      0.872 - a * 0.27,
+      0.342 + a * 0.39,
+      0.012,
+      0.161,
+      0.012,
+      0,
+      -0.4,
+      -0.23,
+    );
+  }
+  for (const delta of [0, 0.042]) {
+    set.put(
+      block,
+      gold,
+      -0.336 + delta * 0.23,
+      1.014 + delta,
+      0.415,
+      0.191,
+      0.014,
+      0.022,
+      0,
+      -0.4,
+      -0.23,
+    );
+  }
   set.put(
     block,
     cherry,
@@ -356,7 +528,12 @@ function snowman(set: Scenery, x: number, z: number) {
 }
 
 export const outsideBlocks = [
-  [7.85, 3.56, 2.42],
+  ...seats.flatMap((z) =>
+    [-12.33, 12.33].flatMap((x) =>
+      [-1.79, -0.86, 0, 0.86, 1.79].map((dz) => [x, z + dz, 0.49]),
+    ),
+  ),
+  [7.85, 4.78, 2.42],
   [4.47, 5.23, 0.83],
   [-9, -5, 1.46],
   [8, -7, 1.45],
@@ -383,14 +560,19 @@ export function createGrounds() {
   for (const [x, z, r] of outsideBlocks) {
     ambient(x, z, r * 1.65);
   }
+  const trees: number[][] = [];
   for (const [x, z, h] of [
-    [7.85, 3.56, 9.42],
+    [7.85, 4.78, 9.42],
     [-9, -5, 7.55],
     [8, -7, 6.76],
     [-9.74, 10.66, 6.66],
     [10.23, 12.1, 7.36],
   ]) {
-    pine(set, x, z, h, h > 9, Math.floor(h * 831));
+    if (h > 9) {
+      pine(set, x, z, h, Math.floor(h * 831));
+    } else {
+      trees.push([x, z, h]);
+    }
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628;
       set.put(
@@ -406,7 +588,7 @@ export function createGrounds() {
     }
   }
   const light = lightSprite(0xffb837, 2.3, 0.88);
-  light.position.set(7.85, 9.56, 3.69);
+  light.position.set(7.85, 9.56, 4.91);
   const glint = lightSprite(0xffeaaa, 2.2, 0.9, starMap);
   glint.position.copy(light.position);
   root.add(glint, light);
@@ -416,7 +598,7 @@ export function createGrounds() {
     gift(
       set,
       7.85 + Math.sin(a) * 2.12,
-      3.56 + Math.cos(a) * 2.12,
+      4.78 + Math.cos(a) * 2.12,
       a,
       0.41 + rand() * 0.57,
       [cherry, navy, fir][j % 3],
@@ -460,7 +642,7 @@ export function createGrounds() {
     }
     set.put(block, stone, j * 3, 1.04, 18.86, 3, 2.18, 0.85);
     set.put(block, snow, j * 3, 2.19, 18.86, 3.06, 0.23, 0.96);
-    pine(set, j * 3.4, 21 + rand() * 3, 5 + rand() * 6, false, 23 + j);
+    trees.push([j * 3.4, 21 + rand() * 3, 5 + rand() * 6]);
     if (j % 2 === 0) {
       lantern(set, j * 3, 2.71, 18.86, 1.46);
     }
@@ -468,16 +650,74 @@ export function createGrounds() {
   set.frame.makeRotationY(Math.PI).setPosition(0, 0, 18.86);
   set.put(arch, archStone, 0, 3.6, -0.43, 1.11, 0.89, 1);
   set.put(arch, bronze, 0, 3.61, -0.48, 1.07, 0.85, 1.14);
-  wreath(set, 0, 7.07, 0.54, rand);
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < 36; i++) {
+      const u = i / 35;
+      const x = sign * 3.59 * u;
+      const y = 6.9 - 1.11 * u - 2.17 * u * u;
+      set.put(pebble, fir, x, y, 0.48, 0.197, 0.21, 0.22, 0, 0, rand());
+      set.put(pebble, snow, x, y + 0.172, 0.44, 0.226, 0.124, 0.24);
+      if (i % 2 === 0) {
+        set.put(pebble, i % 4 === 0 ? candle : cherry, x, y, 0.667, 0.084);
+      }
+    }
+  }
+  set.put(block, stone, 0, 6.826, 0, 1.32, 1.47, 1.17);
+  set.put(block, ivory, 0, 7.53, 0, 1.63, 0.23, 1.41);
+  set.put(block, snow, 0, 7.718, 0, 1.68, 0.19, 1.47);
+  for (const sign of [-1, 1]) {
+    set.put(rod, navy, 0, 6.84, 0.636 * sign, 0.75, 0.09, 0.75, Math.PI / 2);
+    set.put(goldTrim, gold, 0, 6.84, 0.704 * sign, 0.76);
+  }
+  lantern(set, 0, 8.392, 0, 2.1);
   for (const side of [-1, 1]) {
     const x = side * 3.93;
     set.put(cube, stone, x, 1.83, 0, 1.21, 3.68, 1.22);
     set.put(block, ivory, x, 3.61, 0, 1.61, 0.38, 1.51);
     set.put(block, snow, x, 3.86, 0, 1.66, 0.18, 1.55);
-    lantern(set, x, 4.52, 0, 1.94);
-    lantern(set, x, 2.41, 0.84, 1.45);
+    set.put(rod, jamb, x + side * 0.49, 3.33, 0, 0.734, 6.66, 0.734);
+    for (const y of [0.35, 1.17, 4.23, 6.14, 6.57]) {
+      const r = y === 0.35 ? 0.98 : 0.82;
+      set.put(rod, ivory, x + side * 0.49, y, 0, r, 0.227, r);
+    }
+    set.put(cone, roof, x + side * 0.49, 8.22, 0, 0.97, 3.36, 0.97);
+    set.put(cone, snow, x + side * 0.49, 8.45, 0, 0.85, 3.047, 0.85);
+    set.put(ball, gold, x + side * 0.49, 10, 0, 0.139);
+    for (const face of [-1, 1]) {
+      const fx = x + side * 0.498;
+      set.put(cube, navy, fx, 4.735, face * 0.794, 1.09, 2.489, 0.053);
+      set.put(cube, gold, fx, 6.008, face * 0.794, 1.28, 0.089, 0.117);
+      for (const edge of [-1, 1]) {
+        set.put(
+          cube,
+          gold,
+          fx + 0.49 * edge,
+          4.742,
+          face * 0.831,
+          0.028,
+          2.481,
+          0.058,
+        );
+      }
+      set.put(
+        star,
+        gold,
+        fx,
+        4.84,
+        face * 0.86,
+        0.405,
+        0.58,
+        0.24,
+        0,
+        face < 0 ? Math.PI : 0,
+      );
+      lantern(set, x, 2.41, face * 0.92, 1.45);
+    }
     set.put(star, candle, 0, 6.83, side * 0.74, 0.51, 0.69, 0.24);
   }
+  set.frame.identity();
+  courtGarden(set);
+  nearbyTrees(root, trees);
   set.bake(root);
   return root;
 }

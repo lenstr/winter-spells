@@ -67,6 +67,7 @@ export function mesh(
   return result;
 }
 
+const smallBead = new T.SphereGeometry(1, 6, 4);
 const bead = new T.SphereGeometry(1, 10, 7);
 const tube = new T.CylinderGeometry(1, 1, 1, 8);
 
@@ -109,7 +110,14 @@ export function ball(
   ry = radius,
   rz = radius,
 ) {
-  const obj = mesh(parent, bead, mat, x, y, z);
+  const obj = mesh(
+    parent,
+    Math.max(radius, ry, rz) < 0.21 ? smallBead : bead,
+    mat,
+    x,
+    y,
+    z,
+  );
   obj.scale.set(radius, ry, rz);
   return obj;
 }
@@ -158,7 +166,12 @@ export function ring(
 ) {
   const obj = mesh(
     parent,
-    new T.TorusGeometry(radius, thickness, 8, segments),
+    new T.TorusGeometry(
+      radius,
+      thickness,
+      thickness < 0.043 ? 5 : 8,
+      radius < 0.22 ? Math.min(segments, 16) : segments,
+    ),
     mat,
     x,
     y,
@@ -246,10 +259,11 @@ export function star(
 }
 
 // Collapse the static hierarchy while retaining a separate mesh for each material.
-export function bake(root: T.Group) {
+export function bake(root: T.Group, exterior?: T.Group) {
   root.updateWorldMatrix(true, true);
   const inverse = root.matrixWorld.clone().invert();
   const byMaterial = new Map<T.Material, T.BufferGeometry[]>();
+  const size = new T.Vector3();
   root.traverse((child) => {
     if (!(child instanceof T.Mesh)) {
       return;
@@ -275,6 +289,21 @@ export function bake(root: T.Group) {
           indices[i] = i;
         }
         part.setIndex(new T.BufferAttribute(indices, 1));
+      }
+    }
+    // From across the lake, keep the same arches, windows, main lights and
+    // shelves. Individual needles, chains and books no longer cover a pixel.
+    if (exterior) {
+      const large = parts.filter((part) => {
+        part.computeBoundingBox();
+        part.boundingBox!.getSize(size);
+        const area = size.x * size.y + size.y * size.z + size.z * size.x;
+        const emissive = mat instanceof T.MeshBasicMaterial && !mat.transparent;
+        return size.lengthSq() > 1.17 || area > (emissive ? 0.094 : 0.673);
+      });
+      if (large.length) {
+        const shell = mesh(exterior, mergeGeometries(large), mat, 0, 0, 0);
+        shell.receiveShadow = !mat.transparent;
       }
     }
     const geometry = parts.length === 1 ? parts[0] : mergeGeometries(parts);

@@ -31,10 +31,7 @@
           ></span
         >
       </button>
-      <div id="location">
-        <div class="ornament"><i data-icon="crest"></i></div>
-        <div id="place"></div>
-      </div>
+      <div id="location"><div id="place"></div></div>
       <div id="menu">
         <button
           id="map"
@@ -110,10 +107,29 @@
       <div id="message" role="status" hidden></div>
     </div>
 
-    <section id="modal" hidden><div id="paper"></div></section>
+    <section
+      id="cauldron"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Зельеварение"
+      hidden
+    ></section>
+    <section id="epilogue" hidden>
+      <button id="skip">Пропустить <i data-icon="right"></i></button>
+      <div><i data-icon="star8"></i> Семь огней <i data-icon="star8"></i></div>
+    </section>
+    <section
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="paper-title"
+      hidden
+    >
+      <div id="paper"></div>
+    </section>
     <div id="loading">
       <div class="splash">
-        <i data-icon="compass"></i><b>Зимние чары</b
+        <i class="dial" data-icon="compass"></i><b>Зимние чары</b
         ><span>Тайна лунных часов</span>
       </div>
     </div>

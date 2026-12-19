@@ -1,3 +1,5 @@
+import { ingredients } from "../src/alchemy";
+import { finale as performanceScene } from "../src/finale";
 import { vec } from "../src/art";
 import { sites, placeAt } from "../src/land";
 import { Music } from "../src/music";
@@ -19,6 +21,7 @@ async function show() {
   const music = new Music(audio, () => t);
   await music.prepare();
   music.unlock();
+  const ceremony = performanceScene(world, music);
 
   function courtyard(frame: number) {
     if (frame === 18) {
@@ -89,24 +92,7 @@ async function show() {
       music.bell(bell);
     }
   }
-  function finale(frame: number) {
-    if (frame === 0) {
-      save.seals.push("bells", "hall", "stars");
-      save.caught = Array.from({ length: 9 }, (_, i) => i);
-      world.pose("yard");
-      music.play("fireworks");
-      music.play("seal");
-    }
-    if (frame === 57) {
-      world.miss(innerWidth * 0.51, innerHeight * 0.32);
-      music.play("wand");
-    }
-    if (frame === 90) {
-      music.play("star");
-    }
-  }
-
-  function outdoors(destination: "hut" | "lake") {
+  function outdoors(destination: "hut" | "brew" | "lake") {
     const site = sites[destination];
     world.pose("yard");
     traveler.reset("yard", vec(site.x, 0, site.z), site.angle);
@@ -118,27 +104,79 @@ async function show() {
       const keeper = world.actors.find((actor) => actor.id === "keeper")!;
       traveler.face(keeper.root.position);
     }
-    if (frame === 49) {
+    if (frame === 12) {
       world.enchant(vec(-20.4, 3.54, 42));
       music.play("wand");
+    }
+    if (frame === 51) {
+      world.chat("keeper");
+    }
+  }
+
+  function alchemy(frame: number) {
+    if (frame === 0) {
+      world.chat("");
+      outdoors("brew");
+      world.crafting(true);
+      music.play("pages", 0.9);
+    }
+    const index = (frame - 10) / 35;
+    if (Number.isInteger(index) && index >= 0 && index < ingredients.length) {
+      world.infuse(ingredients[index].colour);
+      music.play("star", 0.83 + 0.14 * index, -2, (index - 1) * 0.33);
+    }
+    if (frame === 95) {
+      world.infuse(0x82ffdb);
+      music.play("seal", 1.14);
+    }
+  }
+
+  function celebration(frame: number) {
+    if (frame === 0) {
+      save.seals.push("bells", "hall", "stars");
+      save.caught = Array.from({ length: 9 }, (_, i) => i);
+      world.pose("yard");
+      ceremony.start(save.hero);
+      music.play("fireworks", 0.96);
+    }
+    if (frame === 93) {
+      music.play("seal");
     }
   }
 
   function lake(frame: number) {
     if (frame === 0) {
+      world.crafting(false);
+      save.aurora = true;
       outdoors("lake");
       world.quests.begin("lake");
     }
-    const index = (frame - 14) / 15;
-    if (Number.isInteger(index) && index >= 0 && index < 7) {
-      world.flash(index);
-      world.quests.strike(index);
-      music.play("star", 0.86 + index * 0.055);
+    if (frame === 51) {
+      traveler.keys.add("KeyW");
+      traveler.keys.add("ShiftLeft");
+    }
+    if (frame === 83) {
+      traveler.resetInputs();
+    }
+    const note = (frame - 14) / 15;
+    if (Number.isInteger(note) && note >= 0 && note < 7) {
+      const sequence = world.quests.targets.map((object, index) => ({
+        index,
+        available: object.visible,
+        distance: object.position.distanceTo(view.camera.position),
+      }));
+      const nearest = sequence
+        .filter((item) => item.available)
+        .sort((a, b) => a.distance - b.distance)[0];
+      world.flash(nearest.index);
+      world.quests.strike(nearest.index);
+      music.play("star", 0.86 + note * 0.055);
     }
   }
 
   function flight(frame: number) {
     if (frame === 0) {
+      ceremony.end();
       world.pose("yard");
     }
     if (frame === 8) {
@@ -152,18 +190,18 @@ async function show() {
       world.quests.begin("race");
       traveler.keys.add("KeyW");
     }
-    if (frame === 174) {
+    if (frame === 149) {
       world.quests.cancel();
       traveler.keys.add("KeyA");
     }
-    if (frame === 235) {
+    if (frame === 204) {
       traveler.keys.delete("KeyA");
-      traveler.keys.add("KeyC");
+      traveler.keys.add("Space");
     }
   }
 
   // This camera pass uses the live meshes, projectiles, clock and real simulation.
-  function frameAt(frame: number) {
+  function frameAt(frame: number, capture = true) {
     t = frame / fps;
     if (frame < 240) {
       courtyard(frame);
@@ -173,22 +211,31 @@ async function show() {
       orrery(frame - 390);
     } else if (frame < 720) {
       belfry(frame - 570);
-    } else if (frame < 870) {
-      finale(frame - 720);
-    } else if (frame < 990) {
-      cottage(frame - 870);
-    } else if (frame < 1110) {
-      lake(frame - 990);
+    } else if (frame < 825) {
+      cottage(frame - 720);
+    } else if (frame < 945) {
+      alchemy(frame - 825);
+    } else if (frame < 1065) {
+      lake(frame - 945);
+    } else if (frame < 1185) {
+      celebration(frame - 1065);
     } else {
-      flight(frame - 1110);
+      flight(frame - 1185);
     }
-    trial?.tick(1 / fps);
-    const state = world.update(1 / fps, trial);
-    if (state.event === "gate") {
-      music.play("star", 1 + world.quests.count * 0.076);
-      world.celebrate();
+    if (frame >= 771 && frame < 825) {
+      world.converse(1 / fps);
+    } else {
+      trial?.tick(1 / fps);
+      const state = world.update(1 / fps, trial);
+      if (state.event === "gate") {
+        music.play("star", 1 + world.quests.count * 0.076);
+        world.celebrate();
+      }
+      music.update(state);
     }
-    music.update(state);
+    if (ceremony.active) {
+      ceremony.advance(1.52 / fps);
+    }
     const camera = view.camera;
     if (t < 2.5) {
       const pan = Math.max(0, 1 - t / 2.5);
@@ -210,17 +257,26 @@ async function show() {
       camera.translateZ(-0.03 - 0.77 * travel);
       camera.rotation.y += 0.064 * travel;
       camera.rotation.x = 0.066;
-    } else if (t >= 24 && t < 29) {
-      camera.position.z += (t - 24) * 0.42 - 0.35;
-      camera.rotation.x += 0.024 * (t - 24);
-    } else if (t >= 29 && t < 33) {
-      camera.translateX(-1.22 + 0.19 * (t - 31));
-      camera.rotation.y += 0.03 * (t - 31);
-      camera.translateZ(0.4 - (t - 29) * 0.3);
-    } else if (t >= 33 && t < 37) {
-      camera.translateX(0.33 * (t - 35));
-      camera.rotation.y += 0.032 * (t - 35);
+    } else if (frame >= 720 && frame < 771) {
+      const pan = (frame - 720) / 51;
+      camera.translateX(-1.345 + pan * 0.46);
+      camera.rotation.y += 0.041 * pan;
+      camera.translateZ(0.39 - pan * 0.52);
+    } else if (frame >= 825 && frame < 945) {
+      const progress = (frame - 825) / 120;
+      camera.position.set(
+        -21.967 - progress * 1.14,
+        2.1 + progress * 0.31,
+        41.43 + progress * 1.022,
+      );
+      camera.lookAt(-25.78, 1.396 + progress * 0.035, 42);
+    } else if (frame >= 945 && frame < 1065) {
+      camera.translateX(0.33 * (t - 33.5));
+      camera.rotation.y += 0.032 * (t - 33.5);
       camera.rotation.x -= 0.038;
+    }
+    if (!capture) {
+      return "";
     }
     view.draw();
     return canvas.toDataURL("image/jpeg", 0.965).split(",")[1];

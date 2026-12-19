@@ -18,6 +18,10 @@ import {
   starMap,
   tau,
 } from "./art";
+import { wildlife } from "./estate/wildlife";
+import { viaduct } from "./estate/viaduct";
+import { verge } from "./estate/greenery";
+import { apothecary } from "./estate/apothecary";
 import { cottage, windmill } from "./estate/buildings";
 import { terrain, woodland } from "./estate/landscape";
 import { crystals, lamps, roads, stones } from "./estate/layout";
@@ -240,12 +244,16 @@ function motes(root: T.Group) {
   };
 }
 
-export function createEstate() {
+export function createEstate(clear: Parameters<typeof wildlife>[1]) {
   const root = new T.Group();
   root.name = "Зимняя долина";
   root.add(terrain());
   woodland(root);
-  cottage(root);
+  verge(root);
+  const lodge = cottage(root);
+  const { room, hearth } = apothecary(lodge.cabin);
+  const train = viaduct(root);
+  const animals = wildlife(root, clear);
   const turn = windmill(root);
   const set = new Scenery();
   pathLights(set);
@@ -260,11 +268,18 @@ export function createEstate() {
   root.add(furniture);
   const illuminate = lights(root);
   const sparkle = motes(root);
-  function update(time: number) {
+  function update(time: number, dt: number, pos: T.Vector3) {
+    lodge.slide(pos, dt);
+    room.visible = pos.distanceTo(lodge.cabin.position) < 14.67;
+    if (room.visible) {
+      hearth.update(time, dt);
+    }
     illuminate(time);
     sparkle(time);
+    animals(time, dt, pos);
     turn(time);
+    train(time);
   }
-  update(0);
-  return { root, update };
+  update(0, 0, new T.Vector3());
+  return { root, update, hearth };
 }

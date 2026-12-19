@@ -5,10 +5,10 @@ const outfits = [
   {
     coat: 0x18546c,
     shade: 0x0e354e,
-    scarf: 0xff7622,
+    scarf: 0xff8421,
     scarfShade: 0xbf4212,
-    hair: 0x893723,
-    highlight: 0xb24b2b,
+    hair: 0x9d3e21,
+    highlight: 0xce6532,
     skin: 0xffbc8e,
     cheeks: 0xf58a68,
     iris: 0x337363,
@@ -27,10 +27,10 @@ const outfits = [
     curls: 9,
   },
   {
-    coat: 0x743c8e,
-    shade: 0x482857,
-    scarf: 0xee4985,
-    scarfShade: 0x9e2355,
+    coat: 0x563796,
+    shade: 0x382361,
+    scarf: 0x4af1d5,
+    scarfShade: 0x1eaaa7,
     hair: 0x4d2020,
     highlight: 0x8c4231,
     skin: 0xe9a46c,
@@ -66,21 +66,27 @@ function hat(parts: Parts, palette: Outfit, variant: number) {
     [-0.007, 0.388, 0.292, 0.23],
     [-0.025, 0.447, 0.26, 0.4],
     [-0.065, 0.496, 0.216, 0.66],
-    [-0.12, 0.545, 0.166, 1.05],
-    [-0.191, 0.555, 0.118, 1.7],
-    [-0.274, 0.503, 0.084, 2.48],
-    [-0.323, 0.413, 0.069, 2.55],
-    [-0.378, 0.361, 0.047, 2.04],
-    [-0.431, 0.354, 0.03, 1.56],
-    [-0.473, 0.376, 0.013, 0.88],
-    [-0.485, 0.4, 0.001, 0.5],
+    [-0.136, 0.571, 0.178, 1.05],
+    [-0.216, 0.591, 0.143, 1.62],
+    [-0.311, 0.546, 0.101, 2.18],
+    [-0.364, 0.482, 0.089, 2.47],
+    [-0.383, 0.421, 0.089, 2.67],
+    [-0.423, 0.371, 0.061, 2.29],
+    [-0.477, 0.337, 0.052, 1.97],
+    [-0.536, 0.328, 0.033, 1.61],
+    [-0.588, 0.342, 0.014, 1.21],
+    [-0.615, 0.371, 0.001, 0.58],
   ];
   const slant = variant === 1 ? -0.07 : 0.105;
   function sample(angle: number, row: Ring): Point {
     const [x, y, radius, lean] = row;
     const wave =
       radius > 0.35 ? Math.sin(2 * angle + 1.75) * (radius - 0.35) * 0.145 : 0;
-    const crease = y > 0.31 ? 0.036 * Math.sin(angle * 5 + y * 14) : 0;
+    const crease =
+      y > 0.31
+        ? 0.043 * Math.sin(angle * 5 + y * 14) +
+          0.031 * Math.cos(angle * 3 + y * 29)
+        : 0;
     const across = radius * Math.sin(angle) * (1 + crease);
     return [
       x + Math.cos(lean) * across,
@@ -178,6 +184,46 @@ function hat(parts: Parts, palette: Outfit, variant: number) {
       8,
     );
   }
+  if (variant === 2) {
+    // A fan of kingfisher feathers, joined to the curved leather hatband.
+    for (let i = 0; i < 5; i++) {
+      const flare = 0.235 + i * 0.078;
+      const tip = 0.698 - 0.032 * i - 0.006 * i * i;
+      const quill: Point[] = [
+        [0.256, 0.249, 0.176],
+        [0.319 + i * 0.014, 0.368, 0.159],
+        [flare * 0.9 + 0.052, 0.143 + tip * 0.674, 0.081],
+        [flare, tip, 0.032],
+      ];
+      parts.cord(
+        quill,
+        [0.012, 0.034, 0.041, 0.002],
+        i % 2 ? 0x397bb5 : 0x42c8d8,
+        "satin",
+        10,
+        12,
+      );
+      parts.cord(
+        quill.map(([x, y, z]) => [x, y, z + 0.034] as Point),
+        [0.006, 0.004, 0],
+        0xffeb9f,
+        "gold",
+      );
+    }
+    parts.jewel([0.284, 0.309, 0.207], 0.112, 0.998, -0.292, 8, 1.31);
+    for (let j = 0; j < 20; j++) {
+      const a = (j * 2 * Math.PI) / 20;
+      const y = 0.263 + 0.038 * Math.sin(a);
+      parts.oval(
+        [0.344 * Math.sin(a) - 0.026, y, 0.342 * Math.cos(a) + 0.014],
+        [0.019, 0.023, 0.019],
+        0x40f9e3,
+        "gloss",
+        0,
+        10,
+      );
+    }
+  }
   if (variant === 1) {
     const plume: Point[] = [
       [0.211, 0.262, 0.23],
@@ -216,9 +262,9 @@ function hair(parts: Parts, palette: Outfit, variant: number) {
 
   for (let strand = 0; strand <= palette.curls; strand++) {
     const angle = 3.84 * (strand / palette.curls - 0.5);
-    const length = (boy ? 0.097 : 0.213) + 0.024 * Math.cos(4 * strand);
+    const length = (boy ? 0.097 : 0.208) + 0.032 * Math.cos(4 * strand);
     const twist = 0.115 * Math.sin(strand * 8.4) + 0.12;
-    const width = curly ? 0.086 : 0.074;
+    const width = curly ? 0.086 : 0.072 + 0.009 * Math.sin(angle * 13);
     function flow(delta: number, depth: number, y: number): Point {
       return [
         Math.sin(angle + delta) * depth,
@@ -229,7 +275,7 @@ function hair(parts: Parts, palette: Outfit, variant: number) {
     const curl = [
       flow(-twist, 0.251, 0.16),
       flow(0, 0.295, 0.065),
-      flow(twist * 0.68, curly ? 0.364 : 0.333, -length * 0.43),
+      flow(twist * 0.89, curly ? 0.364 : 0.335, -length * 0.43),
       flow(twist * 0.36, 0.331, -length * 0.78),
       flow(-0.047, 0.299, -length),
       flow(-0.148, 0.236, -length * 0.92),
@@ -255,6 +301,26 @@ function hair(parts: Parts, palette: Outfit, variant: number) {
       5,
       17,
     );
+    for (const direction of [-1, 1]) {
+      const light = glint.map(([x, y, z], i): Point => {
+        const across = direction * 0.029 * Math.sin((i + 0.7) * 0.478);
+        const inward = 0.0058 + direction * 0.0019;
+        return [
+          x + across * Math.cos(angle) - inward * Math.sin(angle),
+          y,
+          z - across * Math.sin(angle) - inward * Math.cos(angle),
+        ];
+      });
+      const hue = direction === 1 ? palette.highlight : palette.hair;
+      parts.cord(
+        light,
+        [0.001, 0.002, 0.0045, 0.002, 0.001],
+        hue,
+        "satin",
+        4,
+        12,
+      );
+    }
   }
 
   for (const side of [-1, 1]) {

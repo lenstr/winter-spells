@@ -1,6 +1,15 @@
 export const places = ["yard", "hall", "stars", "bells"] as const;
 export type Place = (typeof places)[number];
 export type Room = Exclude<Place, "yard">;
+const stopwatch = new Intl.NumberFormat("ru-RU", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+export function raceTime(seconds: number) {
+  return stopwatch.format(seconds) + "\u00a0с";
+}
+
 export const names: Record<Place, string> = {
   yard: "Зимний двор",
   hall: "Большой зал",
@@ -32,11 +41,48 @@ export const stars = [
 export const ringHeights = [0.51, 0.78, 0.33];
 export const tuneLengths = [3, 4, 5];
 
+export const awards = [
+  "mentor",
+  "keeper",
+  "skater",
+  "race",
+  "stars",
+  "letter",
+  "brew",
+];
+export const heroes = ["Мира", "Лев", "Ива"];
+
+export function hasAllAwards(save: Pick<Save, "medals">) {
+  return awards.every((id) => save.medals.includes(id));
+}
+
+export function nextHero(save: Save) {
+  return (save.hero + 1) % (hasAllAwards(save) ? heroes.length : 2);
+}
+
+export const channels = ["score", "environment", "effects"] as const;
+export type Channel = (typeof channels)[number];
+export type Levels = Record<Channel, number>;
+
+export function loadLevels(input?: unknown): Levels {
+  const result = { score: 100, environment: 100, effects: 100 };
+  if (input && typeof input === "object") {
+    for (const channel of channels) {
+      const value = Reflect.get(input, channel);
+      if (typeof value === "number" && Number.isFinite(value)) {
+        result[channel] = Math.max(0, Math.min(100, Math.round(value)));
+      }
+    }
+  }
+  return result;
+}
+
 export interface Save {
   caught: number[];
   seals: Room[];
   hero: number;
   muted: boolean;
+  levels: Levels;
   economy: boolean;
   record: number;
   beacons: number[];
@@ -45,6 +91,7 @@ export interface Save {
   raceBest: number;
   lakeBest: number;
   medals: string[];
+  aurora: boolean;
 }
 export function loadSave(stored: string | null): Save {
   const fresh: Save = {
@@ -52,6 +99,7 @@ export function loadSave(stored: string | null): Save {
     seals: [],
     hero: 0,
     muted: false,
+    levels: loadLevels(),
     economy: false,
     record: 0,
     beacons: [],
@@ -60,6 +108,7 @@ export function loadSave(stored: string | null): Save {
     raceBest: 0,
     lakeBest: 0,
     medals: [],
+    aurora: false,
   };
   if (!stored) {
     return fresh;
@@ -72,14 +121,9 @@ export function loadSave(stored: string | null): Save {
     const caught = stars.flatMap((_, i) =>
       data.caught.includes(i) ? [i] : [],
     );
-    const medals = [
-      "mentor",
-      "keeper",
-      "skater",
-      "race",
-      "stars",
-      "letter",
-    ].filter((id) => Array.isArray(data.medals) && data.medals.includes(id));
+    const medals = awards.filter(
+      (id) => Array.isArray(data.medals) && data.medals.includes(id),
+    );
     if (caught.length === stars.length && !medals.includes("stars")) {
       medals.push("stars");
     }
@@ -88,7 +132,12 @@ export function loadSave(stored: string | null): Save {
       seals: places.filter(
         (p): p is Room => p !== "yard" && data.seals.includes(p),
       ),
-      hero: data.hero === 1 ? 1 : 0,
+      hero:
+        data.hero === 2 && hasAllAwards({ medals })
+          ? 2
+          : data.hero === 1
+            ? 1
+            : 0,
       beacons: [0, 1, 2].filter(
         (i) => Array.isArray(data.beacons) && data.beacons.includes(i),
       ),
@@ -99,7 +148,9 @@ export function loadSave(stored: string | null): Save {
       lakeBest:
         Number.isFinite(data.lakeBest) && data.lakeBest > 0 ? data.lakeBest : 0,
       medals,
+      aurora: medals.includes("brew") && data.aurora !== false,
       muted: data.muted === true,
+      levels: loadLevels(data.levels),
       economy: data.economy === true,
       record:
         Number.isFinite(data.record) && data.record >= 0 ? data.record : 0,

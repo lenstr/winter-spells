@@ -98,6 +98,42 @@ try {
     return Math.max(...samples.map(Math.abs));
   });
   assert.ok(silence < 0.001, "Звук слышен во время паузы");
+  await page.locator("[data-action=mix]").click();
+  const sliders = page.locator("#paper input[type=range]");
+  assert.equal(await sliders.count(), 3);
+  for (const name of ["score", "environment", "effects"]) {
+    await page.locator("#level-" + name).press("Home");
+  }
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(600);
+  const closed = await strike(2);
+  assert.ok(closed.rms < 0.0001, "Остался звук в канале реверберации");
+  await page.keyboard.press("Escape");
+  await page.locator("[data-action=mix]").click();
+  await page.locator("#level-effects").press("End");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(1250);
+  const solo = await strike(2);
+  assert.ok(solo.rms > 0.005, "При выключенной музыке должны звучать колокола");
+  await page.reload();
+  await page.waitForSelector("#loading", { state: "detached" });
+  await page.keyboard.press("Escape");
+  await page.locator("[data-action=mix]").click();
+  assert.equal(await page.locator("#level-score").inputValue(), "0");
+  assert.equal(await page.locator("#level-environment").inputValue(), "0");
+  assert.equal(await page.locator("#level-effects").inputValue(), "100");
+  await page.screenshot({ path: "test-results/audio-mixer.png" });
+  await page.locator("[data-action=restoreLevels]").click();
+  for (const slider of await sliders.all()) {
+    assert.equal(await slider.inputValue(), "100");
+  }
+  await page.locator("#paper [data-action=sound]").click();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(450);
+  assert.ok((await strike(1)).rms < 0.001);
+  console.log(
+    "Три уровня громкости, эхо, перезагрузка и сброс настроек проверены",
+  );
   assert.deepEqual(requests, []);
   assert.deepEqual(errors, []);
 } finally {

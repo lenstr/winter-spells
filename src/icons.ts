@@ -1,8 +1,15 @@
 const artwork: Record<string, string> = {
+  camera:
+    '<rect x="2" y="6" width="20" height="15" rx="3"/><path d="M7 6l2-3h6l2 3M5 10h1"/><circle cx="12" cy="13" r="4.3"/>',
+  aperture:
+    '<circle cx="12" cy="12" r="10"/><path d="M9 2.5 16 15M2.2 10H16M5.2 19.3 12 7M15 21.5 8 9M21.8 14H8M18.8 4.7 12 17"/>',
+  grid: '<rect x="2" y="2" width="20" height="20" rx="3"/><path d="M8.66 2v20M15.33 2v20M2 8.66h20M2 15.33h20"/>',
   ascend: '<path d="M4 13 12 4l8 9M6 19l6-6 6 6" stroke-width="2.3"/>',
   descend: '<path d="M4 11 12 20l8-9M6 5l6 6 6-6" stroke-width="2.3"/>',
   letter: '<path d="M2 5h20v14H2zM2 5l10 9L22 5M2 19l7-7m6 0 7 7"/>',
   wing: '<path d="M12 19c-2-9-5-8-11-15q0 12 11 15ZM12 19c2-9 5-8 11-15q0 12-11 15ZM3 10l5 4m13-4-5 4M12 8v4m-2-2h4"/>',
+  potion:
+    '<path d="M8 3h8M10 3v6l-6 8a2.8 2.8 0 0 0 2.5 4h11a2.8 2.8 0 0 0 2.5-4l-6-8V3M7 13c4-2 6 2 10 0"/><circle cx="10.5" cy="17" r=".8"/><path d="M18 5h4m-2-2v4"/>',
   hut: '<path d="M2 12 12 3l10 9M5 10v11h14V10M10 21v-7h4v7M16 6V3h3v6"/>',
   wind: '<path d="M3 9h11a3 3 0 1 0-3-3M1 13h18a3 3 0 1 0-3-3M4 17h8a2 2 0 1 1-2 2"/>',
   journal:
@@ -39,6 +46,16 @@ const artwork: Record<string, string> = {
   snow: '<path d="M12 1v22M2 6l20 12M2 18 22 6M9 3l3 3 3-3M9 21l3-3 3 3M5 5l1 4-4 1m20 4-4 1 1 4M5 19l1-4-4-1m20-4-4-1 1-4"/>',
   heart:
     '<path d="M12 21C9 18 1.6 13 1.6 7.8S8 1 12 6c4-5 10.4-3.4 10.4 1.8S15 18 12 21Z"/>',
+  // The eight-pointed star embroidered on the heroes' capes.
+  star8:
+    '<path d="M12 .5 13.22 9.04 17.09 6.91 14.96 10.78 23.5 12 14.96 13.22 17.09 17.09 13.22 14.96 12 23.5 10.78 14.96 6.91 17.09 9.04 13.22.5 12 9.04 10.78 6.91 6.91 10.78 9.04Z" fill="currentColor" stroke="none"/>',
+  hourglass:
+    '<path d="M5.5 2h13M5.5 22h13M7 2c0 6.5 10 5.5 10 10S7 15.5 7 22m10 0c0-6.5-10-5.5-10-10S17 8.5 17 2"/><path d="M9 20h6l-3-3.2Z" fill="currentColor" stroke="none"/>',
+  keys: '<rect x="1.5" y="5" width="21" height="14" rx="2.6"/><path d="M5.5 9h1m3 0h1m3 0h1m3 0h1m-12 3.5h1m3 0h1m3 0h1m3 0h1M8 16h8" stroke-width="1.9"/>',
+  levels:
+    '<path d="M5 3v18m7-18v18m7-18v18"/><path d="M2.6 15h4.8m2.2-7h4.8m2.2 9.5h4.8" stroke-width="2.6"/>',
+  quality:
+    '<path d="M6.5 3.5h11L22 9.5 12 21 2 9.5Z"/><path d="M2 9.5h20M9.5 3.5l-1.8 6L12 21l4.3-11.5-1.8-6"/>',
 };
 export function icon(name: string) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${artwork[name]}</svg>`;

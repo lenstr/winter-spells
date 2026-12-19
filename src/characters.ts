@@ -1,4 +1,5 @@
-import { Group, MathUtils } from "three";
+import { Group, MathUtils, Quaternion, Vector3 } from "three";
+import { animateFabric } from "./character/fabric";
 import { arm, cloak, collar, leg } from "./character/costume";
 import { foxRig } from "./character/fox";
 import { bone } from "./character/model";
@@ -12,10 +13,10 @@ function blink(time: number) {
 function strideClock() {
   let previous = 0;
   let stride = 0;
-  return (time: number, speed: number) => {
+  return (time: number, speed: number, glide = 0) => {
     const dt = MathUtils.clamp(time - previous, 0, 0.1);
     previous = time;
-    stride += dt * (7.8 + speed * 7.8);
+    stride += dt * (7.8 + speed * 7.8) * (1 - 0.748 * glide);
     return stride;
   };
 }
@@ -51,13 +52,39 @@ export function createWizard(variant = 0) {
   const { head, eyes } = portrait(torso, variant);
   const cape = cloak(torso, palette, variant);
   const ends = collar(torso, palette);
+  const fabric = animateFabric(cape, ends, head);
   const leftArm = arm(torso, -1, palette);
   const rightArm = arm(torso, 1, palette);
   const leftLeg = leg(lowerBody, -1, palette);
   const rightLeg = leg(lowerBody, 1, palette);
   const advance = strideClock();
 
+  const pointing = new Quaternion();
+  const axis = new Vector3(0, 0, -1);
+  const local = new Vector3();
+
+  // Convert the target into the rotating forearm's space. The grip stays
+  // inside the mitten while the sleeve, head and wand follow the spell.
+  function pointWandAt(point: Vector3, strength: number) {
+    const { wrist, shoulder, elbow } = rightArm;
+    const reach = elbow.getWorldPosition(local).distanceTo(point);
+    const angle = Math.asin(
+      MathUtils.clamp((point.y - local.y) / Math.max(reach, 0.42), -1, 1),
+    );
+    shoulder.rotation.x +=
+      MathUtils.clamp(angle * 0.71, -0.43, 0.443) * strength;
+    shoulder.rotation.y +=
+      MathUtils.clamp(0.26 / Math.max(0.5, reach), 0.025, 0.132) * strength;
+    head.rotation.x += angle * 0.418 * strength;
+    elbow.worldToLocal(local.copy(point)).sub(wrist.position);
+    if (local.lengthSq() < 0.03) {
+      return;
+    }
+    pointing.setFromUnitVectors(axis, local.normalize());
+    wrist.quaternion.slerp(pointing, strength);
+  }
   let previousStep = 0;
+  let stride = 0;
   function update(
     time: number,
     speed: number,
@@ -65,16 +92,20 @@ export function createWizard(variant = 0) {
     riding = false,
     wind = 0,
     bank = 0,
+    glide = 0,
   ) {
     const idle = time + variant * 2.8;
     const breath = Math.sin(idle * 2.51);
-    const phase = advance(time, speed);
+    const phase = advance(time, speed, glide);
+    stride = phase;
     const step = Math.sin(phase);
     const lift = Math.sin(2 * phase - 1.1);
     const walk = step * speed;
-    const left = stepLeg(leftLeg, phase, speed, cast, -1);
-    const right = stepLeg(rightLeg, phase, speed, cast, 1);
-    const flight = speed ** 3 * step ** 4;
+    fabric(time, speed, phase, riding ? 0.34 + wind : 0);
+    const stepping = speed * (1 - 0.83 * glide);
+    const left = stepLeg(leftLeg, phase, stepping, cast, -1);
+    const right = stepLeg(rightLeg, phase, stepping, cast, 1);
+    const flight = stepping ** 3 * step ** 4;
     pelvis.position.y = Math.max(left, right) + 0.003 + flight * 0.071;
     torso.position.y = -0.546 + 0.009 * breath;
     waist.rotation.set(
@@ -115,6 +146,20 @@ export function createWizard(variant = 0) {
     rightArm.elbow.rotation.x = bend;
     rightArm.wrist.rotation.x = 0.424 + 0.09 * walk - pitch - bend;
 
+    const lean = glide * step;
+    pelvis.position.x = 0.052 * lean;
+    if (glide > 0.001) {
+      waist.rotation.z -= 0.213 * lean;
+      waist.rotation.y += 0.19 * lean;
+      head.rotation.z += 0.125 * lean;
+      leftLeg.hip.rotation.z -= glide * 0.37 * (1 + step) * 0.5;
+      rightLeg.hip.rotation.z += glide * 0.37 * (1 - step) * 0.5;
+      const balance = glide * (1 - cast);
+      leftArm.shoulder.rotation.z -= balance * (0.712 + step * 0.11);
+      rightArm.shoulder.rotation.z += balance * (0.662 - step * 0.123);
+      leftArm.shoulder.rotation.x *= 1 - 0.71 * balance;
+      rightArm.shoulder.rotation.x *= 1 - 0.71 * balance;
+    }
     if (riding) {
       pelvis.position.y = 0.562 + breath * 0.012;
       for (const [limb, side] of [
@@ -138,13 +183,26 @@ export function createWizard(variant = 0) {
     }
 
     // At each half-stride the supporting foot changes.
-    const stepNumber = Math.floor(phase / Math.PI);
+    const stepNumber = Math.floor((phase + 0.36) / Math.PI);
     const footfall = speed > 0.18 && stepNumber !== previousStep;
     previousStep = stepNumber;
     return footfall;
   }
   update(0, 0, 0);
-  return { root, tip: rightArm.tip, update };
+  function boots(left: Vector3, right: Vector3) {
+    leftLeg.knee.localToWorld(left.set(0, -0.292, -0.057));
+    rightLeg.knee.localToWorld(right.set(0, -0.292, -0.057));
+  }
+  return {
+    root,
+    tip: rightArm.tip,
+    update,
+    pointWandAt,
+    boots,
+    get stride() {
+      return stride;
+    },
+  };
 }
 
 export function createFox() {

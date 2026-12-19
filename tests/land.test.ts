@@ -1,3 +1,5 @@
+import { nextLandmark } from "../src/focus";
+import { pins } from "../src/cartography";
 import { describe, expect, test } from "bun:test";
 import {
   canSummon,
@@ -8,12 +10,15 @@ import {
   inCourtyard,
   inPassage,
   onFloor,
+  onIce,
+  shoreline,
   pathways,
   placeAt,
   siteIds,
   sites,
   staircase,
   type Point,
+  type Site,
 } from "../src/land";
 
 const paths = pathways([]);
@@ -210,4 +215,29 @@ describe("Полёт и посадка", () => {
     expect(distance(landing, { x: 4, z: 35 })).toBeGreaterThanOrEqual(2.32);
     expect(woods.free(landing.x, landing.z, 1.32)).toBe(true);
   });
+});
+
+test("зона скольжения совпадает с изрезанным берегом и с обеих сторон заканчивается на снегу", () => {
+  expect(onIce({ x: 30, z: 42 })).toBe(true);
+  expect(onIce(sites.yard)).toBe(false);
+  for (let i = 0; i < 112; i++) {
+    const [x, z] = shoreline((2 * Math.PI * i) / 112);
+    expect(onIce({ x: 30 + x * 0.992, z: 42 - z * 0.992 })).toBe(true);
+    expect(onIce({ x: 30 + x * 1.008, z: 42 - z * 1.008 })).toBe(false);
+  }
+});
+
+test("Стрелками с каждой отметки карты можно добраться до остальных", () => {
+  for (const start of siteIds) {
+    const reached = new Set<Site>([start]);
+    for (const id of reached) {
+      for (const key of ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"]) {
+        const next = nextLandmark(pins[id], key);
+        if (next) {
+          reached.add(next);
+        }
+      }
+    }
+    expect(Array.from(reached).sort()).toEqual([...siteIds].sort());
+  }
 });

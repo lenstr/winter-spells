@@ -68,7 +68,29 @@ function embroidery(parts: Parts) {
       );
     }
   }
-  parts.jewel(hem(0, 0.736, 0.021), 0.146, 0, -0.374, 8, 1.16);
+  parts.jewel(hem(0, 0.735, 0.022), 0.168, 0, -0.374, 8, 1.108);
+  for (const s of [-1, 1]) {
+    const leaves: Point[] = [];
+    for (let i = 0; i < 15; i++) {
+      const n = i / 14;
+      const a = s * (0.195 + 0.697 * Math.sin(n * 1.41));
+      const y = 0.516 + 0.236 * n * n;
+      leaves.push(stitch(a, y));
+      if (i % 2 === 1) {
+        const edge = i % 4 === 1 ? -1 : 1;
+        const tip = stitch(a + s * 0.068, y + 0.04 * edge);
+        parts.cord(
+          [stitch(a, y), stitch(a + s * 0.034, y + 0.019 * edge), tip],
+          [0.001, 0.008, 0.001],
+          gold,
+          "gold",
+          5,
+          5,
+        );
+      }
+    }
+    parts.cord(leaves, 0.0039, gold, "gold", 5, 20);
+  }
   for (const side of [-1, 1]) {
     parts.jewel(
       hem(side * 0.554, 0.801, 0.011),
@@ -158,12 +180,12 @@ function scarfEnd(parent: Group, palette: Outfit, long: boolean) {
   const tail = bone(parent, [-0.135, 1.119, 0.246]);
   const parts = new Parts();
   const length = long ? 0.49 : 0.39;
-  const spread = long ? 0.464 : 0.204;
+  const spread = long ? 0.513 : 0.268;
   function sample(t: number, x: number, z: number): Point {
-    const turn = long ? 0.428 : 0.317;
+    const turn = long ? 0.441 : 0.372;
     return [
-      -spread * t + x * 0.061 - 0.026 * Math.sin(t * tau),
-      -length * t + 0.029 * Math.sin(t * 3.8) - x * 0.037,
+      -spread * t + x * 0.072 - 0.026 * Math.sin(t * tau),
+      -length * t + 0.029 * Math.sin(t * 3.8) - x * 0.059,
       0.113 * Math.sin(t * Math.PI) + t * turn + 0.015 * z,
     ];
   }
@@ -186,6 +208,21 @@ function scarfEnd(parent: Group, palette: Outfit, long: boolean) {
       Math.abs(edge) > 0.8 ? palette.scarfShade : palette.scarf;
     parts.cord(thread, 0.008, edgeColour, "wool", 5, 24);
   }
+  for (let strand = 0; strand < 6; strand++) {
+    const edge = (strand - 2.5) * 0.298;
+    const yarn: Point[] = [];
+    for (let i = 0; i <= 42; i++) {
+      const t = i / 42;
+      yarn.push(
+        sample(
+          t,
+          edge + 0.093 * Math.cos(t * 18 * tau),
+          0.984 + 0.273 * Math.sin(t * 18 * tau),
+        ),
+      );
+    }
+    parts.cord(yarn, 0.0071, palette.scarf, "satin", 5, 90);
+  }
   for (let i = 0; i < 7; i++) {
     const u = (i - 3) * 0.278;
     parts.cord(
@@ -194,7 +231,7 @@ function scarfEnd(parent: Group, palette: Outfit, long: boolean) {
         sample(1.055, u, 0.7),
         sample(1.093 + 0.035 * Math.sin(i * 3.8), u * 1.27, 1.8),
       ],
-      [0.012, 0.012, 0.004],
+      [0.014, 0.014, 0.006],
       palette.scarf,
       "wool",
       6,
@@ -211,8 +248,8 @@ export function collar(parent: Group, palette: Outfit) {
   parts.oval([0, 0.941, 0.144], [0.211, 0.139, 0.113], palette.shade, "wool");
   parts.oval([0, 0.97, 0.15], [0.23, 0.105, 0.119], palette.coat, "wool");
   for (let layer = 0; layer < 3; layer++) {
-    const y = 1.063 + layer * 0.05;
-    const radius = 0.201 + 0.018 * Math.sin(layer);
+    const y = 1.031 + layer * 0.047;
+    const radius = 0.224 + 0.021 * Math.sin(layer);
     const shape = rings(15, 88, (angle, row) => {
       const a = (row / 14 - 0.25) * tau;
       const stitches = Math.sin(angle * 32 + a * 2) * 0.004;

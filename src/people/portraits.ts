@@ -12,7 +12,7 @@ function face(head: Parts, eyes: Parts, look: Look) {
     skin,
     "satin",
     0,
-    28,
+    36,
   );
   const position = face.getAttribute("position");
   const colour = face.getAttribute("color");
@@ -48,7 +48,7 @@ function face(head: Parts, eyes: Parts, look: Look) {
     if (job === "mentor" || job === "astronomer") {
       head.jewel([s * 0.288, -0.119, -0.051], 0.032, 0, 0, 4, 1.52);
     }
-    const scale = child ? 1.08 : 0.91;
+    const scale = child ? 1.08 : 0.99;
     function lens(
       x: number,
       y: number,
@@ -62,9 +62,9 @@ function face(head: Parts, eyes: Parts, look: Look) {
           [x, y, -d],
           [r * scale, h * scale, r * 0.29],
           tint,
-          "satin",
+          "gloss",
           0,
-          12,
+          18,
         )
         .rotateY(-s * 0.39)
         .translate(s * 0.108, 0, -0.251);
@@ -407,5 +407,25 @@ export function portrait(rig: Puppet, shoulders: Bone, look: Look) {
   hat(frame, look);
   rig.dress(head, frame);
   rig.dress(eyes, gaze);
-  return { head, eyes };
+  const mouth = rig.joint(head, [0, -0.129, -0.256]);
+  const lips = new Parts();
+  lips.oval([0, 0, 0], [0.051, 0.024, 0.008], 0x742336, "satin", 0, 16);
+  lips.oval(
+    [0, -0.011, -0.003],
+    [0.027, 0.009, 0.007],
+    0xd9756b,
+    "satin",
+    0,
+    10,
+  );
+  lips.oval(
+    [0, 0.015, -0.004],
+    [0.031, 0.007, 0.006],
+    0xffebcc,
+    "satin",
+    0,
+    10,
+  );
+  rig.dress(mouth, lips);
+  return { head, eyes, mouth };
 }

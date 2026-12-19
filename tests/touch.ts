@@ -44,7 +44,7 @@ try {
     .filter({ hasText: "Взлететь на Инее" })
     .waitFor();
   await page.locator("#journal").tap();
-  assert.equal(await page.locator("#paper .row").count(), 6);
+  assert.equal(await page.locator("#paper .row").count(), 7);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

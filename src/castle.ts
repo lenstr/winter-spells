@@ -1,3 +1,4 @@
+import { ramparts } from "./castle/ramparts";
 import { Details } from "./castle/details";
 import { buildClock } from "./castle/dial";
 import { makePaints } from "./castle/paints";
@@ -17,6 +18,8 @@ export function createCastle() {
   // The skyline sits mostly outside the key light's shadow camera.
   buildSpires(details);
   root.add(masonry.finish("Башни и галереи"));
+  ramparts(details);
+  root.add(masonry.finish("Боковые стены", true));
   function update(time: number, midnight = 0) {
     paints.wind.value = time;
     clock.update(time, midnight);

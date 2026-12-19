@@ -65,6 +65,20 @@ export function lightSprite(
     blending: T.AdditiveBlending,
     opacity,
   });
+  // Passing a glowing sprite at arm's length must not wash out the whole
+  // image. Limit its angular extent in each view, including reflections.
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      "vec2 alignedPosition =",
+      `
+        float eyeDepth = max(0., -mvPosition.z);
+        float extent = max(0.0001, max(scale.x, scale.y));
+        float lensLimit = eyeDepth * 0.52;
+        scale *= smoothstep(0.21, 1.97, eyeDepth) * min(1., lensLimit / extent);
+        vec2 alignedPosition =
+      `,
+    );
+  };
   const sprite = new T.Sprite(material);
   sprite.scale.setScalar(size);
   return sprite;
@@ -102,7 +116,39 @@ export const fir = standard(0x13423c);
 export const cherry = standard(0xbd1736, 0.33, 0.13);
 export const snow = standard(0xe4efff);
 export const ivory = standard(0xd0b7ad);
-export const stoneMap = new T.TextureLoader().load(STONE_TEXTURE);
+// The same Source is shared by cloned masonry textures. Resolve decoding
+// explicitly so a bad image cannot leave the loading screen spinning forever.
+export function embeddedTexture(url: string, fallback: string) {
+  const source = new T.Texture();
+  const ready = new Promise<void>((resolve) => {
+    function finish(image: HTMLImageElement | HTMLCanvasElement) {
+      source.image = image;
+      source.needsUpdate = true;
+      resolve();
+    }
+    function substitute() {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 2;
+      const paint = canvas.getContext("2d")!;
+      paint.fillStyle = fallback;
+      paint.fillRect(0, 0, 2, 2);
+      finish(canvas);
+    }
+    if (!url) {
+      substitute();
+      return;
+    }
+    const image = new Image();
+    image.onload = () => finish(image);
+    image.onerror = substitute;
+    image.src = url;
+  });
+  return { texture: source, ready };
+}
+export const { texture: stoneMap, ready: stoneReady } = embeddedTexture(
+  STONE_TEXTURE,
+  "#958493",
+);
 stoneMap.colorSpace = T.SRGBColorSpace;
 stoneMap.wrapS = stoneMap.wrapT = T.RepeatWrapping;
 stoneMap.anisotropy = 8;
@@ -118,6 +164,7 @@ export function masonry(repeatX: number, repeatY: number, color = 0xffffff) {
 }
 export const candle = lit(0xffac45, 3.8);
 export const lamp = lit(0xffad48, 2.7);
+const seedBead = new T.IcosahedronGeometry(1, 0);
 export const ball = new T.SphereGeometry(1, 12, 8);
 export const pebble = new T.SphereGeometry(1, 7, 5);
 export const cube = new T.BoxGeometry();
@@ -173,6 +220,9 @@ export class Scenery {
     ry = 0,
     rz = 0,
   ) {
+    if (geometry === pebble && Math.max(sx, sy, sz) <= 0.22) {
+      geometry = seedBead;
+    }
     const key = geometry.id + ":" + material.uuid;
     let pile = this.parts.get(key);
     if (!pile) {
@@ -216,7 +266,12 @@ export class Scenery {
       const mesh = new T.InstancedMesh(geometry, material, matrices.length);
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.castShadow =
-        !material.transparent && material instanceof T.MeshStandardMaterial;
+        !material.transparent &&
+        material instanceof T.MeshStandardMaterial &&
+        geometry !== seedBead &&
+        geometry !== star &&
+        geometry !== ring &&
+        matrices.some((m) => m.getMaxScaleOnAxis() > 0.24);
       mesh.receiveShadow = true;
       parent.add(mesh);
     }
@@ -224,8 +279,41 @@ export class Scenery {
   }
 }
 
+const amberGlass = lit(0xffc56c, 3.98);
+amberGlass.map = paint(256, (ctx) => {
+  const flame = ctx.createRadialGradient(128, 148, 19, 128, 133, 164);
+  flame.addColorStop(0, "#fffdf5");
+  flame.addColorStop(0.74, "#ffcf98");
+  flame.addColorStop(1, "#e17d44");
+  ctx.fillStyle = flame;
+  ctx.fillRect(0, 0, 256, 256);
+  const tracery = new Path2D(
+    "M0 128 L128 0 L256 128 L128 256Z M0 0 L256 256 M0 256 L256 0",
+  );
+  tracery.rect(8, 8, 240, 240);
+  ctx.strokeStyle = "#552116";
+  ctx.lineWidth = 13;
+  ctx.stroke(tracery);
+  ctx.strokeStyle = "#301220";
+  ctx.lineWidth = 7;
+  ctx.stroke(tracery);
+  ctx.beginPath();
+  ctx.moveTo(128, 90);
+  for (let i = 1; i <= 16; i++) {
+    const angle = (i * Math.PI) / 8;
+    const r = i % 2 ? 13 : i % 4 ? 26 : 38;
+    ctx.lineTo(128 + Math.sin(angle) * r, 128 - Math.cos(angle) * r);
+  }
+  ctx.fillStyle = "#582121";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(128, 128, 8, 0, tau);
+  ctx.fillStyle = "#fff6bd";
+  ctx.fill();
+});
+
 export function lantern(set: Scenery, x: number, y: number, z: number, s = 1) {
-  set.put(cube, lamp, x, y, z, 0.32 * s, 0.47 * s, 0.32 * s);
+  set.put(cube, amberGlass, x, y, z, 0.32 * s, 0.47 * s, 0.32 * s);
   for (const a of [-1, 1]) {
     for (const b of [-1, 1]) {
       set.put(
@@ -237,19 +325,6 @@ export function lantern(set: Scenery, x: number, y: number, z: number, s = 1) {
         0.023 * s,
         0.5 * s,
         0.023 * s,
-      );
-      set.put(
-        cube,
-        bronze,
-        x + a * 0.083 * s,
-        y,
-        z + b * 0.166 * s,
-        0.015 * s,
-        0.28 * s,
-        0.015 * s,
-        0,
-        0,
-        a * 0.6,
       );
     }
     set.put(

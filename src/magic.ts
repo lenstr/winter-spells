@@ -34,14 +34,53 @@ export function starGarden() {
     return jewel;
   });
 
-  function update(time: number, camera: T.Camera, caught: number[]) {
+  const focus = new T.Group();
+  const orbit = new T.Mesh(
+    ring,
+    new T.MeshBasicMaterial({
+      color: 0x84f6ff,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+    }),
+  );
+  orbit.scale.setScalar(0.457);
+  focus.add(orbit);
+  const frost = lightSprite(0x20ddff, 1.3, 0.65);
+  focus.add(frost);
+  for (let i = 0; i < 4; i++) {
+    const angle = Math.PI * i * 0.5;
+    const glint = lightSprite(0xc0fcff, 0.263, 1, starMap);
+    glint.position.set(Math.sin(angle) * 0.459, Math.cos(angle) * 0.459, 0);
+    focus.add(glint);
+  }
+  root.add(focus);
+  function update(
+    time: number,
+    camera: T.Camera,
+    caught: number[],
+    guided = -1,
+  ) {
+    focus.visible = false;
     targets.forEach((jewel, i) => {
       jewel.visible = !caught.includes(i);
       if (!jewel.visible) {
         return;
       }
       jewel.position.y = stars[i][1] + 0.134 * Math.sin(2.2 * time + i);
+      // A collectable immediately behind the shoulder can otherwise fill the frame.
+      const distance = jewel.position.distanceTo(camera.position);
+      jewel.scale.setScalar(T.MathUtils.smoothstep(distance, 0.42, 3.54));
       jewel.quaternion.copy(camera.quaternion);
+      if (guided === i) {
+        focus.visible = true;
+        focus.position.copy(jewel.position);
+        focus.quaternion.copy(camera.quaternion);
+        focus.rotateZ(time * 0.735);
+        focus.scale.setScalar(
+          jewel.scale.x * (1 + 0.096 * Math.sin(time * 4.74)),
+        );
+      }
       jewel.children[1].rotation.z = 0.15 * Math.sin(1.7 * time + i);
       jewel.children[0].rotation.y = time * 2.37;
       jewel.children[3].scale.setScalar(0.76 + 0.33 * Math.sin(time * 3 + i));
@@ -170,9 +209,28 @@ export function magic(scene: T.Scene) {
   );
   glow.material.blending = T.AdditiveBlending;
   glow.material.transparent = true;
-  glow.material.opacity = 0.62;
+  glow.material.opacity = 0.44;
   glow.material.depthWrite = false;
-  root.add(core, glow);
+  const strands = [-1, 1].map((side) => {
+    const mesh = new T.Mesh(
+      new T.TubeGeometry(curve, 48, 0.008, 6, false),
+      lit(0xffec8d, 2.1),
+    );
+    mesh.material.transparent = true;
+    mesh.material.depthWrite = false;
+    mesh.material.blending = T.AdditiveBlending;
+    mesh.userData.side = side;
+    return mesh;
+  });
+  const rays = [core, glow, ...strands];
+  for (const ray of rays) {
+    ray.frustumCulled = false;
+    const vertices = ray.geometry.attributes.position;
+    if (vertices instanceof T.BufferAttribute) {
+      vertices.setUsage(T.DynamicDrawUsage);
+    }
+  }
+  root.add(...rays);
   const tip = lightSprite(0xffb536, 0.69, 0.95);
   const shine = lightSprite(0xffebad, 0.46, 1, starMap);
   const hit = lightSprite(0xffb534, 1.9, 0.95);
@@ -201,7 +259,9 @@ export function magic(scene: T.Scene) {
       summon.material.opacity = 1 - T.MathUtils.smoothstep(height, 1.5, 10);
     }
   }
-  root.add(hit);
+  const spark = lightSprite(0xfff0a3, 0.95, 0.97, starMap);
+  const radiance = lightSprite(0xffc356, 2.6, 0.73);
+  root.add(hit, spark, radiance);
   scene.add(root, tip, shine, point, seal.sprite);
 
   const max = 1600;
@@ -228,6 +288,15 @@ export function magic(scene: T.Scene) {
       blending: T.AdditiveBlending,
     }),
   );
+  motes.material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <logdepthbuf_vertex>",
+      `
+      gl_PointSize=min(gl_PointSize,29.)*smoothstep(0.17,1.57,-mvPosition.z);
+      #include <logdepthbuf_vertex>
+    `,
+    );
+  };
   motes.frustumCulled = false;
   scene.add(motes);
   let last = 0;
@@ -250,57 +319,118 @@ export function magic(scene: T.Scene) {
     }
   }
   const end = vec();
-  let active = 0,
-    spell = 0;
-  function fire(target: T.Vector3, index: number, duration = 0.51) {
+  const head = vec();
+  const dir = vec();
+  const right = vec();
+  const axis = vec();
+  const target = vec();
+  const offset = vec();
+  const basis = vec();
+  const colour = new T.Color();
+  let active = 0;
+  let age = 0;
+  let spell = 0;
+  let arrived = false;
+  let impactSize = 0;
+  function fire(target: T.Vector3, index: number, duration = 0.51, count = 43) {
     if (active <= 0 || spell !== index || duration >= 0.38) {
-      seal.show(target, spellColors[index]);
+      age = 0;
+      arrived = false;
+      impactSize = count;
     }
     end.copy(target);
     active = duration;
     spell = index;
-    glow.material.color.setHex(spellColors[index]).multiplyScalar(2.7);
-    hit.material.color.setHex(spellColors[index]);
-    point.color.setHex(spellColors[index]);
+    colour.setHex(spellColors[index]);
+    glow.material.color.copy(colour).multiplyScalar(2.35);
+    hit.material.color.copy(colour);
+    radiance.material.color.copy(colour);
+    for (const strand of strands) {
+      strand.material.color.copy(colour).multiplyScalar(2.06);
+    }
+    point.color.copy(colour);
   }
-  function animateRay(source: T.Vector3, t: number) {
-    const dir = end.clone().sub(source).normalize();
-    const right = vec()
-      .crossVectors(dir, vec(0, 1, 0))
-      .normalize();
-    const up = vec().crossVectors(right, dir);
-    const target = vec();
-    const offset = vec();
+
+  function animateRay(source: T.Vector3, t: number, dt: number) {
+    age += dt;
+    dir.subVectors(end, source);
+    const length = dir.length();
+    dir.normalize();
+    basis.set(0, 1, 0);
+    if (Math.abs(dir.y) > 0.98) {
+      basis.set(1, 0, 0);
+    }
+    right.crossVectors(dir, basis).normalize();
+    axis.crossVectors(right, dir);
+    const travel = T.MathUtils.clamp(length * 0.017, 0.076, 0.174);
+    const release = Math.max(0, age - 0.053);
+    const progress = 1 - Math.pow(1 - Math.min(1, release / travel), 1.33);
+    const discharge = T.MathUtils.smoothstep(active, 0, 0.21);
+    const start = (1 - discharge) * progress;
+    const power = 0.91 + 0.12 * Math.sin(age * 39);
+    if (progress >= 1 && !arrived) {
+      seal.show(end, spellColors[spell]);
+      burst(end, spellColors[spell], impactSize, 1.08, 1.016);
+      arrived = true;
+    }
     for (let i = 0; i <= 48; i++) {
-      const u = i / 48;
-      const wobble = Math.sin(u * Math.PI);
+      const u = T.MathUtils.lerp(start, progress, i / 48);
+      const envelope = Math.sin(u * Math.PI);
+      const arc = 0.212 + 0.13 * Math.sin(16 * u - t * 8.6);
       target.lerpVectors(source, end, u);
-      target.y += wobble * (0.19 + 0.126 * Math.sin(21 * u - 9 * t));
-      target.addScaledVector(right, wobble * 0.13 * Math.sin(18 * u + t * 11));
-      if (Math.random() < 0.146) {
-        burst(target, spellColors[spell], 1, 0.42, 0.49);
+      target.addScaledVector(axis, envelope * arc);
+      target.addScaledVector(
+        right,
+        envelope * 0.123 * Math.sin(19 * u + t * 11),
+      );
+      if (Math.random() < dt * 7.4 * discharge) {
+        burst(target, spellColors[spell], 1, 0.37, 0.487);
       }
+      const twist = 19 * u - t * 15.3;
+      const radius = (0.061 + 0.061 * Math.cos(t * 7.1 + 9 * u)) * envelope;
+      const across = radius * Math.cos(twist);
+      const vertical = radius * Math.sin(twist);
+      const thickness = (0.66 + 0.34 * Math.sin(12 * u - t * 29)) * power;
       for (let j = 0; j <= 6; j++) {
-        const a = (tau * j) / 6;
+        const angle = (tau * j) / 6;
         offset
           .copy(right)
-          .multiplyScalar(Math.cos(a))
-          .addScaledVector(up, Math.sin(a));
+          .multiplyScalar(Math.cos(angle))
+          .addScaledVector(axis, Math.sin(angle));
         const idx = i * 7 + j;
-        for (const mesh of [core, glow]) {
-          const r = mesh === core ? 0.013 : 0.039;
+        for (const mesh of rays) {
+          const side: number = mesh.userData.side ?? 0;
+          const r = (side ? 0.0058 : mesh === core ? 0.017 : 0.048) * thickness;
           mesh.geometry.attributes.position.setXYZ(
             idx,
-            target.x + r * offset.x,
-            target.y + r * offset.y,
-            target.z + r * offset.z,
+            target.x +
+              r * offset.x +
+              side * (right.x * across + axis.x * vertical),
+            target.y +
+              r * offset.y +
+              side * (right.y * across + axis.y * vertical),
+            target.z +
+              r * offset.z +
+              side * (right.z * across + axis.z * vertical),
           );
         }
       }
     }
-    for (const mesh of [core, glow]) {
+    for (const mesh of rays) {
       mesh.geometry.attributes.position.needsUpdate = true;
-      mesh.frustumCulled = false;
+    }
+    head.copy(target);
+    spark.position.copy(head);
+    radiance.position.copy(head);
+    hit.position.copy(head);
+    point.position.copy(head);
+    spark.material.rotation = t * 2.85;
+    spark.scale.setScalar((arrived ? 1.18 : 0.637) * power);
+    spark.material.opacity = discharge * 0.91;
+    radiance.material.opacity = discharge * 0.52;
+    hit.material.opacity = discharge * 0.6;
+    for (const strand of strands) {
+      strand.material.opacity = discharge * 0.89;
     }
   }
   function update(dt: number, t: number, source: T.Vector3) {
@@ -313,10 +443,8 @@ export function magic(scene: T.Scene) {
     point.intensity = Math.max(0, Math.min(1, active * 7)) * 4.3;
     root.visible = active > 0;
     if (root.visible) {
-      hit.position.copy(end);
-      point.position.copy(end);
-      animateRay(source, t);
-    } else if (Math.random() < 0.26) {
+      animateRay(source, t, dt);
+    } else if (tip.visible && Math.random() < dt * 14.5) {
       burst(source, 0xffcf56, 1, 0.29, 0.69);
     }
     let used = 0;
@@ -346,6 +474,9 @@ export function magic(scene: T.Scene) {
     fire,
     burst,
     callSteed,
+    showWand(show: boolean) {
+      tip.visible = shine.visible = show;
+    },
     update,
     clear,
     follow: (point: T.Vector3) => end.copy(point),

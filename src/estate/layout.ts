@@ -52,7 +52,22 @@ export function elevation(x: number, z: number) {
     strata * 2.05 +
     fold ** 2 * 5.2 +
     scree * 0.93;
-  return -0.04 + shoulder * foothills + peaks * summit;
+  const mountain = -0.04 + shoulder * foothills + peaks * summit;
+  if (Math.abs(x) < 86 || z < 28) {
+    return mountain;
+  }
+  // Railway cut at both ends of the high viaduct. The ridge hides the
+  // carriages beyond each stone portal, including from the highest flight.
+  const approach = Math.abs(Math.atan2(x, z + 106)) * 210;
+  const fromTrack = Math.abs(Math.hypot(x, z + 106) - 210);
+  const taper = 1 - T.MathUtils.smoothstep(fromTrack, 7, 23);
+  const cut = T.MathUtils.smoothstep(approach, 99, 113.8);
+  const portal = 15.7 + 1.55 * Math.cos(0.65 * z) + 1.08 * strata;
+  const ridgeHeight =
+    portal +
+    (16 + 4 * ridge + 2.35 * fold) *
+      T.MathUtils.smoothstep(approach, 115.9, 123.3);
+  return T.MathUtils.lerp(mountain, ridgeHeight, taper * cut);
 }
 
 export const stones = Array.from({ length: 10 }, (_, i) => {
@@ -68,14 +83,7 @@ export const crystals = [
   [-46, -21, 0.92],
 ];
 
-const buildings = [
-  [-24, 42, 4.24],
-  [-26, 39.4, 1.9],
-  [-22, 39.4, 1.9],
-  [-26, 44.6, 1.9],
-  [-22, 44.6, 1.9],
-  [53, -25, 3.64],
-];
+const buildings = [[53, -25, 3.64]];
 
 const clearings = [
   [-24, 42, 9.5],

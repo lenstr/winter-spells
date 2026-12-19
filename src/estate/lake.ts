@@ -1,15 +1,7 @@
 import * as T from "three";
 import { Scenery, paint, pebble, randomSequence, snow, tau } from "../art";
 
-// The shore, ice and snowdrifts use a common irregular coastline.
-function coast(a: number) {
-  const scale =
-    1 +
-    0.067 * Math.cos(3 * a) +
-    0.05 * Math.sin(7 * a) +
-    0.017 * Math.cos(13 * a);
-  return [15.15 * Math.cos(a) * scale, 11.46 * Math.sin(a) * scale];
-}
+import { shoreline } from "../land";
 
 function frozenSurface() {
   const random = randomSequence(4518132);
@@ -97,7 +89,7 @@ export function lake(root: T.Group, set: Scenery) {
   const random = randomSequence(23);
   for (let i = 0; i <= 112; i++) {
     const a = (i * tau) / 112;
-    const [x, z] = coast(a);
+    const [x, z] = shoreline(a);
     position.setXY(i + 1, x, z);
     // Keep the compass circular even where the coastline bends.
     geometry.attributes.uv.setXY(i + 1, 0.5 + x / 33.6, 0.5 + z / 25.55);
@@ -125,6 +117,7 @@ export function lake(root: T.Group, set: Scenery) {
     emissive: 0x80beff,
     emissiveIntensity: 0.44,
   });
+  surface.userData.mirror = "ice";
   const frozen = new T.Mesh(geometry, surface);
   frozen.position.set(30, 0, 42);
   frozen.receiveShadow = true;

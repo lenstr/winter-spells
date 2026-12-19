@@ -1,5 +1,12 @@
+import { icon } from "./icons";
+import { wandFocus } from "./aim";
+import { mixer, volumeScreen } from "./mixer";
+import { findStar } from "./stargazing";
+import { finale } from "./finale";
+import { photoMode } from "./photography";
 import { letterAction } from "./letter";
-import { siteIds, sites, distance, type Site } from "./land";
+import { brewGame } from "./brewing";
+import { siteIds, sites, distance, inCottage, type Site } from "./land";
 import type { Event as AdventureEvent } from "./adventure";
 import { entries } from "./journal";
 import { controls } from "./controls";
@@ -10,6 +17,9 @@ import {
   Trial,
   loadSave,
   descriptions,
+  hasAllAwards,
+  nextHero,
+  raceTime,
   type Place,
   type Signal,
 } from "./rules";
@@ -37,10 +47,26 @@ async function start() {
   const { flight, pos } = traveler;
   const { quests } = world;
   const ui = gameUI(world, save);
+  const aim = wandFocus(canvas, el("hud"), world);
+  const studio = photoMode(world);
+  const ceremony = finale(world, music);
+  const title = el("epilogue");
+  let wantsFinale = false;
+  function endFinale() {
+    ceremony.end();
+    el("hud").hidden = false;
+    title.hidden = true;
+    ui.finale();
+  }
+  el("skip").onclick = endFinale;
+  const audio = mixer(save, music, el("paper"), store);
   music.mute(save.muted);
-  document.addEventListener("visibilitychange", () => {
-    music.pause(document.hidden || ui.isOpen());
-  });
+  let contextLost = false;
+  function muteForOverlay() {
+    const sidebar = ui.isOpen() && !["dialogue", "mix"].includes(ui.mode());
+    music.pause(contextLost || document.hidden || studio.active || sidebar);
+  }
+  document.addEventListener("visibilitychange", muteForOverlay);
   let place: Place = "yard";
   let trial: Trial | null = null;
   let speaker = "";
@@ -57,9 +83,10 @@ async function start() {
     }
   }
   function paused() {
-    return ui.isOpen();
+    return contextLost || ui.isOpen() || studio.active;
   }
-  function travel(to: Site) {
+  function travel(to: Site, star = -1) {
+    wantsFinale = false;
     ui.close();
     el("message").hidden = true;
     ui.cast.classList.remove("casting");
@@ -67,19 +94,41 @@ async function start() {
     trial = null;
     showResultAt = 0;
     quests.cancel();
-    traveler.guide(to);
+    traveler.guide(to, star);
   }
-  function award(id: string) {
+  function hunt() {
+    const next = findStar(pos, save.caught);
+    if (next >= 0) {
+      travel("yard", next);
+    }
+  }
+  function award(id: string, successMessage?: string) {
     if (!save.medals.includes(id)) {
       save.medals.push(id);
       world.celebrate();
       music.play("seal");
-      ui.notify(
-        `Награда · ${entries(save).find((item) => item.id === id)?.title}`,
-      );
+      const prize =
+        successMessage ??
+        `Награда · ${entries(save).find((item) => item.id === id)?.title}`;
+      const finale = hasAllAwards(save);
+      const message = finale
+        ? prize + " Семь наград! Откройте дневник, чтобы увидеть финал."
+        : prize;
+      ui.notify(message, finale ? 6200 : successMessage ? 4100 : 2400);
+    } else if (successMessage) {
+      ui.notify(successMessage, 4100);
     }
     store();
   }
+  const brewing = brewGame(
+    world,
+    music,
+    () => {
+      save.aurora = true;
+      award("brew");
+    },
+    () => travel("lake"),
+  );
   function handleEvent(event?: AdventureEvent) {
     switch (event) {
       case "gate":
@@ -87,10 +136,9 @@ async function start() {
         world.celebrate();
         break;
       case "finish":
-        award("race");
-        ui.notify(
-          `Гонка пройдена за ${quests.elapsed.toFixed(1)} с! Лучшее время · ${save.raceBest.toFixed(1)} с`,
-          4100,
+        award(
+          "race",
+          `Гонка пройдена за ${raceTime(quests.elapsed)}! Лучшее время · ${raceTime(save.raceBest)}.`,
         );
         break;
       case "timeout":
@@ -107,7 +155,7 @@ async function start() {
         music.play("seal");
         store();
         ui.notify(
-          `Все огоньки пойманы за ${quests.elapsed.toFixed(1)} с! Вернитесь к Тиму.`,
+          `Все огоньки пойманы за ${raceTime(quests.elapsed)}! Вернитесь к Тиму.`,
           4100,
         );
         break;
@@ -165,8 +213,16 @@ async function start() {
     if (flight.active) {
       return "Начать гонку";
     }
+    if (inCottage(pos)) {
+      return "Сварить зелье";
+    }
     if (quests.beacon(pos) >= 0) {
       return "Зажечь маяк";
+    }
+    if (traveler.guidedStar >= 0) {
+      return save.caught.includes(traveler.guidedStar)
+        ? "К следующей звезде"
+        : "Зажечь звезду";
     }
     const letter = letterAction(pos, save);
     if (letter) {
@@ -195,8 +251,16 @@ async function start() {
         "Летите через золотые кольца. Стрелка укажет направление.",
         3300,
       );
+    } else if (inCottage(pos)) {
+      brewing.open();
     } else if (quests.beacon(pos) >= 0 || letterAction(pos, save)) {
       cast();
+    } else if (traveler.guidedStar >= 0) {
+      if (save.caught.includes(traveler.guidedStar)) {
+        hunt();
+      } else {
+        collect(traveler.guidedStar);
+      }
     } else if (actor) {
       talk(actor.id);
     } else if (nearSteed()) {
@@ -219,6 +283,13 @@ async function start() {
       music.play("wand");
     }
   }
+  function cancelCast() {
+    music.release();
+    if (trial) {
+      trial.lifted = false;
+    }
+    ui.cast.classList.remove("casting");
+  }
   function command(action: string) {
     if (showResultAt && (action === "context" || action === "start")) {
       return;
@@ -233,11 +304,7 @@ async function start() {
     }
     if (["menu", "map", "close", "journal"].includes(action)) {
       traveler.resetInputs();
-      music.release();
-      if (trial) {
-        trial.lifted = false;
-      }
-      ui.cast.classList.remove("casting");
+      cancelCast();
     }
     switch (action) {
       case "close":
@@ -259,25 +326,57 @@ async function start() {
       case "start":
         begin();
         break;
+      case "iva":
       case "hero":
-        save.hero = 1 - save.hero;
+        save.hero = action === "iva" && hasAllAwards(save) ? 2 : nextHero(save);
         traveler.hero(save.hero);
         store();
         ui.close();
         world.celebrate();
         music.play("star");
         break;
+      case "mix":
+        ui.mix(volumeScreen(save));
+        break;
+      case "restoreLevels":
+        audio.reset();
+        ui.mix(volumeScreen(save));
+        break;
       case "sound":
         save.muted = !save.muted;
         music.mute(save.muted);
         store();
-        if (ui.mode() === "menu") {
+        if (ui.mode() === "mix") {
+          ui.mix(volumeScreen(save));
+        } else if (ui.mode() === "menu") {
           ui.menu();
         }
+        break;
+      case "sky":
+        if (save.medals.includes("brew")) {
+          save.aurora = !save.aurora;
+          store();
+          ui.menu();
+        }
+        break;
+      case "stargazing":
+        hunt();
+        break;
+      case "finale":
+        if (hasAllAwards(save)) {
+          travel("yard");
+          wantsFinale = true;
+        }
+        break;
+      case "photo":
+        ui.close();
+        cancelCast();
+        studio.open();
         break;
       case "graphics":
         save.economy = !save.economy;
         view.economy(save.economy);
+        redraw = true;
         store();
         ui.menu();
         break;
@@ -386,6 +485,9 @@ async function start() {
     music.play("star", [1, 1.06, 1.12][save.caught.length % 3]);
     store();
     if (save.caught.length === 9) {
+      if (traveler.guidedStar >= 0) {
+        traveler.stop();
+      }
       award("stars");
     } else if (save.caught.length === 1) {
       ui.notify("Первая звезда! Найдите ещё восемь во дворе.");
@@ -421,6 +523,16 @@ async function start() {
       return;
     }
     const automatic = clientX === undefined;
+    if (
+      automatic &&
+      note === undefined &&
+      !traveler.destination &&
+      traveler.guidedStar >= 0 &&
+      !save.caught.includes(traveler.guidedStar)
+    ) {
+      collect(traveler.guidedStar);
+      return;
+    }
     if (note !== undefined && place !== "bells") {
       return;
     }
@@ -429,7 +541,7 @@ async function start() {
     }
     const x = clientX ?? innerWidth / 2,
       y = clientY ?? innerHeight / 2;
-    const index = note ?? world.pick(x, y, automatic);
+    const index = note ?? world.pick(x, y, automatic)?.index ?? -1;
     if (place === "bells" && trial?.demoTime) {
       return;
     }
@@ -464,18 +576,67 @@ async function start() {
   }
   controls(canvas, traveler, {
     unlock: () => music.unlock(),
-    paused,
+    specialKey: (event) => {
+      if (ceremony.active) {
+        if (event.code === "Escape" && !event.repeat) {
+          endFinale();
+        }
+        return true;
+      }
+      return studio.key(event) || brewing.key(event);
+    },
+    paused: () => paused() || brewing.active || ceremony.active,
     command,
     cast,
     release,
     startLift: lift,
+    cancelCast,
   });
   let previous = performance.now();
+
+  // A resize clears the WebGL framebuffer, even when the game clock is
+  // stopped. Redraw it exactly once behind the map or the pause menu.
+  let redraw = false;
+  window.addEventListener("resize", () => {
+    redraw = true;
+  });
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    contextLost = true;
+    traveler.resetInputs();
+    cancelCast();
+    muteForOverlay();
+    ui.notify("Восстанавливаем изображение…", 30000);
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    contextLost = false;
+    previous = performance.now();
+    redraw = true;
+    ui.notify("Игра продолжена");
+  });
   function frame(now: number) {
     const dt = Math.max(0.001, Math.min(0.094, (now - previous) / 1000));
     previous = now;
-    music.pause(document.hidden || ui.isOpen());
-    if (!paused()) {
+    muteForOverlay();
+    if (paused() || ceremony.active || brewing.active || document.hidden) {
+      aim.forget();
+    }
+    if (document.hidden || contextLost) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (ceremony.active) {
+      music.update(world.update(dt, null));
+      const finished = ceremony.advance(dt);
+      title.classList.toggle("curtain", ceremony.age > 11.45);
+      view.draw();
+      if (finished) {
+        endFinale();
+      }
+    } else if (ui.mode() === "dialogue") {
+      world.converse(dt);
+      view.draw();
+    } else if (!paused()) {
       elapsed += dt;
       if (trial && !trial.finished) {
         const signal = trial.tick(dt);
@@ -501,7 +662,25 @@ async function start() {
       }
       handleEvent(frame.event);
       music.update(frame);
-      ui.update(place, trial, context());
+      if (!brewing.active) {
+        ui.update(place, trial, context());
+        aim.update(
+          dt,
+          flight.active ||
+            !!trial?.demoTime ||
+            !!showResultAt ||
+            !!traveler.destination,
+        );
+        if (wantsFinale && !traveler.destination) {
+          wantsFinale = false;
+          if (!flight.active && distance(pos, sites.yard) < 0.39) {
+            ceremony.start(save.hero);
+            title.classList.remove("curtain");
+            title.hidden = false;
+            el("hud").hidden = true;
+          }
+        }
+      }
       view.draw();
       if (showResultAt && elapsed >= showResultAt && trial) {
         ui.result(trial, finished);
@@ -509,7 +688,10 @@ async function start() {
         trial = null;
         traveler.resetInputs();
       }
+    } else if (redraw && !studio.active) {
+      view.draw();
     }
+    redraw = false;
     requestAnimationFrame(frame);
   }
   frame(previous);
@@ -518,6 +700,16 @@ async function start() {
 }
 start().catch((error) => {
   console.error(error);
-  el("loading").textContent =
-    "Не удалось загрузить 3D. Откройте игру в браузере с поддержкой WebGL 2.";
+  const loading = el("loading");
+  loading.classList.add("failed");
+  loading.innerHTML = `
+    <div class="retry" role="alert">
+      <i aria-hidden="true">${icon("compass")}</i>
+      <h2>Не удалось открыть замок</h2>
+      <p>Для игры нужен WebGL 2. Проверьте аппаратное ускорение в настройках браузера или откройте файл в другом браузере.</p>
+      <button class="cta" id="retry">Повторить запуск</button>
+    </div>`;
+  const retry = el("retry");
+  retry.onclick = () => window.location.reload();
+  retry.focus({ preventScroll: true });
 });

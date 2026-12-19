@@ -89,6 +89,9 @@ try {
   await result();
   await travel("yard");
   await snapshot("victory");
+  await page.locator('[data-destination="talk-mentor"]').click();
+  await page.locator('[data-action="claim"]').click();
+  await waitText("#message", "Награда · Тайна лунных часов");
   await page.reload();
   await page.waitForSelector("#loading", { state: "detached" });
   await waitText("#name", "Лев");

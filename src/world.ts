@@ -1,6 +1,7 @@
+import { paintWithLight } from "./illumination";
 import { owlPost } from "./letter";
 import * as T from "three";
-import { vec, stoneMap } from "./art";
+import { vec, stoneReady } from "./art";
 import { createCastle } from "./castle";
 import { winterPath } from "./frost";
 import { createFireworks } from "./fireworks";
@@ -9,11 +10,20 @@ import { skyline } from "./castle/skyline";
 import { createEstate } from "./estate";
 import { createPeople } from "./people";
 import { challenges } from "./adventure";
-import { chambers, distance, inCourtyard, placeAt } from "./land";
+import {
+  chambers,
+  distance,
+  inCourtyard,
+  inCottage,
+  onIce,
+  inPassage,
+  placeAt,
+} from "./land";
 import { createGrounds } from "./grounds";
 import { createHall } from "./hall";
 import { createRoom } from "./rooms";
-import { createView, snowfall } from "./render";
+import { createView } from "./render";
+import { snowfall } from "./snowfall";
 import { starGarden, magic, moonPuzzle, spellColors } from "./magic";
 import { travelers } from "./navigation";
 import type { Place, Room, Save, Trial } from "./rules";
@@ -24,36 +34,19 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   if (save.economy) {
     view.economy(true);
   }
-  if (!stoneMap.image) {
-    await new Promise<void>((resolve) => {
-      const check = () => {
-        if (stoneMap.image) {
-          resolve();
-        } else {
-          requestAnimationFrame(check);
-        }
-      };
-      check();
-    });
-  }
+  await Promise.all([stoneReady, view.skyReady]);
   const garden = starGarden();
   const castle = createCastle();
   const snow = snowfall();
   const path = winterPath();
   const yard = new T.Group();
-  yard.add(
-    path.canvas,
-    path.flakes,
-    createGrounds(),
-    castle.root,
-    snow.flakes,
-    garden.root,
-  );
+  const grounds = createGrounds();
+  yard.add(path.flakes, grounds, castle.root, snow.flakes, garden.root);
   const traveler = travelers(scene, camera);
   const effects = magic(scene);
   const post = owlPost(save);
   const walks = createWalks();
-  const estate = createEstate();
+  const estate = createEstate(traveler.free);
   const people = createPeople();
   const quests = challenges(save);
   const fireworks = createFireworks();
@@ -64,9 +57,10 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   };
   const moon = moonPuzzle();
   rooms.stars.root.add(moon.moon, moon.hoop);
+  const roofs = skyline();
   scene.add(
     yard,
-    skyline(),
+    roofs,
     estate.root,
     walks.root,
     post.root,
@@ -82,6 +76,48 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     room.root.rotation.y = c.angle;
     scene.add(room.root);
   }
+  yard.name = "courtyard";
+  castle.root.name = "castle";
+  estate.root.name = "estate";
+  walks.root.name = "walkways";
+  post.root.name = "post";
+  people.root.name = "people";
+  quests.root.name = "trials";
+  for (const id of roomIds) {
+    rooms[id].root.name = id;
+  }
+  // Inside the library, the corridor is the only opening onto the estate.
+  // Culling is based on the lens (also in the studio), not on the avatar.
+  const entrance = new T.Box3(vec(-1.77, 3.8, -28.64), vec(1.77, 8.34, -27.21));
+  const frustum = new T.Frustum();
+  const projection = new T.Matrix4();
+  const centre = new T.Box3(vec(-18.38, -1, -19.35), vec(18.38, 14.1, 19.65));
+  view.beforeDraw(() => {
+    const eye = camera.position;
+    const library =
+      eye.y > 4.05 && eye.y < 15.34 && Math.hypot(eye.x, eye.z + 37.4) < 8.51;
+    camera.updateMatrixWorld();
+    projection.multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    );
+    frustum.setFromProjectionMatrix(projection);
+    const inside = library && !frustum.intersectsBox(entrance);
+    const inTower = Math.abs(eye.x) > 18.4 && Math.abs(eye.z - 1.5) < 9.72;
+    grounds.visible = !inTower || frustum.intersectsBox(centre);
+    for (const outside of [
+      roofs,
+      estate.root,
+      walks.root,
+      yard,
+      post.root,
+      quests.root,
+    ]) {
+      outside.visible = !inside;
+    }
+  });
+  let atKettle = false;
+  const illuminate = paintWithLight(scene, view.mirrors);
   const activity = [0, 0, 0, 0, 0];
   const idle = [0, 0, 0, 0, 0];
   let place: Place = "yard";
@@ -100,10 +136,10 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     target = undefined;
     place = destination;
     victoryStart = time;
-    view.setLighting(place, traveler.pos, 1);
+    view.setLighting(place, traveler.pos, 1, save.aurora);
   }
   function nearby() {
-    if (traveler.flight.active) {
+    if (traveler.flight.active || inCottage(traveler.pos)) {
       return;
     }
     return people.actors.find(
@@ -124,8 +160,8 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   }
 
   function pick(clientX: number, clientY: number, assist: boolean) {
-    let best = Infinity,
-      index = -1;
+    let best = Infinity;
+    let hit: { index: number; x: number; y: number; size: number } | undefined;
     const projected = vec();
     const radius = place === "bells" ? 1.24 : place === "yard" ? 0.51 : 0.79;
     getTargets().forEach((object, i) => {
@@ -158,10 +194,10 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
         : Math.max(28, size);
       if (pixels < hitbox && pixels < best) {
         best = pixels;
-        index = i;
+        hit = { index: i, x, y, size };
       }
     });
-    return index;
+    return hit;
   }
 
   function flash(index: number, fromHero = true) {
@@ -178,25 +214,20 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
           : 0;
     if (fromHero) {
       traveler.face(center);
-      effects.fire(center, spell);
+      effects.fire(center, spell, 0.51, place === "yard" ? 66 : 43);
       target = object;
       trackUntil = time + 0.41;
     }
-    effects.burst(
-      center,
-      spellColors[spell],
-      place === "yard" ? 66 : 43,
-      1.08,
-      1.02,
-    );
+    if (!fromHero) {
+      effects.burst(center, spellColors[spell], 43, 1.08, 1.02);
+    }
     if (place !== "hall" && place !== "yard") {
       activity[index] = 1;
     }
   }
   function enchant(at: T.Vector3) {
     traveler.face(at);
-    effects.fire(at, 1);
-    effects.burst(at, 0x68ffec, 130, 1.51, 1.26);
+    effects.fire(at, 1, 0.55, 130);
   }
   function miss(x: number, y: number) {
     const ray = new T.Raycaster();
@@ -211,9 +242,89 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       end.copy(point);
     }
     traveler.face(end);
-    effects.fire(end, place === "stars" ? 1 : 0, 0.38);
-    effects.burst(end, 0xffd871, 23, 0.81);
+    effects.fire(end, place === "stars" ? 1 : 0, 0.38, 27);
     target = undefined;
+  }
+  let conversation: (typeof people.actors)[number] | undefined;
+  const previousCamera = new T.PerspectiveCamera();
+  let speaking = 0;
+  function chat(id: string) {
+    const who = people.actors.find((person) => person.id === id);
+    if (who && !conversation) {
+      previousCamera.copy(camera, false);
+      speaking = 0;
+      conversation = who;
+      traveler.showParty(false);
+      effects.showWand(false);
+    } else if (!who && conversation) {
+      camera.position.copy(previousCamera.position);
+      camera.quaternion.copy(previousCamera.quaternion);
+      camera.zoom = previousCamera.zoom;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      conversation = undefined;
+      traveler.showParty(true);
+      effects.showWand(true);
+      view.focus(0);
+      view.setLighting(place, traveler.pos, 1, save.aurora);
+    }
+  }
+
+  // The hero and trial clock stay still during a conversation. Use the same
+  // simulated time for the set and actors so no one jumps ahead at the cut.
+  function converse(dt: number) {
+    if (!conversation) {
+      return;
+    }
+    const { root, yaw, id } = conversation;
+    speaking += dt;
+    time += dt;
+    const framing = T.MathUtils.smootherstep(speaking, 0, 0.44);
+    const scale = root.scale.x;
+    const centre = root.position;
+    const portrait = camera.aspect < 0.92;
+    const distance = scale * (2.85 - 0.18 * framing);
+    const drift = 0.16 * Math.sin(0.39 * speaking + 0.58);
+    const angle = yaw + drift;
+    const eye = scale * 1.48;
+    const height = portrait ? 3.16 : 2.28;
+    const offset = height * scale * (portrait ? 0.192 : 0.158);
+    const depth = distance - 0.14 * scale;
+    const zoom =
+      (2 * Math.tan(T.MathUtils.degToRad(camera.fov * 0.5)) * depth) /
+      (height * scale);
+    camera.zoom = T.MathUtils.lerp(previousCamera.zoom, zoom, framing);
+    camera.position.set(
+      centre.x - distance * Math.sin(angle),
+      centre.y + eye + 0.025,
+      centre.z - distance * Math.cos(angle),
+    );
+    camera.lookAt(centre.x, centre.y + eye - offset, centre.z);
+    camera.position.lerp(previousCamera.position, 1 - framing);
+    camera.quaternion.slerp(previousCamera.quaternion, 1 - framing);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    people.update(time, traveler.pos, id, speaking);
+    illuminate(time);
+    snow.update(time, traveler.pos);
+    estate.update(time, dt, traveler.pos);
+    walks.update(time);
+    if (place !== "yard") {
+      rooms[place].update(time, idle);
+    }
+    view.focus(depth, 0.83 * framing);
+  }
+
+  function crafting(active: boolean) {
+    atKettle = active;
+    traveler.showParty(!active);
+    effects.showWand(!active);
+    effects.clear();
+  }
+  function infuse(colour: number) {
+    const target = estate.hearth.liquid.getWorldPosition(vec());
+    estate.hearth.stir(colour);
+    effects.burst(target, colour, 106, 0.87, 1.12);
   }
   function celebrate() {
     const center = traveler.pos.clone().add(vec(0, 2, 0));
@@ -223,9 +334,20 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   }
   function update(dt: number, trial: Trial | null) {
     time += dt;
+    illuminate(time);
     const holding = !!trial?.lifted;
     const footfall = traveler.walkFrame(time, dt, holding, quests.goal);
     const { pos, flight } = traveler;
+    if (atKettle) {
+      const landscape = camera.aspect > 1.18;
+      camera.position.set(-22.08, 2.24, 42);
+      camera.lookAt(
+        -25.78,
+        landscape ? 1.39 : 0.72,
+        landscape ? 42 - Math.min(1.69, camera.aspect * 0.94) : 42,
+      );
+      camera.updateMatrixWorld();
+    }
     const next = flight.active ? "yard" : placeAt(pos);
     if (place !== next) {
       activity.fill(0);
@@ -235,11 +357,19 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       place = next;
     }
     const event = quests.tick(time, dt, pos, camera);
+    if (event === "gate") {
+      flight.accelerate();
+    }
+    const zoom = 1 - (flight.active ? flight.velocity * 0.105 : 0);
+    if (Math.abs(camera.zoom - zoom) > 0.0001) {
+      camera.zoom = T.MathUtils.damp(camera.zoom, zoom, 5, dt);
+      camera.updateProjectionMatrix();
+    }
     people.update(time, pos);
     walks.update(time);
     post.update(time, dt, pos, traveler.heading, flight.active);
-    estate.update(time);
-    view.setLighting(place, pos, dt);
+    estate.update(time, dt, pos);
+    view.setLighting(place, pos, dt, save.aurora);
     const midnight = save.seals.length === 3;
     castle.update(
       time,
@@ -249,8 +379,8 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     if (midnight) {
       fireworks.update(time - victoryStart);
     }
-    garden.update(time, camera, save.caught);
-    snow.update(dt, time, pos, place);
+    garden.update(time, camera, save.caught, traveler.guidedStar);
+    snow.update(time, pos);
     path.update(time);
     for (let i = 0; i < activity.length; i++) {
       const caught = trial?.place === "hall" && trial.books.has(i);
@@ -261,7 +391,19 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     for (const id of roomIds) {
       const room = rooms[id];
 
-      if (distance(pos, chambers[id]) < 44) {
+      // The library sits behind the opaque north façade. Its door is the only
+      // sight line into the hall. Preserve the open-sided towers from outside.
+      const behindGallery =
+        Math.abs(camera.position.x) < 13.3 &&
+        Math.abs(camera.position.z - 1.5) < 16 &&
+        camera.position.y < 7.75 &&
+        Math.abs(camera.position.z - 1.5) >
+          2.38 + 0.42 * (14.55 - Math.abs(camera.position.x));
+      room.root.visible =
+        id === "hall"
+          ? pos.z < -10.6 && Math.abs(pos.x) < 12
+          : !behindGallery && (place === "yard" || id === place);
+      if (room.root.visible && distance(pos, chambers[id]) < 44) {
         room.update(time, id === place ? activity : idle);
       }
     }
@@ -276,23 +418,40 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
       effects.fire(point, 1, 0.28);
     }
     if (target && trackUntil > time && !holding) {
-      effects.follow(target.getWorldPosition(vec()));
+      const point = target.getWorldPosition(vec());
+      traveler.track(point);
+      effects.follow(point);
     }
-    if (footfall && place === "yard" && pos.y < 0.1) {
-      effects.burst(pos, 0xc3ddff, 13, 0.41, 0.4);
+    const cottage = !flight.active && inCottage(pos);
+    const ice = !flight.active && onIce(pos);
+    const snowy =
+      place === "yard" && !cottage && !ice && !inPassage(pos.x, pos.z);
+    if (footfall && snowy && pos.y < 0.1) {
+      effects.burst(traveler.contact, 0xc3ddff, 13, 0.41, 0.4);
+    }
+    if (footfall && ice) {
+      effects.burst(traveler.contact, 0x71eaff, 9, 0.24, 0.531);
     }
     effects.callSteed(pos, flight.active ? pos.y : Infinity);
     effects.update(dt, time, traveler.tip());
     return {
       place,
       footfall,
+      cottage,
+      ice,
+      snowy,
+      glide: traveler.glide,
       event,
       airspeed: flight.active ? flight.speed : 0,
+      downstroke: flight.active ? flight.downstroke : 0,
     };
   }
   pose("yard");
   return {
     view,
+    get elapsed() {
+      return time;
+    },
     traveler,
     pose,
     nearby,
@@ -301,9 +460,14 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     quests,
     pick,
     flash,
+    crafting,
+    infuse,
+    chat,
+    converse,
     miss,
     enchant,
     celebrate,
+    showWand: effects.showWand,
     update,
   };
 }

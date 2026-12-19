@@ -53,7 +53,7 @@ const faculty: Resident[] = [
   {
     name: "Рун Вяз",
     role: "Лесничий",
-    home: [-18, 0, 42],
+    home: [-18.27, 0, 41.06],
     yaw: -1.19,
     scale: 1.13,
     look: colours(
@@ -145,6 +145,23 @@ const students = [
   colours("pupil", 0xa1253d, 0x5e263d, 0x6bdeda, 0x2a192b, 0x965439, 0x865628),
 ];
 const walks: Resident[] = [
+  {
+    name: "Ника",
+    role: "Ученица",
+    look: students[2],
+    home: [-7.12, 0, 2.77],
+    yaw: -1,
+    scale: 0.88,
+    path: { width: 2.35, depth: 0.84, pace: 0.62, offset: 0 },
+  },
+  {
+    name: "Альт",
+    role: "Ученик",
+    look: students[1],
+    home: [6.62, 0, 7.53],
+    yaw: 1.13,
+    scale: 0.86,
+  },
   {
     name: "Лея",
     role: "Ученица",
@@ -385,7 +402,7 @@ function figure(look: Look) {
   winterCoat(rig, chest, look);
   const legs = [-1, 1].map((side) => leg(rig, hips, look, side));
   const arms = [-1, 1].map((side) => arm(rig, chest, look, side));
-  const { head, eyes } = portrait(rig, chest, look);
+  const { head, eyes, mouth } = portrait(rig, chest, look);
   const detailed = rig.geometry();
   const distant = silhouette(rig, look, chest, head, arms, legs);
   const mesh = rig.finish(detailed);
@@ -403,7 +420,18 @@ function figure(look: Look) {
     glow.position.y = look.job === "keeper" ? -0.307 : blue ? 0.239 : 0.55;
     arms[1].hand.add(glow);
   }
-  return { hips, chest, legs, arms, head, eyes, mesh, detailed, distant };
+  return {
+    hips,
+    chest,
+    legs,
+    arms,
+    head,
+    eyes,
+    mouth,
+    mesh,
+    detailed,
+    distant,
+  };
 }
 
 type Figure = ReturnType<typeof figure>;
@@ -479,7 +507,7 @@ function resident(info: Resident, index: number) {
   let attention = 0;
   let greetedAt = -10;
 
-  function update(time: number, hero: Vector3) {
+  function update(time: number, hero: Vector3, dialogueTime: number) {
     const dt = MathUtils.clamp(time - previous, 0, 0.1);
     previous = time;
     const t = time + index * 1.916;
@@ -505,7 +533,8 @@ function resident(info: Resident, index: number) {
       walking = path.skating ? 0.53 : Math.min(1, speed / 1.49);
       phase += dt * (path.skating ? 3.65 : Math.max(1.49, speed) * 5.82);
     }
-    const distance = root.position.distanceTo(hero);
+    const speaking = dialogueTime >= 0;
+    const distance = speaking ? 1.86 * scale : root.position.distanceTo(hero);
     root.visible = distance < 86;
     if (!root.visible) {
       return;
@@ -518,18 +547,22 @@ function resident(info: Resident, index: number) {
       greetedAt = time;
     }
     attention = MathUtils.damp(attention, nearby ? 1 : 0, 4.2, dt);
-    const target = nearby
-      ? Math.atan2(root.position.x - hero.x, root.position.z - hero.z)
-      : root.rotation.y;
+    const target = speaking
+      ? info.yaw
+      : nearby
+        ? Math.atan2(root.position.x - hero.x, root.position.z - hero.z)
+        : root.rotation.y;
     const delta = target - root.rotation.y;
     const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
     if (!path) {
       const desired = nearby ? target : info.yaw;
+      const responsiveness = speaking ? 8.7 : 3.1;
       const diff = desired - root.rotation.y;
       root.rotation.y +=
-        Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 3.1));
+        Math.atan2(Math.sin(diff), Math.cos(diff)) *
+        (1 - Math.exp(-dt * responsiveness));
     }
-    const age = time - greetedAt;
+    const age = speaking ? dialogueTime : time - greetedAt;
     const salute =
       MathUtils.smoothstep(age, 0, 0.37) *
       (1 - MathUtils.smoothstep(age, 1.18, 1.78));
@@ -552,15 +585,37 @@ function resident(info: Resident, index: number) {
     );
     model.head.rotation.set(
       0.039 * Math.sin(t * 2.36) +
-        glance * attention -
+        (speaking ? 0 : glance) * attention -
         reading * (1 - attention),
       0.134 * Math.sin(t * 1.28) * (1 - attention) +
         MathUtils.clamp(turn, -0.46, 0.46),
       0.047 * Math.sin(t * 1.76) + 0.066 * salute,
     );
+    model.mouth.scale.set(1, 0.024, 1);
+    if (speaking) {
+      const seconds = dialogueTime;
+      const voice = 1 - MathUtils.smoothstep(seconds, 5.13, 5.83);
+      const phrasing = 0.5 + 0.5 * Math.sin(seconds * 4.12);
+      const beat =
+        0.5 + 0.5 * Math.sin(seconds * 23.166 + 0.7 * Math.sin(seconds * 7.42));
+      const opening = voice * (0.47 + 0.53 * phrasing) * beat;
+      model.mouth.scale.set(0.91 + 0.15 * phrasing, 0.054 + 0.869 * opening, 1);
+      model.head.rotation.x += 0.044 * Math.sin(seconds * 5.25) * voice;
+      model.head.rotation.z += 0.046 * Math.sin(seconds * 3.86 + 1.328);
+      model.head.rotation.y += 0.043 * Math.sin(seconds * 1.903);
+      model.arms[0].elbow.rotation.x +=
+        voice * 0.178 * Math.sin(seconds * 2.85);
+    }
     model.eyes.scale.y = Math.min(1, Math.abs((t % 3.73) - 1.21) * 12 + 0.044);
   }
-  return { root, update, id: look.job, name: info.name, role: info.role };
+  return {
+    root,
+    update,
+    id: look.job,
+    name: info.name,
+    role: info.role,
+    yaw: info.yaw,
+  };
 }
 
 export function createPeople() {
@@ -570,9 +625,9 @@ export function createPeople() {
   for (const person of people) {
     root.add(person.root);
   }
-  function update(time: number, hero: Vector3) {
+  function update(time: number, hero: Vector3, speaker = "", dialogueTime = 0) {
     for (const person of people) {
-      person.update(time, hero);
+      person.update(time, hero, person.id === speaker ? dialogueTime : -1);
     }
   }
   return { root, actors, update };

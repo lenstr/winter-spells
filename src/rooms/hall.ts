@@ -197,6 +197,7 @@ export function buildHall(parent: T.Group, p: Palette, bells: boolean) {
     0,
     0,
   );
+  floor.material.userData.mirror = "wood";
   floor.rotation.x = -Math.PI / 2;
   const roofMaterial = (bells ? p.dark : p.midnight).clone();
   roofMaterial.side = T.DoubleSide;

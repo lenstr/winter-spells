@@ -11,7 +11,8 @@ export const pins: Record<Site, [number, number]> = {
   yard: [50, 43],
   bells: [78, 48],
   perch: [50, 64],
-  hut: [23, 70],
+  hut: [24, 67],
+  brew: [15, 84],
   lake: [77, 70],
   stones: [50, 84],
 };

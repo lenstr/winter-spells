@@ -1,4 +1,4 @@
-import { chromium } from "playwright-core";
+import { chromium, firefox, webkit } from "playwright-core";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,37 +11,74 @@ export const chromePath = () => {
     (existsSync(localChrome) ? localChrome : undefined)
   );
 };
-export async function openGame(width = 1440, height = 860, hasTouch = false) {
-  const executablePath = chromePath();
-  const browser = await chromium.launch({
-    executablePath,
-    headless: true,
-    args: [
-      "--enable-unsafe-swiftshader",
-      "--disable-background-timer-throttling",
-      "--use-angle=metal",
-    ],
-  });
+export const campaignProfile = process.env.WINTER_TEST_PROFILE;
+
+const chromiumOptions = {
+  executablePath: chromePath(),
+  headless: true,
+  args: [
+    "--enable-unsafe-swiftshader",
+    "--disable-background-timer-throttling",
+    "--use-angle=metal",
+  ],
+};
+
+// Only opt in for portable checks. Several other suites rely on DevTools
+// features such as Chromium's report of the fonts used for actual glyphs.
+export const testEngine = process.env.ENGINE ?? "chromium";
+
+export function launchBrowser(engine: string) {
+  switch (engine) {
+    case "webkit":
+      return webkit.launch({ executablePath: process.env.WEBKIT_PATH });
+    case "firefox":
+      return firefox.launch({ executablePath: process.env.FIREFOX_PATH });
+    case "chromium":
+      return chromium.launch(chromiumOptions);
+    default:
+      throw new Error("Неизвестный движок " + engine);
+  }
+}
+
+export async function openGame(
+  width = 1440,
+  height = 860,
+  hasTouch = false,
+  engine = "chromium",
+) {
   const errors: string[] = [];
-  const page = await browser.newPage({
-    viewport: { width, height },
-    offline: true,
-    hasTouch,
-  });
+  const settings = { viewport: { width, height }, offline: true, hasTouch };
+  // Every chapter of a full playthrough starts another browser process.
+  // All progress must reach the next chapter via the game's own storage.
+  const browser = campaignProfile
+    ? await chromium.launchPersistentContext(campaignProfile, {
+        ...chromiumOptions,
+        ...settings,
+      })
+    : await launchBrowser(engine);
+  const page =
+    "pages" in browser
+      ? (browser.pages()[0] ?? (await browser.newPage()))
+      : await browser.newPage(settings);
   page.setDefaultTimeout(12000);
   page.on("pageerror", (error) => {
     errors.push(error.message);
     console.error(error);
   });
   page.on("console", (message) => {
-    if (message.type() === "error") {
+    if (
+      message.type() === "error" ||
+      /WebGL: INVALID|GL_INVALID/.test(message.text())
+    ) {
       errors.push(message.text());
     }
     if (["warning", "error"].includes(message.type())) {
       console.log(message.text().slice(0, 320));
     }
   });
-  const url = pathToFileURL(resolve("dist/WinterSpells.html")).href;
+  const url = pathToFileURL(
+    resolve(process.env.GAME_FILE ?? "dist/WinterSpells.html"),
+  ).href;
   await page.goto(url);
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
   async function snapshot(id: string) {
@@ -63,4 +100,20 @@ export async function openGame(width = 1440, height = 860, hasTouch = false) {
     await page.waitForTimeout(330);
   }
   return { page, browser, snapshot, travel, errors };
+}
+
+// Advance the game's clock by a fixed amount per rendered frame. Other
+// requestAnimationFrame users receive the same timestamp for the same frame.
+export function accelerateWalks() {
+  const request = window.requestAnimationFrame.bind(window);
+  let frame = -1;
+  let simulated = performance.now();
+  window.requestAnimationFrame = (callback) =>
+    request((timestamp) => {
+      if (timestamp !== frame) {
+        frame = timestamp;
+        simulated += 85;
+      }
+      callback(simulated);
+    });
 }

@@ -1,7 +1,14 @@
 import { mapPosition, pins, relief } from "./cartography";
 import { icon } from "./icons";
 import { beacons, sites, siteIds, type Point, type Site } from "./land";
-import { names, trials, type Save, type Room } from "./rules";
+import {
+  names,
+  raceTime,
+  trials,
+  hasAllAwards,
+  type Save,
+  type Room,
+} from "./rules";
 import { iceLimit, spirits } from "./adventure";
 
 export type Speaker = { name: string; role: string; id: string };
@@ -45,12 +52,21 @@ export function entries(save: Save): Entry[] {
           : `Маяки · ${lit} / 3 · ${sites[errand].title}`,
     },
     {
+      id: "brew",
+      title: "Северное сияние",
+      icon: "potion",
+      action: "brew",
+      detail: save.medals.includes("brew")
+        ? "Ночное небо открыто в меню"
+        : "Сварите зелье в доме лесничего",
+    },
+    {
       id: "skater",
       title: "Светлячки на льду",
       icon: "snow",
       action: "lake",
       detail: save.lakeBest
-        ? `Рекорд · ${save.lakeBest.toFixed(1)} с${save.medals.includes("skater") ? "" : " · Тим ждёт у озера"}`
+        ? `Рекорд · ${raceTime(save.lakeBest)}${save.medals.includes("skater") ? "" : " · Тим ждёт у озера"}`
         : "Поговорите с Тимом на берегу озера",
     },
     {
@@ -59,15 +75,18 @@ export function entries(save: Save): Entry[] {
       icon: "wing",
       action: "perch",
       detail: save.raceBest
-        ? `Лучший полёт · ${save.raceBest.toFixed(1)} с`
+        ? `Лучший полёт · ${raceTime(save.raceBest)}`
         : "Взлетите на Инее и начните гонку",
     },
     {
       id: "stars",
       title: "Звёздная россыпь",
       icon: "spark",
-      action: "yard",
-      detail: `Звёзды во дворе · ${save.caught.length} / 9`,
+      action: save.caught.length === 9 ? "yard" : "stargazing",
+      detail:
+        save.caught.length === 9
+          ? "Звёзды во дворе · 9 / 9"
+          : `Звёзды · ${save.caught.length} / 9 · Показать ближайшую`,
     },
     {
       id: "letter",
@@ -84,15 +103,24 @@ export function entries(save: Save): Entry[] {
 }
 
 export function journal(save: Save) {
-  const cards = entries(save).map((item) => {
+  const list = entries(save);
+  const cards = list.map((item) => {
     const done = save.medals.includes(item.id);
     return `<button class="row ${done ? "complete" : ""}" data-action="${item.action}">
       <i class="medal">${icon(item.icon)}</i>
       <span><strong>${item.title}</strong><small>${done ? "Выполнено · " : ""}${item.detail}</small></span>
       ${icon(done ? "done" : "right")}</button>`;
   });
-  return `<div class="summary">Награды · ${save.medals.length} / ${cards.length}</div>${cards.join("")}
-    <button class="cta secondary" data-action="map">Карта и маршруты</button>`;
+  // One embroidered star per award, lit when the award is held.
+  const pips = list
+    .map(
+      (item) =>
+        `<i${save.medals.includes(item.id) ? ' class="lit"' : ""}>${icon("star8")}</i>`,
+    )
+    .join("");
+  return `<div class="summary"><span class="pips" aria-hidden="true">${pips}</span>Награды · ${save.medals.length} / ${cards.length}</div>
+    ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${cards.join("")}
+    <button class="cta secondary" data-action="map">${icon("map")}Карта и маршруты</button>`;
 }
 
 export function dialogue(actor: Speaker, save: Save) {
@@ -101,7 +129,7 @@ export function dialogue(actor: Speaker, save: Save) {
   const cta = (action: string, text: string) =>
     `<button class="cta" data-action="${action}">${text}</button>`;
   function say(line: string, actions: string) {
-    return `<div class="summary">${role}</div><p>«${line}»</p>${actions}`;
+    return `<div class="summary">${role}</div><p>${line}</p><div class="choices">${actions}</div>`;
   }
   if (id === "mentor") {
     if (save.seals.length === 3) {
@@ -174,7 +202,10 @@ export function atlas(pos: Point, heading: number, save: Save) {
       const lit = beacons.some(
         (beacon, index) => id === beacon && save.beacons.includes(index),
       );
-      const done = save.seals.includes(id as Room) || lit;
+      const done =
+        save.seals.includes(id as Room) ||
+        lit ||
+        (id === "brew" && save.medals.includes("brew"));
       const distance = Math.hypot(x - left, y - top);
       if (distance < nearest) {
         nearest = distance;
@@ -185,7 +216,7 @@ export function atlas(pos: Point, heading: number, save: Save) {
     })
     .join("");
   const shift = offset * Math.max(0, 1 - nearest / 6);
-  return `<div class="summary">Печати · ${save.seals.length} / 3 &nbsp; ✦ &nbsp; Награды · ${save.medals.length} / ${entries(save).length}</div>
+  return `<div class="summary">Печати · ${save.seals.length} / 3 <i class="divider" aria-hidden="true">${icon("star8")}</i> Награды · ${save.medals.length} / ${entries(save).length}</div>
     <div class="atlas">
       ${relief()}
       <i class="rose">${icon("compass")}</i>

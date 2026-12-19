@@ -30,6 +30,7 @@ export function winterCoat(rig: Puppet, chest: Bone, look: Look) {
     body.add(
       rings(heights.length, 40, (a, row) => seam(a, heights[row], offset)),
       value,
+      value === gilt ? "gold" : "wool",
     );
   }
   stripe([hem, hem + 0.07, 0.07, 0.25, 0.51, 0.591], coat, 0);
@@ -82,6 +83,7 @@ export function winterCoat(rig: Puppet, chest: Bone, look: Look) {
         .rotateZ(0.127 - i * 0.21)
         .translate(0, 0.591 + i * 0.065, 0),
       border,
+      "wool",
     );
   }
   if (broad) {
@@ -97,7 +99,26 @@ export function winterCoat(rig: Puppet, chest: Bone, look: Look) {
       );
     }
   } else {
-    body.jewel([0, 0.55, -0.256], 0.067, 0, 0, 8, 1.16);
+    body.jewel([0, 0.522, -0.256], 0.073, 0, 0, 8, 1.16);
+    for (const s of [-1, 1]) {
+      const brooch: Point[] = [];
+      for (let j = 0; j <= 6; j++) {
+        const angle = Math.PI + s * (0.116 + 0.192 * j);
+        const y = 0.51 - 0.11 * Math.sin(j * 0.51);
+        brooch.push(seam(angle, y, 0.012));
+        if (j > 0 && j < 6) {
+          body.jewel(
+            seam(angle, y - 0.022, 0.01),
+            0.011 + 0.002 * (j % 2),
+            angle,
+            -0.1,
+            4,
+            1.58,
+          );
+        }
+      }
+      body.cord(brooch, 0.0039, gilt, "gold", 4, 12);
+    }
   }
   if (job === "pupil" || job === "skater") {
     body.add(

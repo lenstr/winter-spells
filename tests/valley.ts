@@ -1,25 +1,9 @@
 import { strict as assert } from "node:assert";
-import { openGame } from "./browser";
+import { accelerateWalks, openGame } from "./browser";
 
 const { page, browser, travel, errors } = await openGame(960, 540);
 const keys = page.keyboard;
 const paper = page.locator("#paper");
-
-// Advance the game's clock by a fixed amount per rendered frame. Other
-// requestAnimationFrame users receive the same timestamp for the same frame.
-function accelerateWalks() {
-  const request = window.requestAnimationFrame.bind(window);
-  let frame = -1;
-  let simulated = performance.now();
-  window.requestAnimationFrame = (callback) =>
-    request((timestamp) => {
-      if (timestamp !== frame) {
-        frame = timestamp;
-        simulated += 85;
-      }
-      callback(simulated);
-    });
-}
 
 async function reloadGame() {
   await page.reload();
@@ -120,7 +104,7 @@ async function owlPost() {
 
 async function checkJournal() {
   await keys.press("KeyJ");
-  await waitText("#paper .summary", "Награды · 3 / 6");
+  await waitText("#paper .summary", "Награды · 3 / 7");
   const done = paper.locator(".row.complete");
   assert.deepEqual(await done.locator("strong").allTextContents(), [
     "Огни долины",
@@ -131,7 +115,7 @@ async function checkJournal() {
     .filter({ hasText: "Светлячки на льду" })
     .locator("small")
     .innerText();
-  assert.match(record, /\d+\.\d с/);
+  assert.match(record, /\d+,\d\sс/);
   await keys.press("Escape");
   return record;
 }

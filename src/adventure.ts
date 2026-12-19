@@ -1,4 +1,5 @@
 import * as T from "three";
+import { airCourse } from "./guidance";
 import {
   ball,
   candle,
@@ -82,6 +83,8 @@ function fairy(i: number) {
       2.14 + 1.23 * Math.sin(t * 1.94 + i * 4),
       42 + 4.3 * Math.sin(a),
     );
+    const gap = root.position.distanceTo(camera.position);
+    root.scale.setScalar(T.MathUtils.smoothstep(gap, 0.51, 2.978));
     root.quaternion.copy(camera.quaternion);
     wings.children[0].rotation.y = 0.25 + 0.93 * Math.sin(16 * t + i);
     wings.children[1].rotation.y = -wings.children[0].rotation.y;
@@ -92,6 +95,7 @@ function fairy(i: number) {
 export function challenges(save: Save) {
   const root = new T.Group();
   const gate = archway();
+  const track = airCourse(root);
   const fireflies = Array.from({ length: spirits }, (_, i) => fairy(i));
   const targets = fireflies.map((f) => f.root);
   const lanterns = beaconPoints.map((point) => {
@@ -159,6 +163,7 @@ export function challenges(save: Save) {
     p: T.Vector3,
     camera: T.Camera,
   ): Event | undefined {
+    track.update(t, p, mode === "race" ? course[count] : undefined);
     lanterns.forEach((lamp, i) => {
       const lit = save.beacons.includes(i);
       lamp.visible = save.errands || lit;
@@ -198,6 +203,7 @@ export function challenges(save: Save) {
       current.y - p.y - 1.6,
     );
     if (gap < 4.38) {
+      track.pass(t, gate);
       count++;
       if (count === course.length) {
         save.raceBest = Math.min(save.raceBest || Infinity, elapsed);
