@@ -16,7 +16,7 @@ const url = pathToFileURL(copy).href;
 try {
   await copyFile(source, copy);
   const html = await readFile(copy, "utf8");
-  assert.equal(html.match(/data:audio\/mpeg;base64,/g)?.length, 12);
+  assert.equal(html.match(/data:audio\/mpeg;base64,/g)?.length, 16);
   assert.equal(html.match(/data:font\/woff2;base64,/g)?.length, 12);
   assert.ok(html.includes("SIL OPEN FONT LICENSE"));
   const page = await browser.newPage({
@@ -38,6 +38,7 @@ try {
   });
   await page.goto(url);
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
+  await page.locator("#skipSorting").click();
   const faces = await page.evaluate(async () => {
     const set = [...document.fonts];
     await Promise.all(set.map((face) => face.load()));

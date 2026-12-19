@@ -533,13 +533,15 @@ export function arm(rig: Puppet, chest: Bone, look: Look, side: number) {
     0,
     8,
   );
+  let prop: Bone | undefined;
   if (side === 1 && look.job === "skater") {
-    fireflyLantern(rig, hand);
+    prop = rig.joint(hand, [0, 0, 0]);
+    fireflyLantern(rig, prop);
   } else if (side === 1) {
     handheld(p, look.job);
   }
   rig.dress(hand, p);
-  return { shoulder, elbow, hand, side };
+  return { shoulder, elbow, hand, side, prop };
 }
 
 export function leg(rig: Puppet, hips: Bone, look: Look, side: number) {

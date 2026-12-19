@@ -59,10 +59,7 @@ async function start() {
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
   const ceremony = finale(world, music);
-  const sortingDay = sorting(world, music, (house) => {
-    save.house = house.id;
-    store();
-  });
+  const sortingDay = sorting(world, music, save, store);
   let attending = false;
   const hasProgress =
     save.errands ||
@@ -70,8 +67,8 @@ async function start() {
     save.caught.length ||
     save.seals.length ||
     save.medals.length;
-  if (!save.house && save.day === 0 && !hasProgress) {
-    welcome.gather();
+  if (!save.house && !save.attended && save.day === 0 && !hasProgress) {
+    sortingDay.begin();
   }
   const title = el("epilogue");
   let wantsFinale = false;
@@ -240,9 +237,6 @@ async function start() {
     if (traveler.destination || trial || quests.mode || flight.landing) {
       return "";
     }
-    if (welcome.inReach) {
-      return "Сесть на стул";
-    }
     if (flight.active) {
       return "Начать гонку";
     }
@@ -278,10 +272,7 @@ async function start() {
       return;
     }
     const actor = world.nearby();
-    if (welcome.inReach) {
-      cancelCast();
-      sortingDay.begin();
-    } else if (flight.active) {
+    if (flight.active) {
       quests.begin("race");
       ui.notify(
         "Летите через золотые кольца. Стрелка укажет направление.",
@@ -329,16 +320,6 @@ async function start() {
   function changeDate(day: number) {
     save.day = day;
     world.syncCalendar();
-    welcome.disperse();
-    if (
-      day === 0 &&
-      !save.house &&
-      !flight.active &&
-      !traveler.destination &&
-      distance(pos, sites.yard) < 3
-    ) {
-      welcome.gather();
-    }
     ui.close();
     const date = schoolDate(day);
     ui.notify(`${date.label} · ${seasonNames[date.season]}`, 1800);
@@ -367,7 +348,7 @@ async function start() {
     world.syncCalendar();
     world.pose("yard");
     world.tintWand();
-    welcome.gather();
+    sortingDay.begin();
     store();
     music.play("pages");
     previous = performance.now();
@@ -418,13 +399,8 @@ async function start() {
         break;
       case "school":
         if (save.day === 0 && !save.house) {
-          if (welcome.inReach) {
-            ui.close();
-            sortingDay.begin();
-          } else {
-            travel("yard");
-            attending = true;
-          }
+          travel("yard");
+          attending = true;
         }
         break;
       case "menu":
@@ -713,7 +689,7 @@ async function start() {
       return sortingDay.key(event) || studio.key(event) || brewing.key(event);
     },
     paused: () =>
-      paused() || brewing.active || ceremony.active || welcome.choosing,
+      paused() || brewing.active || ceremony.active || welcome.active,
     command,
     cast,
     release,
@@ -750,7 +726,7 @@ async function start() {
       paused() ||
       ceremony.active ||
       brewing.active ||
-      welcome.choosing ||
+      welcome.active ||
       document.hidden
     ) {
       aim.forget();
@@ -767,9 +743,13 @@ async function start() {
       if (finished) {
         endFinale();
       }
-    } else if (welcome.choosing) {
+    } else if (welcome.active) {
       music.update(world.update(dt, null));
       sortingDay.update();
+      if (!welcome.active) {
+        world.update(0.001, null);
+        ui.update(place, null, context());
+      }
       view.draw();
     } else if (ui.mode() === "dialogue") {
       world.converse(dt);
@@ -817,7 +797,6 @@ async function start() {
             !flight.active &&
             distance(pos, sites.yard) < 0.39
           ) {
-            welcome.gather();
             sortingDay.begin();
           }
         }

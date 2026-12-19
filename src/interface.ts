@@ -443,10 +443,6 @@ export function gameUI(
         ? "Зелье готово"
         : "Загляните в котёл";
     }
-    if (world.welcome.active) {
-      title = "Первое сентября";
-      objective = world.welcome.announcement || "Выберите факультет";
-    }
     if (casting) {
       objective =
         trial.place === "hall"

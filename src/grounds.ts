@@ -575,10 +575,22 @@ const courtyardTrees = [
   [10.23, 12.1, 7.36],
 ];
 
-const seasonalGrounds = new WeakMap<T.Group, (season: Season) => void>();
+interface CourtyardLayers {
+  furnishings: T.Group;
+  setSeason(season: Season): void;
+}
+
+const courtyards = new WeakMap<T.Group, CourtyardLayers>();
+
+export function setAssemblyGrounds(root: T.Group, active: boolean) {
+  const layers = courtyards.get(root);
+  if (layers) {
+    layers.furnishings.visible = !active;
+  }
+}
 
 export function setCourtyardSeason(root: T.Group, season: Season) {
-  seasonalGrounds.get(root)?.(season);
+  courtyards.get(root)?.setSeason(season);
 }
 
 export function createGrounds() {
@@ -588,26 +600,40 @@ export function createGrounds() {
   const winter = new T.Group();
   const garden = new T.Group();
   const decorations = new Scenery();
-  root.add(winter, garden);
+  const furniture = new Scenery();
+  // Toggle whole batches, including their shadows and glows. The avenue,
+  // trees behind the teachers and the gallery never leave the scene.
+  const furnishings = new T.Group();
+  const winterProps = new T.Group();
+  const gardenProps = new T.Group();
+  const backTrees = courtyardTrees.filter(([, z]) => z < 0);
+  const sideTrees = courtyardTrees.filter(([, z]) => z > 0);
+  root.add(winter, garden, furnishings);
+  furnishings.add(winterProps, gardenProps);
   winter.add(powder());
-  garden.visible = false;
+  garden.visible = gardenProps.visible = false;
   gallery(set, decorations, -1, rand);
   gallery(set, decorations, 1, rand);
+  decorations.bake(winter);
   function ambient(x: number, z: number, s: number) {
     const patch = shadow(s * 2.9, s * 2.45, 0.58);
     patch.position.set(x, 0.012, z);
-    root.add(patch);
+    const fixedTree = backTrees.some(([tx, tz]) => tx === x && tz === z);
+    const parent = fixedTree ? root : furnishings;
+    parent.add(patch);
   }
   for (const [x, z, r] of outsideBlocks) {
     ambient(x, z, r * 1.65);
   }
   const [firX, firZ, firHeight] = courtyardTrees[0];
   pine(decorations, firX, firZ, firHeight, Math.floor(firHeight * 831));
-  nearbyTrees(winter, courtyardTrees.slice(1));
+  nearbyTrees(winter, backTrees);
+  nearbyTrees(winterProps, sideTrees.slice(1));
   for (const [x, z] of courtyardTrees) {
+    const snowbanks = z > 0 ? decorations : set;
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628;
-      set.put(
+      snowbanks.put(
         ball,
         snow,
         x + Math.sin(a) * 1.31,
@@ -623,7 +649,7 @@ export function createGrounds() {
   light.position.set(7.85, 9.56, 4.91);
   const glint = lightSprite(0xffeaaa, 2.2, 0.9, starMap);
   glint.position.copy(light.position);
-  winter.add(glint, light);
+  winterProps.add(glint, light);
   snowman(decorations, 4.47, 5.23);
   for (let j = 0; j < 10; j++) {
     const a = j * 0.47 - 0.8;
@@ -654,13 +680,13 @@ export function createGrounds() {
     }
     for (const z of [8.5, 14]) {
       const x = side * (z === 14 ? 6 : 5.9);
-      set.put(block, lanternBase, x, 0.52, z, 0.85, 1.08, 0.85);
-      set.put(block, ivory, x, 1.048, z, 1, 0.18, 1);
-      set.put(block, snow, x, 1.18, z, 1.06, 0.15, 1.06);
-      lantern(set, x, 1.63, z, 1.37);
+      furniture.put(block, lanternBase, x, 0.52, z, 0.85, 1.08, 0.85);
+      furniture.put(block, ivory, x, 1.048, z, 1, 0.18, 1);
+      furniture.put(block, snow, x, 1.18, z, 1.06, 0.15, 1.06);
+      lantern(furniture, x, 1.63, z, 1.37);
       const flare = lightSprite(0xff983a, 2.65, 0.78);
       flare.position.set(x, 1.63, z + 0.17);
-      root.add(flare);
+      furnishings.add(flare);
     }
     for (let j = 0; j < 15; j++) {
       const x = side * (5 + rand() * 9);
@@ -749,24 +775,30 @@ export function createGrounds() {
     set.put(star, candle, 0, 6.83, side * 0.74, 0.51, 0.69, 0.24);
   }
   set.frame.identity();
-  courtGarden(set);
+  courtGarden(furniture);
   nearbyTrees(root, trees);
   set.bake(root);
-  decorations.bake(winter);
+  furniture.bake(furnishings);
+  decorations.bake(winterProps);
 
-  const updateDecor = seasonalDecor(garden);
-  const updateFlowers = plantFlowers(garden, courtyardTrees);
+  const updateDecor = seasonalDecor(gardenProps);
+  const updateFlowers = plantFlowers(gardenProps, courtyardTrees, garden);
   const updateLawn = plantLawn(garden);
-  const updateTrees = plantGrove(garden, courtyardTrees);
-  seasonalGrounds.set(root, (season) => {
-    winter.visible = season === "winter";
-    garden.visible = !winter.visible;
-    if (season !== "winter") {
-      updateLawn(season);
-      updateTrees(season);
-      updateDecor(season);
-      updateFlowers(season);
-    }
+  const updateSideTrees = plantGrove(gardenProps, sideTrees);
+  const updateBackTrees = plantGrove(garden, backTrees, true, false);
+  courtyards.set(root, {
+    furnishings,
+    setSeason(season) {
+      winter.visible = winterProps.visible = season === "winter";
+      garden.visible = gardenProps.visible = !winter.visible;
+      if (season !== "winter") {
+        updateLawn(season);
+        updateSideTrees(season);
+        updateBackTrees(season);
+        updateDecor(season);
+        updateFlowers(season);
+      }
+    },
   });
   return root;
 }

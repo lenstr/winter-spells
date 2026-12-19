@@ -58,30 +58,7 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
   fox.root.userData.mobile = true;
   wizardGroup.add(...heroes.map((hero) => hero.root));
   scene.add(wizardGroup, fox.root, underFoot, paw, print.root);
-  const [mentor, ...otherSpeakers] = speakerBlocks;
-  const mentorBlock = [...mentor];
-  const paths = pathways([
-    ...outsideBlocks,
-    ...estateBlocks,
-    mentorBlock,
-    ...otherSpeakers,
-  ]);
-  let assembly: Point[] = [];
-  function reserveAisle(positions: Point[]) {
-    assembly = positions;
-    mentorBlock[2] = positions.length ? 0 : mentor[2];
-    velocity.setScalar(0);
-  }
-  function avoidCrowd(point: Point) {
-    for (const [index, other] of assembly.entries()) {
-      const gap = distance(point, other);
-      const margin = index === 0 ? 0.94 : 0.74;
-      if (gap > 0 && gap < margin) {
-        point.x = other.x + ((point.x - other.x) * margin) / gap;
-        point.z = other.z + ((point.z - other.z) * margin) / gap;
-      }
-    }
-  }
+  const paths = pathways([...outsideBlocks, ...estateBlocks, ...speakerBlocks]);
   const pup = companion(paths);
   const flight = createFlight(scene, camera, wizardGroup, pos, paths);
   let destination: Site | undefined;
@@ -490,9 +467,6 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
       ) {
         next.x = T.MathUtils.damp(next.x, 0, 8, dt);
       }
-      if (assembly.length) {
-        avoidCrowd(next);
-      }
       paths.slide(next, pos);
     }
     next.y = floorHeight(next.x, next.z);
@@ -613,7 +587,12 @@ export function travelers(scene: T.Scene, camera: T.PerspectiveCamera) {
     resetInputs,
     walkFrame,
     seatPose,
-    reserveAisle,
+    watchChair(time: number) {
+      fox.root.position.set(1.47, 0, 6.58);
+      fox.root.rotation.y = 1.24;
+      paw.position.set(1.47, 0.023, 6.58);
+      fox.update(time, 0);
+    },
     guide,
     stop,
     leap,

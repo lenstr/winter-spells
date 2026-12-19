@@ -34,6 +34,7 @@
     "playthrough": "bun run build && bun run tests/playthrough.ts",
     "gallery": "bun run build && bun run tests/gallery.ts",
     "audio": "bun run build && bun run tests/audio.ts",
+    "voices": "bun run scripts/hat-voices.ts",
     "sounds": "bun run scripts/generate-sound.ts",
     "seasons": "bun run build && bun run scripts/tour.ts --seasons",
     "tour": "bun run build && bun run scripts/tour.ts",

@@ -22,7 +22,11 @@ import {
   inPassage,
   placeAt,
 } from "./land";
-import { createGrounds, setCourtyardSeason } from "./grounds";
+import {
+  createGrounds,
+  setCourtyardSeason,
+  setAssemblyGrounds,
+} from "./grounds";
 import { schoolDate, type Season } from "./calendar";
 import { setSpruceSeason } from "./estate/spruce";
 import { createHall } from "./hall";
@@ -54,7 +58,10 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   const walks = createWalks();
   const estate = createEstate(traveler.free, camera.position);
   const people = createPeople();
-  const welcome = assembly(view, traveler, people, effects);
+  const welcome = assembly(view, traveler, people, effects, (active) => {
+    setAssemblyGrounds(grounds, active);
+    garden.root.visible = !active;
+  });
   yard.add(welcome.root);
   const house = houseById(save.house);
   if (house) {
@@ -381,7 +388,8 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     time += dt;
     illuminate(time, season === "winter");
     const holding = !!trial?.lifted;
-    const footfall = traveler.walkFrame(time, dt, holding, quests.goal);
+    const footfall =
+      !welcome.active && traveler.walkFrame(time, dt, holding, quests.goal);
     const { pos, flight } = traveler;
     if (atKettle) {
       const landscape = camera.aspect > 1.18;
@@ -414,7 +422,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     walks.update(time);
     post.update(time, dt, pos, traveler.heading, flight.active);
     estate.update(time, dt, pos);
-    view.setLighting(place, pos, dt, save.aurora);
+    view.setLighting(place, pos, dt, save.aurora, welcome.active);
     const midnight = save.seals.length === 3;
     castle.update(
       time,

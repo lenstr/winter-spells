@@ -1,3 +1,4 @@
+import { houses } from "../src/houses";
 import { soundNames } from "./generate-sound";
 
 export async function dataURL(path: string, mime: string) {
@@ -12,6 +13,10 @@ export async function bundleGame(entry: string) {
       return [name, file];
     }),
   );
+  for (const house of houses) {
+    const file = await dataURL(`assets/voices/${house.id}.mp3`, "audio/mpeg");
+    soundFiles.push([`voice-${house.id}`, file]);
+  }
   const bundle = await Bun.build({
     entrypoints: [entry],
     target: "browser",

@@ -82,6 +82,7 @@ export function loadLevels(input?: unknown): Levels {
 
 export interface Save {
   house?: House["id"];
+  attended?: boolean;
   day: number;
   caught: number[];
   seals: Room[];
@@ -102,6 +103,7 @@ export function newYear(save: Save): Save {
   return {
     ...loadSave(null),
     house: undefined,
+    attended: undefined,
     muted: save.muted,
     levels: { ...save.levels },
     economy: save.economy,
@@ -145,6 +147,7 @@ export function loadSave(stored: string | null): Save {
     }
     return {
       house: houseById(data.house)?.id,
+      attended: data.attended === true || undefined,
       day: readDay(data.day),
       caught,
       seals: places.filter(

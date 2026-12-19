@@ -2,14 +2,16 @@ import * as T from "three";
 import { bronze, gold, paint, pebble, Scenery, vec } from "./art";
 import { createHat } from "./hat";
 import { houses, type House } from "./houses";
-import { distance } from "./land";
+import { banquet } from "./banquet";
+import { Procession, playerTurn } from "./procession";
+import { centre, focusPoint, choreography } from "./seating";
+import { schoolCamera } from "./schoolCamera";
 import type { createView } from "./render";
 import type { travelers } from "./navigation";
 import type { createPeople } from "./people";
 import type { magic } from "./magic";
 
 const smooth = T.MathUtils.smootherstep;
-const centre = vec(0, 0.017, 6.17);
 const goldLight = 0xffc15b;
 
 function pennant(house: House) {
@@ -75,252 +77,195 @@ export function assembly(
   traveler: ReturnType<typeof travelers>,
   school: ReturnType<typeof createPeople>,
   effects: ReturnType<typeof magic>,
+  clearCourt: (active: boolean) => void,
 ) {
-  const { root, hat, animate } = createHat();
-  root.position.copy(centre);
-  root.name = "Шляпа созвездий";
+  const root = new T.Group();
+  root.name = "Первое сентября";
+  const { root: chair, hat, animate } = createHat();
+  const tables = banquet();
+  const flags = banners(chair);
+  const lens = schoolCamera(view);
+  chair.position.copy(centre);
+  root.add(chair, tables.root);
   root.visible = false;
-  const flags = banners(root);
   const pupils = school.people.filter(
     (person) => person.id === "pupil" || person.id === "skater",
   );
   const teachers = school.people.filter((person) => !pupils.includes(person));
-  const { camera } = view;
-  const initialCamera = new T.PerspectiveCamera();
-  const hatFrom = vec();
-  const step = vec();
-  const target = vec();
-  const chair = vec(0, 0.53, 0);
-  const aisle = vec(0, 0, centre.z + 0.53);
-  let progress = 0;
-  let clock = 0;
-  let lastCall = -1;
-  let announcement = "";
-  let selected: House | undefined;
-  let deciding = false;
-  let cheering = false;
-  let closing = false;
-
+  const order = [
+    ...pupils.slice(0, playerTurn),
+    null,
+    ...pupils.slice(playerTurn),
+  ];
+  const head = vec();
+  const cushion = vec(0, 0.53, 0);
+  const floating = vec(0, 2.52, 0.13);
+  let progress = new Procession();
+  let cast = choreography(progress);
+  let preview: House | undefined;
+  let herald = -1;
+  let timeInCourt = 0;
   function gather() {
-    clock = 0;
-    lastCall = -1;
-    announcement = "";
-    selected = undefined;
-    cheering = false;
-    closing = false;
+    traveler.stop();
+    traveler.resetInputs();
+    traveler.reset("yard");
+    traveler.showParty(true);
+    effects.clear();
+    effects.showWand(false);
+    clearCourt(true);
+    progress = new Procession();
+    cast = choreography(progress);
+    herald = -1;
+    preview = undefined;
+    timeInCourt = 0;
     root.visible = true;
-    hat.position.copy(chair);
     teachers.forEach((teacher, i) => {
       const x = (i - 2) * 1.31;
       teacher.gather(
         x,
-        centre.z - 1.91 + Math.abs(x) * 0.13,
+        centre.z - 1.94 + Math.abs(x) * 0.14,
         Math.PI + x * 0.19,
       );
     });
-    pupils.forEach((pupil, i) => {
-      const side = i % 2 ? 1 : -1;
-      const row = Math.floor(i / 2);
-      const x = side * (2.66 + 0.24 * row);
-      const z = centre.z + 0.01 + row * 1.04;
-      pupil.gather(x, z, Math.atan2(x, z - centre.z - 1.11));
+    order.forEach((pupil, i) => {
+      const { position, angle } = cast.cast[i];
+      pupil?.gather(position.x, position.z, angle);
     });
-    traveler.reserveAisle([
-      centre,
-      ...school.people.map((person) => person.root.position),
-    ]);
   }
   function disperse() {
     if (!root.visible) {
       return;
     }
     root.visible = false;
-    announcement = "";
-    traveler.reserveAisle([]);
     for (const person of school.people) {
       person.disperse();
     }
-  }
-  function approach() {
-    if (!root.visible || deciding || traveler.airborne) {
-      return;
-    }
-    traveler.resetInputs();
-    traveler.stop();
-    initialCamera.copy(camera, false);
-    hatFrom.copy(hat.position);
+    clearCourt(false);
+    traveler.reset("yard");
+    effects.showWand(true);
     effects.clear();
-    deciding = true;
-    progress = 0;
-    closing = false;
-    cheering = false;
-    selected = undefined;
+    view.focus(0);
   }
-  function preview(house: House) {
-    selected = house;
-  }
-  function accept(house: House) {
-    selected = house;
-    cheering = true;
-    for (const sign of [-1, 1]) {
-      effects.burst(vec(sign * 0.87, 1.4, centre.z), house.tint, 91, 1.73, 2.1);
+  function animateStudents(time: number, dt: number, cheer: number) {
+    for (const [index, pupil] of order.entries()) {
+      const { position, angle, speed, sit } = cast.pose(index, dt);
+      const seated = index < progress.turn;
+      if (pupil) {
+        pupil.root.position.copy(position);
+        pupil.root.rotation.y = angle;
+        const crown = pupil.greet(
+          time,
+          0,
+          seated ? cheer : 0,
+          speed,
+          sit,
+          seated ? focusPoint : undefined,
+        );
+        if (index === progress.turn) {
+          head.copy(crown);
+        }
+      } else {
+        const crown = traveler.seatPose(
+          time,
+          position,
+          angle,
+          speed / 5.6,
+          sit,
+        );
+        if (progress.player) {
+          head.copy(crown);
+        }
+      }
     }
-    effects.burst(vec(0, 2.1, centre.z), goldLight, 64, 1.2, 1.68);
+    teachers.forEach((teacher, i) => {
+      const greeting = i === 0 ? 1 - smooth(timeInCourt, 0.7, 1.58) : 0;
+      teacher.greet(time, greeting, cheer, 0, 0, focusPoint);
+    });
+    traveler.watchChair(time);
   }
-
-  // A pupil receives a colour when the brim reaches their hair. The hat
-  // returns to its cushion between names, ready for the player's turn.
-  function callPupil() {
-    const sequence = Math.floor(clock / 5.2);
-    const age = clock % 5.2;
-    if (sequence >= pupils.length) {
-      hat.position.copy(chair);
-      hat.rotation.z = 0;
-      return { pupil: undefined, wave: 0, house: undefined };
+  function placeHat(time: number) {
+    const { stage, elapsed } = progress;
+    const wearing = stage === "choice" || stage === "decision";
+    const entering = stage === "arrival";
+    const rising = stage === "stand";
+    const held = entering
+      ? smooth(elapsed, 0.22, 0.98)
+      : wearing || rising
+        ? 1
+        : 0;
+    const fit = entering
+      ? smooth(elapsed, 1.54, 2.27)
+      : wearing
+        ? 1
+        : rising
+          ? 1 - smooth(elapsed, 0, 0.44)
+          : 0;
+    const lift = stage === "walk" ? 1 - smooth(elapsed, 0.02, 0.91) : held;
+    hat.position.lerpVectors(cushion, floating, lift);
+    hat.position.lerp(head.sub(centre), fit);
+    const speech =
+      stage === "decision"
+        ? Math.sin(Math.min(1, elapsed / 1.26) * Math.PI)
+        : 0;
+    hat.rotation.z =
+      0.16 * Math.sin(time * 4.3) * lift * (1 - fit) +
+      0.056 * speech * Math.sin(time * 12.7);
+    hat.position.y += speech * (0.075 + 0.052 * Math.sin(elapsed * 17));
+    const house = stage === "choice" ? preview : progress.announced?.house;
+    animate(time, lift, house?.tint ?? goldLight);
+    for (const [i, flag] of flags.entries()) {
+      flag.rotation.x = 0.041 + 0.051 * Math.sin(time * 1.8 + i);
+      flag.material.emissiveIntensity = houses[i] === house ? 1.68 : 0.36;
     }
-    const pupil = pupils[sequence];
-    const sign = houses[sequence % houses.length];
-    const hover = smooth(age, 1.65, 2.74) * (1 - smooth(age, 3.62, 4.76));
-    const rise = smooth(age, 1.4, 2) * (1 - smooth(age, 4.54, 5.08));
-    target.copy(pupil.root.position).sub(centre);
-    target.y = pupil.root.scale.y * 1.68;
-    hat.position.lerpVectors(chair, target, hover);
-    hat.position.y += rise * (1 - hover) * 1.95;
-    hat.rotation.z = 0.16 * Math.sin(age * 3.1) * rise;
-    announcement = age >= 2.74 && age < 5 ? `${pupil.name} · ${sign.name}` : "";
-    if (age >= 2.74 && lastCall !== sequence) {
-      lastCall = sequence;
-      effects.burst(target.add(centre), sign.tint, 51, 0.82, 1.21);
+    if (stage === "decision" && house && herald !== progress.turn) {
+      herald = progress.turn;
+      for (const sign of [-1, 1]) {
+        effects.burst(
+          vec(sign * 0.91, 1.53, centre.z),
+          house.tint,
+          66,
+          1.56,
+          1.96,
+        );
+      }
+      effects.burst(vec(0, 2.1, centre.z), goldLight, 43, 1.1, 1.68);
     }
-    return { pupil, wave: hover, house: rise > 0 ? sign : undefined };
+    return house;
   }
-
-  function seatPlayer(t: number) {
-    const approach = smooth(progress, 0, 0.7);
-    const seated = smooth(progress, 0.63, 0.89);
-    const pace = smooth(progress, 0, 0.13) * (1 - smooth(progress, 0.54, 0.72));
-    const from = traveler.pos;
-    step.lerpVectors(from, aisle, approach);
-    step.z -= 0.412 * seated;
-    step.y = centre.y * seated;
-    const angle = Math.atan2(from.x - aisle.x, from.z - aisle.z);
-    const turn = smooth(progress, 0.46, 0.77);
-    const walkAngle = closing ? angle + Math.PI : angle;
-    const facing = T.MathUtils.lerp(
-      walkAngle,
-      walkAngle < 0 ? -Math.PI : Math.PI,
-      turn,
-    );
-    const head = traveler.seatPose(t, step, facing, pace * 0.68, seated);
-    const lift = smooth(progress, 0, 0.37);
-    const settle = smooth(progress, 0.73, 1);
-    hat.position.lerpVectors(hatFrom, target.set(0, 2.54, 0.08), lift);
-    hat.position.lerp(head.sub(centre), settle);
-    hat.rotation.z = 0.16 * Math.sin(progress * Math.PI * 2);
-  }
-
-  function portrait(t: number) {
-    const framing = smooth(progress, 0.03, 1);
-    const wide = camera.aspect > 1.15;
-    const span = wide ? 3.23 : Math.max(5.85, 2.7 / camera.aspect);
-    const focal = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    const drift = 0.11 * Math.sin(t * 0.51);
-    const offset = wide ? span * camera.aspect * 0.202 : 0;
-    const aim = wide ? 1.17 : 1.43 - span * 0.218;
-    camera.position.set(offset + drift + 0.21, 1.42, centre.z + focal + 0.21);
-    camera.lookAt(offset, aim, centre.z + 0.21);
-    camera.position.lerp(initialCamera.position, 1 - framing);
-    camera.quaternion.slerp(initialCamera.quaternion, 1 - framing);
-    camera.updateMatrixWorld();
-    view.focus(focal, framing * 0.83);
-  }
-
   function update(time: number, dt: number) {
     if (!root.visible) {
       return;
     }
-    if (
-      !deciding &&
-      (traveler.flight.active ||
-        traveler.destination ||
-        Math.abs(traveler.pos.x) > 5.42 ||
-        traveler.pos.z < 3.96 ||
-        traveler.pos.z > 13.45)
-    ) {
-      disperse();
-      return;
-    }
-    let house = selected;
-    let called: (typeof pupils)[number] | undefined;
-    let wave = 0;
-    if (deciding) {
-      progress = T.MathUtils.clamp(
-        progress + dt * (closing ? -1.32 : 0.56),
-        0,
-        1,
-      );
-      seatPlayer(time);
-      portrait(time);
-      if (closing && !progress) {
-        view.focus(0);
-        deciding = false;
-        selected = undefined;
-        clock = 0;
-        lastCall = -1;
-        if (cheering) {
-          disperse();
-        }
-      }
-    } else {
-      clock += dt;
-      const next = callPupil();
-      house = next.house;
-      called = next.pupil;
-      wave = next.wave;
-    }
-    const magic = deciding ? smooth(progress, 0, 0.3) : wave;
-    animate(time, magic, house?.tint ?? goldLight);
-    flags.forEach((flag, i) => {
-      flag.rotation.x = 0.041 + 0.051 * Math.sin(time * 1.8 + i);
-      flag.material.emissiveIntensity = houses[i] === house ? 1.72 : 0.36;
-    });
-    school.people.forEach((person, i) => {
-      const welcome = i === 0 && clock < 1.6 ? 1 - smooth(clock, 0.88, 1.6) : 0;
-      person.greet(time, person === called ? wave : welcome, cheering ? 1 : 0);
-    });
+    progress.update(dt);
+    timeInCourt += dt;
+    const { stage, elapsed } = progress;
+    const cheer =
+      stage === "decision"
+        ? smooth(elapsed, 0, 0.35) * (1 - smooth(elapsed, 1.35, 1.94))
+        : stage === "farewell"
+          ? 1 - smooth(elapsed, 1.3, 2.6)
+          : 0;
+    animateStudents(time, dt, cheer);
+    const house = placeHat(time);
+    lens.update(progress, time, cast.cast[progress.turn].position);
+    tables.update(time, view.camera, house);
   }
   return {
     root,
     gather,
     disperse,
     update,
-    approach,
-    preview,
-    accept,
-    close() {
-      if (progress === 1) {
-        hatFrom.copy(chair);
-      }
-      closing = true;
-    },
-    get announcement() {
-      return announcement;
+    preview(house: House) {
+      preview = house;
     },
     get active() {
       return root.visible;
     },
-    get choosing() {
-      return deciding;
+    get progress() {
+      return progress;
     },
-    get ready() {
-      return progress === 1 && !closing;
-    },
-    get inReach() {
-      return (
-        root.visible &&
-        !traveler.airborne &&
-        distance(centre, traveler.pos) < 6.5
-      );
+    get pupil() {
+      return order[progress.turn]?.name;
     },
   };
 }

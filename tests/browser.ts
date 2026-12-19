@@ -45,6 +45,7 @@ export async function openGame(
   height = 860,
   hasTouch = false,
   engine = "chromium",
+  watchWelcome = false,
 ) {
   const errors: string[] = [];
   const settings = { viewport: { width, height }, offline: true, hasTouch };
@@ -81,6 +82,10 @@ export async function openGame(
   ).href;
   await page.goto(url);
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
+  if (!watchWelcome && (await page.locator("#skipSorting").isVisible())) {
+    await page.locator("#skipSorting").click();
+    await page.locator("#hud").waitFor();
+  }
   async function snapshot(id: string) {
     await page.screenshot({ path: `test-results/${id}.png` });
     console.log(id, await page.locator("#hud").innerText());

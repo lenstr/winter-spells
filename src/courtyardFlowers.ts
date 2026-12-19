@@ -229,8 +229,8 @@ function fallenLeaves(root: T.Group) {
   };
 }
 
-export function plantFlowers(root: T.Group, trees: number[][]) {
-  const scatter = fallenLeaves(root);
+export function plantFlowers(root: T.Group, trees: number[][], floor: T.Group) {
+  const scatter = fallenLeaves(floor);
   const meadow = flowerDrifts(root, trees);
   return (season: GrowingSeason) => {
     scatter(season);

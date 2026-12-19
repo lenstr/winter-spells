@@ -1,13 +1,17 @@
 import { strict as assert } from "node:assert";
 import { mkdir } from "node:fs/promises";
 import type { Page } from "playwright-core";
+import { houseById } from "../src/houses";
 import { openGame } from "../tests/browser";
 
 // Capture the same offline HTML that ships to players, including the actual
 // controls. No teleportation, pre-filled inventory or composited menu layers.
 const fps = 25;
 const seasonal = process.argv.includes("--seasons");
-const welcomeFrames = 275;
+const welcomeFrames = 925;
+const skipFrame = 899;
+const walkStep = 85;
+type Cue = [name: string, frame: number, level: number, folder?: "voices"];
 const frames = seasonal ? welcomeFrames + 835 : 700;
 const cuts = process.env.TOUR_CUTS === "1";
 const folder = seasonal ? "test-results/seasons" : "test-results/tour";
@@ -24,19 +28,33 @@ const moments = new Set(
   seasonal
     ? [
         8,
-        55,
-        77,
-        97,
-        102,
-        122,
-        142,
+        34,
+        72,
+        90,
+        112,
+        137,
         171,
-        182,
-        201,
-        216,
-        236,
-        255,
-        269,
+        235,
+        248,
+        288,
+        338,
+        401,
+        453,
+        498,
+        514,
+        552,
+        589,
+        601,
+        614,
+        635,
+        662,
+        703,
+        752,
+        771,
+        804,
+        852,
+        876,
+        912,
         ...preview.map((index) => index + welcomeFrames),
       ]
     : [
@@ -54,7 +72,7 @@ async function walkTo(page: Page, site: string, steps: number, finish = true) {
     .locator(`#paper [data-action="${site}"]`)
     .evaluate((button: HTMLElement) => button.click());
   for (let i = 0; i < steps; i++) {
-    await page.clock.fastForward(85);
+    await page.clock.fastForward(walkStep);
   }
   if (finish) {
     assert.doesNotMatch(await page.locator("#objective").innerText(), /В пути/);
@@ -63,22 +81,30 @@ async function walkTo(page: Page, site: string, steps: number, finish = true) {
 
 async function firstDay(page: Page, frame: number) {
   switch (frame) {
-    case 78:
+    case 38:
       await page.keyboard.press("KeyF");
       break;
-    case 154:
-    case 166:
+    case 520:
+      assert.equal(
+        await page.locator("#sorting").getAttribute("data-stage"),
+        "waiting",
+      );
+      await page.keyboard.press("KeyF");
+      break;
+    case 591:
+    case 604:
       await page.keyboard.press("ArrowDown");
       break;
-    case 180:
-      await page.keyboard.press("Enter");
-      break;
-    case 233:
+    case 621:
       assert.equal(
-        await page.locator("#sorting h2").textContent(),
-        "Звездочёт",
+        await page.locator(":focus").getAttribute("data-house"),
+        "star",
       );
       await page.keyboard.press("Enter");
+      break;
+    case skipFrame:
+      await page.keyboard.press("Escape");
+      assert.equal(await page.locator("#hud").isVisible(), true);
       break;
   }
 }
@@ -133,8 +159,13 @@ async function seasonalAction(page: Page, frame: number) {
       await keys.up("ShiftLeft");
       break;
     case 331:
-      // Arrive as the steam train crosses the centre of the viaduct.
-      await walkTo(page, "stones", 242);
+      // The former 11 s opening put the train over the centre of the viaduct.
+      // Let the rest of its 336 m circuit elapse during this cut.
+      const extraTime = welcomeFrames / fps - 11;
+      const waitSteps = Math.round(
+        ((336 / 7.65 - extraTime) * 1000) / walkStep,
+      );
+      await walkTo(page, "stones", 242 + waitSteps);
       await keys.press("KeyB");
       break;
     case 356:
@@ -231,9 +262,14 @@ async function prepare(page: Page) {
   const time = new Date(2026, 11, 21, 17);
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 5000));
+  await page.evaluate(() => localStorage.removeItem("winter-spells.v1"));
   await page.reload();
   await page.locator("#loading.ready").waitFor({ state: "attached" });
   await page.clock.fastForward(820);
+  if (!seasonal) {
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#hud").isVisible(), true);
+  }
   // Pause CSS animations between screenshots, just as the browser clock
   // already pauses requestAnimationFrame. Slow encoders cannot skip frames.
   await page.evaluate(() => {
@@ -289,7 +325,15 @@ function video() {
 }
 
 async function capture() {
-  const { browser, page, errors } = await openGame(1600, 900);
+  const { browser, page, errors } = await openGame(
+    1600,
+    900,
+    false,
+    "chromium",
+    seasonal,
+  );
+  const ceremony: Cue[] = [];
+  let previousStage: string | undefined;
   let encoder: ReturnType<typeof video> | undefined;
   try {
     await prepare(page);
@@ -300,7 +344,27 @@ async function capture() {
     for (let frame = 0; frame < frames; frame++) {
       await action(page, frame);
       await page.clock.fastForward(step);
-      await page.evaluate((t) => window.advanceArt(t), frame * step);
+      const sorting = await page.evaluate((t) => {
+        window.advanceArt(t);
+        const panel = document.getElementById("sorting");
+        if (panel && !panel.hidden) {
+          const { stage, house, turn } = panel.dataset;
+          return { stage, house, turn };
+        }
+      }, frame * step);
+      // The draw is random, so read each name on the first frame of the
+      // announcement. Two students in a row can go to the same house.
+      if (sorting && sorting.stage !== previousStage) {
+        if (sorting.stage === "arrival") {
+          ceremony.push(["lift", frame, -11]);
+        } else if (sorting.stage === "decision") {
+          const house = houseById(sorting.house);
+          assert.ok(house, "Ученик без факультета");
+          ceremony.push([house.id, frame, 0, "voices"], ["star", frame, -14]);
+          console.log("Шляпа", sorting.turn, house.name, frame);
+        }
+      }
+      previousStage = sorting?.stage;
       if (!cuts || moments.has(frame)) {
         const image = await page.screenshot({ type: "jpeg", quality: 96 });
         if (moments.has(frame)) {
@@ -315,7 +379,13 @@ async function capture() {
         console.log(frame, "/", frames);
       }
     }
+    if (seasonal) {
+      const voices = ceremony.filter((cue) => cue[3] === "voices");
+      assert.equal(voices.length, 4);
+      assert.equal(voices[2][0], "star");
+    }
     assert.deepEqual(errors, []);
+    return ceremony;
   } finally {
     await browser.close();
     if (encoder) {
@@ -325,15 +395,13 @@ async function capture() {
   }
 }
 
-async function score() {
-  const cues: [string, number, number][] = seasonal
+async function score(ceremony: Cue[]) {
+  const cues: Cue[] = seasonal
     ? [
         ["theme", 0, -5.7],
         ["wind", 0, -16],
-        ["star", 67, -6],
-        ["lift", 78, -8],
-        ["seal", 180, -6],
-        ["pages", 233, -8],
+        ...ceremony,
+        ["pages", skipFrame, -8],
         ["floor", welcomeFrames + 12, -5],
         ["floor", welcomeFrames + 24, -6],
         ["pages", welcomeFrames + 52, -7],
@@ -362,8 +430,11 @@ async function score() {
   const tracks: string[] = [];
   const files: string[] = [];
   const stems: string[] = [];
-  for (const [i, [name, frame, level]] of cues.entries()) {
-    files.push("-i", "assets/sound/" + name + ".mp3");
+  for (const [i, [name, frame, level, source = "sound"]] of cues.entries()) {
+    if (name === "theme" && seasonal) {
+      files.push("-stream_loop", "1");
+    }
+    files.push("-i", `assets/${source}/${name}.mp3`);
     const start = (1000 * frame) / fps;
     tracks.push(`[${i + 1}:a]volume=${level}dB,adelay=${start}:all=1[cue${i}]`);
     stems.push(`[cue${i}]`);
@@ -409,7 +480,7 @@ async function score() {
 }
 
 await mkdir(folder, { recursive: true });
-await capture();
+const ceremony = await capture();
 if (!cuts) {
-  await score();
+  await score(ceremony);
 }

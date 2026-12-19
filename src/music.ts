@@ -1,4 +1,4 @@
-import type { SoundName } from "../scripts/generate-sound";
+import type { House } from "./houses";
 import {
   channels,
   loadLevels,
@@ -7,6 +7,7 @@ import {
   type Place,
 } from "./rules";
 
+type SoundName = keyof typeof SOUND_FILES;
 type Background = "theme" | "wind" | "hearth";
 type Effect = Exclude<SoundName, Background>;
 
@@ -22,6 +23,10 @@ const trim: Record<Effect, number> = {
   lift: -15,
   seal: -14,
   fireworks: 16,
+  "voice-wing": 0,
+  "voice-grove": 0,
+  "voice-star": 0,
+  "voice-tide": 0,
 };
 
 const bellFundamental = 2033;
@@ -128,6 +133,7 @@ export class Music {
   private step = 0;
   private windLevel = -1;
   private levitation?: GainNode;
+  private voice?: AudioBufferSourceNode;
 
   async prepare() {
     // Decode before the first gesture without opening the speakers.
@@ -236,6 +242,15 @@ export class Music {
     }
   }
 
+  announce(house: House) {
+    this.stopCall();
+    this.voice = this.play(`voice-${house.id}`);
+  }
+  stopCall() {
+    this.voice?.stop();
+    this.voice = undefined;
+  }
+
   play(name: Effect, rate = 1, offsetDb = 0, pan = 0) {
     const buffer = this.buffers.get(name);
     if (!buffer || !this.master || !this.buses || this.muted) {
@@ -289,6 +304,7 @@ export class Music {
       this.release();
       this.levitation = level;
     }
+    return source;
   }
 
   release() {

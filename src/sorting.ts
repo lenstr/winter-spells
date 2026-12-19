@@ -1,5 +1,7 @@
 import { crest, houses, type House } from "./houses";
 import { el } from "./interface";
+import { heroes, type Save } from "./rules";
+import { partySize, type Stage } from "./procession";
 import { icon } from "./icons";
 import type { Music } from "./music";
 import type { createWorld } from "./world";
@@ -19,96 +21,170 @@ function choices() {
     <div class="term">${icon("star8")} 1 сентября ${icon("star8")}</div>
     <h2>Выбери факультет</h2>
     <div class="houses">${rows}</div>
-    <button class="later">Решу позже</button>
-  </div>`;
-}
-
-function greeting(house: House) {
-  return `<div class="admission admitted" role="status">
-    ${crest(house)}
-    <div class="term">Твой факультет</div>
-    <h2>${house.name}</h2>
-    <p>${house.invitation}</p>
-    <button class="cta">Во двор</button>
   </div>`;
 }
 
 export function sorting(
   world: Awaited<ReturnType<typeof createWorld>>,
   music: Music,
-  enrol: (house: House) => void,
+  save: Save,
+  store: () => void,
 ) {
   const { welcome } = world;
   const panel = el("sorting");
   const hud = el("hud");
-  let accepted = false;
-  let visible = false;
-  function show() {
-    visible = true;
-    panel.innerHTML = choices();
-    for (const [i, button] of Array.from(
-      panel.querySelectorAll<HTMLButtonElement>("[data-house]"),
-    ).entries()) {
-      button.onfocus = button.onpointerenter = () => welcome.preview(houses[i]);
-      button.onclick = () => choose(houses[i]);
+  let previous: Stage | undefined;
+  const cards = document.createElement("div");
+  cards.id = "admissionPanel";
+  panel.innerHTML = `
+    <div id="roll" aria-live="polite"></div>
+    <div id="called" aria-live="polite"></div>
+    <button id="schoolAudio" class="round"></button>
+    <button id="skipSorting">Пропустить ${icon("right")}</button>`;
+  panel.append(cards);
+  const title = el("roll");
+  const call = el("called");
+  const sound = el("schoolAudio");
+  const skip = el("skipSorting");
+  skip.onclick = finish;
+  function showSound() {
+    sound.innerHTML = icon(save.muted ? "muted" : "sound");
+    sound.setAttribute(
+      "aria-label",
+      save.muted ? "Включить звук" : "Выключить звук",
+    );
+  }
+  function toggleSound() {
+    save.muted = !save.muted;
+    music.mute(save.muted);
+    showSound();
+    store();
+  }
+  sound.onclick = toggleSound;
+  function begin() {
+    welcome.gather();
+    hud.hidden = true;
+    panel.hidden = false;
+    previous = undefined;
+    showSound();
+    update();
+  }
+  function finish() {
+    if (!welcome.active) {
+      return;
     }
-    panel.querySelector<HTMLButtonElement>(".later")!.onclick = close;
-    panel
-      .querySelector<HTMLButtonElement>("[data-house]")!
-      .focus({ preventScroll: true });
+    music.stopCall();
+    music.release();
+    welcome.disperse();
+    hud.hidden = false;
+    panel.hidden = true;
+    cards.replaceChildren();
+    call.replaceChildren();
+    save.attended = true;
+    store();
   }
   function choose(house: House) {
-    if (accepted || !welcome.ready) {
+    if (welcome.progress.stage !== "choice") {
       return;
     }
-    accepted = true;
-    enrol(house);
+    save.house = house.id;
+    save.attended = true;
+    store();
     world.tintWand(house.tint);
-    welcome.accept(house);
-    music.play("seal");
-    panel.innerHTML = greeting(house);
-    const done = panel.querySelector<HTMLButtonElement>(".cta")!;
-    done.onclick = close;
-    done.focus({ preventScroll: true });
+    welcome.progress.choose(house);
+    update();
   }
-  function begin() {
-    if (!welcome.inReach || welcome.choosing) {
-      return;
-    }
-    welcome.approach();
-    music.release();
-    music.play("lift");
-    panel.hidden = false;
-    hud.hidden = true;
-    visible = accepted = false;
+  function showChoices() {
+    cards.innerHTML = choices();
+    const rows = cards.querySelectorAll<HTMLButtonElement>("[data-house]");
+    rows.forEach((button, index) => {
+      button.onfocus = button.onpointerenter = () =>
+        welcome.preview(houses[index]);
+      button.onclick = () => choose(houses[index]);
+    });
+    rows[0].focus({ preventScroll: true });
   }
-  function close() {
-    panel.replaceChildren();
-    welcome.close();
+  function proceed() {
+    welcome.progress.advance();
+    update();
+  }
+  function invite(label: string) {
+    call.innerHTML = `<button id="toChair" class="cta"><kbd>F</kbd> ${label}</button>`;
+    const action = el("toChair");
+    action.onclick = proceed;
+    action.focus({ preventScroll: true });
   }
   function update() {
-    if (!welcome.choosing) {
-      panel.hidden = true;
-      hud.hidden = false;
-    } else if (welcome.ready && !visible) {
-      show();
+    const { progress } = welcome;
+    const { stage, player, turn, announced } = progress;
+    if (previous === stage) {
+      return;
+    }
+    previous = stage;
+    panel.dataset.stage = stage;
+    panel.dataset.turn = String(turn + 1);
+    delete panel.dataset.house;
+    title.replaceChildren();
+    call.replaceChildren();
+    cards.replaceChildren();
+    const name = welcome.pupil ?? heroes[save.hero];
+    if (stage === "done") {
+      finish();
+      return;
+    }
+    if (stage === "opening") {
+      title.innerHTML = `<small>1 сентября</small>Шляпа созвездий`;
+      invite("Начать распределение");
+    } else if (stage === "waiting") {
+      title.innerHTML = `<small>Твоя очередь</small>${name}`;
+      invite("Сесть на стул");
+    } else if (stage === "choice") {
+      music.release();
+      showChoices();
+    } else if (stage === "farewell") {
+      title.textContent = "С началом учебного года!";
+      music.play("seal");
+    } else if (stage === "arrival") {
+      music.play("lift", 1, -3);
+      title.innerHTML = `<small>${turn + 1} из ${partySize}</small>${name}`;
+    } else if (announced) {
+      const { house } = announced;
+      panel.dataset.house = house.id;
+      if (stage === "decision") {
+        music.release();
+        music.announce(house);
+        music.play("star", 1.14, -10);
+        call.innerHTML = `<div class="decree">${crest(house)} <span><small>${name}</small>${house.name}!</span></div>`;
+      } else if (stage === "stand") {
+        const heading = player ? "Твой факультет" : name;
+        title.innerHTML = `<small>${heading}</small>${house.name}`;
+      }
     }
   }
   function key(event: KeyboardEvent) {
-    if (!welcome.choosing) {
+    if (!welcome.active) {
       return false;
     }
-    const code = event.code;
+    const { code } = event;
+    const { stage } = welcome.progress;
     if (code === "Escape" && !event.repeat) {
-      close();
-    } else if (welcome.ready && !accepted) {
+      finish();
+    } else if (code === "KeyV" && !event.repeat) {
+      toggleSound();
+    } else if (
+      code === "KeyF" &&
+      !event.repeat &&
+      (stage === "opening" || stage === "waiting")
+    ) {
+      proceed();
+    } else if (stage === "choice") {
       if (/^Digit[1-4]$/.test(code) && !event.repeat) {
         choose(houses[Number(code.slice(-1)) - 1]);
       } else if (
         ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown"].includes(code)
       ) {
         const rows = Array.from(
-          panel.querySelectorAll<HTMLButtonElement>("[data-house]"),
+          cards.querySelectorAll<HTMLButtonElement>("[data-house]"),
         );
         const current = rows.findIndex((row) => row === document.activeElement);
         const delta = code === "ArrowUp" || code === "ArrowLeft" ? -1 : 1;

@@ -1,4 +1,4 @@
-import { Group, MathUtils, type Bone, type Vector3 } from "three";
+import { Group, MathUtils, Vector3, type Bone } from "three";
 import { mild } from "./character/wardrobe";
 import type { Season } from "./calendar";
 import { lightSprite, shadow } from "./art";
@@ -503,6 +503,43 @@ function gestures(
   }
 }
 
+function settleOnSeat(
+  model: Figure,
+  scale: number,
+  amount: number,
+  time: number,
+  cheer: number,
+) {
+  // The cushion is at the same world height for pupils of different sizes.
+  const seat = 0.53 / scale;
+  const lift = Math.sin(Math.PI * amount);
+  model.hips.position.y =
+    MathUtils.lerp(model.hips.position.y, seat + 0.12, amount) + 0.069 * lift;
+  model.chest.rotation.x += 0.068 * amount - 0.19 * lift;
+  for (const { hip, knee, side } of model.legs) {
+    const swing = Math.sin(time * 2.63 + side * 0.94);
+    hip.rotation.x = MathUtils.lerp(hip.rotation.x, 1.62, amount);
+    hip.rotation.z = MathUtils.lerp(hip.rotation.z, 0.108 * side, amount);
+    knee.rotation.x = MathUtils.lerp(
+      knee.rotation.x,
+      -1.45 + 0.053 * swing,
+      amount,
+    );
+  }
+  for (const { shoulder, elbow, side } of model.arms) {
+    // Let one hand rise for a cheer. Keep the other resting on its knee.
+    const rest = side < 0 ? amount * (1 - cheer) : amount;
+    shoulder.rotation.x = MathUtils.lerp(shoulder.rotation.x, 0.452, rest);
+    shoulder.rotation.z = MathUtils.lerp(
+      shoulder.rotation.z,
+      0.08 * side,
+      rest,
+    );
+    elbow.rotation.x = MathUtils.lerp(elbow.rotation.x, 0.38, rest);
+    elbow.rotation.z = MathUtils.lerp(elbow.rotation.z, -0.5 * side, rest);
+  }
+}
+
 function resident(info: Resident, index: number) {
   const root = new Group();
   const { look, scale, home } = info;
@@ -531,8 +568,18 @@ function resident(info: Resident, index: number) {
   // During the welcome the actual residents gather around the hat. Keep
   // their ordinary paths and home positions for the end of the assembly.
   let assembled = false;
+  const crown = new Vector3();
+  const gaze = new Vector3();
+  const rightArm = model.arms[1];
+  const ceremonyJob = rightArm.prop ? "pupil" : look.job;
   function gather(x: number, z: number, yaw: number) {
     assembled = true;
+    phase = index * 1.916;
+    previous = 0;
+    if (rightArm.prop) {
+      rightArm.prop.scale.setScalar(0);
+      rightArm.hand.quaternion.identity();
+    }
     root.position.set(x, 0, z);
     root.rotation.y = yaw;
     root.visible = true;
@@ -542,25 +589,63 @@ function resident(info: Resident, index: number) {
   }
   function disperse() {
     assembled = false;
+    rightArm.prop?.scale.setScalar(1);
     root.position.set(...home);
     root.rotation.y = info.yaw;
     attention = 0;
   }
-  function greet(time: number, wave: number, cheer: number) {
+  function greet(
+    time: number,
+    wave: number,
+    cheer: number,
+    walk = 0,
+    sit = 0,
+    lookAt?: Vector3,
+  ) {
+    const dt = MathUtils.clamp(time - previous, 0, 0.1);
+    previous = time;
     const t = time + index * 1.916;
     const breath = Math.sin(t * 2.18);
-    stride(model, 0, 0, false);
-    gestures(model, look.job, t, 0, Math.max(wave, cheer), false);
+    // Convert world speed to the puppet's stride. At a run the strides
+    // lengthen and the feet leave the ground between contacts.
+    const speed = (walk * (1 - sit)) / root.scale.z;
+    const running = MathUtils.smoothstep(speed, 1.5, 4.5);
+    const walking = Math.min(1, speed / 1.49) + 0.52 * running;
+    phase += (dt * Math.max(1.49, speed) * 5.82) / (1 + 1.08 * running);
+    const step = Math.sin(phase);
+    const swing = step * walking;
+    stride(model, phase, walking, false);
+    model.hips.position.y += 0.071 * running * step ** 4;
+    gestures(model, ceremonyJob, t, swing, Math.max(wave, cheer), false);
     model.hips.position.y += 0.116 * cheer * Math.max(0, Math.sin(t * 8));
     model.chest.position.y = 0.011 * breath;
-    model.chest.rotation.set(-0.02, 0.05 * breath, 0.019 * breath);
-    model.head.rotation.set(
-      0.054 * breath + 0.09 * wave,
-      0.106 * Math.sin(t * 1.25),
+    model.chest.rotation.set(
+      -0.02 - 0.105 * walking,
+      0.05 * breath + 0.094 * swing,
+      0.019 * breath + 0.027 * swing,
+    );
+    if (sit > 0) {
+      settleOnSeat(model, root.scale.y, sit, t, cheer);
+    }
+    let pitch = 0.054 * breath + 0.09 * wave + 0.085 * walking;
+    let yaw = 0.106 * Math.sin(t * 1.25) - 0.079 * swing;
+    if (lookAt) {
+      model.chest.worldToLocal(gaze.copy(lookAt)).sub(model.head.position);
+      const pitchTo = Math.atan2(gaze.y, Math.hypot(gaze.x, gaze.z));
+      const yawTo = Math.atan2(-gaze.x, -gaze.z);
+      pitch = MathUtils.clamp(pitchTo + 0.018 * breath, -0.31, 0.39);
+      yaw = MathUtils.clamp(yawTo + 0.32 * yaw, -1.06, 1.06);
+    }
+    const head = model.head.rotation;
+    const turn = 1 - Math.exp(-dt * 10);
+    head.set(
+      MathUtils.lerp(head.x, pitch, turn),
+      MathUtils.lerp(head.y, yaw, turn),
       0.05 * breath,
     );
     model.eyes.scale.y = Math.min(1, Math.abs((t % 3.73) - 1.21) * 12 + 0.044);
     model.mouth.scale.y = 0.024 + 0.51 * Math.max(wave, cheer);
+    return model.head.localToWorld(crown.set(0, 0.154, 0));
   }
 
   function update(time: number, hero: Vector3, dialogueTime: number) {

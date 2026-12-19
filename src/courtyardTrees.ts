@@ -113,7 +113,12 @@ const curvedSpray = new T.PlaneGeometry(1, 1, 2, 2);
 curvedSpray.attributes.position.setZ(4, 0.108);
 curvedSpray.computeVertexNormals();
 
-export function plantGrove(root: T.Group, trees: number[][], detail = true) {
+export function plantGrove(
+  root: T.Group,
+  trees: number[][],
+  detail = true,
+  hangLights = true,
+) {
   const rand = randomSequence(73948);
   const wood = new Scenery();
   const sprays: T.Matrix4[] = [];
@@ -233,7 +238,7 @@ export function plantGrove(root: T.Group, trees: number[][], detail = true) {
       );
       if (detail) {
         branch(elbow, twig, h * 0.011);
-        if (!index && i < 6) {
+        if (hangLights && !index && i < 6) {
           hangingLight(end, 1.21 + rand() * 0.61);
         }
       }

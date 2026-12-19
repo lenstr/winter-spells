@@ -160,6 +160,12 @@ export function createView(canvas: HTMLCanvasElement) {
     [-5.7, 1.95, 9, 13],
     [5.7, 1.95, 9, 13],
   ];
+  const assemblyLamps = [
+    [-3.6, 4.2, 5.1, 13],
+    [3.6, 4.2, 5.1, 13],
+    [-4, 3.8, 11, 7],
+    [4, 3.8, 11, 7],
+  ];
   const insideLamps = [
     [-4, 4, 0, 36],
     [4, 4, 0, 36],
@@ -196,6 +202,7 @@ export function createView(canvas: HTMLCanvasElement) {
     pos: T.Vector3,
     dt: number,
     aurora = false,
+    assembly = false,
   ) {
     clock += dt;
     const outside = kind === "yard";
@@ -260,15 +267,17 @@ export function createView(canvas: HTMLCanvasElement) {
       mix,
     );
     const atMill = outside && Math.hypot(pos.x - 53, pos.z + 25) < 12;
-    const sources = atMill
-      ? millLamps
-      : hut
-        ? firelight
-        : outside
-          ? away
-            ? cottageLamps
-            : outsideLamps
-          : insideLamps;
+    const sources = assembly
+      ? assemblyLamps
+      : atMill
+        ? millLamps
+        : hut
+          ? firelight
+          : outside
+            ? away
+              ? cottageLamps
+              : outsideLamps
+            : insideLamps;
     sconces.forEach((lamp, i) => {
       const [x, y, z, power] = sources[i];
       destination.set(x, y, z);
