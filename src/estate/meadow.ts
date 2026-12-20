@@ -12,7 +12,14 @@ import {
   sites,
   valleyHalfWidth,
 } from "../land";
-import { crystals, roads, stones, trees } from "./layout";
+import {
+  crystals,
+  meadowRoads,
+  onMeadowRoad,
+  roads,
+  stones,
+  trees,
+} from "./layout";
 import { forestEdge } from "./forestPlan";
 
 const colors = {
@@ -110,6 +117,12 @@ export function meadow(root: T.Group) {
   ) {
     const angle = rand() * tau;
     const width = height * (1.44 + rand() * 1.24);
+    if (z > 61 && onMeadowRoad(x, z)) {
+      // Keep the other tufts in their seeded positions.
+      rand();
+      rand();
+      return;
+    }
     for (let i = 0; i < 2; i++) {
       set.put(
         shape,
@@ -251,6 +264,27 @@ export function meadow(root: T.Group) {
       const z =
         sites.meadow.z - 13 + row * 12 + crest * 6 + (drifts() - 0.5) * 7;
       tuft(x, z, 0.32 + drifts() * 0.36, j % 3 !== 0, floorHeight(x, z) - 0.07);
+    }
+  }
+  for (const route of meadowRoads) {
+    for (let i = 17; i < route.length; i++) {
+      const { x, z } = route[i];
+      const side = i % 2 ? 1 : -1;
+      const across = (2.34 + drifts() * 0.73) * side;
+      const dx = x - route[i - 1].x;
+      const dz = z - route[i - 1].z;
+      const scale = across / Math.hypot(dx, dz);
+      const px = x + dz * scale;
+      const pz = z - dx * scale;
+      if (forestEdge(px, pz) > 1.06) {
+        tuft(
+          px,
+          pz,
+          0.19 + drifts() * 0.28,
+          i % 5 === 0,
+          floorHeight(px, pz) - 0.061,
+        );
+      }
     }
   }
   set.bake(patch);

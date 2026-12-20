@@ -87,6 +87,60 @@ export const stationLane: [number, number][] = [
   [25.5, 89.4],
   [25.5, 91.35],
 ];
+
+// The trail, the compass and the gap in the meadow grass share these bends.
+// The first stretch runs straight through the stones and the middle arch.
+export const forestFork = { x: 0, z: 246.5 };
+export const meadowLane: Point[] = [
+  { x: 0, z: 63 },
+  { x: 0, z: 94 },
+  { x: 0, z: 113 },
+  { x: 2.8, z: 136 },
+  { x: 1.5, z: 151 },
+  { x: -3.2, z: 174 },
+  { x: -2.6, z: 188 },
+  { x: 1.9, z: 207 },
+  { x: 2.7, z: 222 },
+  { x: 0.4, z: 238 },
+  forestFork,
+  { x: 0.9, z: 256 },
+  sites.meadow,
+];
+
+function meadowTurns(from: Point, goal: Point) {
+  const toForest = distance(goal, sites.forest) < 0.1;
+  const toMeadow = distance(goal, sites.meadow) < 0.1;
+  const atGate =
+    from.x < -2 && from.x > -24 && Math.abs(from.z - forestFork.z) < 4;
+  const returning = goal.z < meadowLane[0].z && from.z > southMeadow;
+  if (!toForest && !toMeadow && !returning) {
+    return [];
+  }
+  // Follow the road from the castle or while on the trail. Keep shortcuts
+  // across the open fields and within the forest when choosing a nearby pin.
+  if (from.z >= southMeadow && !atGate && Math.abs(from.x) > 7) {
+    return [];
+  }
+  if (toForest && (atGate || (from.x < -2 && from.z > 227))) {
+    return [];
+  }
+  const start = atGate ? forestFork.z : from.z;
+  const end = toForest ? forestFork.z : goal.z;
+  const ascending = start < end;
+  const turns = meadowLane.filter(({ z }) =>
+    ascending ? z > start + 0.6 && z < end : z < start - 0.6 && z > end,
+  );
+  if (!ascending) {
+    turns.reverse();
+  }
+  if (atGate) {
+    turns.unshift(forestFork);
+  } else if (toForest && Math.abs(start - end) > 0.6) {
+    turns.push(forestFork);
+  }
+  return turns;
+}
+
 export type Site = keyof typeof sites;
 export const siteIds = Object.keys(sites) as Site[];
 export const beacons = ["stones", "crystals", "mill"] as const;
@@ -714,7 +768,17 @@ export function pathways(obstacles: number[][]) {
       outside.z > outer.z &&
       inside.z < inner.z &&
       Math.hypot(inside.x, inside.z + 37.4) < 8.26;
-    if (goal.z > 180 && from.z < 74) {
+    const turns = meadowTurns(from, goal);
+    if (turns.length) {
+      const path: Point[] = [];
+      let start = from;
+      for (const turn of [...turns, goal]) {
+        path.push(...between(start, turn));
+        start = turn;
+      }
+      return path;
+    }
+    if (goal.z > meadowStart && from.z < southMeadow) {
       const arch = { x: 0, z: 113 };
       return [...route(from, arch), ...between(arch, goal)];
     }

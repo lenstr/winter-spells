@@ -359,6 +359,25 @@ async function fly() {
     throw new Error("На лугах нет Запретного леса");
   }
   const { x: treeX, z: treeZ } = motherTree;
+  async function captureTrail(
+    name: string,
+    x: number,
+    z: number,
+    angle: number,
+  ) {
+    if (!window.saveForest) {
+      return;
+    }
+    traveler.reset("yard", vec(x, floorHeight(x, z), z), angle);
+    for (let i = 0; i < 24; i++) {
+      tick();
+    }
+    view.draw();
+    await window.saveForest(
+      name,
+      document.querySelector("canvas")!.toDataURL("image/jpeg", 0.9),
+    );
+  }
   const trunk = new Raycaster(
     vec(treeX + 8, floorHeight(treeX, treeZ) + 2, treeZ),
     vec(-1, 0, 0),
@@ -390,6 +409,15 @@ async function fly() {
       throw new Error("В лесу пропало старое дерево в сезон " + season);
     }
     forestSeasons++;
+    if (window.saveForest) {
+      await captureTrail("meadow-" + season, 0, 236, Math.PI);
+      await captureTrail("arch-" + season, 0, 247, Math.PI / 2);
+      await captureTrail("viaduct-" + season, 0, 71.5, Math.PI);
+      await captureTrail("path-" + season, 1, 152, Math.PI - 0.18);
+      const { x, z } = sites.meadow;
+      traveler.reset("yard", vec(x, floorHeight(x, z), z), sites.meadow.angle);
+      tick();
+    }
     if (view.scene.getObjectByName("Аквапарк")) {
       throw new Error("На восточном лугу остался купол");
     }

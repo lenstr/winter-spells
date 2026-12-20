@@ -1,7 +1,9 @@
 import * as T from "three";
-import { forestObstacles } from "./forestPlan";
+import { forestGate, forestObstacles } from "./forestPlan";
 import {
   flightLimit,
+  forestFork,
+  meadowLane,
   stationLane,
   floorHeight,
   southMeadow,
@@ -9,11 +11,15 @@ import {
   trackOffset,
   valleyHalfWidth,
 } from "../land";
-import { randomSequence, tau, vec } from "../art";
+import { randomSequence } from "../random";
+
+const tau = Math.PI * 2;
 
 // One plan drives the tracks on the ground, lanterns and tree clearings.
 function road(...points: [number, number][]) {
-  const path = new T.CatmullRomCurve3(points.map(([x, z]) => vec(x, 0, z)));
+  const path = new T.CatmullRomCurve3(
+    points.map(([x, z]) => new T.Vector3(x, 0, z)),
+  );
   return path.getSpacedPoints(Math.ceil(path.getLength() / 0.6));
 }
 
@@ -36,6 +42,26 @@ export const roads = [
   road(...stationLane),
   road([48, 20], [56, 20], [64, 20], [70, 20]),
 ];
+
+// Unlike the flat castle lanes, these climb with the meadow and span
+// two different ground textures. Keep them out of the courtyard lights.
+export const meadowRoads = [
+  road(...meadowLane.map(({ x, z }): [number, number] => [x, z])),
+  road([forestFork.x, forestFork.z], [-5, 247], [forestGate.x, forestGate.z]),
+];
+export const forestSigns = [
+  { x: -3.72, z: 79 },
+  { x: -3.72, z: forestFork.z - 3.7 },
+];
+
+export function onMeadowRoad(x: number, z: number) {
+  if (x < -18 || x > 6 || z > meadowLane.at(-1)!.z + 2) {
+    return false;
+  }
+  return meadowRoads.some((road) =>
+    road.some((point) => (point.x - x) ** 2 + (point.z - z) ** 2 < 2.15 ** 2),
+  );
+}
 
 export function border(x: number, z: number) {
   return Math.max(Math.abs(x) - 68, Math.abs(z - 11) - 63);
@@ -207,6 +233,7 @@ function woodland() {
 export const trees = woodland();
 export const estateBlocks: number[][] = [
   ...forestObstacles,
+  ...forestSigns.map(({ x, z }) => [x, z, 0.22, floorHeight(x, z) + 3.75, 0]),
   ...stones,
   [2.77, 51.25, 0.24],
   ...crystals,

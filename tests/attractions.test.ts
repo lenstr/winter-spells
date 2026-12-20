@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import * as T from "three";
+import { estateBlocks, meadowRoads, onMeadowRoad } from "../src/estate/layout";
 import {
   forestGate,
   forestObstacles,
@@ -11,8 +12,10 @@ import {
   clearance,
   distance,
   floorHeight,
+  forestFork,
   immersion,
   pathways,
+  type Point,
   sites,
 } from "../src/land";
 import { Excursion } from "../src/rail/excursion";
@@ -21,6 +24,38 @@ import { landmarks } from "../src/rail/townPlan";
 
 describe("Дальние луга", () => {
   const paths = pathways(forestObstacles);
+  test("под мостом и на лугах компас ведёт по мощёной дороге до арки", () => {
+    const walks = pathways(estateBlocks);
+    for (const road of meadowRoads) {
+      for (const { x, z } of road) {
+        expect(walks.free(x, z, 1.1)).toBe(true);
+      }
+    }
+    expect(onMeadowRoad(forestGate.x, forestGate.z)).toBe(true);
+    expect(onMeadowRoad(0, 104)).toBe(true);
+    for (const origin of [sites.stones, sites.meadow]) {
+      for (const [from, to] of [
+        [origin, sites.forest],
+        [sites.forest, origin],
+      ]) {
+        const path = walks.route(from, to);
+        expect(path).toContainEqual(forestFork);
+        let last: Point = from;
+        for (const next of path) {
+          expect(walks.clearLine(last, next)).toBe(true);
+          const steps = Math.ceil(distance(last, next));
+          for (let i = 0; i < steps; i++) {
+            const x = T.MathUtils.lerp(last.x, next.x, i / steps);
+            const z = T.MathUtils.lerp(last.z, next.z, i / steps);
+            if (z >= 63) {
+              expect(onMeadowRoad(x, z)).toBe(true);
+            }
+          }
+          last = next;
+        }
+      }
+    }
+  });
   test("из лугов можно войти в Запретный лес и пройти по всем тропам", () => {
     expect(paths.clearLine(sites.meadow, sites.forest)).toBe(true);
     expect(paths.clearLine(sites.forest, forestGate)).toBe(true);

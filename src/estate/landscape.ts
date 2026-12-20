@@ -19,6 +19,7 @@ import {
   crystals,
   elevation,
   lamps,
+  meadowRoads,
   roads,
   stones,
   trees,
@@ -168,11 +169,10 @@ function groundMap(season: Season, atlas: typeof castle) {
     ctx.globalAlpha = 1;
     if (atlas === highlands) {
       stipple(ctx, season);
-      return;
     }
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    for (const route of roads) {
+    function pave(route: T.Vector3[], rand: () => number) {
       ctx.beginPath();
       for (const point of route) {
         ctx.lineTo(point.x, point.z);
@@ -211,6 +211,19 @@ function groundMap(season: Season, atlas: typeof castle) {
         }
         ctx.restore();
       }
+    }
+    if (atlas === castle) {
+      for (const route of roads) {
+        pave(route, rand);
+      }
+    }
+    // Both sides of the atlas seam need the same stones under the arch.
+    const meadowRandom = randomSequence(54127);
+    for (const route of meadowRoads) {
+      pave(route, meadowRandom);
+    }
+    if (atlas === highlands) {
+      return;
     }
 
     if (!winter) {

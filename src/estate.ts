@@ -31,6 +31,7 @@ import { crystals, lamps, roads, stones } from "./estate/layout";
 import { lake } from "./estate/lake";
 import { landingStage } from "./estate/pier";
 import { meadow } from "./estate/meadow";
+import { forestWaymarks, meadowPaving } from "./estate/wayfinding";
 import type { Season } from "./calendar";
 
 export { estateBlocks } from "./estate/layout";
@@ -261,6 +262,7 @@ export function createEstate(
   root.add(land.chunks);
   const setWoodland = woodland(root);
   const setMeadow = meadow(root);
+  const setPaving = meadowPaving(root);
   verge(root);
   const lodge = cottage(root);
   const { room, hearth } = apothecary(lodge.cabin);
@@ -271,6 +273,7 @@ export function createEstate(
   const turn = windmill(root);
   const set = new Scenery();
   pathLights(set);
+  forestWaymarks(set);
   stoneCircle(set);
   crystalGrove(set);
   const setLake = lake(root, set);
@@ -288,6 +291,7 @@ export function createEstate(
     land.setSeason(season);
     setWoodland(season);
     setMeadow(season);
+    setPaving(season);
     setLake(season);
     dock.visible = season !== "winter";
     animals.setSeason(season);
