@@ -163,6 +163,54 @@
   width: 1.13em;
   height: 1.13em;
 }
+.wing-titles {
+  position: absolute;
+  inset: 5% 0 auto;
+  display: flex;
+  justify-content: space-around;
+  color: #ffe5aa;
+  text-shadow: 0 1px 5px #0f1734;
+  font: 600 clamp(13px, 2.45vw, 22px) var(--display);
+}
+.wing-titles b {
+  background: #101933de;
+  padding: 0.19em 0.72em;
+  border: 1px solid var(--thread-soft);
+  border-radius: 0.6em;
+}
+.atlas-wings .map-floors {
+  inset: 16% 0 3%;
+  grid-template-rows: repeat(4, 1fr);
+}
+.atlas-wings .floor-row {
+  width: 94%;
+  grid-template-columns: minmax(0, 1fr) 15% minmax(0, 1fr);
+}
+@media (max-width: 640px), (max-height: 640px) {
+  .atlas-wings .atlas-stop > i,
+  .atlas-wings .atlas-stop small {
+    display: none;
+  }
+  .atlas-wings .atlas-stop {
+    justify-content: center;
+    text-align: center;
+    min-height: 34px;
+    padding-block: 0.32em;
+  }
+  .castle-legend .garden-link {
+    padding: 0.48em 0.55em;
+    font-size: 1em;
+  }
+}
+@media (max-height: 435px) {
+  .wing-titles {
+    inset: 1.5% 0 auto;
+    font-size: 13px;
+  }
+  .atlas-wings .floor-row strong {
+    font-size: 1em;
+  }
+}
 .atlas-rail .atlas-stop {
   position: absolute;
   left: 50%;

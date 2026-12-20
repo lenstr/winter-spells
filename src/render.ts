@@ -15,6 +15,7 @@ import {
   schoolFloor,
   byFireflies,
 } from "./academic/plan";
+import { wingAt, wingRoom, northBridge } from "./castle/wingPlan";
 import type { Door } from "./quarters";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -303,6 +304,7 @@ export function createView(
     const hall = kind === "hall";
     const academic = hall && inSchool(pos);
     const classroom = academic ? schoolRoom(pos) : undefined;
+    const workshop = academic ? wingRoom(pos) : undefined;
     const hut = outside && pos.y < 3.19 && inCottage(pos);
     const away = pos.z > 19 || Math.abs(pos.x) > 36;
     const mix = dt >= 1 ? 1 : 1 - Math.exp(-dt * 2.83);
@@ -475,8 +477,18 @@ export function createView(
       }
       // Keep the corridor lights near the sconces rather than letting
       // the centre light catch up with the player's head on a staircase.
-      if (academic && !classroom) {
-        const across = Math.abs(pos.x) > 2.35;
+      if (workshop) {
+        const cornerX = workshop.width * (i % 2 === 0 ? -0.29 : 0.29);
+        const cornerZ = workshop.depth * (i < 2 ? -0.28 : 0.28);
+        destination.set(
+          workshop.x + cornerX,
+          workshop.y + 3.28,
+          workshop.z + cornerZ,
+        );
+      } else if (academic && !classroom) {
+        const across = wingAt(pos)
+          ? Math.abs(pos.z - northBridge) < 2
+          : Math.abs(pos.x) > 2.35;
         const lateral = (i % 2 === 0 ? -1 : 1) * 1.98;
         const advance = i < 2 ? -3.9 : 3.9;
         destination.set(

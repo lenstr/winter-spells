@@ -2,6 +2,7 @@ import { forestEdge, motherTree } from "./estate/forestPlan";
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
 import { inMill } from "./mill";
+import { wingAt, wingRoom } from "./castle/wingPlan";
 import {
   atlas,
   dialogue,
@@ -371,16 +372,18 @@ export function gameUI(
   function map(section?: AtlasSection) {
     const chosen =
       section ??
-      (traveler.flight.active &&
-      (traveler.flight.voyage !== undefined || inPass(pos))
-        ? "sky"
-        : traveler.journey.onRoad
-          ? "walk"
-          : traveler.journey.zone === "village"
-            ? "town"
-            : traveler.journey.abroad
-              ? "rail"
-              : "valley");
+      (!traveler.flight.active && wingAt(pos)
+        ? "wings"
+        : traveler.flight.active &&
+            (traveler.flight.voyage !== undefined || inPass(pos))
+          ? "sky"
+          : traveler.journey.onRoad
+            ? "walk"
+            : traveler.journey.zone === "village"
+              ? "town"
+              : traveler.journey.abroad
+                ? "rail"
+                : "valley");
     show(
       "map",
       chosen === "town"
@@ -646,9 +649,17 @@ export function gameUI(
           objective = hint ? school.title : "Подойди к учителю";
         }
       }
+      if (wingAt(pos)) {
+        const stop = wingRoom(pos);
+        title = stop?.teacher ?? "Галереи замка";
+        objective =
+          stop?.index === 3
+            ? "Выход под аркой"
+            : (stop?.action ?? "Двор · Учебное крыло");
+      }
     }
     el("hud").classList.toggle("class-route", !!traveler.subject);
-    const showPlan = studying && !route;
+    const showPlan = studying && !route && !wingAt(pos);
     if (el("quest").dataset.plan !== String(showPlan)) {
       el("quest").dataset.plan = String(showPlan);
       el("quest").setAttribute(
@@ -667,7 +678,13 @@ export function gameUI(
           : "Иди за виадук по стрелке";
       }
       if (traveler.subject) {
-        if (studying) {
+        if ("action" in traveler.subject) {
+          objective =
+            traveler.subject.teacher +
+            " · " +
+            traveler.subject.floor +
+            "-й этаж";
+        } else if (studying) {
           objective =
             schoolRoom(pos) === traveler.subject
               ? "Подойди к учителю"

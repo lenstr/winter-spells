@@ -110,6 +110,145 @@ function library(set: Scenery, rand: () => number, sliding?: Scenery) {
   set.put(block, bronze, 0, 5.88, 0.21, 4.76, 0.29, 0.82);
 }
 
+// Only the fixed bays have reading ledges. Keep the hinges on the other
+// shelves and the full walking circle (radius 8.26 m) clear of furniture.
+function copyingDesk(set: Scenery, side: number) {
+  set.put(block, timber, 0, 0.928, 0.739, 2.67, 0.118, 0.589);
+  set.put(cube, gold, 0, 0.933, 1.038, 2.57, 0.023, 0.021);
+  for (const sign of [-1, 1]) {
+    const x = sign * 1.054;
+    set.put(rod, bronze, x, 0.436, 0.863, 0.055, 0.873, 0.055);
+    for (const y of [0.087, 0.793]) {
+      set.put(rod, gold, x, y, 0.863, 0.077, 0.078, 0.077);
+    }
+    // Two pages open along the book's spine.
+    set.put(
+      cube,
+      indigo,
+      sign * 0.192,
+      1.031,
+      0.782,
+      0.393,
+      0.043,
+      0.446,
+      0,
+      0,
+      sign * 0.16,
+    );
+    set.put(
+      cube,
+      paper,
+      sign * 0.183,
+      1.092,
+      0.782,
+      0.362,
+      0.079,
+      0.417,
+      0,
+      0,
+      sign * 0.16,
+    );
+    for (let line = 0; line < 6; line++) {
+      const length = line === 5 ? 0.137 : 0.255;
+      set.put(
+        cube,
+        bronze,
+        sign * 0.18,
+        1.133,
+        0.681 + line * 0.046,
+        length,
+        0.004,
+        0.012,
+        0,
+        0,
+        sign * 0.16,
+      );
+    }
+  }
+  const ink = side * 0.704;
+  set.put(rod, indigo, ink, 1.067, 0.746, 0.097, 0.16, 0.097);
+  set.put(rod, gold, ink, 1.162, 0.746, 0.073, 0.046, 0.073);
+  set.beam(
+    vec(ink, 1.162, 0.746),
+    vec(ink + side * 0.368, 1.89, 0.746),
+    0.012,
+    gold,
+  );
+  set.put(
+    ball,
+    paper,
+    ink + side * 0.259,
+    1.674,
+    0.746,
+    0.079,
+    0.29,
+    0.027,
+    0,
+    0,
+    -side * 0.47,
+  );
+  for (let i = 0; i < 3; i++) {
+    const y = i === 2 ? 1.179 : 1.057;
+    const z = i === 2 ? 0.785 : 0.714 + i * 0.143;
+    set.put(rod, paper, -ink, y, z, 0.068, 0.569, 0.068, 0, 0, Math.PI / 2);
+    set.put(rod, bronze, -ink, y, z, 0.072, 0.066, 0.072, 0, 0, Math.PI / 2);
+    set.put(ball, gold, -ink, y + 0.026, z + 0.061, 0.035);
+  }
+}
+
+function libraryLadder(set: Scenery, side: number) {
+  const x = side * 1.628;
+  const depth = (height: number) => 1.021 - 0.074 * height;
+  for (const direction of [-1, 1]) {
+    const rail = x + direction * 0.274;
+    set.beam(
+      vec(rail, 0, depth(0)),
+      vec(rail, 5.79, depth(5.79)),
+      0.049,
+      timber,
+    );
+    for (const height of [0.086, 1.18, 4.93, 5.73]) {
+      set.put(rod, gold, rail, height, depth(height), 0.062, 0.096, 0.062);
+    }
+  }
+  for (let i = 0; i < 16; i++) {
+    const y = 0.274 + i * 0.346;
+    set.put(cube, bronze, x, y, depth(y), 0.56, 0.072, 0.144);
+    set.put(cube, gold, x, y, depth(y) + 0.074, 0.483, 0.017, 0.012);
+  }
+}
+
+function clerestory(set: Scenery) {
+  // The pointed wooden ribs spring from the shelf pilasters. The gold
+  // collar just below each window catches the light from the chandelier.
+  set.put(cube, gold, 0, 5.889, 0.891, 5.05, 0.076, 0.031);
+  set.put(cube, timber, 0, 6.328, 0.415, 5.062, 0.112, 1.038);
+  for (let i = -7; i <= 7; i++) {
+    set.put(
+      cube,
+      i % 2 ? gold : timber,
+      i * 0.285,
+      5.782,
+      0.684,
+      0.137,
+      0.236,
+      0.261,
+    );
+  }
+  for (const s of [-1, 1]) {
+    const spring = vec(s * 2.04, 6.39, 0.803);
+    const bend = vec(s * 1.78, 9.229, 0.789);
+    const shoulder = vec(s * 1.23, 10.035, 0.752);
+    const crown = vec(0, 10.69, 0.725);
+    set.beam(spring, bend, 0.128, timber);
+    set.beam(bend, shoulder, 0.128, timber);
+    set.beam(shoulder, crown, 0.128, timber);
+    set.put(rod, gold, spring.x, 6.47, 0.803, 0.206, 0.186, 0.206);
+    set.put(rod, gold, bend.x, bend.y, bend.z, 0.158, 0.097, 0.158);
+  }
+  set.put(star, gold, 0, 10.181, 0.834, 0.327, 0.496, 0.081);
+}
+
 function flyingBook(i: number) {
   const root = new T.Group();
   const jewel = new T.Mesh(star, candle);
@@ -229,7 +368,9 @@ export function createHall() {
       }
     } else if (i === 6) {
       set.put(cube, wall, 0, 8.06, -0.38, 5.24, 7.88, 0.64);
-      set.put(star, candle, 0, 4.95, 0.38, 0.62);
+      set.put(block, bronze, 0, 4.64, 0.076, 3.78, 0.75, 0.26);
+      set.put(plane, inscription("Двор замка"), 0, 4.64, 0.212, 3.69, 0.654, 1);
+      set.put(star, candle, 0, 5.426, 0.38, 0.312);
       for (const sign of [-1, 1]) {
         set.put(cube, wall, sign * 2.04, 2.06, -0.38, 1.17, 4.12, 0.64);
         set.put(rod, gold, sign * 1.51, 2.09, 0.17, 0.065, 4.2, 0.065);
@@ -238,7 +379,14 @@ export function createHall() {
     } else {
       set.put(cube, wall, 0, 6, -0.38, 5.24, 12, 0.64);
       library(set, rand);
+      const side = i < 6 ? -1 : 1;
+      if (i === 2 || i === 10) {
+        libraryLadder(set, side);
+      } else {
+        copyingDesk(set, side);
+      }
     }
+    clerestory(set);
     set.put(rod, ivory, 2.5, 5, 0.22, 0.33, 10, 0.33);
     for (const y of [0.34, 5.8, 6.52, 10]) {
       set.put(rod, bronze, 2.5, y, 0.22, 0.47, 0.34, 0.47);

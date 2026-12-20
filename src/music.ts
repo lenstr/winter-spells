@@ -444,6 +444,31 @@ export class Music {
     this.play("pages", [1, 1.1, 0.96, 1.05, 0.9][index]);
   }
 
+  roomSound(id: number) {
+    if (id === 0 || id === 1) {
+      this.play("pages", id === 0 ? 1.15 : 0.79);
+      return;
+    }
+    if (id === 3 || id === 4) {
+      this.play("star", id === 3 ? 1.3 : 0.9, -4);
+      return;
+    }
+    const notes =
+      id === 2
+        ? [392, 493.88, 587.33, 783.99, 659.26, 587.33]
+        : [329.63, 246.94, 329.63];
+    const start = this.now;
+    for (const [i, hz] of notes.entries()) {
+      this.play(
+        "bell",
+        hz / bellFundamental,
+        -5,
+        Math.sin(i * 1.6) * 0.3,
+        start + i * (id === 2 ? 0.26 : 0.57),
+      );
+    }
+  }
+
   update({
     place,
     footfall,

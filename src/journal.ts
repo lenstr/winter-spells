@@ -2,6 +2,7 @@ import { second, steed } from "./duo";
 import { schoolDate } from "./calendar";
 import { castlePlan, mapPosition, pins, railPlan, relief } from "./cartography";
 import { subjects, inSchool } from "./academic/plan";
+import { wingStops, wingRoom } from "./castle/wingPlan";
 import { houseById, crest } from "./houses";
 import { airChart } from "./skyway/chart";
 import { townMap } from "./rail/townMap";
@@ -261,7 +262,7 @@ function valley(pos: Point, heading: number, save: Save) {
 }
 
 export type AtlasSection =
-  "valley" | "castle" | "rail" | "town" | "sky" | "walk";
+  "valley" | "castle" | "wings" | "rail" | "town" | "sky" | "walk";
 
 function mapTabs(active: AtlasSection, save: Save, inTown: boolean) {
   const sections: [AtlasSection, string, string][] = [
@@ -324,8 +325,42 @@ function castleMap(save: Save) {
       </div>
     </div>
     <div class="legend castle-legend">
-      <button type="button" class="atlas-stop garden-link" data-action="fireflies">${icon("spark")} Сад светлячков · III этаж ${icon("right")}</button>
-      <button type="button" class="atlas-stop school-link" data-action="schedule">${icon("academy")} Учебное крыло ${icon("right")}</button>
+      <button type="button" class="atlas-stop garden-link" data-action="atlas-wings">${icon("wing")} Крылья замка ${icon("right")}</button>
+      <button type="button" class="atlas-stop garden-link" data-action="fireflies">${icon("spark")} Сад светлячков</button>
+      <button type="button" class="atlas-stop school-link" data-action="schedule">${icon("academy")} Уроки</button>
+    </div>`;
+}
+
+function wingMap(pos: Point, save: Save) {
+  const here = wingRoom(pos);
+  const stop = (id: number) => {
+    const room = wingStops[id];
+    return mapStop(
+      "wing-" + id,
+      icon(room.icon),
+      room.title,
+      here === room ? "Вы здесь" : room.action,
+    );
+  };
+  const rows = [
+    [2, 5],
+    [1, 4],
+    [0, 3],
+    [6, 7],
+  ]
+    .map(
+      ([left, right], i) => `<div class="floor-row">
+     ${stop(left)}<strong>${i < 2 ? "II" : "I"}<small>этаж</small></strong>${stop(right)}
+    </div>`,
+    )
+    .join("");
+  return `<div class="atlas atlas-castle atlas-wings" data-season="${schoolDate(save.day).season}">
+      ${castlePlan()}
+      <div class="wing-titles"><b>Западное крыло</b><b>Восточное крыло</b></div>
+      <div class="map-floors">${rows}</div>
+    </div>
+    <div class="legend castle-legend">
+      <button type="button" class="atlas-stop garden-link" data-action="atlas-castle">${icon("academy")} Классы и Большой зал</button>
     </div>`;
 }
 
@@ -368,7 +403,11 @@ export function atlas(
   section: AtlasSection = "valley",
 ) {
   const atSea = Math.abs(pos.x - townX(1)) < 54;
-  const tabs = mapTabs(section, save, atSea || Math.abs(pos.x - townX(0)) < 54);
+  const tabs = mapTabs(
+    section === "wings" ? "castle" : section,
+    save,
+    atSea || Math.abs(pos.x - townX(0)) < 54,
+  );
   switch (section) {
     case "sky":
     case "walk":
@@ -379,6 +418,8 @@ export function atlas(
       return tabs + valley(pos, heading, save);
     case "castle":
       return tabs + castleMap(save);
+    case "wings":
+      return tabs + wingMap(pos, save);
     case "rail":
       return tabs + railwayMap(pos, save);
   }

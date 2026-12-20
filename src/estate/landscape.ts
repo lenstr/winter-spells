@@ -512,7 +512,7 @@ export function woodland(root: T.Group) {
     const x = (rand() - 0.5) * 218;
     const z = (rand() - 0.5) * 214 + 11;
     const d = border(x, z);
-    const underSpires = Math.abs(x) < 58 && z < -52 && z > -66;
+    const underSpires = Math.abs(x) < 43 && z < -52 && z > -105;
     if (d > 1 && d < 41 && !underSpires) {
       const height = 3.7 + rand() * 10.1;
       const besideMeadow =

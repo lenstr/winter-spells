@@ -1,6 +1,21 @@
 import type { Point } from "../land";
+import {
+  galleryGate,
+  galleryZ,
+  innerAxis,
+  northThreshold,
+  northBridge,
+  southThreshold,
+  upperJunction,
+  wingAt,
+  wingFloor,
+  wingLocation,
+  wingOpen,
+  wingStops,
+  wingTrail,
+} from "../castle/wingPlan";
 
-export const northDoor = -46.96;
+export const northDoor = upperJunction + 23;
 export const entrance = { x: 0, y: 4, z: northDoor + 3, angle: 0 };
 
 export const subjects = [
@@ -29,6 +44,13 @@ export const subjects = [
 });
 
 export const playIndex = 4;
+export const firstWingIndex = playIndex + 1;
+export function schoolStop(index: number) {
+  if (index >= firstWingIndex) {
+    return wingStops[index - firstWingIndex];
+  }
+  return index === playIndex ? playRoom : subjects[index];
+}
 export const playRoom = {
   title: "Сад светлячков",
   teacher: "Игровая",
@@ -45,6 +67,9 @@ export function byFireflies(p: Point) {
 // d is measured in metres past the north arch of the library, along -Z.
 // The staircase collision surface passes through the middle of each tread.
 export function schoolFloor(p: Point) {
+  if (wingAt(p)) {
+    return wingFloor(p.z);
+  }
   const d = northDoor - p.z;
   if (Math.abs(p.x) > 10) {
     return d < 31 ? 9 : 14;
@@ -57,6 +82,9 @@ export function schoolFloor(p: Point) {
 }
 
 export function inSchool(p: Point) {
+  if (wingAt(p)) {
+    return true;
+  }
   const d = northDoor - p.z;
   if (d > 41.4 && d < 54.9 && Math.abs(p.x) < 6.27) {
     return true;
@@ -77,6 +105,9 @@ export function inSchool(p: Point) {
   return x <= 11 ? off < 2.3 : x < 23.2 && off < 5.55 && d > 19.38;
 }
 export function schoolRoom(p: Point) {
+  if (wingAt(p)) {
+    return;
+  }
   const d = northDoor - p.z;
   if (d < -1.65 || d > 44.6) {
     return;
@@ -92,6 +123,9 @@ export function nearbyProfessor(p: Point) {
   }
 }
 export function schoolLocation(p: Point) {
+  if (wingAt(p)) {
+    return wingLocation(p);
+  }
   const d = northDoor - p.z;
   if (d > 41.73 && Math.abs(p.x) < 6.27) {
     return playRoom.title;
@@ -111,6 +145,23 @@ export function schoolLocation(p: Point) {
 
 function open(p: Point, lens = false) {
   const x = Math.abs(p.x);
+  if (wingAt(p)) {
+    return wingOpen(p, lens);
+  }
+  if (
+    p.z > southThreshold &&
+    p.z < galleryZ + 0.9 &&
+    Math.abs(x - galleryGate) < 2
+  ) {
+    return true;
+  }
+  if (
+    Math.abs(x - innerAxis) < 1.9 - (lens ? 0.19 : 0.52) &&
+    p.z > northThreshold &&
+    p.z < upperJunction
+  ) {
+    return true;
+  }
   const d = northDoor - p.z;
   const inset = lens ? 0.12 : 0.46;
   if (d < -1.65) {
@@ -158,7 +209,12 @@ function open(p: Point, lens = false) {
 }
 
 export function schoolMove(pos: Point, next: Point) {
-  if (!inSchool(pos)) {
+  const throughGallery =
+    pos.z >= southThreshold &&
+    pos.z < galleryZ + 0.9 &&
+    Math.abs(Math.abs(pos.x) - galleryGate) < 2.1 &&
+    next.z <= southThreshold;
+  if (!inSchool(pos) && !throughGallery) {
     const threshold = northDoor + 1.65;
     const throughArch =
       pos.z >= threshold &&
@@ -170,12 +226,32 @@ export function schoolMove(pos: Point, next: Point) {
       return false;
     }
   }
-  if (open(next)) {
+  // Sample the short segment as well as its end, so a sprint at low
+  // frame rates cannot skip the jamb of a doorway or a piece of furniture.
+  const allowed = (point: Point) => {
+    if (!open(point)) {
+      return false;
+    }
+    if (throughGallery || wingAt(pos) || wingAt(point)) {
+      const dx = point.x - pos.x;
+      const dz = point.z - pos.z;
+      const steps = Math.ceil(Math.hypot(dx, dz) / 0.17);
+      for (let i = 1; i < steps; i++) {
+        if (
+          !open({ x: pos.x + (dx * i) / steps, z: pos.z + (dz * i) / steps })
+        ) {
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+  if (allowed(next)) {
     return true;
   }
-  if (open({ x: next.x, z: pos.z })) {
+  if (allowed({ x: next.x, z: pos.z })) {
     next.z = pos.z;
-  } else if (open({ x: pos.x, z: next.z })) {
+  } else if (allowed({ x: pos.x, z: next.z })) {
     next.x = pos.x;
   } else {
     next.x = pos.x;
@@ -183,11 +259,22 @@ export function schoolMove(pos: Point, next: Point) {
   }
   return true;
 }
+const westEastDoors = [-17.04, -21, -31, -49, -61, northBridge + 5];
+
 export function schoolCamera(p: Point & { y: number }) {
   if (!inSchool(p)) {
     return;
   }
   const h = p.y - schoolFloor(p);
+  if (wingAt(p)) {
+    const x = Math.abs(p.x);
+    const door =
+      (x > 24 && westEastDoors.some((z) => Math.abs(p.z - z) < 0.7)) ||
+      (x < 10 && Math.abs(p.z - northThreshold) < 0.7) ||
+      (Math.abs(x - 28) < 0.65 && Math.abs(p.z - northBridge) < 2) ||
+      (Math.abs(x - 23) < 0.65 && Math.abs(p.z + 25) < 2);
+    return !wingOpen(p, true) || h < 0.36 || h > (door ? 3.65 : 4.77);
+  }
   const arch =
     Math.abs(northDoor - p.z) < 0.56 ||
     Math.abs(northDoor - p.z - 41.5) < 0.56 ||
@@ -195,9 +282,29 @@ export function schoolCamera(p: Point & { y: number }) {
   return !open(p, true) || h < 0.37 || h > (arch ? 4.05 : 5.74);
 }
 
-// A small spine with two junctions is sufficient: the side corridors never
-// cross one another. Keep a waypoint at each change of slope for the lights.
-export function schoolRoute(from: Point, index?: number) {
+// The old central stair is also the route between the two wings. Enter
+// from its second landing or take the direct arcade from the courtyard.
+export function schoolRoute(
+  from: Point,
+  index?: number,
+): (Point & { y: number })[] {
+  const wing =
+    index === undefined ? undefined : wingStops[index - firstWingIndex];
+  if (wingAt(from)) {
+    const side = from.x < 0 ? -1 : 1;
+    if (wing?.side === side) {
+      return wingTrail(side, from, wing);
+    }
+    const toLanding = wingTrail(side, from, "school");
+    const landing = toLanding.at(-1);
+    return landing ? [...toLanding, ...schoolRoute(landing, index)] : [];
+  }
+  if (wing) {
+    const junction = { x: innerAxis * wing.side, y: 9, z: upperJunction };
+    const approach = schoolRoute(from, wing.side < 0 ? 0 : 1);
+    approach.pop();
+    return [...approach, junction, ...wingTrail(wing.side, junction, wing)];
+  }
   const destination =
     index === playIndex
       ? playRoom

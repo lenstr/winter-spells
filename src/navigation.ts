@@ -7,11 +7,17 @@ import {
   schoolFloor,
   schoolMove,
   schoolRoute,
-  playRoom,
-  playIndex,
+  firstWingIndex,
+  schoolStop,
   byFireflies,
-  subjects,
 } from "./academic/plan";
+import {
+  galleryGate,
+  wingAt,
+  wingEntrance,
+  wingStops,
+  wingTrail,
+} from "./castle/wingPlan";
 import { second, split } from "./duo";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
@@ -190,13 +196,17 @@ export function travelers(
       return journey.target;
     }
     if (lesson !== undefined) {
-      return lesson === playIndex ? playRoom.desk : subjects[lesson].desk;
+      return schoolStop(lesson).desk;
     }
     return shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
   }
   function planWalk(site: Site) {
     if (hiking !== undefined) {
       const exit = inSchool(pos) ? schoolRoute(pos) : quarters.exit(pos);
+      if (wingAt(pos) && !exit.length) {
+        route = [];
+        return;
+      }
       const path = hikeRoute(
         exit.at(-1) ?? pos,
         hiking,
@@ -212,11 +222,31 @@ export function travelers(
       return;
     }
     const inside = inSchool(pos);
+    const wing =
+      lesson === undefined ? undefined : wingStops[lesson - firstWingIndex];
+    if (wing && !inside && !quarters.inside(pos) && pos.z > -22) {
+      const start = wingEntrance(wing.side);
+      route = [
+        ...paths.route(pos, start),
+        ...wingTrail(wing.side, start, wing),
+      ];
+      return;
+    }
     if (lesson !== undefined && inside) {
       route = schoolRoute(pos, lesson);
       return;
     }
-    const wayOut = inside ? schoolRoute(pos) : quarters.exit(pos);
+    const directExit =
+      wingAt(pos) && lesson === undefined && site !== "hall" && pos.z > -62;
+    const wayOut = directExit
+      ? wingTrail(pos.x < 0 ? -1 : 1, pos, "front")
+      : inside
+        ? schoolRoute(pos)
+        : quarters.exit(pos);
+    if (wingAt(pos) && !wayOut.length) {
+      route = [];
+      return;
+    }
     const origin = wayOut.at(-1) ?? pos;
     if (lesson !== undefined) {
       route = [
@@ -385,6 +415,17 @@ export function travelers(
     const inClass = schoolCamera(point);
     if (inClass !== undefined) {
       return inClass;
+    }
+    // Let the camera look over the low railing opposite either entrance.
+    // The oak beams and stone columns still limit both sides of the arch.
+    if (
+      Math.abs(Math.abs(x) - galleryGate) < 1.17 &&
+      z >= -16.3 &&
+      z < -12.56 &&
+      y > 5.37 &&
+      y < 7.03
+    ) {
+      return false;
     }
     const inWing = quarters.blocksCamera(point);
     if (inWing !== undefined) {
@@ -580,6 +621,13 @@ export function travelers(
     }
     if (inSchool(view)) {
       view.y = Math.min(view.y, schoolFloor(view) + 4.04);
+    }
+    if (
+      Math.abs(Math.abs(view.x) - galleryGate) < 1.31 &&
+      view.z > -17.71 &&
+      view.z < -12.51
+    ) {
+      view.y = Math.min(6.88, view.y);
     }
     if (wing || quarters.inside(view)) {
       const room = quarters.room(pos);
@@ -1124,11 +1172,7 @@ export function travelers(
     stop,
     leap,
     get subject() {
-      return lesson === playIndex
-        ? playRoom
-        : lesson === undefined
-          ? undefined
-          : subjects[lesson];
+      return lesson === undefined ? undefined : schoolStop(lesson);
     },
     get seekingShelf() {
       return !!shelf;

@@ -1,6 +1,8 @@
 import { markLantern } from "../lanterns";
 import * as T from "three";
 import { masonry, starMap, tintWindow } from "../art";
+import { innerAxis } from "../castle/wingPlan";
+import { houses } from "../houses";
 import {
   bake,
   ball,
@@ -10,6 +12,7 @@ import {
   cylinder,
   group,
   lit,
+  mesh,
   painting,
   panel,
   radial,
@@ -132,6 +135,89 @@ function lancet() {
   return new T.MeshBasicMaterial({ map, alphaTest: 0.4 });
 }
 
+// Four woven standards share one texture. The emblems match the books in
+// the library, so the two flights of stairs are recognisable from afar.
+function standards() {
+  const map = painting(
+    1024,
+    512,
+    (ctx) => {
+      for (const [i, house] of houses.entries()) {
+        ctx.save();
+        ctx.translate(i * 256, 0);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(256, 0);
+        ctx.lineTo(256, 382);
+        ctx.lineTo(128, 512);
+        ctx.lineTo(0, 382);
+        ctx.closePath();
+        ctx.clip();
+        ctx.fillStyle = house.velvet;
+        ctx.fillRect(0, 0, 256, 512);
+        ctx.strokeStyle = "#ffca62";
+        for (const inset of [15, 23]) {
+          ctx.lineWidth = inset === 15 ? 6 : 2;
+          ctx.beginPath();
+          ctx.moveTo(inset, 0);
+          ctx.lineTo(inset, 382 - inset / 2);
+          ctx.lineTo(128, 512 - inset * 1.5);
+          ctx.lineTo(256 - inset, 382 - inset / 2);
+          ctx.lineTo(256 - inset, 0);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ffe1a0";
+        for (const y of [65, 386]) {
+          const diamond = new Path2D(
+            "M0 -34L6 -6L28 0L6 6L0 34L-6 6L-28 0L-6 -6Z",
+          );
+          ctx.save();
+          ctx.translate(128, y);
+          ctx.fill(diamond);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(18, 117);
+        ctx.scale(4.58, 4.58);
+        ctx.fill(new Path2D(house.sign));
+        ctx.restore();
+        const folds = ctx.createLinearGradient(0, 0, 256, 0);
+        for (let j = 0; j <= 10; j++) {
+          folds.addColorStop(j / 10, j % 2 ? "#120c2e61" : "#ffd48b0a");
+        }
+        ctx.fillStyle = folds;
+        ctx.fillRect(0, 0, 256, 512);
+        ctx.restore();
+      }
+    },
+    "stair-standards",
+  );
+  return new T.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 0.88 });
+}
+
+function hangStandard(bay: T.Group, fabric: T.Material, index: number) {
+  const cloth = new T.PlaneGeometry(1.47, 2.94, 20, 1);
+  const { uv, position } = cloth.attributes;
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i);
+    position.setZ(i, 0.043 * Math.cos(5 * turn * u));
+    uv.setX(i, (index + u) / houses.length);
+  }
+  cloth.computeVertexNormals();
+  mesh(bay, cloth, fabric, 0, 3.19, 0.14);
+  bar(bay, oak, [-0.88, 4.67, 0.14], [0.88, 4.67, 0.14], 0.061);
+  for (const side of [-1, 1]) {
+    ball(bay, gold, side * 0.896, 4.67, 0.14, 0.088);
+    bar(
+      bay,
+      gold,
+      [side * 0.693, 4.67, 0.14],
+      [side * 0.693, 5.384, 0.051],
+      0.023,
+    );
+  }
+}
+
 function archway(room: T.Group, y: number, d: number, width: number) {
   const frame = group(room, 0, y, -d);
   const x = width / 2 - 0.14;
@@ -215,6 +301,26 @@ function stair(room: T.Group, base: number, d: number) {
       if (litPost) {
         markLantern(cap);
       }
+      if (i < 8) {
+        for (const side of [-1, 1]) {
+          bar(
+            post,
+            gold,
+            [0, 0.614, 0],
+            [0, 0.927 + side * 0.317, -0.625],
+            0.019,
+          );
+          bar(
+            post,
+            gold,
+            [0, 0.927 + side * 0.317, -0.625],
+            [0, 1.239, -1.25],
+            0.019,
+          );
+        }
+        ball(post, gold, 0, 0.927, -0.625, 0.051, 0.086, 0.061);
+        bar(post, oak, [0, 0.612, -0.625], [0, 1.24, -0.625], 0.021);
+      }
     }
     for (const height of [0.28, 0.95]) {
       bar(
@@ -245,9 +351,73 @@ function landing(
   }
 }
 
+// The lateral gallery starts 2.4 m from the centre of the landing. Its
+// north wall has a real opening, flush with the return from the cloister.
+const wingDoor = innerAxis - 2.4;
+const opening = 1.9;
+
+function wingArch(centre: T.Group, direction: number, stone: T.Material) {
+  const arch = group(centre, direction * innerAxis, 0, -2.2);
+  const head = new T.Shape();
+  head.moveTo(-opening, 3.8);
+  head.quadraticCurveTo(-1.35, 4.46, 0, 4.67);
+  head.quadraticCurveTo(1.35, 4.46, opening, 3.8);
+  head.lineTo(opening, ceiling);
+  head.lineTo(-opening, ceiling);
+  head.closePath();
+  const cap = new T.ExtrudeGeometry(head, {
+    curveSegments: 8,
+    depth: 0.24,
+    bevelEnabled: false,
+  });
+  mesh(arch, cap, stone, 0, 0, -0.24);
+  for (const side of [-1, 1]) {
+    const jamb = side * 2.02;
+    cylinder(arch, limestone, jamb, 1.9, 0, 0.12, 0.12, 3.8, 10);
+    for (const y of [0.18, 3.73]) {
+      cylinder(arch, oak, jamb, y, 0, 0.18, 0.18, 0.22, 10);
+      cylinder(arch, gold, jamb, y + 0.045, 0, 0.194, 0.194, 0.039, 10);
+    }
+    for (const face of [-0.24, 0]) {
+      curve(
+        arch,
+        gold,
+        [
+          [jamb, 3.79, face],
+          [side * 1.53, 4.23, face],
+          [side * 0.95, 4.51, face],
+          [0, 4.72, face],
+        ],
+        0.057,
+        9,
+      );
+    }
+    const sign = group(arch, 0, 5.09, side > 0 ? 0.08 : -0.32);
+    sign.rotation.y = side > 0 ? 0 : Math.PI;
+    const title = direction < 0 ? "Западное крыло" : "Восточное крыло";
+    block(sign, oak, 0, 0, 0, 3.85, 0.72, 0.16);
+    panel(
+      sign,
+      inscription(side > 0 ? title : "Учебное крыло"),
+      0,
+      0,
+      0.09,
+      3.72,
+      0.65,
+    );
+  }
+  block(arch, runner, 0, 0.018, 0.49, 2.72, 0.008, 1.46);
+  for (const side of [-1, 1]) {
+    for (const edge of [1.18, 1.273]) {
+      block(arch, gold, side * edge, 0.024, 0.49, 0.031, 0.006, 1.46);
+    }
+  }
+}
+
 function walls(room: T.Group) {
   const stone = masonry(3.2, 2.4, 0xd1a9a8);
   const glass = lancet();
+  const banners = standards();
   const halo = radial(0xff8c32, 0.5);
 
   function span(
@@ -257,6 +427,7 @@ function walls(room: T.Group) {
     climbing = false,
     parent = room,
     width = 4.8,
+    wing = 0,
   ) {
     const corridor = group(parent, 0, base, -start);
     const length = end - start;
@@ -270,25 +441,45 @@ function walls(room: T.Group) {
     const bays = Math.round(length / 3.2);
     for (const side of [-1, 1]) {
       const x = (side * width) / 2;
-      block(
-        shell,
-        stone,
-        x + side * 0.12,
-        3.15,
-        -length / 2,
-        0.24,
-        6.3,
-        length,
-      );
-      block(shell, oak, x, 0.49, -length / 2, 0.091, 1.38, length);
-      for (const height of [0.19, 1.19, 5.38]) {
-        block(shell, gold, x, height, -length / 2, 0.122, 0.044, length);
+      const north = side === -wing;
+      const segments = north
+        ? [
+            [0, wingDoor - opening],
+            [wingDoor + opening, length],
+          ]
+        : [[0, length]];
+      for (const [from, to] of segments) {
+        const z = -(from + to) / 2;
+        const spanLength = to - from;
+        block(
+          shell,
+          stone,
+          x + side * 0.12,
+          3.15,
+          z,
+          0.24,
+          ceiling,
+          spanLength,
+        );
+        block(shell, oak, x, 0.49, z, 0.091, 1.38, spanLength);
+        for (const height of [0.19, 1.19, 5.38]) {
+          block(shell, gold, x, height, z, 0.122, 0.044, spanLength);
+        }
       }
       for (let i = 0; i < bays; i++) {
-        const d = ((i + 0.5) * length) / bays;
+        if (north && i === 1) {
+          continue;
+        }
+        const d = wing
+          ? [1.24, wingDoor, 7.61][i]
+          : ((i + 0.5) * length) / bays;
         const y = climbing ? d * slope : 0;
         const bay = group(corridor, x, y, -d);
         bay.rotation.y = (-side * Math.PI) / 2;
+        if (climbing && i === 1) {
+          hangStandard(bay, banners, (base === 0 ? 0 : 2) + (side < 0 ? 0 : 1));
+          continue;
+        }
         panel(bay, glass, 0, 3.28, 0.044, 1.43, 3.24);
         block(bay, oak, 0, 1.63, 0.079, 1.62, 0.104, 0.153);
         block(bay, gold, 0, 1.67, 0.162, 1.654, 0.027, 0.024);
@@ -323,8 +514,11 @@ function walls(room: T.Group) {
       if (!bays || (i === 0 && start !== 0)) {
         continue;
       }
-      const d =
-        i === bays ? length - 0.18 : Math.max(0.18, (i * length) / bays);
+      const d = wing
+        ? [0.18, 2.34, 6.83, 8.42][i]
+        : i === bays
+          ? length - 0.18
+          : Math.max(0.18, (i * length) / bays);
       const y = climbing ? d * slope : 0;
       archway(corridor, y, d, width);
       if (i % 2 === 1) {
@@ -374,7 +568,10 @@ function walls(room: T.Group) {
       const hall = group(centre, s * 2.4, 0, 0);
       hall.rotation.y = (-s * Math.PI) / 2;
       landing(hall, 0, 0, 8.6, 4.4);
-      span(0, 0, 8.6, false, hall, 4.4);
+      span(0, 0, 8.6, false, hall, 4.4, floor === "II" ? s : 0);
+      if (floor === "II") {
+        wingArch(centre, s, stone);
+      }
       block(hall, stone, 0, 5.35, -8.501, 4.4, 1.9, 0.198);
       for (const wing of [-1, 1]) {
         block(hall, stone, wing * 1.9, 2.2, -8.5, 0.6, 4.4, 0.2);
@@ -399,6 +596,14 @@ function walls(room: T.Group) {
     const sign = group(centre, 0, 4.84, -2.05);
     block(sign, oak, 0, 0, 0, 4.28, 0.812, 0.145);
     panel(sign, inscription(left, floor, right), 0, 0, 0.076, 4.22, 0.754);
+    if (floor === "II") {
+      const directions = inscription("Западное крыло", "II", "Восточное крыло");
+      block(sign, oak, 0, -0.817, 0, 4.14, 0.761, 0.135);
+      panel(sign, directions, 0, -0.817, 0.074, 4.04, 0.709);
+      for (const side of [-1, 1]) {
+        block(sign, gold, side * 1.74, -0.413, 0.066, 0.093, 0.141, 0.063);
+      }
+    }
     for (const s of [-1, 1]) {
       bar(sign, gold, [1.246 * s, 0.38, 0], [1.246 * s, 1.46, 0], 0.028);
     }

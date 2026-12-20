@@ -16,6 +16,9 @@ import {
   vec,
 } from "../art";
 import { chambers } from "../land";
+import type { Details } from "./details";
+import { cupola } from "./roofs";
+import { paint } from "./stonework";
 
 const slate = standard(0x293870, 0.54, 0.2);
 const slateTiles = masonry(6, 3, 0x6979aa);
@@ -82,19 +85,53 @@ function turret(
   set.put(star, candle, x, y + h + 4.4 * r, z, 0.31 * r, 0.45 * r, 0.13);
 }
 
+// Full room interiors are culled behind the courtyard galleries. These
+// load-bearing piers and arches must remain in the exterior silhouette.
+export function rotundas(d: Details) {
+  const { m, p } = d;
+  for (const room of [chambers.stars, chambers.bells]) {
+    const observatory = room === chambers.stars;
+    const stone = observatory ? p.pale : p.wall;
+    m.local(room.x, 0, room.z, 0, () => {
+      m.taper(p.shadow, -0.43, -0.028, 10.43, 10.31, 12, 0.67, 1, true);
+      m.taper(stone, 7.63, 8.17, 10.1, 10.39, 12);
+      for (let i = 0; i < 12; i++) {
+        const angle = (i * Math.PI) / 6;
+        m.local(0, 0, 0, angle, () => {
+          m.local(0, 0, 9.78, 0, () => {
+            d.vault(stone, 4.18, 3.04, 0.33, 4.41, 0, 0.24, 5);
+            d.vault(p.gold, 4.21, 3.05, 0.071, 4.42, 0.24, 0.054, 5);
+            d.sparkle(0, 7.56, 0.34, 0.26, true);
+          });
+        });
+        m.local(0, 0, 0, angle + Math.PI / 12, () => {
+          m.block(stone, 0, 4.01, 10.062, 0.91, 8.21, 0.85, 0.68, 0.98);
+          m.block(p.shadow, 0, 0.59, 10.088, 1.28, 1.29, 1.06, 0.73, 1);
+          m.block(p.moulding, 0, 4.32, 10.046, 1.27, 0.34, 1.12);
+          m.block(p.gold, 0, 4.08, 10.046, 1.14, 0.092, 1.02);
+        });
+      }
+      if (observatory) {
+        const copper = paint(p.roof.material, 0x275272, p.roof.tile);
+        m.local(0, 8.21, 0, 0, () => cupola(d, 10.4, 6.11, copper));
+      }
+    });
+  }
+}
+
 export function skyline() {
   const root = new Group();
   const set = new Scenery();
-  for (const [id, room] of Object.entries(chambers)) {
-    const hall = id === "hall";
-    const base = hall ? 16.52 : 8.23;
-    const radius = hall ? 10.83 : 10.4;
+  for (const room of [chambers.stars, chambers.bells]) {
+    const base = 8.23;
+    const radius = 10.4;
     set.frame.makeTranslation(room.x, 0, room.z);
-    if (hall) {
-      set.put(band, stone, 0, 1.92, 0, 10.42, 4, 10.42);
-    }
     set.put(rim, bronze, 0, base - 0.19, 0, radius, 0.33, radius);
     set.put(rim, snow, 0, base + 0.07, 0, radius + 0.06, 0.24, radius + 0.06);
+    if (room === chambers.stars) {
+      turret(set, 0, base + 5.86, 0, 1.83, 2.81);
+      continue;
+    }
     set.put(
       top,
       slate,
@@ -167,20 +204,12 @@ export function skyline() {
       );
       set.put(spire, snow, 8.51 * dx, base + 2.24, 8.51 * dz, 1.17, 1.23, 1.17);
     }
-    turret(set, 0, base + 5.33, 0, 1.83, hall ? 6.24 : 2.81);
+    turret(set, 0, base + 5.33, 0, 1.83, 2.81);
   }
+  // Terminate the two occupied courtyard arcades at the south gate.
   set.frame.identity();
-  for (const s of [-1, 1]) {
-    turret(set, s * 15.46, 0, 17.92, 2.13, 13.4);
-    turret(set, s * 34.7, 0, -13.02, 2.56, 10.8);
-    for (let i = 0; i <= 6; i++) {
-      const x = s * (16.9 + i * 3.06);
-      set.put(cube, stone, x, 3.52, -12.61, 3.12, 7.05, 1.25);
-      set.put(cube, snow, x, 7.1, -12.61, 3.14, 0.21, 1.42);
-      set.put(cube, ivory, x, 3.15, -11.92, 0.48, 6.28, 0.51);
-      set.put(cube, lamp, x + s * 1.46, 4.52, -11.95, 0.92, 2.1, 0.11);
-      set.put(cube, bronze, x + s * 1.46, 4.52, -11.84, 0.07, 2.1, 0.1);
-    }
+  for (const side of [-1, 1]) {
+    turret(set, side * 15.46, 0, 17.92, 2.13, 13.4);
   }
   set.bake(root);
   return root;

@@ -121,6 +121,16 @@ function mountainHeight(x: number, z: number) {
     fold ** 2 * 5.2 +
     scree * 0.93;
   const mountain = -0.04 + shoulder * foothills + peaks * summit;
+  if (z < -52) {
+    // The full school now reaches the northern court. The ridge rises
+    // beyond its last classroom and blends back into the side valleys.
+    const edge = Math.max(Math.abs(x) - 42, -z - 105);
+    return T.MathUtils.lerp(
+      -0.04,
+      mountain,
+      T.MathUtils.smoothstep(edge, 0, 27),
+    );
+  }
   if (Math.abs(x) < 86 || z < 28) {
     return mountain;
   }

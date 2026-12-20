@@ -36,7 +36,9 @@ function baluster(d: Details) {
 function apron(d: Details) {
   const { m, p } = d;
   m.block(p.wall, 0, 1.87, -20, 88, 3.98, 15.77, 0.57, 1.04);
-  m.block(p.paving, 0, 3.91, -20, 88, 0.18, 15.79);
+  // Keep the flagstones below the flush oak floors in the two wings.
+  m.block(p.paving, 0, 3.89, -20, 88, 0.18, 15.79);
+  m.block(p.paving, 0, 3.976, -14.57, 88, 0.048, 4.93);
   for (const sign of [-1, 1]) {
     const center = sign * 23.63;
     m.block(p.shadow, center, 3.38, -12.1, 40, 0.242, 0.38);

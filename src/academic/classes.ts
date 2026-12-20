@@ -21,6 +21,7 @@ import {
   turn,
 } from "../rooms/workshop";
 import { exhibit, plant, tome, type Paint } from "./decorLessons";
+import { workbenches } from "./workbenches";
 
 const names = ["Травология", "Чары", "Башня звёзд", "Башня ветров"];
 const shade = [0x398858, 0xa52448, 0x552d89, 0x1d7f9c];
@@ -451,8 +452,10 @@ function furnishings(room: T.Group, p: Paint) {
   for (const r of [0.58, 1.204, 1.329]) {
     ring(room, p.gold, 0, 0.016, -6.087, r, 0.019, true);
   }
-  star(room, p.brass, 0, 0.017, -6.087, 1.06, 4 + idx * 2).rotation.x =
-    -Math.PI / 2;
+  const centre = star(room, p.brass, 0, 0.017, -6.087, 1.06, 4 + idx * 2);
+  centre.rotation.x = -Math.PI / 2;
+  centre.scale.z = 0.094;
+  workbenches(room, p);
 }
 
 export function* classroom(index: number) {

@@ -118,6 +118,11 @@ export function snowfall() {
           return true;
         }
         vec2 gate = vec2(abs(p.x), p.z);
+        // The covered walks are open to the court. Keep weather outside
+        // the room behind them, even when looking through an open arch.
+        if (p.y < 12. && gate.x > 7.7 && gate.x < 38. && p.z < -17. && p.z > -32.) {
+          return true;
+        }
         vec2 window = vec2(gate.x - 26., p.z - 1.5);
         if (p.y < 11. && length(p.xz - vec2(53., -25.)) < 3.6) {
           return true;

@@ -74,6 +74,12 @@ function arcade(d: Details, side: number) {
       m.local(mid, 4, axis + flank * halfWidth, flank > 0 ? Math.PI : 0, () => {
         d.vault(p.pale, bay - 0.534, 1.123, 0.217, 3, -0.17, 0.34, 8, true);
         d.vault(p.gold, bay - 0.597, 1.09, 0.042, 3, -0.177, 0.354, 8);
+        // The last northern bay opens onto the stair to the teaching wing.
+        if (flank < 0 && i === 4) {
+          m.block(p.iron, 0, 4.25, 0, bay, 0.248, 0.472);
+          m.block(p.gold, 0, 4.1, 0.06, bay, 0.06, 0.19);
+          return;
+        }
         m.block(p.shadow, 0, 0.472, 0, bay, 0.944, 0.432, 0.66, 1);
         m.block(p.moulding, 0, 0.914, 0, bay, 0.147, 0.543);
         m.block(p.gold, 0, 0.835, 0, bay, 0.034, 0.466);
@@ -205,7 +211,7 @@ function alcove(d: Details, west: boolean) {
   }
 }
 
-function owl(parent: T.Group, seat: number) {
+export function owl(parent: T.Group, seat: number) {
   const spot = bone(parent, [seat * 1.037, seat ? 1.28 : 1.733, 0.754]);
   spot.scale.setScalar(seat ? 0.813 : 1);
   spot.rotation.y = -seat * 0.244;
@@ -341,7 +347,8 @@ function winterGarden(parent: T.Group) {
     [0, 0.386, 0.555],
     [1.098, 0.386, 0.555],
   ];
-  for (let i = 0; i < 3; i++) {
+  // Keep the doorway and the sight line from the opposite balustrade clear.
+  for (let i = 1; i < 3; i++) {
     for (const side of [-1, 1]) {
       const lastBay = first + 4.5 * bay;
       pots.push([side * 1.647, 1.083, end - lastBay + i * bay]);

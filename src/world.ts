@@ -10,6 +10,8 @@ import { owlPost } from "./letter";
 import * as T from "three";
 import { vec, stoneReady } from "./art";
 import { createCastle } from "./castle";
+import { createWings } from "./castle/wings";
+import { wingAt, type Workshop } from "./castle/wingPlan";
 import { winterPath } from "./frost";
 import { createFireworks } from "./fireworks";
 import { createWalks } from "./castle/walks";
@@ -64,6 +66,8 @@ export async function createWorld(
   await Promise.all([stoneReady, view.skyReady]);
   const garden = starGarden();
   const castle = createCastle();
+  const wings = createWings(castle.paints);
+  scene.add(wings.root);
   const snow = snowfall();
   const path = winterPath();
   const yard = new T.Group();
@@ -135,7 +139,7 @@ export async function createWorld(
   // The valley includes both mountain ranges and the train. Leave a margin
   // around the shadow camera (46 × 46 × 65). Both mirrors lie inside campus.
   const valley = new T.Box3(vec(-360, -80, -330), vec(360, 165, 590));
-  const campus = new T.Box3(vec(-90, -35, -95), vec(90, 105, 85));
+  const campus = new T.Box3(vec(-90, -35, -106), vec(90, 105, 85));
   const outside = [yard, post.root, quests.root];
   const exterior = doorway(
     [...outside, roofs, walks.root, estate.root],
@@ -150,7 +154,10 @@ export async function createWorld(
     const residence = !!quarters.inside(eye) || !!quarters.inside(traveler.pos);
     const upstairs =
       place === "hall" && (inSchool(eye) || inSchool(traveler.pos));
-    const inside = residence || ((upstairs || library) && !opening);
+    const sidePassage = upstairs && (wingAt(traveler.pos) || wingAt(eye));
+    const arcade = sidePassage && Math.max(eye.z, traveler.pos.z) > -32;
+    const inside =
+      residence || (sidePassage ? !arcade : (upstairs || library) && !opening);
     // The two openings of the clock passage are eight metres apart. Extend
     // their sight lines towards the courtyard, including the photo camera.
     const ahead = Math.max(0, eye.z + 19.35);
@@ -160,10 +167,10 @@ export async function createWorld(
       Math.abs(eye.x) < 2 + 0.45 * ahead &&
       eye.y < 8.5 + 0.62 * ahead;
     const hallVisible =
-      place === "hall" ||
+      (place === "hall" && !sidePassage) ||
       (traveler.pos.z < -10.6 && Math.abs(traveler.pos.x) < 12) ||
       throughClock;
-    const fromHall = place === "hall" && eye.z < -30;
+    const fromHall = place === "hall" && eye.z < -30 && !arcade;
     snow.inSchool.value = upstairs || fromHall;
     exterior(eye, fromHall && !inside ? entrance.min.z : undefined);
     castle.lookOutside(fromHall);
@@ -180,7 +187,13 @@ export async function createWorld(
     if (hallVisible && place !== "hall") {
       rooms.hall.update(time, idle);
     }
-    school.showEntrance(time, hallVisible && !residence, eye, frustum);
+    const landing = sidePassage && eye.z < -63 && Math.abs(eye.x) < 26;
+    school.showEntrance(
+      time,
+      (hallVisible || landing) && !residence,
+      eye,
+      frustum,
+    );
     const inTower = Math.abs(eye.x) > 18.4 && Math.abs(eye.z - 1.5) < 9.72;
     for (const group of outside) {
       group.visible = !inside;
@@ -200,6 +213,7 @@ export async function createWorld(
     grounds.visible = nearCastle && (!inTower || frustum.intersectsBox(centre));
     roofs.visible = nearCastle;
     walks.root.visible = nearCastle;
+    wings.show(eye, time, nearCastle, upstairs);
   });
   let atKettle = false;
   const illuminate = paintWithLight(scene, view.mirrors, view.lanterns);
@@ -407,6 +421,11 @@ export async function createWorld(
   function enchant(at: T.Vector3) {
     traveler.face(at);
     effects.fire(at, 1, 0.55, 130);
+  }
+  function animateRoom(feature: Workshop) {
+    wings.activate(feature);
+    const { x, y, z } = feature.focus;
+    enchant(vec(x, y, z));
   }
   function miss(x: number, y: number) {
     const ray = new T.Raycaster();
@@ -704,6 +723,7 @@ export async function createWorld(
     converse,
     miss,
     enchant,
+    animateRoom,
     burst: effects.burst,
     catchLight,
     get bloom() {

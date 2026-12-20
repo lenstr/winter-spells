@@ -1,96 +1,107 @@
 import type { Details } from "./details";
+import { pitched } from "./roofs";
 
-// Face the winter paths on both sides of the raised terrace. The projecting
-// buttresses stay inside the same footprint the navigation solver reserves.
-function buttress(d: Details, x: number, light: boolean) {
-  const { m, p } = d;
-  m.local(x, 0, 0, 0, () => {
-    m.block(p.shadow, 0, 1.82, 0.192, 0.61, 3.8, 0.72);
-    m.block(p.pale, 0, 0.412, 0.344, 0.91, 0.85, 0.92);
-    m.block(p.moulding, 0, 0.892, 0.292, 0.94, 0.128, 1.12);
-    m.block(p.gold, 0, 2.763, 0.28, 0.735, 0.076, 0.763);
-    m.block(p.moulding, 0, 3.026, 0.258, 0.811, 0.363, 0.813);
-    m.block(p.pale, 0, 4.239, 0.116, 0.758, 1.26, 0.772);
-    m.block(p.moulding, 0, 4.83, 0.112, 0.924, 0.197, 0.83);
-    m.block(p.snow, 0, 5.071, 0.101, 0.951, 0.287, 0.861);
-    if (light) {
-      m.local(0, 5.085, 0.178, 0, () => d.lantern(0.818));
-    } else {
-      d.panel(p.shade, 0, 2.075, 0.57, 0.611, 1.42);
-      d.sparkle(0, 2.11, 0.618, 0.21, true);
-    }
-  });
-}
-
-function rampart(d: Details, length: number, count: number) {
-  const { m, p } = d;
-  const width = length / count;
-  m.block(p.moulding, 0, 3.686, 0.103, length, 0.235, 0.441);
-  m.block(p.snow, 0, 3.874, 0.161, length, 0.126, 0.583);
-  m.block(p.pale, 0, 0.297, 0.075, length, 0.614, 0.417);
-  m.block(p.snow, 0, 0.607, 0.136, length, 0.114, 0.47);
-  m.block(p.shadow, 0, 4.362, -0.021, length, 0.92, 0.466);
-  m.block(p.pale, 0, 4.76, 0.113, length, 0.162, 0.41);
-  m.block(p.snow, 0, 4.934, 0.101, length, 0.174, 0.49);
-  for (let i = 0; i <= count; i++) {
-    const x = -length * 0.5 + i * width;
-    buttress(d, x, i % 2 === 0);
-    if (i === count) {
-      break;
-    }
-    m.local(x + width / 2, 0.74, 0.059, 0, () => {
-      d.vault(
-        p.moulding,
-        width - 0.748,
-        1.585,
-        0.237,
-        0.97,
-        0.045,
-        0.33,
-        7,
-        true,
-      );
-      d.vault(p.gold, width - 0.947, 1.442, 0.061, 0.963, 0.027, 0.151, 6);
-      if (i % 3 === 1) {
-        m.local(0, 2.46, 0.163, 0, () => d.pennant(1.13, 1.9));
-      } else {
-        m.local(0, 0.196, 0.021, 0, () => d.lancet(0.916, 1.968, 2));
-        d.panel(p.glow, 0, 1.223, 0.239, 3.4, 3.43, 0.22);
-      }
-    });
-  }
-}
-
-function lowerWindows(d: Details, side: number) {
-  const { m, p } = d;
-  // The north gallery was previously a flat plinth below the high windows.
-  for (let i = 0; i < 5; i++) {
-    const x = side * (46.533 - i * 3.518);
-    m.local(x, 0, -37.32, 0, () => {
-      for (const s of [-1, 1]) {
-        m.local(s * 0.534, 2.184, 0, 0, () => d.lancet(0.851, 3.369, 1));
-      }
-      d.vault(p.moulding, 2.457, 2.782, 0.253, 3.615, 0.044, 0.386, 6);
-      m.block(p.wall, 1.57, 3.776, 0.384, 0.644, 7.573, 0.887);
-      m.block(p.pale, 1.57, 1.05, 0.443, 0.819, 2.148, 1.14);
-      m.block(p.snow, 1.57, 2.126, 0.431, 0.976, 0.16, 1.23);
-      m.block(p.snow, 1.57, 7.596, 0.372, 0.839, 0.247, 1);
-      m.block(p.moulding, 0, 1.782, 0.253, 3.51, 0.313, 0.467);
-      d.sparkle(0, 5.77, 0.087, 0.29, true);
-      if (i === 1) {
-        m.local(1.57, 7.55, 0.883, 0, () => d.pennant(1.267, 3.88));
-      }
-    });
-  }
-}
-
+// The upper walks meet the clock in two short, stepped ranges. Their
+// transverse arches spring from the same piers as the arcades below.
 export function ramparts(d: Details) {
+  const { m, p } = d;
   for (const side of [-1, 1]) {
-    d.m.local(side * 44, 0, -20, (side * Math.PI) / 2, () =>
-      rampart(d, 14.979, 4),
-    );
-    d.m.local(side * 40.33, 0, -12.102, 0, () => rampart(d, 6.73, 2));
-    d.m.local(side * 39.62, 0, -27.91, Math.PI, () => rampart(d, 7.81, 2));
-    lowerWindows(d, side);
+    m.local(side * 14, 0, -20.49, 0, () => {
+      // The archive and the bakery share the end wall of the first room.
+      // Their inner stonework remains when the courtyard is out of sight.
+      m.block(p.wall, 0, 8.07, -0.19, 17.92, 8.14, 0.38, 0.57, 1.08);
+      m.block(p.wall, 0, 8.07, -7, 17.92, 8.14, 0.38, 0.57, 1.08);
+      m.block(p.wall, -side * 7.52, 8.07, -3.6, 2.88, 8.14, 6.43, 0.57, 1.08);
+      m.block(p.dark, 0, 11.67, -3.6, 18.16, 0.47, 7.57);
+      m.block(p.moulding, 0, 12.02, -3.6, 18.3, 0.25, 7.65);
+      m.block(p.snow, 0, 12.16, -3.6, 18.38, 0.13, 7.71);
+      m.local(-9.18, 12.23, -3.6, -Math.PI / 2, () =>
+        pitched(d, 7.42, 18.36, 3.8),
+      );
+      for (let i = 0; i < 5; i++) {
+        const x = (i - 2) * 3.54;
+        m.local(x, 4, 0, 0, () => {
+          for (const s of [-1, 1]) {
+            m.local(s * 0.61, 4.46, 0.04, 0, () => d.lancet(0.82, 2.13, 1));
+            m.local(s * 0.61, 0.77, 0.04, 0, () => d.lancet(0.82, 2.42, 1));
+          }
+          m.block(p.moulding, 0, 4.12, 0.106, 3.56, 0.21, 0.37);
+          d.vault(p.pale, 2.45, 1.53, 0.16, 5.87, 0.02, 0.18, 6, true);
+          d.sparkle(0, 6.65, 0.22, 0.216, true);
+          m.block(p.shadow, 1.77, 3.88, 0.03, 0.39, 7.76, 0.73, 0.63, 1.08);
+          m.block(p.pale, 1.77, 1.33, 0.37, 0.68, 2.66, 0.76);
+          m.block(p.moulding, 1.77, 2.69, 0.38, 0.77, 0.2, 0.89);
+          m.block(p.snow, 1.77, 2.86, 0.38, 0.78, 0.15, 0.9);
+          // Dormer cheeks cut into the pitched roof. The lower edge
+          // remains behind the stone cornice from the courtyard.
+          m.local(0, 8.22, -0.21, 0, () => {
+            m.block(p.pale, 0, 0.66, -0.82, 1.11, 1.35, 1.66);
+            d.lancet(0.49, 1.19, 1);
+            m.local(0, 1.34, 0.103, 0, () => pitched(d, 1.03, 2.26, 0.89));
+          });
+        });
+      }
+    });
+    // The stone beneath each covered bridge joins the terrace and
+    // the corresponding house, never spanning the clock entrance.
+    m.local(side * 15.3, 0, -27.65, 0, () => {
+      m.block(p.shadow, 0, 1.93, -2.36, 15.4, 4.04, 4.72, 0.6, 1);
+      m.block(p.moulding, 0, 4.04, -2.36, 15.6, 0.26, 4.79);
+      for (let i = 0; i <= 3; i++) {
+        const x = (i - 1.5) * 4.91;
+        m.block(p.wall, x, 7.09, -2.36, 0.69, 5.97, 4.72, 0.76, 1);
+        m.block(p.pale, x, 8.64, -2.36, 0.94, 0.28, 4.83);
+        if (i < 3) {
+          for (const z of [-0.12, -4.58]) {
+            m.local(x + 2.455, 8.72, z, 0, () =>
+              d.vault(p.pale, 4.24, 2.15, 0.31, 0, 0, 0.35, 7),
+            );
+          }
+        }
+      }
+      m.block(p.wall, 0, 11.37, -2.36, 15.4, 1.12, 4.72);
+      m.local(-7.69, 11.98, -2.36, -Math.PI / 2, () =>
+        pitched(d, 4.73, 15.38, 2.46),
+      );
+    });
+  }
+}
+
+// Continue the staircase balustrade to the ends of the raised terrace.
+// Outside the playable walks the piers turn the corner above the mill lane.
+export function terrace(d: Details) {
+  const { m, p } = d;
+  function bay() {
+    m.block(p.wall, 0, 4.51, 0, 0.49, 1.08, 0.56);
+    m.block(p.pale, 0, 5.08, 0, 0.66, 0.17, 0.71);
+    m.block(p.snow, 0, 5.22, 0, 0.69, 0.14, 0.74);
+    m.block(p.wall, 0, 1.82, -0.074, 0.67, 3.81, 0.69, 0.66, 1);
+    m.block(p.pale, 0, 0.41, -0.074, 0.87, 0.96, 0.89);
+  }
+  for (const s of [-1, 1]) {
+    for (let i = 0; i <= 7; i++) {
+      const x = 20.56 + i * 3.31;
+      m.local(s * x, 0, -12.12, 0, bay);
+      if (i < 7) {
+        m.local(s * (x + 1.655), 0, -12.12, 0, () => {
+          m.block(p.wall, 0, 4.57, 0, 3.35, 0.86, 0.31);
+          d.vault(p.moulding, 2.41, 1.31, 0.24, 1.3, 0.02, 0.17, 4);
+          m.local(0, 0.61, 0.043, 0, () => d.lancet(0.99, 1.76, 0));
+        });
+      }
+    }
+    for (const z of [-12.12, -27.88]) {
+      m.block(p.pale, s * 40.45, 4.49, z, 6.76, 0.96, 0.31);
+      m.block(p.moulding, s * 40.45, 5.04, z, 6.76, 0.19, 0.41);
+      m.block(p.snow, s * 40.45, 5.2, z, 6.85, 0.13, 0.43);
+    }
+    m.local(s * 43.74, 0, -20, (s * Math.PI) / 2, () => {
+      m.block(p.wall, 0, 4.49, 0, 15.77, 0.96, 0.31);
+      m.block(p.moulding, 0, 5.04, 0, 15.77, 0.19, 0.41);
+      m.block(p.snow, 0, 5.2, 0, 15.77, 0.13, 0.43);
+      for (let i = -2; i <= 2; i++) {
+        m.local(i * 3.91, 0, 0, 0, bay);
+      }
+    });
   }
 }

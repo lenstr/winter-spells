@@ -247,7 +247,7 @@ export const beyondRail = 255;
 export const flightLimit = {
   west: -112,
   east: 112,
-  north: -68,
+  north: -124,
   south: 82 + beyondRail,
 };
 export const railway = {
@@ -464,6 +464,8 @@ export function clearance(x: number, z: number) {
         0.85,
     28 - 0.6 * Math.hypot(Math.max(0, Math.abs(x - 14) - 12), z - 97),
     44 - spires * 0.94,
+    // The ridge can now be crossed from behind the north gallery.
+    14 + Math.min(30, Math.max(0, -z - 47) * 0.6),
     30 - facade * 0.85,
     23 - halls * 0.7,
     // Small spires over the round towers and both flanks of the gatehouse.

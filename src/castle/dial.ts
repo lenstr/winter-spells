@@ -299,6 +299,15 @@ export function buildClock(details: Details) {
       m.beam(p.gold, a, b, 0.23);
       m.beam(p.snow, [sign * 6.01, 14.57, 0.18], [0, 19.86, 0.18], 0.27, 0.48);
     }
+    m.triangle(
+      p.wall,
+      [5.82, 14.48, -9],
+      [-5.82, 14.48, -9],
+      [0, 19.5, -9],
+      11.6,
+      5,
+    );
+    m.beam(p.gold, [0, 19.67, 0.22], [0, 19.67, -9], 0.24);
     const round = (i: number, r: number, z: number): Point => {
       const t = (i * circle) / 48;
       return [Math.sin(t) * r, 16.67 + Math.cos(t) * r, z];

@@ -21,8 +21,10 @@ import {
   nearbyProfessor,
   byFireflies,
   playIndex,
+  firstWingIndex,
 } from "./academic/plan";
 import { lesson, schedule } from "./academic/lessons";
+import { wingAction, wingStops } from "./castle/wingPlan";
 import { nextDay, schoolDate } from "./calendar";
 import { dream } from "./dream";
 import { schoolTime } from "./daylight";
@@ -387,6 +389,10 @@ async function start() {
       return letter;
     }
     if (place === "hall" && inSchool(pos)) {
+      const feature = wingAction(pos);
+      if (feature) {
+        return feature.action;
+      }
       if (byFireflies(pos)) {
         return world.bloom === 5 ? "Ещё раз" : "Поймать светлячка";
       }
@@ -552,6 +558,12 @@ async function start() {
       }
     }
     if (place === "hall" && inSchool(pos)) {
+      const feature = wingAction(pos);
+      if (feature) {
+        world.animateRoom(feature);
+        music.roomSound(feature.id);
+        return;
+      }
       beginLesson();
       return;
     }
@@ -748,6 +760,17 @@ async function start() {
         ui.close();
         journey.landmark = point;
         traveler.guide("station");
+      }
+      return;
+    }
+    if (action === "atlas-wings") {
+      ui.map("wings");
+      return;
+    }
+    if (/^wing-\d+$/.test(action)) {
+      const room = wingStops[Number(action.slice(5))];
+      if (room) {
+        travel("hall", -1, undefined, firstWingIndex + room.id);
       }
       return;
     }
@@ -1079,6 +1102,12 @@ async function start() {
     if (place === "hall" && !trial) {
       if (byFireflies(pos)) {
         playLight(clientX, clientY);
+        return;
+      }
+      const feature = wingAction(pos);
+      if (feature && !lamp) {
+        world.animateRoom(feature);
+        music.roomSound(feature.id);
         return;
       }
       if (inSchool(pos) && nearbyProfessor(pos)) {
