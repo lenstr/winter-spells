@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mist } from "../art";
 import type { Season } from "../calendar";
+import { lanternHalos, markLantern } from "../lanterns";
 import type { Warm } from "../warmup";
 import {
   bake,
@@ -123,6 +124,7 @@ function trailPalette(signs = trailSigns()) {
   const glow = new T.PointsMaterial({
     map: mist,
     color: 0xffb643,
+    vertexColors: true,
     size: 4.65,
     blending: T.AdditiveBlending,
     transparent: true,
@@ -205,13 +207,15 @@ function surface(root: T.Group, p: Palette, row: Sample[], bridge: boolean) {
 
 function lantern(
   root: T.Group,
-  lights: number[],
+  lights: T.Vector3[],
   x: number,
   y: number,
   z: number,
 ) {
   cylinder(root, iron, x, y + 0.09, z, 0.25, 0.15, 0.18, 6);
-  cylinder(root, flame, x, y + 0.398, z, 0.204, 0.173, 0.45, 6);
+  const bulb = cylinder(root, flame, x, y + 0.398, z, 0.204, 0.173, 0.45, 6);
+  markLantern(bulb);
+  lights.push(bulb.position);
   for (let i = 0; i < 6; i++) {
     const angle = (i * Math.PI) / 3;
     const dx = Math.sin(angle);
@@ -227,10 +231,9 @@ function lantern(
   cylinder(root, amber, x, y + 0.609, z, 0.32, 0.26, 0.064, 6);
   cylinder(root, iron, x, y + 0.751, z, 0.037, 0.32, 0.268, 6);
   cylinder(root, amber, x, y + 0.896, z, 0.04, 0.088, 0.121, 6);
-  lights.push(x, y + 0.39, z);
 }
 
-function bridgeRails(root: T.Group, lights: number[], row: Sample[]) {
+function bridgeRails(root: T.Group, lights: T.Vector3[], row: Sample[]) {
   // A brass-bound sill conceals the angled cut between timber and stone.
   for (const { x, y, z } of [row[0], row[row.length - 1]]) {
     block(root, timber, x, y, z, 0.23, 0.043, 4.01);
@@ -285,7 +288,7 @@ function bridgeRails(root: T.Group, lights: number[], row: Sample[]) {
 
 function waymark(
   root: T.Group,
-  lights: number[],
+  lights: T.Vector3[],
   p: Palette,
   { x, y, z }: (typeof signPosts)[number],
 ) {
@@ -311,7 +314,7 @@ function waymark(
 }
 
 function section(root: T.Group, from: number, to: number, p: Palette) {
-  const lights: number[] = [];
+  const lights: T.Vector3[] = [];
   let row: Sample[] = [sample(from)];
   const step = 0.5;
   for (let x = from; x < to; x += step) {
@@ -347,9 +350,7 @@ function section(root: T.Group, from: number, to: number, p: Palette) {
     root.add(rockFace);
   }
   if (lights.length > 0) {
-    const geometry = new T.BufferGeometry();
-    geometry.setAttribute("position", new T.Float32BufferAttribute(lights, 3));
-    root.add(new T.Points(geometry, p.glow));
+    root.add(new T.Points(lanternHalos(lights), p.glow));
   }
 }
 

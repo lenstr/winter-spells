@@ -1,6 +1,7 @@
 import * as T from "three";
 import { inscription } from "../academic/gallery";
 import type { Season } from "../calendar";
+import { markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -59,7 +60,7 @@ function station(root: T.Group, p: Paint) {
     bar(frame, p.iron, [side * 17.64, 2.95, 0], [side * 1.6, 0.47, 0], 0.037);
     for (let i = 0; i < 18; i++) {
       const t = i / 18;
-      ball(
+      const bulb = ball(
         frame,
         i % 4 === 0 ? p.azure : p.lamp,
         side * (16.04 * t + 1.6),
@@ -67,6 +68,7 @@ function station(root: T.Group, p: Paint) {
         0,
         0.093,
       );
+      markLantern(bulb);
     }
   }
 }
@@ -83,7 +85,7 @@ function garlands(root: T.Group, p: Paint) {
         [x + 0.87, anchor(x + 0.87), z],
         0.024,
       );
-      ball(root, p.lamp, x, anchor(x) - 0.096, z, 0.079);
+      markLantern(ball(root, p.lamp, x, anchor(x) - 0.096, z, 0.079));
       if (i % 2 === 0) {
         const flag = block(
           root,

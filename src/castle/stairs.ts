@@ -11,14 +11,15 @@ function newel(d: Details) {
   m.block(p.pale, 0, 1.297, 0, 0.781, 0.077, 0.781);
   m.block(p.paving, 0, 1.375, 0, 0.814, 0.11, 0.811);
   m.taper(p.paving, 1.417, 1.485, 0.406, 0.147, 8, 1, 1, true);
+  const light = m.local(0, 1.43, 0, 0, () => d.lantern(0.948));
   for (let face = 0; face < 4; face++) {
     m.local(0, 0, 0, face * Math.PI * 0.5, () => {
       d.panel(p.shade, 0, 0.76, 0.29, 0.54, 0.66);
       d.sparkle(0, 0.761, 0.299, 0.138, true);
-      d.panel(p.glow, 0, 1.499, 0.42, 2.15, 1.92, 0.17);
+      light.glow(() => d.panel(p.glow, 0, 1.499, 0.42, 2.15, 1.92, 0.17));
     });
   }
-  m.local(0, 1.43, 0, 0, () => d.lantern(0.948));
+  return light;
 }
 
 function baluster(d: Details) {
@@ -140,15 +141,15 @@ function rail(d: Details, s: number) {
       m.local(...point(t, 0), 0, () => baluster(d));
     }
   }
-  for (let i = 0; i <= 4; i++) {
+  const lights = Array.from({ length: 5 }, (_, i) => {
     const t = i / 4;
-    m.local(...point(t, 0), 0, () => {
+    return m.local(...point(t, 0), 0, () => {
       if (i > 0) {
         m.block(p.wall, 0, -2 * t, 0, 0.625, 4 * t, 0.65, 0.56, 0.94);
       }
-      newel(d);
+      return newel(d);
     });
-  }
+  });
   m.local(side(0), 0, 0, 0, () => {
     m.face(
       p.shade,
@@ -157,17 +158,20 @@ function rail(d: Details, s: number) {
       [1.85, 0.004, -1.97],
       [-1.85, 0.004, -1.97],
     );
-    m.face(
-      p.glow,
-      [-1.88, 0.011, 2.743],
-      [1.88, 0.011, 2.743],
-      [1.88, 0.011, -1.519],
-      [-1.88, 0.011, -1.519],
-      1,
-      1,
-      0.36,
-    );
+    lights[0].glow(() => {
+      m.face(
+        p.glow,
+        [-1.88, 0.011, 2.743],
+        [1.88, 0.011, 2.743],
+        [1.88, 0.011, -1.519],
+        [-1.88, 0.011, -1.519],
+        1,
+        1,
+        0.36,
+      );
+    });
   });
+  return lights;
 }
 
 export function buildStairs(d: Details) {
@@ -182,7 +186,10 @@ export function buildStairs(d: Details) {
       [i - 1.6, 0.001, -1.61],
     );
   }
-  const count = 28;
+  const left = rail(d, -1);
+  const right = rail(d, 1);
+  const stepsPerLamp = 7;
+  const count = (left.length - 1) * stepsPerLamp;
   const run = 12 / count;
   for (let i = 0; i < count; i++) {
     const t = (i + 0.5) / count;
@@ -239,30 +246,32 @@ export function buildStairs(d: Details) {
         0.82,
         0.92,
       );
-      if (i % 7 === 0 || i % 7 === 6) {
+      if (i % stepsPerLamp === 0 || (i + 1) % stepsPerLamp === 0) {
+        const lights = sign < 0 ? left : right;
+        const light = lights[Math.round(i / stepsPerLamp)];
         const x = (sign * width) / 2;
         const l = x - 1.42,
           r = x + 1.42,
           y = top + 0.077,
           z = centerZ;
-        m.face(
-          p.glow,
-          [l, y, z + 0.25],
-          [r, y, z + 0.25],
-          [r, y, z - 0.237],
-          [l, y, z - 0.237],
-          1,
-          0.18,
-          0.226,
-          0.236,
-          0,
-          0.41,
+        light.glow(() =>
+          m.face(
+            p.glow,
+            [l, y, z + 0.25],
+            [r, y, z + 0.25],
+            [r, y, z - 0.237],
+            [l, y, z - 0.237],
+            1,
+            0.18,
+            0.226,
+            0.236,
+            0,
+            0.41,
+          ),
         );
       }
     }
   }
   m.block(p.wall, 0, 3.825, -12.123, 6.49, 0.293, 0.276);
   m.block(p.paving, 0, 3.98, -12.133, 6.49, 0.047, 0.299);
-  rail(d, -1);
-  rail(d, 1);
 }

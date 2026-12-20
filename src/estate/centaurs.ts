@@ -1,5 +1,6 @@
 import * as T from "three";
 import { shadow } from "../art";
+import { carriedLantern } from "../lanterns";
 import type { Season } from "../calendar";
 import { floorHeight } from "../land";
 import { portrait } from "../people/portraits";
@@ -189,6 +190,10 @@ function* inhabit(info: Keeper, index: number, duel: DuelPose) {
   const fit = rig.seasonalGeometry();
   const outfit = fit(palette(info.colours));
   const model = rig.finish(outfit.geometry);
+  const lantern = model.getObjectByName("lantern");
+  if (lantern instanceof T.Sprite) {
+    carriedLantern(model, info.name, lantern, outfit.switchGlass);
+  }
   model.boundingSphere = new T.Sphere(
     new T.Vector3(0, 1.44, 0),
     hostile ? 2.64 : 2.29,

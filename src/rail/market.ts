@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { Season } from "../calendar";
+import { markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -257,7 +258,7 @@ function canopy(stall: T.Group, p: Paint, hue: T.Material) {
   for (const side of [-1, 1]) {
     const x = side * 2.293;
     bar(stall, p.iron, [x, 3.3, 0], [x, 4.676, 0], 0.038);
-    ball(stall, p.lamp, x, 4.72, 0, 0.093);
+    markLantern(ball(stall, p.lamp, x, 4.72, 0, 0.093));
     block(stall, hue, x + 0.246, 4.407, 0, 0.49, 0.248, 0.033);
     for (const end of [-1, 1]) {
       bar(stall, p.iron, [x, 3.122, end * 1.7], [x, 3.849, 0], 0.077);
@@ -286,7 +287,17 @@ function booth(
       block(stall, p.wood, x, 1.664, end * 1.23, 0.154, 3.316, 0.168);
       block(stall, p.brass, x, 1.215, end * 1.23, 0.177, 0.137, 0.197);
     }
-    cylinder(stall, p.lamp, sign * 1.943, 2.495, 1.476, 0.141, 0.097, 0.34, 6);
+    const bulb = cylinder(
+      stall,
+      p.lamp,
+      sign * 1.943,
+      2.495,
+      1.476,
+      0.141,
+      0.097,
+      0.34,
+      6,
+    );
     cylinder(
       stall,
       p.brass,
@@ -298,7 +309,10 @@ function booth(
       0.121,
       6,
     );
-    panel(stall, p.halo, sign * 1.943, 2.47, 1.62, 1.47, 1.54);
+    markLantern(
+      bulb,
+      panel(stall, p.halo, sign * 1.943, 2.47, 1.62, 1.47, 1.54),
+    );
   }
   block(stall, p.wood, 0, 1.025, 0.963, 4.89, 0.138, 0.994);
   block(stall, p.brass, 0, 1.025, 1.462, 4.83, 0.045, 0.028);
@@ -387,7 +401,7 @@ function lanternRow(
         [stand.x, height, stand.z + 2.293],
         0.044,
       );
-      ball(fixed, p.lamp, stand.x, height, stand.z + 2.293, 0.12);
+      markLantern(ball(fixed, p.lamp, stand.x, height, stand.z + 2.293, 0.12));
     }
   }
   function anchor(i: number): [number, number, number] {
@@ -401,7 +415,7 @@ function lanternRow(
   for (let i = 0; i < 16; i++) {
     bar(fixed, p.iron, anchor(i), anchor(i + 1), 0.018);
     const [x, y, z] = anchor(i + 0.5);
-    ball(fixed, i % 4 ? p.lamp : p.azure, x, y - 0.085, z, 0.083);
+    markLantern(ball(fixed, i % 4 ? p.lamp : p.azure, x, y - 0.085, z, 0.083));
     if (i % 2 === 0 && (row !== 1 || Math.abs(i - 8) > 3)) {
       const flag = block(
         fixed,
@@ -444,10 +458,12 @@ function gateway(fixed: T.Group, p: Paint, label: Lettering) {
     for (const height of [0.53, 1.43, 3.218, 4.57, 5.218]) {
       cylinder(base, p.brass, 0, height, 0, 0.278, 0.295, 0.125, 8);
     }
-    cylinder(base, p.lamp, 0, 5.577, 0, 0.329, 0.214, 0.638, 8);
+    const bulb = cylinder(base, p.lamp, 0, 5.577, 0, 0.329, 0.214, 0.638, 8);
     cylinder(base, p.iron, 0, 6.08, 0, 0.057, 0.436, 0.381, 8);
     ball(base, p.brass, 0, 6.337, 0, 0.105);
-    panel(base, p.halo, 0.362, 5.61, 0, 2.47, 2.47).rotation.y = turn / 4;
+    const halo = panel(base, p.halo, 0.362, 5.61, 0, 2.47, 2.47);
+    halo.rotation.y = turn / 4;
+    markLantern(bulb, halo);
   }
   const arch = group(fixed, entry.x, 0, entry.z);
   arch.rotation.y = turn / 4;

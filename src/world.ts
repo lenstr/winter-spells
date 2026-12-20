@@ -5,6 +5,7 @@ import { assembly } from "./assembly";
 import { houseById } from "./houses";
 import { inMill } from "./mill";
 import { paintWithLight } from "./illumination";
+import type { LanternTarget } from "./lanterns";
 import { owlPost } from "./letter";
 import * as T from "three";
 import { vec, stoneReady } from "./art";
@@ -201,7 +202,7 @@ export async function createWorld(
     walks.root.visible = nearCastle;
   });
   let atKettle = false;
-  const illuminate = paintWithLight(scene, view.mirrors);
+  const illuminate = paintWithLight(scene, view.mirrors, view.lanterns);
   const school = teachingWing(scene, view.warm, clock);
 
   // On the way back the towers and the griffin face the camera together.
@@ -295,7 +296,12 @@ export async function createWorld(
     return rooms[place].targets;
   }
 
-  function pick(clientX: number, clientY: number, assist: boolean) {
+  function pick(
+    clientX: number,
+    clientY: number,
+    assist: boolean,
+    allowLamps: boolean,
+  ) {
     let best = Infinity;
     let hit: { index: number; x: number; y: number; size: number } | undefined;
     const projected = vec();
@@ -333,7 +339,28 @@ export async function createWorld(
         hit = { index: i, x, y, size };
       }
     });
+    if (allowLamps) {
+      // Aiming right at a lantern wins over an off-centre star. Leave the
+      // wider keyboard assist to quest targets when one is in reach.
+      const light = view.lanterns.pick(
+        camera,
+        clientX,
+        clientY,
+        assist && !hit,
+      );
+      if (light && light.delta < best * best) {
+        return light;
+      }
+    }
     return hit;
+  }
+
+  function charmLantern(lamp: LanternTarget) {
+    traveler.face(lamp.position);
+    const spell = view.lanterns.isDark(lamp.key) ? 0 : 1;
+    effects.fire(lamp.position, spell, 0.42, 28, () =>
+      view.lanterns.toggle(lamp),
+    );
   }
 
   function flash(index: number, fromHero = true) {
@@ -669,6 +696,7 @@ export async function createWorld(
     actors: people.actors,
     quests,
     pick,
+    charmLantern,
     flash,
     crafting,
     infuse,

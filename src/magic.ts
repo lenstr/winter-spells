@@ -333,7 +333,17 @@ export function magic(scene: T.Scene) {
   let spell = 0;
   let arrived = false;
   let impactSize = 0;
-  function fire(target: T.Vector3, index: number, duration = 0.51, count = 43) {
+  let impact: (() => void) | undefined;
+  function fire(
+    target: T.Vector3,
+    index: number,
+    duration = 0.51,
+    count = 43,
+    onImpact?: () => void,
+  ) {
+    // A rapid second cast may replace the beam before its first impact.
+    impact?.();
+    impact = onImpact;
     if (active <= 0 || spell !== index || duration >= 0.38) {
       age = 0;
       arrived = false;
@@ -370,6 +380,8 @@ export function magic(scene: T.Scene) {
     const start = (1 - discharge) * progress;
     const power = 0.91 + 0.12 * Math.sin(age * 39);
     if (progress >= 1 && !arrived) {
+      impact?.();
+      impact = undefined;
       seal.show(end, spellColors[spell]);
       burst(end, spellColors[spell], impactSize, 1.08, 1.016);
       arrived = true;
@@ -465,6 +477,7 @@ export function magic(scene: T.Scene) {
     positions.needsUpdate = colors.needsUpdate = true;
   }
   function clear() {
+    impact = undefined;
     active = 0;
     seal.tick(1);
     for (const p of particles) {

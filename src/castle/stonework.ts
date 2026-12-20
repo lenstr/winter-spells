@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { smoothNormals } from "../geometry";
+import { registerLanternPart } from "../lanterns";
 
 export type Point = [number, number, number];
 export type Surface = {
@@ -10,6 +11,12 @@ export type Surface = {
 
 class Batch {
   count = 0;
+  private lanterns: {
+    center: THREE.Vector3;
+    first: number;
+    count: number;
+    glow: boolean;
+  }[] = [];
   private corners = 0;
   private capacity = 256;
   vertices = new Float32Array(this.capacity * 3);
@@ -43,6 +50,12 @@ class Batch {
     this.indices[this.corners++] = c;
   }
 
+  lanternPart(center: THREE.Vector3, glow: boolean, draw: () => void) {
+    const first = this.count;
+    draw();
+    this.lanterns.push({ center, first, count: this.count - first, glow });
+  }
+
   build() {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
@@ -60,6 +73,9 @@ class Batch {
     const Index = this.count > 65535 ? Uint32Array : Uint16Array;
     const index = new Index(this.indices.subarray(0, this.corners));
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    for (const { center, first, count, glow } of this.lanterns) {
+      registerLanternPart(geometry, center, first, count, glow);
+    }
     return geometry;
   }
 }
@@ -87,7 +103,7 @@ export class Mason {
     return this.seed / 2147483647;
   }
 
-  local(x: number, y: number, z: number, yaw: number, build: () => void) {
+  local<T>(x: number, y: number, z: number, yaw: number, build: () => T) {
     const parent = this.frame;
     const wx = parent.x + parent.c * x + parent.s * z;
     const wy = parent.y + y;
@@ -101,8 +117,22 @@ export class Mason {
       c: parent.c * c - parent.s * s,
       s: parent.s * c + parent.c * s,
     };
-    build();
+    const result = build();
     this.frame = parent;
+    return result;
+  }
+
+  // Capture the bulb before leaving the fixture's frame. Its pool of light
+  // can be drawn later, in the coordinates of the floor or staircase.
+  lantern(height: number, glass: Surface, glow: Surface) {
+    const { x, y, z } = this.frame;
+    const center = new THREE.Vector3(x, y + height, z);
+    return {
+      glass: (draw: () => void) =>
+        this.batch(glass).lanternPart(center, false, draw),
+      glow: (draw: () => void) =>
+        this.batch(glow).lanternPart(center, true, draw),
+    };
   }
 
   private batch(surface: Surface) {

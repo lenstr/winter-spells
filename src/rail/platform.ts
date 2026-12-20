@@ -1,5 +1,6 @@
 import * as T from "three";
 import { railway } from "../land";
+import { markLantern } from "../lanterns";
 import { doors, home, platformHeight as platformLevel } from "./journey";
 import { candle, ivory, masonry, timber } from "../art";
 import {
@@ -103,7 +104,7 @@ function sign(
 function light(parent: T.Group, x: number, y: number, z: number, scale = 1) {
   const lantern = group(parent, x, y, z);
   lantern.scale.setScalar(scale);
-  cylinder(lantern, candle, 0, 0, 0, 0.21, 0.153, 0.41, 6);
+  const bulb = cylinder(lantern, candle, 0, 0, 0, 0.21, 0.153, 0.41, 6);
   cylinder(lantern, slate, 0, 0.314, 0, 0.063, 0.3, 0.185, 6);
   for (const h of [-0.236, 0.21]) {
     cylinder(lantern, brass, 0, h, 0, 0.239, 0.217, 0.066, 6);
@@ -121,8 +122,10 @@ function light(parent: T.Group, x: number, y: number, z: number, scale = 1) {
     );
   }
   ball(lantern, brass, 0, 0.435, 0, 0.064);
-  panel(lantern, halo, 0, 0, 0, 1.87, 1.87);
-  panel(lantern, halo, 0, 0, 0, 1.87, 1.87).rotation.y = Math.PI / 2;
+  const front = panel(lantern, halo, 0, 0, 0, 1.87, 1.87);
+  const side = panel(lantern, halo, 0, 0, 0, 1.87, 1.87);
+  side.rotation.y = Math.PI / 2;
+  markLantern(bulb, front, side);
 }
 
 function slidingDoor(root: T.Group, side: number) {

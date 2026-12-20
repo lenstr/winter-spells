@@ -13,7 +13,7 @@ async function waitText(selector: string, content: string, timeout = 8000) {
 async function result() {
   await page.locator("#modal:not([hidden])").waitFor({ timeout: 5000 });
   assert.match(
-    await page.locator("h2").innerText(),
+    await page.locator("#paper-title").innerText(),
     /Печать получена|Часы пробили/,
   );
   await keys.press("Escape");

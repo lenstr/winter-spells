@@ -1,4 +1,5 @@
 import * as T from "three";
+import { markLantern } from "../lanterns";
 import type { Paint } from "../rail/villageCraft";
 import {
   group,
@@ -97,10 +98,12 @@ function rail(root: T.Group, p: Paint, side: number) {
   }
   for (const [x, y, z] of [along[1], along[7]]) {
     cylinder(root, p.iron, x, y + 0.03, z, 0.17, 0.12, 0.12);
-    cylinder(root, p.lamp, x, y + 0.24, z, 0.134, 0.102, 0.31, 8);
+    const bulb = cylinder(root, p.lamp, x, y + 0.24, z, 0.134, 0.102, 0.31, 8);
     cylinder(root, p.brass, x, y + 0.45, z, 0.041, 0.201, 0.143, 8);
     ball(root, p.brass, x, y + 0.56, z, 0.053);
-    panel(root, p.halo, x, y + 0.25, z, 1.66, 1.66).rotation.y = side * 0.68;
+    const halo = panel(root, p.halo, x, y + 0.25, z, 1.66, 1.66);
+    halo.rotation.y = side * 0.68;
+    markLantern(bulb, halo);
   }
   const buoy = group(root, side * 1.93, 0.55, 1.73);
   buoy.rotation.y = side * 1.46;
@@ -141,6 +144,7 @@ function wheel(root: T.Group, p: Paint) {
 
 export function launch(root: T.Group, p: Paint) {
   const boat = group(root);
+  boat.userData.lanternAnchor = "cruise";
   hull(boat, p);
   rail(boat, p, -1);
   rail(boat, p, 1);

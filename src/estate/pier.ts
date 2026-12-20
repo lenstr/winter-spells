@@ -88,7 +88,7 @@ export function landingStage() {
       set.put(rod, bronze, x, y, z, 0.144, 0.093, 0.144);
       set.put(rod, gold, x, y - 0.09, z, 0.137, 0.021, 0.137);
       if (high) {
-        set.put(rod, lamp, x, y + 0.095, z, 0.108, 0.105, 0.108);
+        set.bulb(rod, lamp, x, y + 0.095, z, 0.108, 0.105, 0.108);
         set.put(rod, bronze, x, y + 0.163, z, 0.14, 0.04, 0.14);
       }
     }

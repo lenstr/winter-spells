@@ -1,5 +1,6 @@
 import * as T from "three";
 import { inscription } from "../academic/gallery";
+import { markLantern } from "../lanterns";
 import {
   ball,
   bar,
@@ -111,8 +112,10 @@ function shopfront(room: T.Group, p: Paint, tea: boolean) {
     block(room, p.wood, x, 1.95, -0.236, 0.11, 1.95, 0.086);
     block(room, p.wood, x, 2.08, -0.236, 1.28, 0.103, 0.086);
     cylinder(room, p.iron, s * 2.76, 3.97, 0.41, 0.24, 0.25, 0.58, 6);
-    cylinder(room, p.lamp, s * 2.76, 3.88, 0.41, 0.26, 0.23, 0.42, 6);
-    panel(room, p.halo, s * 2.76, 3.87, 0.69, 2.21, 2.21);
+    markLantern(
+      cylinder(room, p.lamp, s * 2.76, 3.88, 0.41, 0.26, 0.23, 0.42, 6),
+      panel(room, p.halo, s * 2.76, 3.87, 0.69, 2.21, 2.21),
+    );
   }
   block(room, p.brass, 0, 3.9, 0.13, 4.85, 1.06, 0.33);
   panel(room, inscription(title), 0, 3.9, 0.318, 4.72, 0.94);

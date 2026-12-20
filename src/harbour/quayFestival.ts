@@ -1,5 +1,6 @@
 import * as T from "three";
 import { inscription } from "../academic/gallery";
+import { markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -46,7 +47,7 @@ function gateway(
     const x = (side * width) / 2;
     cylinder(arch, p.wood, x, 2.77, 0, 0.17, 0.24, 5.7, 8);
     cylinder(arch, p.brass, x, 5.7, 0, 0.29, 0.32, 0.33, 8);
-    ball(arch, p.lamp, x, 6.12, 0, 0.27);
+    markLantern(ball(arch, p.lamp, x, 6.12, 0, 0.27));
     bar(arch, p.wood, [x, 5.53, 0], [side * 3.86, 5.68, 0], 0.13);
     bar(
       arch,
@@ -63,7 +64,9 @@ function gateway(
     const x = (i / 24 - 0.5) * width;
     const next = x + width / 24;
     bar(arch, p.iron, [x, height(x), 0], [next, height(next), 0], 0.028);
-    ball(arch, i % 2 ? p.lamp : p.azure, x, height(x) - 0.115, 0, 0.092);
+    markLantern(
+      ball(arch, i % 2 ? p.lamp : p.azure, x, height(x) - 0.115, 0, 0.092),
+    );
     if (i % 4 === 2) {
       star(arch, p.lamp, x, height(x) - 0.38, 0, 0.244, 4);
     }
@@ -121,8 +124,10 @@ function counter(
   for (const s of [-1, 1]) {
     cylinder(root, p.wood, s * 2.83, 2.24, 0.92, 0.099, 0.15, 4.44, 8);
     cylinder(root, p.wood, s * 2.83, 2.45, -1.22, 0.12, 0.15, 4.8, 8);
-    ball(root, p.lamp, s * 2.83, 4.71, 0.92, 0.21);
-    panel(root, p.halo, s * 2.83, 4.71, 1.04, 2.3, 2.3);
+    markLantern(
+      ball(root, p.lamp, s * 2.83, 4.71, 0.92, 0.21),
+      panel(root, p.halo, s * 2.83, 4.71, 1.04, 2.3, 2.3),
+    );
     for (const x of [1, 2.21]) {
       star(root, p.lamp, s * x, 0.74, 1.558, 0.213, 4);
     }

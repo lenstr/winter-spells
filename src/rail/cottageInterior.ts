@@ -1,4 +1,5 @@
 import * as T from "three";
+import { markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -199,9 +200,9 @@ function teaRoom(room: T.Group, p: Paint) {
 
 function curveLight(parent: T.Group, p: Paint) {
   cylinder(parent, p.iron, 0, 0, 0, 0.27, 0.11, 0.21, 6);
-  cylinder(parent, p.lamp, 0, 0.315, 0, 0.24, 0.186, 0.494, 6);
+  const bulb = cylinder(parent, p.lamp, 0, 0.315, 0, 0.24, 0.186, 0.494, 6);
   cylinder(parent, p.brass, 0, 0.668, 0, 0.043, 0.31, 0.25, 6);
-  panel(parent, p.halo, 0, 0.35, 0.1, 2.15, 2.15);
+  markLantern(bulb, panel(parent, p.halo, 0, 0.35, 0.1, 2.15, 2.15));
 }
 
 function cabinet(room: T.Group, p: Paint, side: number) {

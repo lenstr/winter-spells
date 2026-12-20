@@ -158,6 +158,9 @@ export class Puppet {
     let vertex = 0;
     for (const piece of this.shapes) {
       const end = vertex + piece.geometry.attributes.position.count;
+      if (piece.geometry.userData.lanternGlass) {
+        geometry.userData.lanternGlass = { first: vertex, end };
+      }
       for (; vertex < end; vertex++) {
         joints[vertex * 4] = piece.joint;
         weights[vertex * 4] = 1;
@@ -215,19 +218,31 @@ export class Puppet {
     return (palette: Palette) => {
       // Independent draw range and colours, shared immutable buffers.
       const outfit = new T.BufferGeometry();
+      const color = colours(palette);
       outfit.setIndex(geometry.index);
       for (const [key, attribute] of Object.entries(geometry.attributes)) {
-        outfit.setAttribute(
-          key,
-          key === "color" ? colours(palette) : attribute,
-        );
+        outfit.setAttribute(key, key === "color" ? color : attribute);
       }
       function setSeason(season: Season) {
         const range = ranges[seasons.indexOf(season)];
         outfit.setDrawRange(range.first, range.count);
       }
       setSeason("winter");
-      return { geometry: outfit, setSeason };
+      function switchGlass(on: boolean) {
+        const { first, end } = geometry.userData.lanternGlass;
+        const start = first * 3;
+        if (on) {
+          color.array.set(
+            geometry.attributes.color.array.subarray(start, end * 3),
+            start,
+          );
+        } else {
+          color.array.fill(0.046, start, end * 3);
+        }
+        color.addUpdateRange(start, (end - first) * 3);
+        color.needsUpdate = true;
+      }
+      return { geometry: outfit, setSeason, switchGlass };
     };
   }
 

@@ -41,6 +41,9 @@ const windows = new T.MeshBasicMaterial({ color: new T.Color(3.8, 1.8, 0.43) });
 const snow = new T.MeshLambertMaterial({ color: 0xe9efff });
 function pack(model: T.Group) {
   bake(model, undefined, (finish) => {
+    if (finish.transparent) {
+      return { material: finish };
+    }
     if (finish === grass) {
       return { material: pastureGround };
     }

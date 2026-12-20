@@ -1,3 +1,4 @@
+import { markLantern } from "../lanterns";
 import * as T from "three";
 import { masonry, starMap, tintWindow } from "../art";
 import {
@@ -209,7 +210,11 @@ function stair(room: T.Group, base: number, d: number) {
       const post = group(flight, s * 2.08, i * 0.625, -i * 1.25);
       block(post, oak, 0, 0.45, 0, 0.12, 1, 0.12);
       cylinder(post, gold, 0, 0.85, 0, 0.124, 0.124, 0.09, 8);
-      ball(post, i % 4 === 0 ? wick : gold, 0, 1.062, 0, 0.113);
+      const litPost = i % 4 === 0;
+      const cap = ball(post, litPost ? wick : gold, 0, 1.062, 0, 0.113);
+      if (litPost) {
+        markLantern(cap);
+      }
     }
     for (const height of [0.28, 0.95]) {
       bar(
@@ -329,7 +334,7 @@ function walls(room: T.Group) {
           light.scale.set(0.75, 1, 0.75);
           bar(light, oak, [s * 0.26, 0.52, 0], [0, 0.52, 0], 0.033);
           bar(light, gold, [0, 0.51, 0], [0, 0.16, 0], 0.022);
-          cylinder(light, wick, 0, 0, 0, 0.133, 0.106, 0.383, 6);
+          const bulb = cylinder(light, wick, 0, 0, 0, 0.133, 0.106, 0.383, 6);
           for (const end of [-1, 1]) {
             cylinder(
               light,
@@ -343,8 +348,11 @@ function walls(room: T.Group) {
               6,
             );
           }
-          panel(light, halo, 0, 0, 0.151, 1.8, 1.8);
-          panel(light, halo, 0, 0, -0.151, 1.8, 1.8);
+          markLantern(
+            bulb,
+            panel(light, halo, 0, 0, 0.151, 1.8, 1.8),
+            panel(light, halo, 0, 0, -0.151, 1.8, 1.8),
+          );
         }
       }
     }

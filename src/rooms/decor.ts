@@ -1,3 +1,4 @@
+import { markLantern } from "../lanterns";
 import * as T from "three";
 import type { Season } from "../calendar";
 import type { Palette } from "./materials";
@@ -47,7 +48,7 @@ export function lantern(
   ring(lamp, p.brass, 0, 0.52, 0, 0.104, 0.026, false, 12);
   cylinder(lamp, p.iron, 0, 0.346, 0, 0.068, 0.36, 0.22, 6);
   cylinder(lamp, p.gold, 0, 0.224, 0, 0.36, 0.36, 0.044, 6);
-  cylinder(lamp, p.light, 0, -0.05, 0, 0.258, 0.184, 0.54, 6);
+  const bulb = cylinder(lamp, p.light, 0, -0.05, 0, 0.258, 0.184, 0.54, 6);
   for (let i = 0; i < 6; i++) {
     const frame = group(lamp);
     frame.rotation.y = (turn * i) / 6;
@@ -58,9 +59,14 @@ export function lantern(
   cylinder(lamp, p.iron, 0, -0.367, 0, 0.26, 0.1, 0.119, 6);
   cylinder(lamp, p.gold, 0, -0.33, 0, 0.26, 0.26, 0.04, 6);
   ball(lamp, p.gold, 0, -0.455, 0, 0.06, 0.086, 0.06);
-  panel(lamp, p.glow, 0, 0, 0.248, 2.52, 2.52);
-  panel(lamp, p.glow, 0, 0, -0.248, 2.52, 2.52);
-  panel(lamp, p.glow, 0, 0, 0, 2.8, 2.8).rotation.y = turn / 4;
+  const side = panel(lamp, p.glow, 0, 0, 0, 2.8, 2.8);
+  side.rotation.y = turn / 4;
+  markLantern(
+    bulb,
+    panel(lamp, p.glow, 0, 0, 0.248, 2.52, 2.52),
+    panel(lamp, p.glow, 0, 0, -0.248, 2.52, 2.52),
+    side,
+  );
 }
 
 // Fold the blades along the midrib. They and the blossoms are baked into
@@ -259,8 +265,10 @@ export function garland(
     if (i % 4 === 0) {
       const offset = thickness * 0.51 * Math.sin(16 * t);
       const color = i % 8 ? p.light : p.bulb;
-      ball(parent, color, x, y + offset, z + 1.55 * thickness, 0.037);
-      panel(parent, p.glow, x, y + offset, z + thickness * 1.76, 0.54, 0.54);
+      markLantern(
+        ball(parent, color, x, y + offset, z + 1.55 * thickness, 0.037),
+        panel(parent, p.glow, x, y + offset, z + thickness * 1.76, 0.54, 0.54),
+      );
     } else if (ornate && i % 5 === 1) {
       for (let k = -1; k <= 1; k++) {
         ball(

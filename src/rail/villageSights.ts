@@ -1,4 +1,5 @@
 import * as T from "three";
+import { lanternGlow, markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -29,7 +30,7 @@ function fountain(root: T.Group, p: Paint) {
   cylinder(root, p.azure, 0, 2.36, 0, 1.28, 1.28, 0.071, 24);
   ring(root, p.pale, 0, 2.34, 0, 1.35, 0.094, true);
   cylinder(root, p.brass, 0, 2.69, 0, 0.12, 0.38, 0.84, 16);
-  ball(root, p.lamp, 0, 3.54, 0, 0.36);
+  const bulb = ball(root, p.lamp, 0, 3.54, 0, 0.36);
   for (let i = 0; i < 10; i++) {
     const spray = group(root);
     spray.rotation.y = (turn * i) / 10;
@@ -49,7 +50,7 @@ function fountain(root: T.Group, p: Paint) {
     );
     ring(spray, p.brass, 0, 0.3, 2.84, 0.12, 0.025, false, 8);
   }
-  panel(root, p.halo, 0, 3.62, 0.31, 4, 4);
+  markLantern(bulb, panel(root, p.halo, 0, 3.62, 0.31, 4, 4));
 }
 
 export function alpine(root: T.Group, fixed: T.Group, p: Paint) {
@@ -212,7 +213,8 @@ function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
   }
   cylinder(tower, p.slate, 0, 18.4, 0, 3.21, 2.0, 0.91, 20);
   cylinder(tower, p.brass, 0, 18.87, 0, 3.21, 3.21, 0.17, 20);
-  cylinder(tower, p.lamp, 0, 20.44, 0, 1.58, 1.58, 3.13, 12);
+  const lampHeight = 20.44;
+  const bulb = cylinder(tower, p.lamp, 0, lampHeight, 0, 1.58, 1.58, 3.13, 12);
   for (let i = 0; i < 10; i++) {
     const a = (turn * i) / 10;
     cylinder(
@@ -229,8 +231,8 @@ function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
   }
   cylinder(tower, p.slate, 0, 23.24, 0, 0.17, 2.6, 2.66, 16);
   ball(tower, p.brass, 0, 24.76, 0, 0.39);
-  panel(tower, p.halo, 0, 20.5, 1.48, 12.6, 12.6);
-  const light = group(root, x, 20.44, z);
+  markLantern(bulb, panel(tower, p.halo, 0, 20.5, 1.48, 12.6, 12.6));
+  const light = group(root, x, lampHeight, z);
   const beam = new T.MeshBasicMaterial({
     color: 0xffe6aa,
     transparent: true,
@@ -241,6 +243,11 @@ function lightHouse(root: T.Group, fixed: T.Group, p: Paint) {
   const cone = cylinder(light, beam, 0, -1.1, 15, 4.5, 0.75, 30, 16);
   cone.rotation.x = turn / 4 + 0.079;
   separateFaces(cone);
+  // Both transparent faces turn around the same fixed lamp.
+  const origin = light.getWorldPosition(new T.Vector3());
+  cone.traverse((face) => {
+    lanternGlow(face, face.worldToLocal(origin.clone()));
+  });
   return light;
 }
 

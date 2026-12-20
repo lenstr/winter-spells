@@ -1,5 +1,6 @@
 import * as T from "three";
 import { combine, type Piece } from "./batch";
+import { lanternSource } from "../lanterns";
 
 import { cube, plane as unitPlane, up } from "../art";
 import { cullStatic } from "../visibility";
@@ -303,7 +304,12 @@ export function bake(root: T.Group, exterior?: T.Group, finish?: Finish) {
       inverse,
       child.matrixWorld,
     );
-    list.push({ geometry: child.geometry, transform, tint: surface?.tint });
+    list.push({
+      geometry: child.geometry,
+      transform,
+      tint: surface?.tint,
+      lamp: lanternSource(child, inverse),
+    });
     byMaterial.set(material, list);
   });
   root.clear();

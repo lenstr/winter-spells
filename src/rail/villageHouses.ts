@@ -1,5 +1,6 @@
 import * as T from "three";
 import { inscription } from "../academic/gallery";
+import { markLantern } from "../lanterns";
 import {
   ball,
   bar,
@@ -213,11 +214,12 @@ export function streets(root: T.Group, p: Paint) {
       cylinder(root, p.brass, x, 0.89, z, 0.72, 0.72, 0.18, 12);
       cylinder(root, p.iron, x, 2.45, z, 0.089, 0.148, 3.15, 8);
       cylinder(root, p.iron, x, 4.07, z, 0.41, 0.19, 0.3, 6);
-      cylinder(root, p.lamp, x, 4.55, z, 0.39, 0.31, 0.74, 6);
+      const bulb = cylinder(root, p.lamp, x, 4.55, z, 0.39, 0.31, 0.74, 6);
       cylinder(root, p.iron, x, 5.19, z, 0.067, 0.5, 0.49, 6);
       ball(root, p.brass, x, 5.55, z, 0.106);
-      panel(root, p.halo, x, 4.54, z, 3.3, 3.3).rotation.y =
-        (-side * Math.PI) / 2;
+      const halo = panel(root, p.halo, x, 4.54, z, 3.3, 3.3);
+      halo.rotation.y = (-side * Math.PI) / 2;
+      markLantern(bulb, halo);
       for (let j = 0; j < 7; j++) {
         const a = (turn * j) / 7;
         ball(
@@ -368,7 +370,9 @@ function roadGate(
     for (const y of [5.26, 6.28]) {
       block(post, p.brass, 0, y, 0, 0.91, 0.13, 0.91);
     }
-    cylinder(post, p.sea ? p.azure : p.lamp, 0, 6.81, 0, 0.41, 0.38, 0.94, 8);
+    markLantern(
+      cylinder(post, p.sea ? p.azure : p.lamp, 0, 6.81, 0, 0.41, 0.38, 0.94, 8),
+    );
     cylinder(post, p.tiles[0], 0, 7.59, 0, 0.052, 0.68, 0.72, 8);
     ball(post, p.brass, 0, 7.98, 0, 0.13);
     for (const dx of [-0.29, 0.29]) {
@@ -417,10 +421,10 @@ function alpineFence(row: T.Group, p: Paint, width: number, gateEdge = 0) {
     } else {
       block(row, p.stone, x, 0.86, 0, 0.72, 1.72, 0.72);
       block(row, p.iron, x, 1.71, 0, 0.82, 0.16, 0.84);
-      block(row, p.light, x, 2.08, 0, 0.43, 0.65, 0.43);
+      const bulb = block(row, p.light, x, 2.08, 0, 0.43, 0.65, 0.43);
       cylinder(row, p.iron, x, 2.58, 0, 0.068, 0.59, 0.41, 4).rotation.y =
         Math.PI / 4;
-      panel(row, p.halo, x, 2.15, 0.28, 2.6, 2.6);
+      markLantern(bulb, panel(row, p.halo, x, 2.15, 0.28, 2.6, 2.6));
     }
   }
 }
@@ -540,10 +544,10 @@ export function* outskirts(root: T.Group, p: Paint) {
     cylinder(light, p.iron, 0, 2.21, 0, 0.118, 0.185, 3.36, 8);
     block(light, p.brass, 0, 3.48, 0, 0.39, 0.2, 0.42);
     cylinder(light, p.iron, 0, 3.74, 0, 0.51, 0.21, 0.34, 6);
-    cylinder(light, p.lamp, 0, 4.32, 0, 0.5, 0.389, 0.91, 6);
+    const bulb = cylinder(light, p.lamp, 0, 4.32, 0, 0.5, 0.389, 0.91, 6);
     cylinder(light, p.iron, 0, 5.08, 0, 0.046, 0.64, 0.64, 6);
     ball(light, p.brass, 0, 5.44, 0, 0.13);
-    panel(light, p.halo, 0, 4.36, 0.58, 4.58, 4.58);
+    markLantern(bulb, panel(light, p.halo, 0, 4.36, 0.58, 4.58, 4.58));
     panel(light, p.shadow, 0, 0.013, 0, 3.2, 3.2).rotation.x = -Math.PI / 2;
   }
 }

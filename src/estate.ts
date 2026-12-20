@@ -24,8 +24,10 @@ import { Journey } from "./rail/journey";
 import { platform } from "./rail/platform";
 import { verge } from "./estate/greenery";
 import { apothecary } from "./estate/apothecary";
-import { cottage } from "./estate/buildings";
+import { cottage, porchLamp } from "./estate/buildings";
 import { windmill } from "./estate/mill";
+import { millCentre } from "./mill";
+import { lanternHalos } from "./lanterns";
 import { terrain, woodland } from "./estate/landscape";
 import { crystals, lamps, roads, stones } from "./estate/layout";
 import { lake } from "./estate/lake";
@@ -125,37 +127,44 @@ function crystalGrove(set: Scenery) {
   set.frame.identity();
 }
 
+const pathBulbs = lamps.map(([x, z]) => new T.Vector3(x, 2.265, z));
+
 function pathLights(set: Scenery) {
-  for (const [x, z] of lamps) {
+  for (const center of pathBulbs) {
+    const { x, z } = center;
     set.put(pebble, snow, x, -0.003, z, 0.69, 0.218, 0.67);
     set.put(rod, moonRock, x, 0.28, z, 0.318, 0.68, 0.318);
     set.put(rod, bronze, x, 1.065, z, 0.103, 1.85, 0.103);
     for (const y of [0.61, 0.88, 1.78]) {
       set.put(rod, gold, x, y, z, 0.172, 0.084, 0.172);
     }
-    lantern(set, x, 2.265, z, 1.449);
+    lantern(set, x, center.y, z, 1.449);
     set.put(cone, snow, x, 2.875, z, 0.43, 0.24, 0.43);
-    set.put(pebble, candle, x, 3.056, z, 0.079);
+    set.bulb(pebble, candle, x, 3.056, z, 0.079, 0.079, 0.079, center);
   }
 }
 
-function lights(root: T.Group) {
-  const halos = [
-    ...lamps.map(([x, z]) => [x, 2.265, z]),
-    [-19.99, 2.4, 40.68],
-    [-19.99, 2.4, 43.32],
-    [54.32, 2.4, -20.99],
-    [51.68, 2.4, -20.99],
-  ];
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new T.Float32BufferAttribute(halos.flat(), 3),
-  );
+function lights(root: T.Group, cabin: T.Group) {
+  const centers = [...pathBulbs];
+  const halos = [...pathBulbs];
+  cabin.updateMatrix();
+  const mill = new T.Matrix4().makeTranslation(millCentre.x, 0, millCentre.z);
+  for (const door of [cabin.matrix, mill]) {
+    for (const side of [-1, 1]) {
+      const bulb = porchLamp(side);
+      // The porch glow sits just in front of the glass.
+      const halo = bulb.clone();
+      halo.z += 0.21;
+      centers.push(bulb.applyMatrix4(door));
+      halos.push(halo.applyMatrix4(door));
+    }
+  }
+  const geometry = lanternHalos(centers, halos);
   const glow = new T.PointsMaterial({
     map: mist,
     size: 5.2,
     color: 0xff9f40,
+    vertexColors: true,
     transparent: true,
     blending: T.AdditiveBlending,
     opacity: 0.72,
@@ -285,7 +294,7 @@ export function createEstate(
     part.castShadow = false;
   }
   root.add(furniture);
-  const illuminate = lights(root);
+  const illuminate = lights(root, lodge.cabin);
   const sparkle = motes(root);
   function setSeason(season: Season) {
     land.setSeason(season);

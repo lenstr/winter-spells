@@ -2,6 +2,7 @@ import { Group, MathUtils, Vector3, type Bone } from "three";
 import { mild } from "./character/wardrobe";
 import type { Season } from "./calendar";
 import { lightSprite, shadow } from "./art";
+import { carriedLantern } from "./lanterns";
 import { lathe, Parts, type Point } from "./character/model";
 import { arm, leg, uniform } from "./people/clothes";
 import {
@@ -455,7 +456,7 @@ function prepareFigure(look: Pattern) {
 
 const patterns = new Map<string, ReturnType<typeof prepareFigure>>();
 
-function figure(look: Look) {
+function figure(look: Look, name: string) {
   const cut = pattern(look);
   const key = [cut.job, cut.coat, cut.trim].join("/");
   let fit = patterns.get(key);
@@ -477,6 +478,9 @@ function figure(look: Look) {
     );
     glow.position.y = look.job === "keeper" ? -0.307 : blue ? 0.239 : 0.55;
     model.arms[1].hand.add(glow);
+    if (look.job === "keeper") {
+      carriedLantern(model.mesh, name, glow, model.detailed.switchGlass);
+    }
   }
   return model;
 }
@@ -579,7 +583,19 @@ export function resident(info: Resident, index: number) {
   const root = new Group();
   const { look, scale, home } = info;
   let path = info.path;
-  const model = figure(look);
+  const model = figure(look, info.name);
+  const cage = model.arms[1].prop;
+  const fireflies = cage && lightSprite(0x66ffe0, 0.73, 0.74);
+  if (cage && fireflies) {
+    fireflies.position.y = 0.154;
+    cage.add(fireflies);
+    carriedLantern(
+      model.mesh,
+      info.name,
+      fireflies,
+      model.detailed.switchGlass,
+    );
+  }
   const mark = shadow(1.48, 1, 0.8);
   mark.position.y = 0.029;
   root.add(model.mesh, mark);
@@ -595,6 +611,9 @@ export function resident(info: Resident, index: number) {
   function setSeason(season: Season) {
     model.detailed.setSeason(season);
     model.distant.setSeason(season);
+    if (fireflies) {
+      fireflies.visible = season !== "winter";
+    }
     if (info.path?.skating) {
       path = season === "winter" ? info.path : shoreWalk;
     }

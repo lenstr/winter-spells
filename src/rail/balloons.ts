@@ -1,4 +1,5 @@
 import * as T from "three";
+import { markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -123,7 +124,7 @@ function festoon(parent: T.Group, p: Paint, x: number, z: number) {
   for (const height of [0.53, 0.79, 4.97, 5.38]) {
     cylinder(parent, p.brass, x, height, z, 0.183, 0.183, 0.106, 8);
   }
-  ball(parent, p.lamp, x, 5.78, z, 0.2);
+  markLantern(ball(parent, p.lamp, x, 5.78, z, 0.2));
   panel(parent, p.shadow, x, 0.022, z, 2.3, 1.7).rotation.x = -Math.PI / 2;
   for (let k = 0; k < 4; k++) {
     const a = k / 4;
@@ -133,7 +134,7 @@ function festoon(parent: T.Group, p: Paint, x: number, z: number) {
     bar(parent, p.iron, [x, y, u], [x, top, u - 7.15 / 4], 0.024);
     const lantern = group(parent, x, (y + top) / 2 - 0.45, u - 7.15 / 8);
     ball(lantern, k % 2 ? p.berry : p.blossoms, 0, 0, 0, 0.356, 0.407, 0.34);
-    cylinder(lantern, p.lamp, 0, 0, 0, 0.355, 0.355, 0.19, 12);
+    markLantern(cylinder(lantern, p.lamp, 0, 0, 0, 0.355, 0.355, 0.19, 12));
     for (const sign of [-1, 1]) {
       cylinder(lantern, p.brass, 0, sign * 0.352, 0, 0.231, 0.231, 0.11, 8);
     }
@@ -149,7 +150,7 @@ export function* festival(root: T.Group, p: Paint) {
     } else {
       cylinder(fixed, p.wood, x, 2.85, z, 0.105, 0.168, 5.7, 8);
       cylinder(fixed, p.brass, x, 0.27, z, 0.34, 0.43, 0.54, 8);
-      ball(fixed, p.lamp, x, 5.78, z, 0.21);
+      markLantern(ball(fixed, p.lamp, x, 5.78, z, 0.21));
     }
   }
   const rand = rng(795);

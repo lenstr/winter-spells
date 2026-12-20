@@ -1,4 +1,5 @@
 import * as T from "three";
+import { markLantern } from "../lanterns";
 import {
   bake,
   ball,
@@ -153,7 +154,7 @@ function cabin(
     ring(room, p.brass, 0, 4.678, 1.71, radius, 0.027, true, 36);
   }
   cylinder(room, p.brass, 0, 4.629, 1.71, 0.539, 0.49, 0.11, 20);
-  ball(room, p.wick, 0, 4.587, 1.71, 0.442, 0.23, 0.442);
+  markLantern(ball(room, p.wick, 0, 4.587, 1.71, 0.442, 0.23, 0.442));
 }
 
 function vestibule(root: T.Group, p: Fittings, folds: T.BufferGeometry) {

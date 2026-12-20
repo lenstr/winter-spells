@@ -1,3 +1,4 @@
+import { lanternGlow } from "./lanterns";
 import * as T from "three";
 import {
   Scenery,
@@ -178,6 +179,7 @@ export function plantGrove(
     const halo = lightSprite(0xff9f22, 1.94, 0.93);
     halo.position.copy(base);
     halo.position.y -= 0.39;
+    lanternGlow(halo);
     root.add(halo);
   }
 

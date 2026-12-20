@@ -1,5 +1,7 @@
 import { canopyShade } from "./estate/forestPlan";
 import { sharePaintings } from "./canvas";
+import { Lanterns } from "./lanterns";
+import { lanternSight } from "./lanternSight";
 import { sunLayer } from "./visibility";
 import { enchantSky } from "./sky";
 import { reflections } from "./mirrors";
@@ -87,7 +89,7 @@ function opaqueOrder(a: RenderItem, b: RenderItem) {
 
 // Both the reflection and the main pass see the same pose. Update it once,
 // including off-camera shadow casters, but skip whole hidden subtrees.
-function updateVisible(node: T.Object3D) {
+function updateVisible(node: T.Object3D, lanterns: Lanterns) {
   if (!node.visible) {
     return;
   }
@@ -99,11 +101,17 @@ function updateVisible(node: T.Object3D) {
     node instanceof T.LOD
   ) {
     node.updateMatrixWorld(true);
+    if (node instanceof T.LOD) {
+      node.traverseVisible((child) => lanterns.visit(child));
+    } else {
+      lanterns.visit(node);
+    }
     return;
   }
   node.updateWorldMatrix(false, false, true);
+  lanterns.visit(node);
   for (const child of node.children) {
-    updateVisible(child);
+    updateVisible(child, lanterns);
   }
 }
 
@@ -444,7 +452,10 @@ export function createView(
         lamp.color.set(0xffbf79);
         return;
       }
-      const [x, y, z, power] = sources[i];
+      const [x, y, z, strength] = sources[i];
+      const extinguished =
+        sources === outsideLamps && i >= 2 && lanterns.darkNear(x, z, 0.7);
+      const power = extinguished ? 0 : strength;
       if (i === 1) {
         fade(lamp.color, classroom?.tint ?? wing?.layout.colour ?? 0xff963a);
       }
@@ -511,6 +522,9 @@ export function createView(
     depthBuffer: false,
   });
   const contacts = contactPass(camera);
+  const lanterns = new Lanterns(
+    lanternSight(renderer, camera, buffer.depthTexture!),
+  );
   contacts.uniforms.depthMap.value = buffer.depthTexture;
   const bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.245, 0.35, 1.19);
   // The first horizontal blur is the last reader of the bright image.
@@ -580,7 +594,8 @@ export function createView(
       (1 - T.MathUtils.smoothstep(shade, 0.1, 0.4));
     stars.update(clock, camera, starlight);
     sky.position.copy(camera.position);
-    updateVisible(scene);
+    lanterns.beginFrame();
+    updateVisible(scene, lanterns);
     mirrors.draw(scale === 1, frustum);
     renderer.setRenderTarget(buffer);
     renderer.render(scene, camera);
@@ -603,6 +618,7 @@ export function createView(
   }
   return {
     scene,
+    lanterns,
     camera,
     renderer,
     mirrors,

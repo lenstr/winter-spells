@@ -252,7 +252,7 @@ function handheld(p: Parts<Swatch>, job: Profession) {
       ),
       leather,
     );
-    p.add(
+    const glass = p.add(
       lathe(
         [
           [-0.419, 0.116],
@@ -262,6 +262,7 @@ function handheld(p: Parts<Swatch>, job: Profession) {
       ),
       0xffbd4b,
     );
+    glass.userData.lanternGlass = true;
     for (let i = 0; i < 8; i++) {
       const a = (tau * i) / 8;
       p.add(
@@ -341,7 +342,15 @@ function fireflyLantern(rig: Puppet, hand: Bone) {
   prop.oval([0, 0.134, 0], [0.105, 0.108, 0.108], 0xf1fbff);
   rig.dress(hand, prop, ["winter"]);
 
-  prop.oval([0, 0.154, 0], [0.099, 0.105, 0.099], 0x41bdbd, "gloss", 0, 16);
+  const glass = prop.oval(
+    [0, 0.154, 0],
+    [0.099, 0.105, 0.099],
+    0x41bdbd,
+    "gloss",
+    0,
+    16,
+  );
+  glass.userData.lanternGlass = true;
   prop.add(
     lathe(
       [

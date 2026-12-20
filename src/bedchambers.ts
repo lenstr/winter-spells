@@ -1,3 +1,4 @@
+import { lanternGlow } from "./lanterns";
 import * as T from "three";
 import {
   ball,
@@ -399,6 +400,7 @@ function room(house: House) {
     lantern(set, x, 2.71, z, 0.69);
     const glow = lightSprite(0xff933e, 1.56, 0.59);
     glow.position.set(x, 2.71, z + 0.07);
+    lanternGlow(glow, new T.Vector3(0, 0, -0.07 / glow.scale.z));
     root.add(glow);
   }
 

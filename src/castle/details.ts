@@ -238,7 +238,12 @@ export class Details {
     const s = scale;
     m.taper(p.iron, 0, 0.12 * s, 0.24 * s, 0.15 * s, 6);
     m.taper(p.gold, 0.12 * s, 0.195 * s, 0.15 * s, 0.23 * s, 6);
-    m.taper(p.flame, 0.195 * s, 0.686 * s, 0.175 * s, 0.234 * s, 6);
+    const bottom = 0.195 * s;
+    const top = 0.686 * s;
+    const light = m.lantern((bottom + top) / 2, p.flame, p.glow);
+    light.glass(() => {
+      m.taper(p.flame, bottom, top, 0.175 * s, 0.234 * s, 6);
+    });
     for (let i = 0; i < 6; i++) {
       const t = ((i + 0.5) * circle) / 6;
       const x = Math.sin(t) * s,
@@ -268,10 +273,13 @@ export class Details {
     m.taper(p.gold, 0.745 * s, 0.9 * s, 0.29 * s, 0.055 * s, 6);
     m.taper(p.snow, 0.762 * s, 0.928 * s, 0.29 * s, 0.058 * s, 6);
     m.taper(p.iron, 0.923 * s, 1.08 * s, 0.065 * s, 0, 6);
-    this.panel(p.glow, 0, 0.46 * s, 0.273 * s, 2.92 * s, 2.92 * s, 0.69);
-    this.panel(p.glow, 0, 0.375 * s, 0.274 * s, 1.38 * s, 1.8 * s, 0.68);
-    m.local(0, 0, 0, Math.PI / 2, () => {
-      this.panel(p.glow, 0, 0.415 * s, 0, 2.5 * s, 2.6 * s, 0.63);
+    light.glow(() => {
+      this.panel(p.glow, 0, 0.46 * s, 0.273 * s, 2.92 * s, 2.92 * s, 0.69);
+      this.panel(p.glow, 0, 0.375 * s, 0.274 * s, 1.38 * s, 1.8 * s, 0.68);
+      m.local(0, 0, 0, Math.PI / 2, () => {
+        this.panel(p.glow, 0, 0.415 * s, 0, 2.5 * s, 2.6 * s, 0.63);
+      });
     });
+    return light;
   }
 }

@@ -35,7 +35,7 @@ export function wandFocus(
   hud.prepend(ring);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let mouse: { x: number; y: number } | undefined;
-  let previous = -1;
+  let previous: string | number = -1;
   let time = 0;
   function hide() {
     if (!ring.hidden) {
@@ -57,12 +57,12 @@ export function wandFocus(
   canvas.addEventListener("pointerdown", forget);
   window.addEventListener("keydown", forget);
   window.addEventListener("blur", forget);
-  function update(dt: number, blocked: boolean) {
+  function update(dt: number, blocked: boolean, allowLamps: boolean) {
     if (!mouse || blocked) {
       hide();
       return;
     }
-    const hit = world.pick(mouse.x, mouse.y, false);
+    const hit = world.pick(mouse.x, mouse.y, false, allowLamps);
     if (!hit) {
       hide();
       return;

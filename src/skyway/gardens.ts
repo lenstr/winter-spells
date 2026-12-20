@@ -1,15 +1,16 @@
 import * as T from "three";
 import {
-  bake,
   block,
   cylinder,
   group,
   mesh,
   painting,
+  panel,
   rng,
   surface,
 } from "../rooms/workshop";
 import { mist } from "../art";
+import { markLantern } from "../lanterns";
 import type { Season } from "../calendar";
 import type { groves } from "./groves";
 import { cullStatic } from "../visibility";
@@ -33,14 +34,14 @@ const halo = new T.MeshBasicMaterial({
   depthWrite: false,
 });
 
-function gardenGate(parent: T.Group, lights: T.Group, x: number, z: number) {
+function gardenGate(parent: T.Group, x: number, z: number) {
   cylinder(parent, iron, x, 0.29, z, 0.32, 0.41, 0.65, 8);
   cylinder(parent, brass, x, 0.64, z, 0.36, 0.41, 0.12, 8);
   cylinder(parent, timber, x, 2.12, z, 0.13, 0.21, 3.05, 8);
   cylinder(parent, brass, x, 3.45, z, 0.22, 0.2, 0.14, 8);
   cylinder(parent, iron, x, 3.62, z, 0.41, 0.19, 0.24, 4).rotation.y =
     Math.PI / 4;
-  block(parent, lantern, x, 4.12, z, 0.52, 0.79, 0.52);
+  const bulb = block(parent, lantern, x, 4.12, z, 0.52, 0.79, 0.52);
   for (const side of [-1, 1]) {
     const frame = group(parent, x, 4.12, z);
     if (side < 0) {
@@ -67,8 +68,9 @@ function gardenGate(parent: T.Group, lights: T.Group, x: number, z: number) {
   cylinder(parent, iron, x, 4.75, z, 0.075, 0.63, 0.44, 4).rotation.y =
     Math.PI / 4;
   cylinder(parent, brass, x, 5, z, 0.029, 0.09, 0.24, 6);
-  const light = mesh(lights, new T.PlaneGeometry(7, 7), halo, x, 4.12, z);
+  const light = panel(parent, halo, x, 4.12, z, 7, 7);
   light.rotation.x = -Math.PI / 2;
+  markLantern(bulb, light);
 }
 
 // Reuse the valley leaf sprays for the orchard and low hedges. Keep the
@@ -231,11 +233,9 @@ export function gardens(
   mill?: Point,
 ) {
   const { gates, trees } = gardenPlan;
-  const lights = group(root);
   for (const post of gates) {
-    gardenGate(fixed, lights, post.x, post.z);
+    gardenGate(fixed, post.x, post.z);
   }
-  bake(lights);
   const path = new T.MeshBasicMaterial({
     map: groundCover(seed, homes, trees, mill),
     transparent: true,

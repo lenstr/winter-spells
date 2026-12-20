@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { cullStatic } from "./visibility";
+import { lanternInstance } from "./lanterns";
 import { drawCanvas } from "./canvas";
 export { randomSequence } from "./random";
 
@@ -219,6 +220,7 @@ type Part = {
   material: T.Material;
   matrices: T.Matrix4[];
   tints?: T.Color[];
+  lamps?: { index: number; center: T.Vector3; secondary: boolean }[];
 };
 type Finish = T.Material | { material: T.MeshStandardMaterial; tint: T.Color };
 const tintedDepth = new T.MeshDepthMaterial();
@@ -263,6 +265,28 @@ export class Scenery {
     pile.matrices.push(
       new T.Matrix4().multiplyMatrices(this.frame, transform.matrix),
     );
+    return pile;
+  }
+
+  bulb(
+    geometry: T.BufferGeometry,
+    material: T.Material,
+    x: number,
+    y: number,
+    z: number,
+    sx: number,
+    sy = sx,
+    sz = sx,
+    anchor?: T.Vector3,
+  ) {
+    const pile = this.put(geometry, material, x, y, z, sx, sy, sz);
+    const center = (anchor?.clone() ?? vec(x, y, z)).applyMatrix4(this.frame);
+    const lamps = (pile.lamps ??= []);
+    lamps.push({
+      index: pile.matrices.length - 1,
+      center,
+      secondary: !!anchor,
+    });
   }
 
   beam(a: T.Vector3, b: T.Vector3, r: number, material: T.Material) {
@@ -288,13 +312,24 @@ export class Scenery {
   }
 
   bake(parent: T.Object3D) {
-    for (const { geometry, material, matrices, tints } of this.parts.values()) {
+    for (const {
+      geometry,
+      material,
+      matrices,
+      tints,
+      lamps,
+    } of this.parts.values()) {
       const mesh = new T.InstancedMesh(
         geometry,
         grouped.get(material) ?? material,
         matrices.length,
       );
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+      if (lamps) {
+        for (const { index, center, secondary } of lamps) {
+          lanternInstance(mesh, index, center, secondary);
+        }
+      }
       if (tints) {
         tints.forEach((tint, i) => mesh.setColorAt(i, tint));
         mesh.customDepthMaterial = tintedDepth;
@@ -350,7 +385,7 @@ amberGlass.map = paint(256, (ctx) => {
 });
 
 export function lantern(set: Scenery, x: number, y: number, z: number, s = 1) {
-  set.put(cube, amberGlass, x, y, z, 0.32 * s, 0.47 * s, 0.32 * s);
+  set.bulb(cube, amberGlass, x, y, z, 0.32 * s, 0.47 * s, 0.32 * s);
   for (const a of [-1, 1]) {
     for (const b of [-1, 1]) {
       set.put(

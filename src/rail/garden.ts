@@ -2,6 +2,7 @@ import * as T from "three";
 import { inscription } from "../academic/gallery";
 import type { Season } from "../calendar";
 import { flowerBeds } from "../courtyardFlowers";
+import { markLantern } from "../lanterns";
 import { separateFaces } from "../visibility";
 import {
   ball,
@@ -200,9 +201,12 @@ function arch(fixed: T.Group, p: Paint, gate: (typeof arches)[number]) {
     for (const face of [-1, 1]) {
       const z = 0.36 * face;
       bar(post, p.brass, [0, 2.4, 0], [0, 2.4, z], 0.046);
-      cylinder(post, p.lamp, 0, 2.21, z, 0.142, 0.092, 0.38, 6);
+      const bulb = cylinder(post, p.lamp, 0, 2.21, z, 0.142, 0.092, 0.38, 6);
       cylinder(post, p.brass, 0, 2.45, z, 0.043, 0.208, 0.16, 6);
-      panel(post, p.halo, 0, 2.21, z + 0.12 * face, 1.44, 1.44);
+      markLantern(
+        bulb,
+        panel(post, p.halo, 0, 2.21, z + 0.12 * face, 1.44, 1.44),
+      );
     }
   }
   for (const offset of [-0.16, 0, 0.16]) {
@@ -291,8 +295,10 @@ function lilyPool(fixed: T.Group, p: Paint) {
     const vein = ball(stem, p.brass, 0, 1.07, 0.584, 0.059, 0.135, 0.952);
     vein.rotation.x = -angle;
   }
-  ball(pond, p.lamp, 0, 1.75, 0, 0.47);
-  panel(pond, p.halo, 0, 1.75, 0, 4.42, 4.42).rotation.y = turn / 4;
+  const bulb = ball(pond, p.lamp, 0, 1.75, 0, 0.47);
+  const halo = panel(pond, p.halo, 0, 1.75, 0, 4.42, 4.42);
+  halo.rotation.y = turn / 4;
+  markLantern(bulb, halo);
 }
 
 function glasshouse(fixed: T.Group, p: Paint) {
@@ -339,8 +345,10 @@ function glasshouse(fixed: T.Group, p: Paint) {
     lamp.rotation.y = turn / 16;
     bar(lamp, p.brass, [0, 4.56, 3.37], [0, 3.89, 3.37], 0.029);
     cylinder(lamp, p.brass, 0, 3.86, 3.37, 0.055, 0.27, 0.26, 8);
-    ball(lamp, p.lamp, 0, 3.55, 3.37, 0.177, 0.289, 0.177);
-    panel(lamp, p.halo, 0, 3.55, 3.37, 2.23, 2.23).rotation.y = turn / 4;
+    const bulb = ball(lamp, p.lamp, 0, 3.55, 3.37, 0.177, 0.289, 0.177);
+    const halo = panel(lamp, p.halo, 0, 3.55, 3.37, 2.23, 2.23);
+    halo.rotation.y = turn / 4;
+    markLantern(bulb, halo);
   }
   const glass = new T.MeshStandardMaterial({
     color: 0x58cbc5,
@@ -385,8 +393,10 @@ function glasshouse(fixed: T.Group, p: Paint) {
   star(house, p.light, 0, 8.52, 0, 0.58).rotation.y = turn / 4;
   panel(house, p.halo, 0, 8.51, 0, 3.51, 3.51);
   bar(house, p.brass, [0, 6.55, 0], [0, 4.61, 0], 0.051);
-  ball(house, p.lamp, 0, 4.32, 0, 0.37);
-  panel(house, p.halo, 0, 4.32, 0, 3.5, 3.5);
+  markLantern(
+    ball(house, p.lamp, 0, 4.32, 0, 0.37),
+    panel(house, p.halo, 0, 4.32, 0, 3.5, 3.5),
+  );
 }
 
 // One painted forewing and hindwing. Both halves share the same texture;

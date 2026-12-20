@@ -658,6 +658,7 @@ async function start() {
     // Quests and the interface share this record. Keep the references and
     // the user's sound and graphics preferences while starting a new story.
     Object.assign(save, newYear(save));
+    view.lanterns.reset();
     daylight.morning();
     world.syncCalendar();
     world.pose("yard");
@@ -1043,6 +1044,15 @@ async function start() {
       ui.notify("Первая звезда! Найдите ещё восемь во дворе.");
     }
   }
+  function canCharmLanterns() {
+    return (
+      !trial &&
+      !quests.mode &&
+      !journey.sitting &&
+      !ride.active &&
+      !challenge.active
+    );
+  }
   function cast(clientX?: number, clientY?: number, note?: number) {
     if (journey.sitting || ride.active || challenge.active) {
       return;
@@ -1051,6 +1061,19 @@ async function start() {
       return;
     }
     if (flight.active) {
+      return;
+    }
+    const automatic = clientX === undefined;
+    const x = clientX ?? innerWidth / 2;
+    const y = clientY ?? innerHeight / 2;
+    const hit =
+      note === undefined
+        ? world.pick(x, y, automatic, canCharmLanterns())
+        : undefined;
+    const lamp = hit && "lamp" in hit ? hit.lamp : undefined;
+    if (lamp && !automatic) {
+      world.charmLantern(lamp);
+      music.play("wand");
       return;
     }
     if (place === "hall" && !trial) {
@@ -1065,8 +1088,8 @@ async function start() {
       if (lodging.use(clientX, clientY)) {
         return;
       }
-      if (world.quarters.inside(pos) || inSchool(pos)) {
-        world.miss(clientX ?? innerWidth / 2, clientY ?? innerHeight / 2);
+      if (!lamp && (world.quarters.inside(pos) || inSchool(pos))) {
+        world.miss(x, y);
         music.play("wand");
         return;
       }
@@ -1093,7 +1116,6 @@ async function start() {
       handleEvent(quests.kindle(beacon));
       return;
     }
-    const automatic = clientX === undefined;
     if (
       automatic &&
       note === undefined &&
@@ -1110,9 +1132,12 @@ async function start() {
     if (lift()) {
       return;
     }
-    const x = clientX ?? innerWidth / 2,
-      y = clientY ?? innerHeight / 2;
-    const index = note ?? world.pick(x, y, automatic)?.index ?? -1;
+    if (hit && "lamp" in hit) {
+      world.charmLantern(hit.lamp);
+      music.play("wand");
+      return;
+    }
+    const index = note ?? hit?.index ?? -1;
     if (place === "bells" && trial?.demoTime) {
       return;
     }
@@ -1304,6 +1329,7 @@ async function start() {
             !!trial?.demoTime ||
             !!showResultAt ||
             !!traveler.destination,
+          canCharmLanterns(),
         );
         if (attending && !traveler.destination && !traveler.airborne) {
           attending = false;

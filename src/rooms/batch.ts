@@ -1,9 +1,11 @@
 import * as T from "three";
+import { copyLanternParts, registerLanternPart } from "../lanterns";
 
 export type Piece = {
   geometry: T.BufferGeometry;
   transform: T.Matrix4;
   tint?: T.Color;
+  lamp?: { center: T.Vector3; glow: boolean };
 };
 
 // Workshop meshes share a layout with separate float positions and normals.
@@ -51,9 +53,14 @@ export function combine(parts: Piece[]) {
   const { position, normal: normals, color } = result.attributes;
   let vertex = 0;
   let offset = 0;
-  for (const { geometry, transform, tint } of parts) {
+  for (const { geometry, transform, tint, lamp } of parts) {
     const attributes = geometry.attributes;
     const count = attributes.position.count;
+    if (lamp) {
+      registerLanternPart(result, lamp.center, vertex, count, lamp.glow);
+    } else {
+      copyLanternParts(result, geometry, transform, vertex);
+    }
     const points = attributes.position.array;
     for (let i = 0; i < points.length; i += 3) {
       point.fromArray(points, i).applyMatrix4(transform);

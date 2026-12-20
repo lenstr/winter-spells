@@ -269,7 +269,6 @@ function groundMap(season: Season, atlas: typeof castle) {
       }
     }
     for (const [x, z] of lamps) {
-      wash(x, z, 3.4, 3.4, "#ffad67be");
       wash(x, z, 0.87, 0.83, "#392e69db");
     }
     wash(-24, 42, 9.5, 9.5, "#303369e0");

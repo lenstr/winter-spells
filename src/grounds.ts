@@ -1,3 +1,4 @@
+import { lanternGlow } from "./lanterns";
 import * as T from "three";
 import {
   Scenery,
@@ -166,15 +167,10 @@ function wreath(
     if (j % 2 === 0) {
       s.put(pebble, snow, xx, yy + 0.138, z, 0.19, 0.075, 0.22);
     }
-    if (j % 4 === 0) {
-      s.put(
-        pebble,
-        j % 8 === 0 ? cherry : candle,
-        xx,
-        yy - 0.08,
-        z + 0.173,
-        0.067,
-      );
+    if (j % 8 === 0) {
+      s.put(pebble, cherry, xx, yy - 0.08, z + 0.173, 0.067);
+    } else if (j % 4 === 0) {
+      s.bulb(pebble, candle, xx, yy - 0.08, z + 0.173, 0.067);
     }
   }
 }
@@ -731,6 +727,7 @@ export function createGrounds() {
       lantern(furniture, x, 1.63, z, 1.37);
       const flare = lightSprite(0xff983a, 2.65, 0.78);
       flare.position.set(x, 1.63, z + 0.17);
+      lanternGlow(flare, new T.Vector3(0, 0, -0.17 / flare.scale.z));
       furnishings.add(flare);
     }
     for (let j = 0; j < 15; j++) {
@@ -766,8 +763,10 @@ export function createGrounds() {
       const y = 6.9 - 1.11 * u - 2.17 * u * u;
       set.put(pebble, fir, x, y, 0.48, 0.197, 0.21, 0.22, 0, 0, rand());
       set.put(pebble, snow, x, y + 0.172, 0.44, 0.226, 0.124, 0.24);
-      if (i % 2 === 0) {
-        set.put(pebble, i % 4 === 0 ? candle : cherry, x, y, 0.667, 0.084);
+      if (i % 4 === 0) {
+        set.bulb(pebble, candle, x, y, 0.667, 0.084);
+      } else if (i % 2 === 0) {
+        set.put(pebble, cherry, x, y, 0.667, 0.084);
       }
     }
   }

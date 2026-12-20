@@ -1,5 +1,6 @@
 import * as T from "three";
 import { inscription } from "../academic/gallery";
+import { markLantern } from "../lanterns";
 import {
   ball,
   bar,
@@ -79,7 +80,7 @@ function lamp(parent: T.Group, p: Paint, x: number, z: number) {
     cylinder(root, p.brass, 0, y, 0, 0.24, 0.24, 0.22, 8);
   }
   cylinder(root, p.iron, 0, 4.16, 0, 0.48, 0.23, 0.29, 6);
-  cylinder(root, p.lamp, 0, 4.78, 0, 0.44, 0.35, 0.97, 6);
+  const bulb = cylinder(root, p.lamp, 0, 4.78, 0, 0.44, 0.35, 0.97, 6);
   cylinder(root, p.iron, 0, 5.49, 0, 0.08, 0.59, 0.56, 6);
   for (let i = 0; i < 4; i++) {
     const post = group(root);
@@ -87,7 +88,7 @@ function lamp(parent: T.Group, p: Paint, x: number, z: number) {
     block(post, p.iron, 0, 4.8, 0.38, 0.066, 1.05, 0.066);
   }
   ball(root, p.brass, 0, 5.89, 0, 0.15);
-  panel(root, p.halo, 0, 4.77, 0.36, 3.83, 3.83);
+  markLantern(bulb, panel(root, p.halo, 0, 4.77, 0.36, 3.83, 3.83));
 }
 
 function railing(
@@ -156,7 +157,7 @@ function pier(root: T.Group, p: Paint, x: number, end: number, title: string) {
     const post = group(root, x + side * 2.91, 0, -25.39);
     cylinder(post, p.wood, 0, 1.99, 0, 0.16, 0.21, 4.47, 8);
     cylinder(post, p.brass, 0, 4.23, 0, 0.24, 0.23, 0.16, 8);
-    ball(post, p.lamp, 0, 4.61, 0, 0.25);
+    markLantern(ball(post, p.lamp, 0, 4.61, 0, 0.25));
     const stop = x < 0 ? -28.92 : side === 1 ? -40 : -47.71;
     railing(
       root,
@@ -221,7 +222,7 @@ function* promenade(fixed: T.Group, p: Paint, stones: T.Material) {
     const u = x + 6.01 * Math.sin(a);
     const v = z + 6.01 * Math.cos(a);
     cylinder(fixed, p.iron, u, 0.47, v, 0.081, 0.12, 1, 7);
-    ball(fixed, p.lamp, u, 1.06, v, 0.135);
+    markLantern(ball(fixed, p.lamp, u, 1.06, v, 0.135));
     if (i < 10) {
       const b = (turn * (i + 1)) / 12;
       bar(

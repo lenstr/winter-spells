@@ -148,7 +148,7 @@ function lantern(parts: Parts, look: Colours) {
     gilt,
     "gold",
   );
-  parts.add(
+  const glass = parts.add(
     lathe(
       [
         [0.284, 0.034],
@@ -161,6 +161,7 @@ function lantern(parts: Parts, look: Colours) {
     look.glow,
     "gloss",
   );
+  glass.userData.lanternGlass = true;
   parts.add(
     lathe(
       [
@@ -277,6 +278,7 @@ export function treasures(
     stars(parts, look);
   } else {
     lantern(parts, look);
+    glow.name = "lantern";
     glow.position.set(0, 0.419, -0.292);
   }
   rig.dress(tool, parts);

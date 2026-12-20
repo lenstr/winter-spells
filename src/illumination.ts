@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { Lanterns } from "./lanterns";
 import { mirrorUniforms, mirrorFragment, type Reflections } from "./mirrors";
 import { paint, randomSequence, tau } from "./art";
 import { lamps, trees, stones, crystals } from "./estate/layout";
@@ -20,10 +21,20 @@ const nearbyLights = T.ShaderChunk.lights_fragment_begin.replace(
 
 // The three independent channels store amber light, blue reflections and
 // contact shadows. One lookup lights both the snow and nearby characters.
-function lightField() {
+function lightField(lanterns: Lanterns) {
+  // Only these lights cast a pool on the terrain. Switching a light in a
+  // train or in a distant village should not upload a new terrain texture.
+  const pools: { x: number; z: number; radius: number; dark: boolean }[] = [];
+  function lit(x: number, z: number, radius: number) {
+    const dark = lanterns.darkNear(x, z, radius);
+    pools.push({ x, z, radius, dark });
+    return !dark;
+  }
   const size = 1024;
   const extent = 176;
   const draw = (ctx: CanvasRenderingContext2D) => {
+    pools.length = 0;
+    ctx.save();
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, size, size);
     ctx.translate(size * 0.5, size * 0.5);
@@ -74,7 +85,9 @@ function lightField() {
       spot(shade, x, z, r * 2, r * 2, 0.73);
     }
     for (const [x, z] of lamps) {
-      spot(amber, x, z, 4.7, 4.7, 0.85);
+      if (lit(x, z, 0.1)) {
+        spot(amber, x, z, 4.7, 4.7, 1);
+      }
       spot(shade, x, z, 1.3, 1.3, 0.92);
     }
     for (const sign of [-1, 1]) {
@@ -83,15 +96,21 @@ function lightField() {
         const z = 1.5 + (j - 2) * 6.6;
         spot(amber, x, z, 6, 4.9, j === 2 ? 0.36 : 0.66);
         spot(shade, x + sign * 1.53, z - 3.3, 1.4, 1.65, 0.89);
-        spot(amber, x, z - 3.3, 3.1, 2.1, 0.37);
+        if (lit(sign * 13.78, z - 3.3, 0.3)) {
+          spot(amber, x, z - 3.3, 3.1, 2.1, 0.37);
+        }
       }
       for (const z of [8.5, 14]) {
-        spot(amber, sign * 5.95, z, 4.5, 4.15, 0.92);
+        if (lit(sign * 5.95, z, 0.1)) {
+          spot(amber, sign * 5.95, z, 4.5, 4.15, 0.92);
+        }
         spot(shade, sign * 5.95, z, 1.22, 1.12, 1);
       }
       for (let i = 0; i < 5; i++) {
         const r = 4.32 - i * 0.25;
-        spot(amber, sign * r, -3 * i, 3.46, 2.6, 0.72);
+        if (lit(sign * r, -3 * i, 0.34)) {
+          spot(amber, sign * r, -3 * i, 3.46, 2.6, 0.72);
+        }
         spot(shade, sign * r, -3 * i, 0.97, 1.18, 0.94);
       }
       for (let i = 0; i < 6; i++) {
@@ -130,10 +149,26 @@ function lightField() {
         0.69,
       );
     }
+    ctx.restore();
   };
-  const map = paint(size, draw, "lamp-field");
+  const map = paint(size, draw);
   map.colorSpace = T.NoColorSpace;
-  return map;
+  let revision = lanterns.revision;
+  function refresh() {
+    if (revision === lanterns.revision) {
+      return;
+    }
+    revision = lanterns.revision;
+    if (
+      pools.some(
+        ({ x, z, radius, dark }) => lanterns.darkNear(x, z, radius) !== dark,
+      )
+    ) {
+      draw(map.image.getContext("2d")!);
+      map.needsUpdate = true;
+    }
+  }
+  return { map, refresh };
 }
 
 const fieldLighting = `
@@ -204,8 +239,13 @@ function frostGrain() {
   return texture;
 }
 
-export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
-  const light = { value: lightField() };
+export function paintWithLight(
+  scene: T.Scene,
+  mirrors: Reflections,
+  lanterns: Lanterns,
+) {
+  const field = lightField(lanterns);
+  const light = { value: field.map };
   const grain = { value: frostGrain() };
   const clock = { value: 0 };
   const snowCovered = { value: false };
@@ -293,6 +333,7 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
     };
   });
   return (time: number, winter: boolean, darkness: number) => {
+    field.refresh();
     clock.value = time;
     snowCovered.value = winter;
     lakeNight.value = darkness;

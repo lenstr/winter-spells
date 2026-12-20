@@ -90,23 +90,28 @@ function arcade(d: Details, side: number) {
           }
         }
         // Lift the last three pairs of lights above the pots on the eastern rail.
-        if (side > 0 && i >= 2) {
+        const hanging = side > 0 && i >= 2;
+        if (hanging) {
           m.block(p.iron, 0, 3.967, 0.116, 0.043, 0.412, 0.043);
-          m.local(0, 3.212, 0.136, 0, () => d.lantern(0.652));
-        } else {
-          m.local(0, 1.084, 0.052, 0, () => d.lantern(0.896));
-          d.panel(p.glow, 0, 1.48, 0.197, 2.52, 1.86, 0.25);
         }
-        m.face(
-          p.glow,
-          [-1.395, 0.023, 1.66],
-          [1.395, 0.023, 1.66],
-          [1.395, 0.023, -0.52],
-          [-1.395, 0.023, -0.52],
-          1,
-          1,
-          0.229,
-        );
+        const light = hanging
+          ? m.local(0, 3.212, 0.136, 0, () => d.lantern(0.652))
+          : m.local(0, 1.084, 0.052, 0, () => d.lantern(0.896));
+        light.glow(() => {
+          if (!hanging) {
+            d.panel(p.glow, 0, 1.48, 0.197, 2.52, 1.86, 0.25);
+          }
+          m.face(
+            p.glow,
+            [-1.395, 0.023, 1.66],
+            [1.395, 0.023, 1.66],
+            [1.395, 0.023, -0.52],
+            [-1.395, 0.023, -0.52],
+            1,
+            1,
+            0.229,
+          );
+        });
       });
     }
     if (i > 0) {
@@ -145,11 +150,13 @@ function alcove(d: Details, west: boolean) {
   for (const s of [-1, 1]) {
     m.block(p.moulding, s * 1.718, 1.29, 0.244, 0.277, 2.609, 0.422);
     m.block(p.gold, s * 1.565, 1.29, 0.29, 0.053, 2.59, 0.31);
-    m.local(s * 1.758, 2.3, 0.866, 0, () => {
+    const light = m.local(s * 1.758, 2.3, 0.866, 0, () => {
       m.beam(p.iron, [0, 0.588, -0.89], [0, 0.588, 0], 0.063);
-      d.lantern(0.761);
+      return d.lantern(0.761);
     });
-    d.panel(p.glow, s * 1.661, 2.647, 0.915, 1.848, 1.976, 0.364);
+    light.glow(() => {
+      d.panel(p.glow, s * 1.661, 2.647, 0.915, 1.848, 1.976, 0.364);
+    });
   }
   d.sparkle(0, 3.522, 0.27, 0.228, true);
   d.panel(p.glow, 0, 3.47, 0.378, 1.44, 1.641, 0.292);

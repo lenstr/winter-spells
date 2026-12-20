@@ -99,6 +99,10 @@ export function windowFrame(set: Scenery, x: number, y: number, z: number) {
   set.put(star, candle, x, y, z + 0.22, 0.165);
 }
 
+export function porchLamp(side: number) {
+  return vec(side * 1.402, 2.4, 3.8);
+}
+
 export function lodgeDoor(set: Scenery) {
   set.put(block, timber, 0, 3.83, 3.37, 2.38, 1.51, 0.28);
   const fan = new T.CylinderGeometry(
@@ -120,9 +124,9 @@ export function lodgeDoor(set: Scenery) {
   for (const side of [-1, 1]) {
     set.put(block, timber, side * 1.193, 1.48, 3.389, 0.254, 2.986, 0.418);
     set.put(rod, gold, side * 1.099, 1.5, 3.621, 0.043, 3.024, 0.043);
-    const post = side * 1.402;
-    set.put(rod, bronze, post, 2.82, 3.43, 0.055, 0.81, 0.055, Math.PI / 2);
-    lantern(set, post, 2.4, 3.8, 1.21);
+    const { x, y, z } = porchLamp(side);
+    set.put(rod, bronze, x, 2.82, 3.43, 0.055, 0.81, 0.055, Math.PI / 2);
+    lantern(set, x, y, z, 1.21);
     set.beam(vec(0, 3.13, 3.661), vec(side * 0.731, 3.85, 3.65), 0.051, timber);
   }
   set.put(rod, timber, 0, 3.588, 3.643, 0.036, 1.106, 0.037);

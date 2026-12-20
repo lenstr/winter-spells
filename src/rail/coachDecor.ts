@@ -1,5 +1,6 @@
 import * as T from "three";
 import { block as cushion } from "../art";
+import { markLantern } from "../lanterns";
 import {
   ball,
   bar,
@@ -194,7 +195,7 @@ export function coachLamp(
 ) {
   const lamp = group(parent, x, y, z);
   cylinder(lamp, p.trim, 0, 0.28, 0, 0.1, 0.22, 0.14, 8);
-  cylinder(lamp, p.wick, 0, 0, 0, 0.175, 0.126, 0.48, 8);
+  const bulb = cylinder(lamp, p.wick, 0, 0, 0, 0.175, 0.126, 0.48, 8);
   for (const height of [-0.24, 0.24]) {
     cylinder(lamp, p.brass, 0, height, 0, 0.21, 0.21, 0.056, 8);
   }
@@ -208,8 +209,11 @@ export function coachLamp(
     );
   }
   ball(lamp, p.brass, 0, -0.3, 0, 0.055, 0.09, 0.055);
-  panel(lamp, p.glow, 0, 0, 0.21, 1.9, 1.9);
-  panel(lamp, p.glow, 0, 0, -0.21, 1.9, 1.9);
+  markLantern(
+    bulb,
+    panel(lamp, p.glow, 0, 0, 0.21, 1.9, 1.9),
+    panel(lamp, p.glow, 0, 0, -0.21, 1.9, 1.9),
+  );
 }
 
 export function sofa(

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { lanternGlow } from "./lanterns";
 import {
   Scenery,
   ball,
@@ -85,6 +86,15 @@ function harvest() {
   const lantern = standard(0xea560a, 0.44);
   lantern.emissive.setScalar(2.38);
   lantern.emissiveMap = carving();
+  // The cut-outs go dark, but the pumpkin skin keeps its orange colour.
+  lantern.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#ifdef USE_COLOR
+        totalEmissiveRadiance *= step(0.5, vColor.r);
+      #endif`,
+    );
+  };
   for (const [x, y, z, size, rotation, lit] of [
     [4.47, 0.534, 5.23, 0.735, -0.47, true],
     [4.96, 0.225, 5.83, 0.327, 0.24, false],
@@ -101,12 +111,18 @@ function harvest() {
       .makeRotationY(rotation)
       .scale(new T.Vector3().setScalar(size))
       .setPosition(x, y, z);
-    set.put(shape, lit ? lantern : skin, 0, 0, 0);
+    if (lit) {
+      set.bulb(shape, lantern, 0, 0, 0, 1);
+    } else {
+      set.put(shape, skin, 0, 0, 0);
+    }
     set.put(rod, timber, 0.045, 0.88, 0, 0.092, 0.49, 0.092, 0, 0, -0.24);
     set.put(pebble, fir, -0.14, 0.79, 0.09, 0.34, 0.07, 0.15, 0.3, 0.23, -0.23);
     if (lit) {
       const glow = lightSprite(0xff9a22, size * 2.5, 0.29);
       glow.position.set(0, 0, 1.09).applyMatrix4(set.frame);
+      const offset = new T.Vector3(x, y, z).sub(glow.position);
+      lanternGlow(glow, offset.divideScalar(glow.scale.x));
       group.add(glow);
     }
   }

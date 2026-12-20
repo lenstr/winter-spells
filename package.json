@@ -36,6 +36,7 @@
     "recovery": "bun run build && bun run tests/recovery.ts",
     "layout": "bun run build && bun run tests/layout.ts",
     "aim": "bun run build && bun run tests/aim.ts",
+    "lanterns": "bun run build && bun run tests/lanterns.ts",
     "keyboard": "bun run build && bun run tests/keyboard.ts",
     "clearance": "CLEARANCE=1 bun run tests/survey.ts yard",
     "cuts": "bun run tests/cuts.ts",
