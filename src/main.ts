@@ -17,6 +17,8 @@ import { houseActions } from "./houseActions";
 import { houseById } from "./houses";
 import { onPitch } from "./pitchPlan";
 import { tournament } from "./tournament/game";
+import { friendshipQuest } from "./friendship/quest";
+import { firstDecember } from "./friendship/story";
 import { fixture } from "./tournament/ui";
 import { isMatchDay, isMatchMorning } from "./tournament/schedule";
 import { secretDoors, type Door } from "./quarters";
@@ -89,6 +91,8 @@ async function start() {
   const { quests, welcome } = world;
   const ui = gameUI(world, save);
   const cup = tournament(world, ui, music, save, store);
+  const friends = friendshipQuest(world, ui, save, music, store, command);
+  traveler.setAmulet(save.friendship === "dive");
   const challenge = forestChallenge(world, music, ui, save, store);
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
@@ -103,6 +107,7 @@ async function start() {
   const lodging = houseActions(world, save, music, store, ui.notify, settleIn);
   let attending = false;
   const hasProgress =
+    save.friendship ||
     save.cupWins?.length ||
     save.errands ||
     save.letter ||
@@ -149,6 +154,9 @@ async function start() {
     return contextLost || ui.isOpen() || studio.active;
   }
   function travel(to: Site, star = -1, shelf?: Door, subject?: number) {
+    if (traveler.diving) {
+      traveler.toggleDive();
+    }
     wantsFinale = false;
     attending = false;
     welcome.disperse();
@@ -288,6 +296,7 @@ async function start() {
     const actor = world.speaker(id);
     if (
       welcome.active ||
+      traveler.diving ||
       !actor ||
       flight.active ||
       !!quests.mode ||
@@ -302,6 +311,10 @@ async function start() {
       // Keep the compass. A chat at a farm should not end a long hike.
       cancelCast();
       music.play("pages", 1.14, -8);
+      if (actor.friend) {
+        friends.talk(actor);
+        return;
+      }
     } else {
       traveler.stop();
     }
@@ -328,6 +341,9 @@ async function start() {
     ui.notify("Курс · " + landingSite(stop).title);
   }
   function practice() {
+    if (traveler.diving) {
+      return;
+    }
     if (flight.broom.active) {
       if (flight.landing) {
         return;
@@ -353,6 +369,9 @@ async function start() {
     ui.notify(instructions, 3900);
   }
   function flightAction() {
+    if (traveler.diving) {
+      return;
+    }
     if (flight.broom.active) {
       practice();
       return;
@@ -395,6 +414,9 @@ async function start() {
     if (trial || quests.mode || flight.landing || night.active) {
       return "";
     }
+    if (traveler.diving || traveler.canDive) {
+      return traveler.diving ? "Всплыть" : "Нырнуть";
+    }
     if (flight.active) {
       if (flight.broom.active) {
         return "Приземлиться";
@@ -422,6 +444,13 @@ async function start() {
     }
     if (journey.locked && !journey.onRoad) {
       return "";
+    }
+    const friend = friends.nearby();
+    if (friend) {
+      return "Поговорить · " + friend.name;
+    }
+    if (friends.bakery()) {
+      return "Собрать булочки";
     }
     if (onPitch(pos)) {
       return cup.available() ? "Сыграть в квиддич" : "Взлететь на метле";
@@ -582,6 +611,13 @@ async function start() {
       cup.act();
       return;
     }
+    if (traveler.diving || traveler.canDive) {
+      cancelCast();
+      el("message").hidden = true;
+      traveler.toggleDive();
+      music.play("lift", traveler.diving ? 0.62 : 1.14, -5);
+      return;
+    }
     if (flight.voyage !== undefined) {
       flight.steer();
       traveler.resetInputs();
@@ -614,6 +650,15 @@ async function start() {
     }
     if (!flight.active && journey.hint(pos)) {
       useStation();
+      return;
+    }
+    const pupil = friends.nearby();
+    if (pupil) {
+      talk(pupil.id);
+      return;
+    }
+    if (friends.bakery() && !flight.active) {
+      friends.bake();
       return;
     }
     if (!flight.active) {
@@ -746,6 +791,7 @@ async function start() {
     // Quests and the interface share this record. Keep the references and
     // the user's sound and graphics preferences while starting a new story.
     Object.assign(save, newYear(save));
+    traveler.setAmulet(false);
     view.lanterns.reset();
     daylight.morning();
     world.syncCalendar();
@@ -761,6 +807,10 @@ async function start() {
       return;
     }
     if (showResultAt && (action === "context" || action === "start")) {
+      return;
+    }
+    if (action.startsWith("friend-")) {
+      friends.choose(action);
       return;
     }
     if (
@@ -801,7 +851,9 @@ async function start() {
         ui.close();
         changeDay(ui.chosenDay);
         const today = "Сегодня · " + schoolDate(save.day).label;
-        if (isMatchMorning(save.day, daylight.clock.milliseconds)) {
+        if (save.day === firstDecember && !save.friendship) {
+          ui.notify(today + " · Эмма ждёт на берегу Лунного озера", 5600);
+        } else if (isMatchMorning(save.day, daylight.clock.milliseconds)) {
           ui.notify(today + " · Турнир! Карта → Долина → Квиддич", 4600);
         } else if (isMatchDay(save.day)) {
           ui.notify(
@@ -1196,6 +1248,7 @@ async function start() {
   }
   function canCharmLanterns() {
     return (
+      !traveler.diving &&
       !trial &&
       !quests.mode &&
       !journey.sitting &&
@@ -1204,7 +1257,7 @@ async function start() {
     );
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
-    if (journey.sitting || ride.active || challenge.active) {
+    if (traveler.diving || journey.sitting || ride.active || challenge.active) {
       return;
     }
     if (paused() || showResultAt || night.active || welcome.active) {
@@ -1486,7 +1539,8 @@ async function start() {
         ui.update(place, trial, context());
         aim.update(
           dt,
-          flight.active ||
+          traveler.diving ||
+            flight.active ||
             !!trial?.demoTime ||
             !!showResultAt ||
             !!traveler.destination,

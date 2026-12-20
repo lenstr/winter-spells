@@ -34,6 +34,7 @@ export interface Motion {
   attentive: boolean;
   gesture?: Gesture;
   resting: number;
+  sittingSadly?: boolean;
 }
 
 export type Route = (from: Point, to: Point) => Point[];

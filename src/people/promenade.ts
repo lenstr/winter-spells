@@ -1,5 +1,7 @@
 import { MathUtils, Vector3, type Group } from "three";
 import type { Season } from "../calendar";
+import { friendshipScene, meetingFor } from "../friendship/scene";
+import type { Friend } from "../friendship/story";
 import { floorHeight, type Point, type pathways } from "../land";
 import { resident, type createPeople } from "../people";
 import { countryFree, countryHeight } from "../skyway/country";
@@ -18,6 +20,7 @@ type Paths = ReturnType<typeof pathways>;
 
 export interface Passer {
   id: string;
+  friend?: Friend;
   root: Group;
   name: string;
   role: string;
@@ -36,6 +39,7 @@ function walker(
 ) {
   const route = local ? direct : paths.route;
   const elevation = local ? countryHeight : floorHeight;
+  const meeting = pupil && meetingFor(pupil.name);
   const free = local ? countryFree : (p: Point) => paths.free(p.x, p.z);
   let actor = pupil;
   let previous: Season | undefined;
@@ -137,7 +141,20 @@ function walker(
     season: Season,
     canGreet: boolean,
     speaking: boolean,
+    showFriends: boolean,
   ) {
+    // Keep the walk and its greeting timer intact while a pupil is busy
+    // with the story. These are the same two actors, even on the ice.
+    if (meeting && encounter && actor) {
+      encounter.friend = showFriends ? meeting.id : undefined;
+      if (showFriends) {
+        meeting.prepare(season);
+        gap = meeting.position.distanceTo(hero);
+        actor.root.visible = gap <= 86;
+        meeting.motion.attentive = speaking || (canGreet && gap < 4);
+        return gap;
+      }
+    }
     prepare(season);
     gap = Math.hypot(track.x - hero.x, track.z - hero.z);
     const close =
@@ -177,16 +194,24 @@ function walker(
       return;
     }
     const feet = actor.root.position;
-    if (dialogueTime < 0) {
-      feet.x = track.x + offset.x;
-      feet.z = track.z + offset.z;
-      feet.y = elevation(feet.x, feet.z);
+    if (encounter.friend && meeting) {
+      feet.copy(meeting.position);
+      if (dialogueTime >= 0) {
+        meeting.motion.yaw = heading;
+      }
+      actor.update(time, hero, dialogueTime, meeting.motion);
+    } else {
+      if (dialogueTime < 0) {
+        feet.x = track.x + offset.x;
+        feet.z = track.z + offset.z;
+        feet.y = elevation(feet.x, feet.z);
+      }
+      motion.speed = track.speed;
+      motion.gesture = track.gesture ?? outing.gesture;
+      motion.resting = track.resting;
+      motion.yaw = dialogueTime >= 0 ? heading : track.yaw;
+      actor.update(time, hero, dialogueTime, motion);
     }
-    motion.speed = track.speed;
-    motion.gesture = track.gesture ?? outing.gesture;
-    motion.resting = track.resting;
-    motion.yaw = dialogueTime >= 0 ? heading : track.yaw;
-    actor.update(time, hero, dialogueTime, motion);
     if (!actor.root.visible || gap > 8 || Math.abs(feet.y - hero.y) > 1.25) {
       return;
     }
@@ -212,6 +237,7 @@ export function promenade(
   school: ReturnType<typeof createPeople>,
   paths: Paths,
 ) {
+  const props = friendshipScene(school.root);
   const walkers = school.pupils.map((pupil) =>
     walker(outings[pupil.name], paths, pupil),
   );
@@ -246,13 +272,23 @@ export function promenade(
     canGreet: boolean,
     speaker?: { id: string; yaw: number },
     dialogueTime = 0,
+    showFriends = false,
+    fed = false,
   ) {
+    props(time, hero, season, showFriends, fed);
     visible.length = 0;
     let nearest = 78;
     let newcomer = -1;
     for (const [index, person] of walkers.entries()) {
       const speaking = !!speaker && speaker.id === person.id;
-      const gap = person.step(hero, dt, season, canGreet, speaking);
+      const gap = person.step(
+        hero,
+        dt,
+        season,
+        canGreet,
+        speaking,
+        showFriends,
+      );
       if (!person.ready && gap < nearest) {
         nearest = gap;
         newcomer = index;

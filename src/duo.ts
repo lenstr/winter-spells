@@ -66,13 +66,6 @@ function deliver(child: Window, event: KeyboardEvent, code: string) {
   const dialog = page.querySelector(
     "#modal:not([hidden]),#cauldron:not([hidden]),#studio:not([hidden])",
   );
-  if (event.type === "keydown" && !event.repeat && dialog && code === "KeyF") {
-    const button = page.activeElement;
-    if (button?.tagName === "BUTTON" && dialog.contains(button)) {
-      (button as HTMLButtonElement).click();
-      return;
-    }
-  }
   if ((choice || dialog) && child.name === left) {
     const directions: Record<string, string> = {
       KeyS: "ArrowDown",
@@ -81,6 +74,28 @@ function deliver(child: Window, event: KeyboardEvent, code: string) {
       KeyA: "ArrowLeft",
     };
     code = directions[code] ?? code;
+  }
+  if (event.type === "keydown" && dialog) {
+    // Focusing the other iframe resets activeElement to the body. Keep
+    // both players' choices when they answer their dialogues together.
+    if (
+      !dialog.contains(page.activeElement) &&
+      (code === "KeyF" || code.startsWith("Arrow"))
+    ) {
+      dialog
+        .querySelector<HTMLElement>("[data-duo-focus]:enabled")
+        ?.focus({ preventScroll: true });
+    }
+    const button = page.activeElement;
+    if (
+      code === "KeyF" &&
+      !event.repeat &&
+      button?.tagName === "BUTTON" &&
+      dialog.contains(button)
+    ) {
+      (button as HTMLButtonElement).click();
+      return;
+    }
   }
   child.dispatchEvent(
     new KeyboardEvent(event.type, {
@@ -98,6 +113,15 @@ export function twoScreens() {
   if (window.parent !== window || window.location.hash !== "#duo") {
     if (split) {
       document.body.classList.add(second ? "right-view" : "left-view");
+      const modal = document.getElementById("modal")!;
+      modal.addEventListener("focusin", (event) => {
+        modal
+          .querySelector("[data-duo-focus]")
+          ?.removeAttribute("data-duo-focus");
+        if (event.target instanceof HTMLElement) {
+          event.target.setAttribute("data-duo-focus", "");
+        }
+      });
     }
     return false;
   }

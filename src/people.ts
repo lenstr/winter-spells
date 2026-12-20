@@ -208,7 +208,15 @@ const walks: Resident[] = [
   {
     name: "Соня",
     role: "Ученица",
-    look: students[2],
+    look: colours(
+      "pupil",
+      0x106e80,
+      0x212f53,
+      0xf6a827,
+      0x99351d,
+      0x965439,
+      0x4ab897,
+    ),
     home: [23, 0, 5.63],
     yaw: 0,
     scale: 0.79,
@@ -409,14 +417,24 @@ function prepareFigure(look: Pattern) {
   uniform(rig, chest, look);
   const legs = [-1, 1].map((side) => leg(rig, hips, look, side));
   const arms = [-1, 1].map((side) => arm(rig, chest, look, side));
-  const { head, eyes, mouth } = portrait(rig, chest, look);
+  const { head, eyes, mouth, expression } = portrait(rig, chest, look);
   const closeUp = rig.seasonalGeometry();
   const farAway = silhouette(rig, look, chest, head, arms, legs);
   return (colours: Palette) => {
     const detailed = closeUp(colours);
     const distant = farAway(colours);
     const { mesh, bone } = rig.instantiate(detailed.geometry);
+    const normal = expression && bone(expression.normal);
+    const sad = expression && bone(expression.sad);
+    function setSad(on: boolean) {
+      if (normal && sad) {
+        normal.scale.setScalar(on ? 0 : 1);
+        sad.scale.setScalar(on ? 1 : 0);
+      }
+    }
+    setSad(false);
     return {
+      setSad,
       hips: bone(hips),
       chest: bone(chest),
       legs: legs.map(({ hip, knee, side }) => ({
@@ -650,6 +668,7 @@ export function resident(info: Resident, index: number) {
   const ceremonyJob = rightArm.prop ? "pupil" : look.job;
   function gather(x: number, z: number, yaw: number) {
     assembled = true;
+    model.setSad(false);
     phase = index * 1.916;
     previous = 0;
     if (rightArm.prop) {
@@ -793,6 +812,13 @@ export function resident(info: Resident, index: number) {
       0.047 * Math.sin(t * 1.76) + 0.066 * salute,
     );
     model.mouth.scale.set(1, 0.024, 1);
+    model.setSad(!!motion?.sittingSadly);
+    if (motion?.sittingSadly) {
+      settleOnSeat(model, scale, 1, t, 0);
+      model.chest.rotation.x = -0.11 + 0.012 * breath;
+      model.head.rotation.x += speaking ? 0.078 : -0.135;
+      model.head.rotation.z = 0.069 + 0.019 * breath;
+    }
     if (motion?.resting && !speaking) {
       atStop(model, motion, t, attention);
     }

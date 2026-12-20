@@ -2,6 +2,7 @@ import { firstNames, second, secondNames } from "./duo";
 import { houseById, type House } from "./houses";
 import { readDay } from "./calendar";
 import { matchDays } from "./tournament/schedule";
+import { readFriendship, type Friendship } from "./friendship/story";
 import { rivals } from "./estate/rivals";
 
 export const places = ["yard", "hall", "stars", "bells"] as const;
@@ -89,6 +90,7 @@ export interface Save {
   beds?: Record<number, number>;
   broom?: boolean;
   cupWins?: number[];
+  friendship?: Friendship;
   day: number;
   lessons: number[];
   duels: number[];
@@ -115,6 +117,7 @@ export function newYear(save: Save): Save {
     beds: undefined,
     broom: undefined,
     cupWins: undefined,
+    friendship: undefined,
     muted: save.muted,
     levels: { ...save.levels },
     economy: save.economy,
@@ -186,6 +189,7 @@ export function loadSave(stored: string | null): Save {
         ? matchDays.filter((day) => data.cupWins.includes(day))
         : undefined,
       day: readDay(data.day),
+      friendship: readFriendship(data.friendship),
       lessons: [0, 1, 2, 3].filter(
         (id) => Array.isArray(data.lessons) && data.lessons.includes(id),
       ),

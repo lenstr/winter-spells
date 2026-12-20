@@ -151,7 +151,9 @@ function navigateGrid(page: HTMLElement, code: string) {
   const focused = page.querySelector<HTMLButtonElement>("button:focus");
   if (!focused) {
     page
-      .querySelector<HTMLButtonElement>("[data-month][aria-pressed=true]")
+      .querySelector<HTMLButtonElement>(
+        "[data-month][aria-pressed=true], .cta:enabled, .pastries button:enabled",
+      )
       ?.focus();
     return;
   }
@@ -208,7 +210,10 @@ export function panelKey(event: KeyboardEvent) {
   if (page?.dataset.view === "lesson" && practiceKey(page, event)) {
     return true;
   }
-  if (page && ["calendar", "cup"].includes(page.dataset.view ?? "")) {
+  if (
+    page &&
+    ["calendar", "bakery", "cup", "dialogue"].includes(page.dataset.view ?? "")
+  ) {
     navigateGrid(page, key);
     return true;
   }

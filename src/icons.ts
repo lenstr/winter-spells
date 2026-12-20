@@ -1,4 +1,6 @@
 const artwork: Record<string, string> = {
+  amulet:
+    '<circle cx="12" cy="3.5" r="2" stroke="#ffde8a"/><path d="M12 5Q15 9 18 13A7 7 0 1 1 6 13Q9 9 12 5Z" fill="#1482cd" stroke="#ffcf65"/><path d="m12 6-2 9 2 6.5 4-6.5Z" fill="#8ffbff" stroke="none"/><path d="M6 14l4 1 2 6.5A7 7 0 0 1 6 14Z" fill="#21509a" stroke="none"/><path d="m9 10 .8 2.4 2.5.7-2.5.8L9 16.4l-.8-2.5-2.4-.8 2.4-.7Z" stroke="none" fill="white"/>',
   broom:
     '<path d="m11 13 9.5-10a1.1 1.1 0 0 1 1.5 1.5L12 14m-1-3 3 3-3.5 5Q8 22 2 21q2.5-2.7 2.6-5.3T11 11Z" fill="currentColor" fill-opacity=".22"/><path d="m8 13 4 4m-5-1-2 4m4-3-1 2M5 2v5M2.5 4.5h5"/>',
   forest: '<path d="M12 2 7 9h2l-5 7h3l-3 3h16l-3-3h3l-5-7h2ZM12 19v3"/>',

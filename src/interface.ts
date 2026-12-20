@@ -1,5 +1,6 @@
 import { forestEdge, motherTree } from "./estate/forestPlan";
 import { onPitch } from "./pitchPlan";
+import { friendTarget, nextErrand } from "./friendship/story";
 import { nextMatchDay } from "./tournament/schedule";
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
@@ -215,7 +216,19 @@ export function gameUI(
         node.classList.add("passer");
         passers.set(actor, node);
       }
-      positionSign(node, actor.root.position, actor.root.scale.y * 2.52);
+      const important = !!actor.friend && actor.friend === friendTarget(save);
+      if (node.classList.contains("errand") !== important) {
+        node.classList.toggle("errand", important);
+        node.innerHTML = important
+          ? '<b aria-hidden="true">!</b>'
+          : icon("conversation");
+        node.setAttribute(
+          "aria-label",
+          important ? actor.name + " · Браслет дружбы" : actor.name,
+        );
+      }
+      const height = actor.friend === "emma" ? 2.39 : 2.52;
+      positionSign(node, actor.root.position, actor.root.scale.y * height);
     }
   }
   let messageTimer: number | undefined;
@@ -853,6 +866,23 @@ export function gameUI(
       title = traveler.ride.title;
       objective = traveler.ride.stage;
     }
+    if (
+      save.friendship &&
+      !route &&
+      !flight.active &&
+      !trial &&
+      !quests.mode &&
+      (hint.includes("Соня") ||
+        hint.includes("Эмма") ||
+        hint === "Собрать булочки" ||
+        traveler.diving ||
+        (save.friendship === "dive" && distance(pos, sites.lake) < 14))
+    ) {
+      title = "Браслет дружбы";
+      objective = traveler.diving
+        ? "Амулет воды · Под водой"
+        : nextErrand(save.friendship).title;
+    }
     setCaption("place", location);
     announce(location, performance.now());
     setCaption("questTitle", title);
@@ -893,15 +923,16 @@ export function gameUI(
         (mounted ? "Приземлиться · " : steed + " · ") + (second ? "N" : "B");
     }
     const passenger = traveler.ride.active || traveler.journey.sitting;
-    jump.hidden = mounted || passenger;
-    cast.hidden = passenger;
+    jump.hidden = mounted || passenger || traveler.diving;
+    el("actions").hidden = passenger || traveler.diving;
     const unavailable = String(
       traveler.airborne || flight.dismounting || traveler.swimming >= 0.4,
     );
     if (jump.getAttribute("aria-disabled") !== unavailable) {
       jump.setAttribute("aria-disabled", unavailable);
     }
-    const canFly = !flight.active && !quests.mode && traveler.openSky;
+    const canFly =
+      !flight.active && !quests.mode && !traveler.diving && traveler.openSky;
     el("wings").hidden =
       flight.broom.active || (!flight.active && !canFly) || flight.landing;
     const broom = el("broom");
@@ -921,11 +952,13 @@ export function gameUI(
       previousHint = hint;
       context.hidden = !hint;
       const emblem =
-        hint === "Спать"
-          ? icon("sleep")
-          : hint.includes("метл") || flight.broom.active
-            ? icon("broom")
-            : "";
+        hint === "Нырнуть" || hint === "Всплыть"
+          ? icon("waves")
+          : hint === "Спать"
+            ? icon("sleep")
+            : hint.includes("метл") || flight.broom.active
+              ? icon("broom")
+              : "";
       context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${emblem} ${hint}`;
     }
     el("hints").hidden =
@@ -1006,6 +1039,7 @@ export function gameUI(
     showPassers();
     const hideTeachers =
       world.welcome.active ||
+      traveler.diving ||
       inCottage(pos) ||
       flight.active ||
       casting ||

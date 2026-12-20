@@ -46,7 +46,6 @@ import {
   inPassage,
   inCottage,
   onPier,
-  immersion,
   onLake,
   pathways,
   placeAt,
@@ -61,6 +60,8 @@ import type { House } from "./houses";
 import { inMill, millCameraBlocked, millDoor, millCentre } from "./mill";
 import { elevation } from "./estate/layout";
 import { Jump } from "./jump";
+import { Dive } from "./friendship/dive";
+import { lakeView } from "./friendship/underwater";
 import { createWizard, createFox } from "./characters";
 import { portraitPose } from "./character/wardrobe";
 
@@ -84,6 +85,8 @@ export function travelers(
   // The hero, wand and photo camera follow the physical jump above it.
   const pos = vec();
   const jump = new Jump();
+  const dive = new Dive();
+  const water = lakeView(scene, camera);
   const journey = new Journey(second);
   const ride = new Excursion();
   const indoorTrail: T.Vector3[] = [];
@@ -91,6 +94,7 @@ export function travelers(
   const underFoot = shadow(1.41, 0.84, 0.83),
     paw = shadow(1.03, 0.68, 0.86);
   const wizardGroup = new T.Group();
+  wizardGroup.rotation.order = "YXZ";
   wizardGroup.name = "Волшебник";
   wizardGroup.userData.mobile = true;
   fox.root.name = second ? "Котёнок" : "Лисёнок";
@@ -146,7 +150,8 @@ export function travelers(
     const startX = outdoors && second ? start.x + 1.62 : start.x;
     pos.copy(at ?? vec(startX, floorHeight(startX, start.z), start.z));
     jump.reset();
-    swimming = snowCovered ? 0 : immersion(pos);
+    resetDive();
+    swimming = dive.immersionAt(pos);
     yaw = bodyYaw = angle ?? start.angle;
     tilt = outdoors ? 0.207 : 0.02;
     range = outdoors ? 4.814 : 4.97;
@@ -359,11 +364,38 @@ export function travelers(
     return (
       !ride.active &&
       !journey.sitting &&
+      !dive.diving &&
+      !dive.amount &&
       swimming < 0.4 &&
       !flight.active &&
       !flight.dismounting &&
       jump.start(pos.y)
     );
+  }
+  function resetDive() {
+    dive.reset();
+    water.reset();
+    water.opening(dive.opening);
+    wizardGroup.rotation.x = 0;
+  }
+  function canDive() {
+    return (
+      !flight.active &&
+      !flight.dismounting &&
+      !jump.airborne &&
+      !journey.locked &&
+      !ride.active &&
+      dive.canDive(pos)
+    );
+  }
+  function toggleDive() {
+    if (!canDive() || !dive.toggle(pos)) {
+      return false;
+    }
+    stop();
+    glide = 0;
+    aim = 0;
+    return true;
   }
   function townLaunch() {
     return (
@@ -375,6 +407,8 @@ export function travelers(
   function openSky() {
     return (
       !ride.active &&
+      !dive.diving &&
+      !dive.amount &&
       (townLaunch() ||
         (!journey.locked &&
           !inSchool(pos) &&
@@ -417,6 +451,8 @@ export function travelers(
     }
     if (
       (journey.locked && !townLaunch()) ||
+      dive.diving ||
+      dive.amount > 0 ||
       ride.active ||
       inSchool(pos) ||
       quarters.inside(pos) ||
@@ -631,7 +667,7 @@ export function travelers(
     if (journey.atStation && pos.y > 0.1 && pos.y < 18.7) {
       desired.y += Math.min(3.21, Math.max(0, pos.x - desired.x));
     }
-    const lift = clearLanterns(desired);
+    const lift = clearLanterns(desired) + dive.jettyLift(desired);
     desired.y += lift;
     let reach = 1;
     const probe = vec();
@@ -734,6 +770,7 @@ export function travelers(
     stop();
     resetInputs();
     jump.reset();
+    resetDive();
     pos.set(at.x, at.y, at.z);
     view.copy(pos);
     velocity.setScalar(0);
@@ -1055,7 +1092,7 @@ export function travelers(
     const delta = bodyYaw - wizardGroup.rotation.y;
     wizardGroup.rotation.y +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16));
-    const depth = jump.airborne || snowCovered ? 0 : immersion(pos);
+    const depth = jump.airborne ? 0 : dive.update(dt, pos);
     // Keep the navigation plane at y=0. Only the rendered body and the
     // camera settle into the water when the ice thaws under a stationary hero.
     swimming = T.MathUtils.damp(swimming, depth, 12, dt);
@@ -1065,14 +1102,18 @@ export function travelers(
     wizardGroup.position.copy(pos);
     const deck = !snowCovered && onPier(pos) ? 0.027 : 0;
     wizardGroup.position.y +=
-      jump.height + deck - swimming * (0.79 + 0.032 * Math.sin(t * 3.1));
+      jump.height +
+      deck -
+      swimming * (0.79 + 0.032 * Math.sin(t * 3.1)) -
+      dive.amount * 3.24;
+    wizardGroup.rotation.x = -(0.13 + walk * 0.74) * dive.amount;
     wandPose = T.MathUtils.damp(
       wandPose,
       channel || aim > 0.27 ? 1 : 0,
       18,
       dt,
     );
-    const frozen = snowCovered && onLake(pos);
+    const frozen = snowCovered && !depth && onLake(pos);
     const skating = frozen && (top > 6 || walkingByCompass) ? speed : 0;
     glide = jump.airborne
       ? 0
@@ -1121,7 +1162,7 @@ export function travelers(
       }
       run = pup.follow(friend, pos, yaw, dt);
       fox.root.rotation.y = pup.heading;
-      paddling = snowCovered ? 0 : immersion(friend);
+      paddling = dive.immersionAt(friend);
       const foxDeck = !snowCovered && onPier(friend) ? 0.027 : 0;
       friend.y =
         floorHeight(friend.x, friend.z) +
@@ -1164,6 +1205,7 @@ export function travelers(
     metresLeft = guideLight(t, pos, route);
     follow(place, dt);
     flight.idle(t, dt);
+    water.update(t, dive, wizardGroup, tilt);
     return footfall;
   }
   return {
@@ -1242,6 +1284,17 @@ export function travelers(
     get swimming() {
       return swimming;
     },
+    get canDive() {
+      return canDive();
+    },
+    get diving() {
+      return dive.diving;
+    },
+    toggleDive,
+    setAmulet(active: boolean) {
+      dive.setAmulet(active);
+      water.opening(dive.opening);
+    },
     get glide() {
       return glide;
     },
@@ -1274,6 +1327,8 @@ export function travelers(
     paths,
     setSeason(season: Season) {
       snowCovered = season === "winter";
+      dive.setWinter(snowCovered);
+      resetDive();
       if (snowCovered) {
         swimming = 0;
       }

@@ -10,6 +10,7 @@ function face(
   eyes: Parts<Swatch>,
   look: Pattern,
   stern: boolean,
+  smile: Parts<Swatch>,
 ) {
   const { skin, hair, job } = look;
   const glasses = job === "librarian" || job === "astronomer";
@@ -82,7 +83,7 @@ function face(
         ink,
       );
     } else {
-      head.cord(
+      smile.cord(
         [
           [s * 0.055, 0.077, -0.266],
           [s * 0.105, 0.092, -0.245],
@@ -142,7 +143,7 @@ function face(
   head.oval([0, -0.064, -0.268], [nose, nose * 0.91, nose], skin);
   const corner = stern ? -0.159 : -0.111;
   const lip = stern ? -0.123 : -0.14;
-  head.cord(
+  smile.cord(
     [
       [-0.066, corner, stern ? -0.228 : -0.249],
       [0, lip, stern ? -0.255 : -0.246],
@@ -151,6 +152,37 @@ function face(
     [0.002, 0.01, 0.002],
     0x862d2e,
   );
+}
+
+// Keep the two expressions in the shared pupil rig. Only their brows
+// and mouth differ, so talking and blinking still use the same joints.
+function pupilExpression(rig: Puppet, head: Bone, smile: Parts<Swatch>) {
+  const normal = rig.joint(head, [0, 0, 0]);
+  rig.dress(normal, smile);
+  const sad = rig.joint(head, [0, 0, 0]);
+  const worried = new Parts<Swatch>();
+  for (const side of [-1, 1]) {
+    worried.cord(
+      [
+        [0.049 * side, 0.126, -0.253],
+        [0.103 * side, 0.091, -0.25],
+        [0.176 * side, 0.054, -0.216],
+      ],
+      [0.012, 0.016, 0.003],
+      "hair",
+    );
+  }
+  worried.cord(
+    [
+      [-0.071, -0.157, -0.229],
+      [0, -0.116, -0.26],
+      [0.071, -0.157, -0.229],
+    ],
+    [0.003, 0.011, 0.003],
+    0x862d2e,
+  );
+  rig.dress(sad, worried);
+  return { normal, sad };
 }
 
 function locks(head: Parts<Swatch>, look: Pattern) {
@@ -408,7 +440,10 @@ export function portrait(
   const eyes = rig.joint(head, [0, -0.016, 0]);
   const frame = new Parts<Swatch>();
   const gaze = new Parts<Swatch>();
-  face(frame, gaze, look, stern);
+  const smile = look.job === "pupil" && !stern ? new Parts<Swatch>() : frame;
+  face(frame, gaze, look, stern, smile);
+  const expression =
+    smile !== frame ? pupilExpression(rig, head, smile) : undefined;
   locks(frame, look);
   rig.dress(head, frame);
   if (look.job !== "librarian" && look.job !== "astronomer") {
@@ -456,5 +491,5 @@ export function portrait(
     10,
   );
   rig.dress(mouth, lips);
-  return { head, eyes, mouth };
+  return { head, eyes, mouth, expression };
 }

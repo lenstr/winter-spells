@@ -11,6 +11,10 @@ body.two-screens {
   height: 100%;
   border: 0;
 }
+#modal [data-duo-focus]:enabled:not(:focus) {
+  outline: 1.5px dashed var(--thread-strong);
+  outline-offset: -3px;
+}
 .right-view #player {
   right: var(--gap);
   left: auto;

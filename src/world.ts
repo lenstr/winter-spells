@@ -24,6 +24,7 @@ import { canopyShade } from "./estate/forestPlan";
 import { enchantedForest } from "./estate/forest";
 import { createPeople } from "./people";
 import { promenade } from "./people/promenade";
+import { visitingFriends, hasAmulet } from "./friendship/story";
 import { challenges } from "./adventure";
 import {
   chambers,
@@ -490,6 +491,8 @@ export async function createWorld(
       canGreet,
       conversation,
       speaking - replyAt,
+      visitingFriends(save),
+      hasAmulet(save),
     );
   }
 
@@ -520,6 +523,9 @@ export async function createWorld(
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       conversation = undefined;
+      // Rebuild the interaction list before a second press of F can reach
+      // a different character standing next to the one we just spoke to.
+      animateWalks(0, true);
       traveler.showParty(true);
       effects.showWand(true);
       view.focus(0);

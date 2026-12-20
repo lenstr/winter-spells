@@ -27,6 +27,7 @@ import {
   type Room,
 } from "./rules";
 import { iceLimit, spirits } from "./adventure";
+import { hasAmulet, nextErrand } from "./friendship/story";
 
 export type Speaker = { name: string; role: string; id: string };
 type Entry = {
@@ -139,8 +140,15 @@ export function journal(save: Save) {
         `<i${save.medals.includes(item.id) ? ' class="lit"' : ""}>${icon("star8")}</i>`,
     )
     .join("");
+  const chapter = save.friendship && nextErrand(save.friendship);
+  const bracelet = chapter
+    ? `<button class="row friendship" data-action="friend-guide">
+    <i class="medal">${icon(hasAmulet(save) ? "amulet" : "heart")}</i>
+    <span><strong>Браслет дружбы</strong><small>${chapter.title} · ${chapter.location}</small></span>
+    ${icon("right")}</button>`
+    : "";
   return `<div class="summary"><span class="pips" aria-hidden="true">${pips}</span>Награды · ${save.medals.length} / ${cards.length}</div>
-    ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${cards.join("")}
+    ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${bracelet}${cards.join("")}
     <button class="cta secondary" data-action="map">${icon("map")}Карта и маршруты</button>`;
 }
 
