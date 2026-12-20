@@ -638,7 +638,8 @@ export function travelers(
     const close = 1 - T.MathUtils.smoothstep(arm * distance, 1, 4.78);
     view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
     if (!jump.airborne) {
-      view.y += 0.027 * walk * Math.sin(wizard.stride * 2 + 0.4);
+      view.y +=
+        0.027 * walk * (1 - swimming) * Math.sin(wizard.stride * 2 + 0.4);
     }
     if (journey.zone === "coach") {
       view.y = Math.min(3.96, view.y);

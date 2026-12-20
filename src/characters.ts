@@ -5,22 +5,12 @@ import { animateFabric } from "./character/fabric";
 import { arm, cloak, collar, leg } from "./character/costume";
 import { foxRig } from "./character/fox";
 import { bone } from "./character/model";
+import { strideClock, strokeClock } from "./character/motion";
 import { outfit, portrait } from "./character/portrait";
 
 function blink(time: number) {
   const phase = time % 4.1;
   return Math.min(1, Math.abs(phase - 2.45) * 13 + 0.05);
-}
-
-function strideClock() {
-  let previous = 0;
-  let stride = 0;
-  return (time: number, speed: number, glide = 0) => {
-    const dt = MathUtils.clamp(time - previous, 0, 0.1);
-    previous = time;
-    stride += dt * (7.8 + speed * 7.8) * (1 - 0.748 * glide);
-    return stride;
-  };
 }
 
 // Estimate the contact of each sole from the thigh, shin and boot dimensions.
@@ -78,6 +68,7 @@ export function createWizard(variant = 0, second = false) {
   const leftLeg = leg(lowerBody, -1, palette, wardrobe);
   const rightLeg = leg(lowerBody, 1, palette, wardrobe);
   const advance = strideClock();
+  const advanceStroke = strokeClock();
 
   const pointing = new Quaternion();
   const axis = new Vector3(0, 0, -1);
@@ -162,7 +153,8 @@ export function createWizard(variant = 0, second = false) {
     const tuck =
       MathUtils.smoothstep(jumpProgress, 0, 0.29) *
       (1 - MathUtils.smoothstep(jumpProgress, 0.61, 1));
-    const walk = step * speed * (1 - tuck);
+    // Let the stroke take over the shoulders, torso and wand at full depth.
+    const walk = step * speed * (1 - tuck) * (1 - swim);
     fabric(time, speed, phase, riding ? 0.34 + wind : 0.62 * tuck);
     glide *= 1 - tuck;
     const stepping = speed * (1 - 0.83 * glide);
@@ -269,7 +261,7 @@ export function createWizard(variant = 0, second = false) {
     }
 
     if (swim > 0) {
-      const beat = time * (4.24 + speed * 1.7);
+      const beat = advanceStroke(time, speed);
       const stroke = Math.sin(beat);
       const pull = Math.cos(beat);
       pelvis.position.y = MathUtils.lerp(
