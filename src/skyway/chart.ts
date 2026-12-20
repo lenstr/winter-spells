@@ -254,7 +254,7 @@ function destination(i: number, mode: Mode) {
   const hint =
     mode === "walk"
       ? "Показать пеший маршрут. Иди по стрелке."
-      : "Выбери место. Грифон взлетит и отнесёт тебя туда.";
+      : "Выбери место для полёта на грифоне или метле.";
   return `<button type="button" class="atlas-stop" style="left:${(100 * stopX(i)) / width}%" data-action="${prefix}-${stop.id}" aria-label="${stop.label}" aria-description="${hint}">
     <svg aria-hidden="true" viewBox="-120 -151 240 196" stroke-linecap="round" stroke-linejoin="round" stroke="#ffdc9a" stroke-width="2">
       ${views[i]()}
@@ -269,7 +269,7 @@ function travelLegend(mode: Mode) {
     ? "Выбери место и иди по стрелке мимо ферм и мельниц."
     : "Лети на восток от замка или выбери место на карте.";
   const toggle = walking
-    ? `${icon("wing")} На грифоне`
+    ? `${icon("wing")} По воздуху`
     : `${icon("meadow")} Пешком`;
   return `<div class="legend travel-legend">
     <span>${guide}</span>

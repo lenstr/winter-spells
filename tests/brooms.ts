@@ -8,6 +8,8 @@ const context = page.locator("#context");
 const compass = page.locator("#routeCompass");
 const place = page.locator("#place");
 const title = page.locator("#questTitle");
+const broom = page.locator("#broom");
+const lower = page.locator("#lower");
 
 async function advance(frames: number) {
   for (let i = 0; i < frames; i++) {
@@ -109,6 +111,22 @@ async function height() {
   return Number(match[1]);
 }
 
+async function courtyard() {
+  assert.equal(await place.innerText(), "Двор замка");
+  assert.ok(await broom.isVisible());
+  await keyboard.press("KeyX");
+  await advance(30);
+  assert.match(await title.innerText(), /Метла · учебная/);
+  assert.ok((await height()) > 0);
+  assert.equal(await broom.getAttribute("aria-label"), "Приземлиться");
+  await capture("yard");
+  await broom.evaluate((button: HTMLElement) => button.click());
+  await advance(45);
+  assert.ok(await lower.isHidden());
+  assert.equal(await place.innerText(), "Двор замка");
+  assert.equal((await savedGame()).broom, undefined);
+}
+
 async function practice(own: boolean) {
   const kind = own ? "house" : "training";
   await capture(kind + "-entry");
@@ -120,7 +138,7 @@ async function practice(own: boolean) {
     await title.innerText(),
     own ? /Метла · Златокрыл/ : /Метла · учебная/,
   );
-  assert.ok(await page.locator("#lower").isVisible());
+  assert.ok(await lower.isVisible());
   const initial = await height();
   assert.ok(initial > 0);
   // The shorter run stops over the first support. Landing must move
@@ -136,17 +154,54 @@ async function practice(own: boolean) {
     await keyboard.down("ShiftLeft");
     await hold("KeyW", 38);
     await keyboard.up("ShiftLeft");
-    assert.match(await page.locator("#objective").innerText(), /Край поля/);
-    await hold("KeyA", 19);
-    await hold("KeyW", 14);
-    assert.ok((await height()) > 0);
+    assert.equal(await place.innerText(), "За виадуком");
+    assert.ok((await height()) > initial);
+    await capture("outside");
   }
   await keyboard.press("KeyF");
   await advance(45);
-  assert.ok(await page.locator("#lower").isHidden());
-  assert.match(await place.innerText(), /Квиддич/);
-  assert.match(await context.innerText(), /метл/i);
+  assert.ok(await lower.isHidden());
+  if (own) {
+    assert.equal(await place.innerText(), "За виадуком");
+    assert.ok(await broom.isVisible());
+  } else {
+    assert.match(await place.innerText(), /Квиддич/);
+    assert.match(await context.innerText(), /метл/i);
+  }
   assert.equal(!!(await savedGame()).broom, own);
+}
+
+async function visitTown() {
+  await broom.evaluate((button: HTMLElement) => button.click());
+  await advance(30);
+  assert.match(await title.innerText(), /Метла · Златокрыл/);
+  await keyboard.press("KeyM");
+  await advance(5);
+  await choose("atlas-sky");
+  await choose("fly-0");
+  await advance(75);
+  assert.equal(await title.innerText(), "Цветогорье");
+  assert.match(await page.locator("#objective").innerText(), /Осталось/);
+  assert.equal(await place.innerText(), "Горный перевал");
+  assert.ok(
+    await broom.evaluate((button) => button.classList.contains("mounted")),
+  );
+  await capture("pass");
+  for (let i = 0; i < 40 && (await lower.isVisible()); i++) {
+    await advance(10);
+  }
+  assert.ok(await lower.isHidden());
+  assert.equal(await place.innerText(), "Цветогорье");
+  assert.ok(await broom.isVisible());
+  await keyboard.press("KeyX");
+  await advance(32);
+  assert.match(await title.innerText(), /Метла · Златокрыл/);
+  assert.equal(await place.innerText(), "Над Цветогорьем");
+  await capture("town");
+  await keyboard.press("KeyX");
+  await advance(52);
+  assert.ok(await lower.isHidden());
+  assert.equal(await place.innerText(), "Цветогорье");
 }
 
 type Rider = {
@@ -188,6 +243,15 @@ async function practiceTogether() {
       .waitFor({ state: "attached", timeout: 26000 });
   }
   await advance(16);
+  await keyboard.press("Digit0");
+  await advance(30);
+  assert.deepEqual(
+    (await riders()).map((player) => player.broom),
+    [false, true],
+  );
+  await keyboard.press("Digit0");
+  await advance(45);
+  assert.ok((await riders()).every((player) => !player.broom));
   await keyboard.press("KeyM");
   await keyboard.press("KeyO");
   await advance(5);
@@ -252,6 +316,7 @@ try {
     { ...loadSave(null), house: "wing" },
   );
   await reload();
+  await courtyard();
   await keyboard.press("KeyM");
   await advance(6);
   await capture("map");
@@ -266,6 +331,7 @@ try {
   await choose("yard");
   await follow();
   assert.equal(await place.innerText(), "Двор замка");
+  await visitTown();
   await practiceTogether();
   assert.deepEqual(errors, []);
 } catch (error) {

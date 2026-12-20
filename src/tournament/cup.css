@@ -1,0 +1,192 @@
+.fixture {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 1em;
+  border: 1px solid var(--thread-soft);
+  border-radius: 12px;
+  background: var(--thread-ghost);
+  color: var(--thread-strong);
+  text-align: left;
+}
+.fixture:hover {
+  background: #36405b;
+}
+.fixture > svg {
+  font-size: 1.65em;
+}
+.fixture > span {
+  flex: 1;
+}
+.fixture small {
+  display: block;
+  color: var(--snow-dim);
+}
+.fixture b {
+  font-size: 0.88em;
+  white-space: nowrap;
+}
+#paper[data-view="cup"] {
+  width: min(94vw, 560px);
+  padding-block: 1.7em;
+}
+#paper[data-view="cup"] p {
+  margin-block: 0.9em;
+  font-size: 1em;
+  text-wrap: pretty;
+}
+#paper[data-view="cup"] .note {
+  font-size: 0.91em;
+}
+.cup-roles,
+.cup-teams {
+  display: grid;
+  align-items: center;
+  gap: 0.65em;
+}
+.cup-roles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cup-roles .cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.66em;
+  margin: 0;
+  padding: 0.79em 0.5em;
+  font: 600 1em var(--text);
+  text-align: left;
+}
+.cup-roles .cta b {
+  font: 800 1.35em/1.1 var(--display);
+}
+.cup-roles small {
+  display: block;
+  font-size: 0.84em;
+}
+.cup-roles .cta svg {
+  font-size: 1.4em;
+}
+.cup-teams {
+  grid-template-columns: 1fr auto 1fr;
+  margin: 1em auto 1.35em;
+  font: 700 1.22em/1.2 var(--display);
+}
+.cup-teams > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+.cup-teams > span:last-child {
+  flex-direction: row-reverse;
+}
+.cup-teams svg {
+  width: 1.8em;
+  height: 2.15em;
+}
+.cup-teams strong {
+  color: var(--thread-strong);
+  font: 700 1.2em var(--text);
+  font-variant-numeric: tabular-nums;
+}
+#hud.playing-cup :is(#quest, #location, #schedule, #calendar, #journal, #map) {
+  display: none;
+}
+#scoreboard {
+  position: absolute;
+  top: calc(var(--gap) + 4.65em);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--snow);
+  border-radius: 1.25em;
+  border: 1px solid var(--thread-soft);
+  background: var(--grain), linear-gradient(#1b2c51f5, #080f24eb);
+  box-shadow: 0 0.32em 1.2em #02081344;
+  text-align: center;
+  padding: 0.42em 1.2em 0.62em;
+  white-space: nowrap;
+}
+#scoreboard .cup-teams {
+  margin: 0;
+  font-size: 1.08em;
+}
+#scoreboard .cup-teams svg {
+  width: 1.4em;
+  height: 1.68em;
+}
+#scoreboard .cup-teams strong {
+  min-width: 4.5em;
+  font-size: 1.4em;
+}
+.cup-order {
+  color: var(--thread);
+  font: 600 0.95em/1.4 var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.playing-cup #message {
+  top: calc(var(--gap) + 10em);
+}
+#cup-target {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ff876a;
+  filter: drop-shadow(0 1px 2px #1c0c06);
+}
+#cup-target.gold {
+  color: #ffde76;
+}
+#cup-target > i {
+  position: absolute;
+  translate: -50% -50%;
+  width: 3em;
+  height: 3em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  mask-image: repeating-conic-gradient(#000 0 55deg, transparent 55deg 90deg);
+}
+#cup-target.outside > i {
+  width: 1.6em;
+  height: 2.1em;
+  background: currentColor;
+  mask-image: none;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 24% 50%);
+}
+@media (max-width: 540px) {
+  .cup-roles .cta svg,
+  .fixture > svg {
+    display: none;
+  }
+  .cup-teams > span,
+  .cup-teams > span:last-child {
+    flex-direction: column;
+  }
+  .cup-teams {
+    font-size: 1em;
+  }
+  #scoreboard {
+    max-width: 96vw;
+    font-size: clamp(11px, 3.3vw, 14px);
+  }
+  #scoreboard .cup-teams > span > svg {
+    display: none;
+  }
+  .fixture {
+    font-size: 0.9em;
+  }
+}
+@media (max-height: 520px) {
+  #scoreboard {
+    font-size: 11px;
+    top: 58px;
+  }
+}
+@media (max-width: 400px) {
+  #broom:not(.mounted) {
+    right: calc(var(--gap) + 1em);
+    bottom: calc(var(--gap) + 11.2em);
+  }
+}

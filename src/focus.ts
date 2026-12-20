@@ -146,7 +146,7 @@ function practiceKey(page: HTMLElement, event: KeyboardEvent) {
   return true;
 }
 
-function navigateCalendar(page: HTMLElement, code: string) {
+function navigateGrid(page: HTMLElement, code: string) {
   const [dx, dy] = directions[code];
   const focused = page.querySelector<HTMLButtonElement>("button:focus");
   if (!focused) {
@@ -208,8 +208,8 @@ export function panelKey(event: KeyboardEvent) {
   if (page?.dataset.view === "lesson" && practiceKey(page, event)) {
     return true;
   }
-  if (page?.dataset.view === "calendar") {
-    navigateCalendar(page, key);
+  if (page && ["calendar", "cup"].includes(page.dataset.view ?? "")) {
+    navigateGrid(page, key);
     return true;
   }
   if (page?.dataset.view === "map") {

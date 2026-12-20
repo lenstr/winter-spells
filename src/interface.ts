@@ -1,5 +1,6 @@
 import { forestEdge, motherTree } from "./estate/forestPlan";
-import { onPitch, pitchRadius } from "./pitchPlan";
+import { onPitch } from "./pitchPlan";
+import { nextMatchDay } from "./tournament/schedule";
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
 import { inMill } from "./mill";
@@ -150,12 +151,14 @@ export function gameUI(
       lower: "Снижение · Backspace",
       jump: "Прыжок · правый Shift",
       wings: "Сумрак · N",
+      broom: "Метла · 0",
     };
     for (const [id, title] of Object.entries(labels)) {
       el(id).title = title;
     }
     el("calendar").setAttribute("aria-keyshortcuts", "I");
     el("schedule").setAttribute("aria-keyshortcuts", "Z");
+    el("broom").setAttribute("aria-keyshortcuts", "0");
     jump.setAttribute("aria-keyshortcuts", "Shift");
     el("hints").innerHTML = `
       <span><kbd>← ↑ ↓ →</kbd> Ходьба</span>
@@ -368,13 +371,15 @@ export function gameUI(
         [second ? "[ ] \\" : "1 2 3", "Колокола"],
         [second ? ";" : "R", "Послушать мелодию снова"],
       ]),
-      keymap(second ? "Полёт на Сумраке" : "Полёт на Инее", [
-        [second ? "N" : "B", "Взлёт и посадка на открытом месте"],
+      keymap("Полёты и квиддич", [
+        [second ? "N" : "B", "Грифон · взлёт и посадка"],
+        [second ? "0" : "X", "Метла · взлёт и посадка"],
         [second ? "↑ ↓" : "W S", "Движение"],
         [second ? "← →" : "A D", "Поворот"],
         [second ? "⇧ ⌫" : "Пробел C", "Вверх и вниз"],
         [second ? "/" : "Shift", "Быстрее"],
-        [second ? "Enter" : "F", "Начать гонку"],
+        [second ? "Enter" : "F", "Гонка на грифоне или действие на поле"],
+        [second ? "Z" : "T", "Расписание турниров"],
       ]),
       keymap("Меню", [
         [second ? "O" : "M", "Карта с маршрутами"],
@@ -660,13 +665,13 @@ export function gameUI(
       objective = `Высота · ${Math.round(flight.altitude)} м`;
       if (flight.broom.active && !flight.landing) {
         title = "Метла · " + (flight.broom.house?.name ?? "учебная");
-        if (pitchRadius(pos) > 0.975) {
-          objective = "Край поля · Развернись";
-        }
       }
     } else if (field) {
-      title = "Свободный полёт";
-      objective = save.broom ? "Метла факультета" : "Учебная метла";
+      const tournamentOpen = hint === "Сыграть в квиддич";
+      title = tournamentOpen ? "Турнир · Квиддич" : "Свободный полёт";
+      objective = tournamentOpen
+        ? "Выбери роль на поле"
+        : "Следующий матч · " + schoolDate(nextMatchDay(save.day)).label;
     }
     const quarters = world.quarters;
     const spot = quarters.inside(pos);
@@ -832,7 +837,7 @@ export function gameUI(
     if (route && flight.broom.active) {
       objective = flight.landing
         ? "Приземление"
-        : "Сначала приземлись · " + (second ? "Enter" : "F");
+        : "К цели · " + (second ? "L" : "G");
     }
     if (flight.active && inPass(pos)) {
       location = flightName(pos);
@@ -896,10 +901,22 @@ export function gameUI(
     if (jump.getAttribute("aria-disabled") !== unavailable) {
       jump.setAttribute("aria-disabled", unavailable);
     }
+    const canFly = !flight.active && !quests.mode && traveler.openSky;
     el("wings").hidden =
-      flight.broom.active ||
-      (!flight.active && (!traveler.openSky || !!quests.mode)) ||
-      flight.landing;
+      flight.broom.active || (!flight.active && !canFly) || flight.landing;
+    const broom = el("broom");
+    const riding = flight.broom.active;
+    broom.hidden = flight.landing || (!riding && !canFly);
+    const action = riding
+      ? flight.broom.course.confined
+        ? "Выйти из матча"
+        : "Приземлиться"
+      : "Взлететь на метле";
+    if (broom.getAttribute("aria-label") !== action) {
+      broom.setAttribute("aria-label", action);
+      broom.title = action + (second ? " · 0" : " · X");
+    }
+    broom.classList.toggle("mounted", riding);
     if (previousHint !== hint) {
       previousHint = hint;
       context.hidden = !hint;

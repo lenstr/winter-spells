@@ -16,6 +16,9 @@ import { split, second, toggleDuo } from "./duo";
 import { houseActions } from "./houseActions";
 import { houseById } from "./houses";
 import { onPitch } from "./pitchPlan";
+import { tournament } from "./tournament/game";
+import { fixture } from "./tournament/ui";
+import { isMatchDay, isMatchMorning } from "./tournament/schedule";
 import { secretDoors, type Door } from "./quarters";
 import { sorting } from "./sorting";
 import {
@@ -85,6 +88,7 @@ async function start() {
   const { flight, pos, journey, ride } = traveler;
   const { quests, welcome } = world;
   const ui = gameUI(world, save);
+  const cup = tournament(world, ui, music, save, store);
   const challenge = forestChallenge(world, music, ui, save, store);
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
@@ -99,6 +103,7 @@ async function start() {
   const lodging = houseActions(world, save, music, store, ui.notify, settleIn);
   let attending = false;
   const hasProgress =
+    save.cupWins?.length ||
     save.errands ||
     save.letter ||
     save.caught.length ||
@@ -304,10 +309,6 @@ async function start() {
   }
   function startJourney(stop: AirStop) {
     ui.close();
-    if (flight.broom.active) {
-      ui.notify("Сначала приземлись. Для дальних полётов позови грифона.");
-      return;
-    }
     if (!traveler.flyTo(stop)) {
       ui.notify(
         flight.landing
@@ -331,12 +332,14 @@ async function start() {
       if (flight.landing) {
         return;
       }
+      cup.leave();
       traveler.takeOff();
       music.play("lift", 0.86, -6);
       return;
     }
     const house = save.broom ? houseById(save.house) : undefined;
-    if (!traveler.practice(house)) {
+    if (trial || quests.mode || !traveler.practice(house)) {
+      ui.notify("Для взлёта выйди на открытое место");
       return;
     }
     cancelCast();
@@ -383,6 +386,9 @@ async function start() {
     );
   }
   function context() {
+    if (cup.active) {
+      return cup.hint();
+    }
     if (flight.voyage !== undefined && flight.remaining > 7) {
       return "Взять управление";
     }
@@ -418,7 +424,7 @@ async function start() {
       return "";
     }
     if (onPitch(pos)) {
-      return "Взлететь на метле";
+      return cup.available() ? "Сыграть в квиддич" : "Взлететь на метле";
     }
     if (inCottage(pos)) {
       return "Сварить зелье";
@@ -572,16 +578,24 @@ async function start() {
     if (!context()) {
       return;
     }
-    if (
-      flight.broom.active ||
-      (!flight.active && !journey.locked && onPitch(pos))
-    ) {
-      practice();
+    if (cup.active) {
+      cup.act();
       return;
     }
     if (flight.voyage !== undefined) {
       flight.steer();
       traveler.resetInputs();
+      return;
+    }
+    if (cup.available()) {
+      cup.offer();
+      return;
+    }
+    if (
+      flight.broom.active ||
+      (!flight.active && !journey.locked && onPitch(pos))
+    ) {
+      practice();
       return;
     }
     if (flight.active && inPass(pos)) {
@@ -716,6 +730,7 @@ async function start() {
     previous = performance.now();
   }
   function restart() {
+    cup.leave();
     ui.close();
     cancelCast();
     el("message").hidden = true;
@@ -748,6 +763,35 @@ async function start() {
     if (showResultAt && (action === "context" || action === "start")) {
       return;
     }
+    if (
+      cup.active &&
+      [
+        "calendar",
+        "map",
+        "journal",
+        "schedule",
+        "book",
+        "finale",
+        "school",
+      ].includes(action)
+    ) {
+      ui.close();
+      ui.notify(
+        "Сначала заверши матч или сойди с метлы · " + (second ? "0" : "X"),
+      );
+      return;
+    }
+    if (ui.mode() === "cup") {
+      if (action === "cup-seeker" || action === "cup-chaser") {
+        cup.join(action === "cup-seeker" ? "seeker" : "chaser");
+        return;
+      }
+      if (action === "cup-practice") {
+        ui.close();
+        practice();
+        return;
+      }
+    }
     if (ui.mode() === "calendar") {
       if (/^(month|day)-\d+$/.test(action)) {
         ui.chooseDate(action);
@@ -756,7 +800,17 @@ async function start() {
       if (action === "time-travel" && ui.chosenDay !== save.day) {
         ui.close();
         changeDay(ui.chosenDay);
-        ui.notify("Сегодня · " + schoolDate(save.day).label);
+        const today = "Сегодня · " + schoolDate(save.day).label;
+        if (isMatchMorning(save.day, daylight.clock.milliseconds)) {
+          ui.notify(today + " · Турнир! Карта → Долина → Квиддич", 4600);
+        } else if (isMatchDay(save.day)) {
+          ui.notify(
+            "Утро прошло. Выбери в календаре день перед матчем и выспись.",
+            5200,
+          );
+        } else {
+          ui.notify(today);
+        }
         return;
       }
     }
@@ -920,7 +974,12 @@ async function start() {
         if (ui.mode() === "schedule") {
           ui.close();
         } else {
-          ui.show("schedule", "Расписание", schedule(save.day, save.lessons));
+          ui.show(
+            "schedule",
+            "Расписание",
+            schedule(save.day, save.lessons) +
+              fixture(save, daylight.clock.milliseconds),
+          );
         }
         break;
       case "duo":
@@ -1028,6 +1087,9 @@ async function start() {
         break;
       case "fly":
         flightAction();
+        break;
+      case "broom":
+        practice();
         break;
       case "context":
         interact();
@@ -1338,6 +1400,7 @@ async function start() {
     }
     const playing =
       !paused() && !night.active && !ceremony.active && !welcome.active;
+    cup.setPaused(!playing);
     daylight.update(playing, playing && !challenge.active && !brewing.active);
     bedtime?.update();
     refreshPartner?.(dt, night.active || ceremony.active || studio.active);
@@ -1390,6 +1453,7 @@ async function start() {
       const approaching = flight.voyage;
       const sailing = !!ride.cruise;
       const frame = world.update(dt, trial);
+      cup.update(dt);
       if (flight.broom.crossed) {
         music.play("star", 1.25, -5);
       }

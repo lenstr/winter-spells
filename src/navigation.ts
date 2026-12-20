@@ -19,7 +19,7 @@ import {
   wingTrail,
 } from "./castle/wingPlan";
 import { second, split } from "./duo";
-import { laneOffset } from "./pitchPlan";
+import { laneOffset, onPitch } from "./pitchPlan";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
 import { Excursion } from "./rail/excursion";
@@ -372,20 +372,39 @@ export function travelers(
       journey.legal(pos)
     );
   }
+  function openSky() {
+    return (
+      !ride.active &&
+      (townLaunch() ||
+        (!journey.locked &&
+          !inSchool(pos) &&
+          !quarters.inside(pos) &&
+          canSummon(pos.x, pos.z) &&
+          paths.free(pos.x, pos.z, 0.65)))
+    );
+  }
+  function depart() {
+    if (journey.onRoad || journey.zone === "village") {
+      stop();
+      journey.reset();
+      indoorTrail.length = 0;
+      indoors = false;
+    }
+    jump.reset();
+    resetInputs();
+    velocity.setScalar(0);
+    return true;
+  }
   function practice(house?: House) {
     if (
       jump.airborne ||
-      journey.locked ||
-      ride.active ||
+      (!onPitch(pos) && !openSky()) ||
       !flight.practice(yaw, house)
     ) {
       return false;
     }
     stop();
-    jump.reset();
-    resetInputs();
-    velocity.setScalar(0);
-    return true;
+    return depart();
   }
   function takeOff() {
     if (flight.active) {
@@ -406,21 +425,12 @@ export function travelers(
     ) {
       return false;
     }
-    if (journey.onRoad || journey.zone === "village") {
-      stop();
-      journey.reset();
-      indoorTrail.length = 0;
-      indoors = false;
-    }
-    jump.reset();
-    resetInputs();
-    velocity.setScalar(0);
-    return true;
+    return depart();
   }
 
   function flyTo(port: AirStop) {
     if (
-      flight.broom.active ||
+      flight.broom.course.confined ||
       (flight.landing && flight.voyage === undefined)
     ) {
       return false;
@@ -1257,15 +1267,7 @@ export function travelers(
       return destination;
     },
     get openSky() {
-      return (
-        !ride.active &&
-        (townLaunch() ||
-          (!journey.locked &&
-            !inSchool(pos) &&
-            !quarters.inside(pos) &&
-            canSummon(pos.x, pos.z) &&
-            paths.free(pos.x, pos.z, 0.65)))
-      );
+      return openSky();
     },
     cameraBlocked: blocked,
     free: paths.free,

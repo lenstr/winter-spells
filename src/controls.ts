@@ -78,6 +78,7 @@ export function controls(
     const commands: Record<string, string> = {
       Tab: "hero",
       KeyB: "fly",
+      KeyX: "broom",
       Space: "jump",
       KeyV: "sound",
       KeyP: "photo",
@@ -110,6 +111,7 @@ export function controls(
     quest: "journal",
     journal: "journal",
     wings: "fly",
+    broom: "broom",
     context: "context",
   })) {
     el(id).onclick = () =>

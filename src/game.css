@@ -122,7 +122,7 @@ kbd {
 .cta::before,
 .formula::before,
 .lenses::before,
-:is(#wings, #jump, #lower)::before {
+:is(#wings, #broom, #jump, #lower)::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -491,6 +491,7 @@ body:has(#epilogue:not([hidden])) #shade {
   animation: tick 1.6s linear infinite;
 }
 #wings,
+#broom,
 #jump,
 #lower {
   --r: 50%;
@@ -508,18 +509,18 @@ body:has(#epilogue:not([hidden])) #shade {
   right: calc(var(--gap) + 1em);
   bottom: calc(var(--gap) + 6.9em);
 }
-:is(#wings, #jump, #lower)::before {
+:is(#wings, #broom, #jump, #lower)::before {
   border-radius: 50%;
 }
 #jump,
 #lower {
   right: calc(var(--gap) + 5.3em);
 }
-:is(#wings, #jump, #lower) svg {
+:is(#wings, #broom, #jump, #lower) svg {
   width: 1.6em;
   height: 1.6em;
 }
-:is(#wings, #jump, #lower):hover {
+:is(#wings, #broom, #jump, #lower):hover {
   color: var(--thread-strong);
   border-color: var(--thread);
 }
@@ -528,13 +529,22 @@ body:has(#epilogue:not([hidden])) #shade {
   border-color: var(--thread);
   box-shadow: 0 0 18px rgb(246 173 76 / 0.48);
 }
+#broom:not(.mounted) {
+  right: calc(var(--gap) + 9.6em);
+}
+#broom::after {
+  content: "X";
+}
+.right-view #broom::after {
+  content: "0";
+}
 #wings::after {
   content: "B";
 }
 #lower::after {
   content: "C";
 }
-:is(#wings, #jump, #lower)::after {
+:is(#wings, #broom, #jump, #lower)::after {
   position: absolute;
   right: -0.35em;
   bottom: -0.2em;
@@ -2547,7 +2557,7 @@ body:has(#paper[data-view="dialogue"]):has(#modal:not([hidden])) #hud {
 @media (pointer: coarse), (max-width: 720px) {
   #hints,
   #castKey,
-  :is(#wings, #jump, #lower)::after,
+  :is(#wings, #broom, #jump, #lower)::after,
   #context kbd {
     display: none;
   }
@@ -2896,6 +2906,7 @@ body:has(#paper[data-view="dialogue"]):has(#modal:not([hidden])) #hud {
   color: var(--snow-dim);
 }
 .calendar-days li {
+  position: relative;
   display: grid;
   place-items: center;
   width: min(1.95em, 10.4vw);
@@ -2924,6 +2935,35 @@ body:has(#paper[data-view="dialogue"]):has(#modal:not([hidden])) #hud {
   outline: 1px dashed var(--thread-soft);
   outline-offset: 3px;
   box-shadow: 0 0 1.3em var(--thread-faint);
+}
+.calendar-days li > svg {
+  position: absolute;
+  top: -0.22em;
+  right: -0.24em;
+  width: 1.06em;
+  height: 1.06em;
+  padding: 0.1em;
+  color: var(--aurora);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--night-850);
+  pointer-events: none;
+}
+#match-date {
+  color: var(--snow-dim);
+  font-size: 0.93em;
+  text-wrap: balance;
+}
+#match-date strong {
+  display: block;
+  font: 700 1.3em/1.35 var(--display);
+  color: var(--aurora);
+}
+#match-date svg {
+  vertical-align: -0.14em;
+}
+#match-date span {
+  white-space: nowrap;
 }
 .seasons {
   display: grid;
@@ -3034,8 +3074,26 @@ body:has(#paper[data-view="dialogue"]):has(#modal:not([hidden])) #hud {
   .season {
     gap: 0.12em;
   }
+  #match-date span {
+    display: block;
+  }
   .time-travel {
     margin-top: 0.67em;
+  }
+}
+@media (max-height: 670px) and (orientation: portrait) {
+  #paper[data-view="calendar"] {
+    padding-block: 0.95em;
+  }
+  #paper[data-view="calendar"] .ornament {
+    display: none;
+  }
+  .vignette {
+    height: 8.5vh;
+  }
+  .seasons {
+    gap: 0.5em;
+    margin-block: 0.5em;
   }
 }
 @media (max-height: 530px) and (orientation: landscape) {
@@ -3073,6 +3131,11 @@ body:has(#paper[data-view="dialogue"]):has(#modal:not([hidden])) #hud {
   .calendar-days {
     margin: 0.33em auto;
     font-size: 1.03em;
+  }
+  #match-date strong {
+    display: inline;
+    font-size: 1.14em;
+    margin-right: 0.42em;
   }
   .time-travel {
     font-size: 0.98em;

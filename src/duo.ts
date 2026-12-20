@@ -27,6 +27,7 @@ const secondKeys: Record<string, string> = {
   ShiftRight: "Space",
   Backspace: "KeyC",
   KeyN: "KeyB",
+  Digit0: "KeyX",
   KeyL: "KeyG",
   KeyU: "Tab",
   KeyO: "KeyM",

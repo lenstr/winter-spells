@@ -15,6 +15,7 @@
     "academy": "bun run build && bun run tests/academy.ts && bun run tests/passages.ts",
     "wings": "bun run build && bun run tests/wings.ts",
     "brooms": "bun run build && bun run tests/brooms.ts",
+    "tournament": "bun run build && bun run tests/tournament.ts && bun run tests/tournamentDuo.ts",
     "fireflies": "bun run build && bun run tests/fireflies.ts && bun run tests/firefliesDuo.ts",
     "class-tour": "bun run build && bun run scripts/academyTour.ts",
     "train-tour": "bun run build && bun run scripts/academyTour.ts --train",

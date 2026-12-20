@@ -54,6 +54,7 @@ const [page, css, script] = await Promise.all([
       "rail/map",
       "skyway/chart",
       "harbour/atlas",
+      "tournament/cup",
     ].map((style) => Bun.file(`src/${style}.css`).text()),
   ).then((sheets) => sheets.join("\n")),
   bundleGame("src/start.ts"),
