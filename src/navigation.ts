@@ -1268,6 +1268,7 @@ export function travelers(
     },
     cameraBlocked: blocked,
     free: paths.free,
+    paths,
     setSeason(season: Season) {
       snowCovered = season === "winter";
       if (snowCovered) {

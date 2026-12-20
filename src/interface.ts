@@ -12,6 +12,7 @@ import {
   type AtlasSection,
 } from "./journal";
 import type { createWorld } from "./world";
+import type { Passer } from "./people/promenade";
 import {
   distance,
   inCourtyard,
@@ -162,16 +163,58 @@ export function gameUI(
       <span><kbd>Enter</kbd> Действие</span>
       <span><kbd>H</kbd> Меню</span>`;
   }
-  const markers = actors.map((actor) => {
+  function sign(actor: Speaker) {
     const node = document.createElement("button");
+    node.hidden = true;
     node.title = actor.name;
     node.className = "sign round";
     node.innerHTML = icon("conversation");
     node.setAttribute("aria-label", actor.name);
     node.dataset.destination = "talk-" + actor.id;
     el("markers").append(node);
-    return { node, actor };
-  });
+    return node;
+  }
+  const markers = actors.map((actor) => ({ node: sign(actor), actor }));
+  const passers = new Map<Passer, HTMLButtonElement>();
+  const projection = camera.position.clone();
+
+  function positionSign(
+    node: HTMLButtonElement,
+    feet: typeof projection,
+    height: number,
+  ) {
+    projection.copy(feet);
+    projection.y += height;
+    projection.project(camera);
+    node.hidden =
+      projection.z < 0 ||
+      projection.z > 1 ||
+      Math.abs(projection.x) > 0.93 ||
+      Math.abs(projection.y) > 0.7;
+    if (!node.hidden) {
+      const x = ((projection.x + 1) * innerWidth) / 2;
+      const y = ((1 - projection.y) * innerHeight) / 2;
+      node.style.transform = `translate(${x}px,${y}px)`;
+    }
+  }
+
+  function showPassers() {
+    const guests = world.passers.visible;
+    for (const [guest, node] of passers) {
+      if (!node.hidden && !guests.includes(guest)) {
+        node.hidden = true;
+      }
+    }
+    for (const actor of guests) {
+      let node = passers.get(actor);
+      if (!node) {
+        node = sign(actor);
+        node.classList.add("passer");
+        passers.set(actor, node);
+      }
+      positionSign(node, actor.root.position, actor.root.scale.y * 2.52);
+    }
+  }
   let messageTimer: number | undefined;
   let mode = "";
   let showingNight = false;
@@ -431,9 +474,24 @@ export function gameUI(
   function diary() {
     show("journal", "Дневник заданий", journal(save));
   }
-  function talk(actor: Speaker) {
+  let reply = "";
+  function talk(actor: Speaker | Passer) {
+    reply = "story" in actor ? actor.story.reply : "";
     show("dialogue", actor.name, dialogue(actor, save));
     world.chat(actor.id);
+  }
+
+  function ask() {
+    if (mode !== "dialogue" || !reply) {
+      return;
+    }
+    paper.querySelector("p")!.textContent = reply;
+    reply = "";
+    paper.querySelector('[data-action="ask"]')?.remove();
+    paper
+      .querySelector<HTMLButtonElement>(".choices button")
+      ?.focus({ preventScroll: true });
+    world.answer();
   }
   function finale() {
     const lights = Array.from({ length: 7 }, () => icon("star8")).join("");
@@ -928,28 +986,25 @@ export function gameUI(
         );
       }
     }
+    showPassers();
+    const hideTeachers =
+      world.welcome.active ||
+      inCottage(pos) ||
+      flight.active ||
+      casting ||
+      !!quests.mode ||
+      !!route;
     for (const { node, actor } of markers) {
       const d = distance(pos, actor.root.position);
-      const p = actor.root.position.clone();
-      p.y += actor.id === "skater" ? 2.19 : 2.73;
-      p.project(camera);
-      node.hidden =
-        world.welcome.active ||
-        inCottage(pos) ||
-        flight.active ||
-        casting ||
-        !!quests.mode ||
-        !!route ||
-        d > 10 ||
-        d < 1.6 ||
-        p.z < 0 ||
-        p.z > 1 ||
-        Math.abs(p.x) > 0.93 ||
-        Math.abs(p.y) > 0.7;
-      if (node.hidden) {
+      if (hideTeachers || d > 10 || d < 1.6) {
+        node.hidden = true;
         continue;
       }
-      node.style.transform = `translate(${((p.x + 1) * innerWidth) / 2}px,${((1 - p.y) * innerHeight) / 2}px)`;
+      positionSign(
+        node,
+        actor.root.position,
+        actor.id === "skater" ? 2.19 : 2.73,
+      );
     }
   }
   return {
@@ -968,6 +1023,7 @@ export function gameUI(
     },
     finale,
     talk,
+    ask,
     help,
     map,
     close,

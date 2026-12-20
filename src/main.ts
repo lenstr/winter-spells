@@ -280,18 +280,26 @@ async function start() {
     }
   }
   function talk(id: string) {
-    const actor = world.actors.find((person) => person.id === id);
+    const actor = world.speaker(id);
     if (
       welcome.active ||
       !actor ||
       flight.active ||
+      !!quests.mode ||
+      !!trial ||
       distance(pos, actor.root.position) > 10.5
     ) {
       return;
     }
     speaker = id;
     traveler.resetInputs();
-    traveler.stop();
+    if ("story" in actor) {
+      // Keep the compass. A chat at a farm should not end a long hike.
+      cancelCast();
+      music.play("pages", 1.14, -8);
+    } else {
+      traveler.stop();
+    }
     ui.talk(actor);
   }
   function startJourney(stop: AirStop) {
@@ -406,7 +414,7 @@ async function start() {
     if (neighbour) {
       return "Поговорить · " + neighbour.name;
     }
-    if (journey.locked) {
+    if (journey.locked && !journey.onRoad) {
       return "";
     }
     if (onPitch(pos)) {
@@ -458,6 +466,10 @@ async function start() {
     }
     if (nearSteed()) {
       return second ? "Взлететь на Сумраке" : "Взлететь на Инее";
+    }
+    const passer = world.passers.nearby();
+    if (passer) {
+      return "Поговорить · " + passer.name;
     }
     if (place !== "yard" && !traveler.destination) {
       return "Начать испытание";
@@ -617,6 +629,7 @@ async function start() {
       return;
     }
     const actor = world.nearby();
+    const passer = world.passers.nearby();
     if (flight.active) {
       traveler.stop();
       quests.begin("race");
@@ -638,6 +651,8 @@ async function start() {
       talk(actor.id);
     } else if (nearSteed()) {
       flightAction();
+    } else if (passer) {
+      talk(passer.id);
     } else {
       begin();
     }
@@ -866,6 +881,10 @@ async function start() {
     }
     if (action.startsWith("talk-")) {
       talk(action.slice(5));
+      return;
+    }
+    if (action === "ask") {
+      ui.ask();
       return;
     }
     if (

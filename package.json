@@ -26,6 +26,7 @@
     "postcards": "POSTCARDS=1 WIDTH=420 bun run tests/survey.ts postcard",
     "survey": "bun run tests/survey.ts",
     "conversations": "bun run build && bun run tests/conversations.ts",
+    "passers": "bun run build && bun run tests/passers.ts",
     "photography": "bun run build && bun run tests/photography.ts",
     "finale": "bun run build && bun run tests/finale.ts",
     "collect": "bun run build && bun run tests/collect.ts",

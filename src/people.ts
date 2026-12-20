@@ -1,4 +1,5 @@
 import { Group, MathUtils, Vector3, type Bone } from "three";
+import type { Motion } from "./people/stroll";
 import { mild } from "./character/wardrobe";
 import type { Season } from "./calendar";
 import { lightSprite, shadow } from "./art";
@@ -22,13 +23,6 @@ interface Resident {
   scale: number;
   name: string;
   role: string;
-  path?: {
-    width: number;
-    depth: number;
-    pace: number;
-    offset: number;
-    skating?: boolean;
-  };
 }
 
 function colours(
@@ -162,7 +156,6 @@ const walks: Resident[] = [
     home: [-7.12, 0, 2.77],
     yaw: -1,
     scale: 0.88,
-    path: { width: 2.35, depth: 0.84, pace: 0.62, offset: 0 },
   },
   {
     name: "Альт",
@@ -179,7 +172,6 @@ const walks: Resident[] = [
     home: [0, 0, 31],
     yaw: 0,
     scale: 0.8,
-    path: { width: 3.1, depth: 2.1, pace: 0.373, offset: 1.4 },
   },
   {
     name: "Ян",
@@ -188,7 +180,6 @@ const walks: Resident[] = [
     home: [0, 0, 31],
     yaw: 0,
     scale: 0.83,
-    path: { width: 4.15, depth: 3.03, pace: 0.373, offset: 1.36 },
   },
   {
     name: "Эмма",
@@ -197,7 +188,6 @@ const walks: Resident[] = [
     home: [30, 0, 42],
     yaw: 0,
     scale: 0.88,
-    path: { width: 4, depth: 3, pace: -0.735, offset: 0, skating: true },
   },
   {
     name: "Филипп",
@@ -206,7 +196,6 @@ const walks: Resident[] = [
     home: [-4.82, 4, -34.58],
     yaw: 0,
     scale: 0.78,
-    path: { width: 0.83, depth: 1.11, pace: 0.46, offset: 0.23 },
   },
   {
     name: "Тая",
@@ -215,7 +204,6 @@ const walks: Resident[] = [
     home: [-26, 0, -3.6],
     yaw: 0,
     scale: 0.83,
-    path: { width: 1.51, depth: 0.89, pace: 0.76, offset: 0.83 },
   },
   {
     name: "Соня",
@@ -224,7 +212,6 @@ const walks: Resident[] = [
     home: [23, 0, 5.63],
     yaw: 0,
     scale: 0.79,
-    path: { width: 1.41, depth: 0.93, pace: 0.72, offset: 2.41 },
   },
 ];
 
@@ -542,6 +529,46 @@ function gestures(
   }
 }
 
+// The free hand can point, shade the eyes or cup an ear even while
+// the other one is carrying a book or a light.
+function atStop(model: Figure, motion: Motion, t: number, attention: number) {
+  const weight = motion.resting * (1 - attention);
+  const { shoulder, elbow } = model.arms[0];
+  const gaze = weight * Math.sin(t * 1.52);
+  switch (motion.gesture) {
+    case "point":
+      model.head.rotation.x += 0.35 * weight;
+      model.head.rotation.y += 0.17 * gaze;
+      shoulder.rotation.x += 1.81 * weight + 0.1 * gaze;
+      shoulder.rotation.z += 0.24 * weight;
+      elbow.rotation.x += 0.21 * gaze;
+      break;
+    case "inspect":
+      model.chest.rotation.x -= 0.2 * weight;
+      model.head.rotation.x -= 0.27 * weight;
+      model.head.rotation.y += 0.25 * gaze;
+      shoulder.rotation.x += 0.63 * weight;
+      elbow.rotation.x += 0.56 * weight + 0.18 * gaze;
+      break;
+    case "listen":
+      model.head.rotation.z += 0.22 * weight;
+      model.head.rotation.y -= 0.38 * weight;
+      shoulder.rotation.x += 0.81 * weight;
+      shoulder.rotation.z -= 0.21 * weight;
+      elbow.rotation.x += 2.03 * weight;
+      break;
+    case "lookout":
+      model.head.rotation.y += 0.43 * gaze;
+      model.chest.rotation.y += 0.22 * gaze;
+      model.head.rotation.x += 0.13 * weight;
+      shoulder.rotation.x += 1.43 * weight;
+      shoulder.rotation.z -= 0.24 * weight;
+      elbow.rotation.x += 1.65 * weight;
+      elbow.rotation.z += 0.86 * weight;
+      break;
+  }
+}
+
 function settleOnSeat(
   model: Figure,
   scale: number,
@@ -582,7 +609,6 @@ function settleOnSeat(
 export function resident(info: Resident, index: number) {
   const root = new Group();
   const { look, scale, home } = info;
-  let path = info.path;
   const model = figure(look, info.name);
   const cage = model.arms[1].prop;
   const fireflies = cage && lightSprite(0x66ffe0, 0.73, 0.74);
@@ -607,15 +633,11 @@ export function resident(info: Resident, index: number) {
   let phase = 0;
   let attention = 0;
   let greetedAt = -10;
-  const shoreWalk = { width: 1.14, depth: 2.4, pace: 0.58, offset: 0.4 };
   function setSeason(season: Season) {
     model.detailed.setSeason(season);
     model.distant.setSeason(season);
     if (fireflies) {
       fireflies.visible = season !== "winter";
-    }
-    if (info.path?.skating) {
-      path = season === "winter" ? info.path : shoreWalk;
     }
   }
 
@@ -702,37 +724,18 @@ export function resident(info: Resident, index: number) {
     return model.head.localToWorld(crown.set(0, 0.154, 0));
   }
 
-  function update(time: number, hero: Vector3, dialogueTime: number) {
+  function update(
+    time: number,
+    hero: Vector3,
+    dialogueTime: number,
+    motion?: Motion,
+  ) {
     if (assembled) {
       return;
     }
     const dt = MathUtils.clamp(time - previous, 0, 0.1);
     previous = time;
     const t = time + index * 1.916;
-    let walking = 0;
-    if (path) {
-      const a = time * path.pace + path.offset;
-      const originX = path === shoreWalk ? 10.1 : home[0];
-      const originZ = path === shoreWalk ? 42.1 : home[2];
-      root.position.x = originX + path.width * Math.sin(a);
-      root.position.z = originZ + path.depth * Math.cos(a);
-      const gap = root.position.distanceTo(hero);
-      if (gap < 1.03) {
-        const awayX = root.position.x - hero.x;
-        const awayZ = root.position.z - hero.z;
-        const sidestep =
-          (1.03 - gap) * (1 - MathUtils.smoothstep(gap, 0.64, 1.03));
-        const angle = Math.atan2(awayX, awayZ);
-        root.position.x += Math.sin(angle) * sidestep;
-        root.position.z += Math.cos(angle) * sidestep;
-      }
-      const dx = path.pace * path.width * Math.cos(a);
-      const dz = -path.pace * path.depth * Math.sin(a);
-      root.rotation.y = Math.atan2(-dx, -dz);
-      const speed = Math.hypot(dx, dz) / scale;
-      walking = path.skating ? 0.53 : Math.min(1, speed / 1.49);
-      phase += dt * (path.skating ? 3.65 : Math.max(1.49, speed) * 5.82);
-    }
     const speaking = dialogueTime >= 0;
     const distance = speaking ? 1.86 * scale : root.position.distanceTo(hero);
     root.visible = distance < 86;
@@ -743,31 +746,28 @@ export function resident(info: Resident, index: number) {
       distance < 22 ? model.detailed.geometry : model.distant.geometry;
     mark.visible = distance < 44;
     model.mesh.castShadow = distance < 15;
-    const nearby = !path && distance < 5.4;
+    const speed = (motion?.speed ?? 0) / scale;
+    const skating = !!motion?.skating && speed > 0.1;
+    const walking = Math.min(skating ? 0.59 : 1, speed / 1.49);
+    phase += dt * (skating ? 3.65 : Math.max(1.49, speed) * 5.82);
+    const nearby = motion?.attentive ?? distance < 5.4;
     if (nearby && attention < 0.08 && time - greetedAt > 6) {
       greetedAt = time;
     }
     attention = MathUtils.damp(attention, nearby ? 1 : 0, 4.2, dt);
-    const target = speaking
-      ? info.yaw
-      : nearby
+    const heading = motion?.yaw ?? info.yaw;
+    const desired =
+      nearby && !speaking
         ? Math.atan2(root.position.x - hero.x, root.position.z - hero.z)
-        : root.rotation.y;
-    const delta = target - root.rotation.y;
+        : heading;
+    const delta = desired - root.rotation.y;
     const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
-    if (!path) {
-      const desired = nearby ? target : info.yaw;
-      const responsiveness = speaking ? 8.7 : 3.1;
-      const diff = desired - root.rotation.y;
-      root.rotation.y +=
-        Math.atan2(Math.sin(diff), Math.cos(diff)) *
-        (1 - Math.exp(-dt * responsiveness));
-    }
+    const responsiveness = speaking ? 8.7 : motion && !nearby ? 6.7 : 3.1;
+    root.rotation.y += turn * (1 - Math.exp(-dt * responsiveness));
     const age = speaking ? dialogueTime : time - greetedAt;
     const salute =
       MathUtils.smoothstep(age, 0, 0.37) *
       (1 - MathUtils.smoothstep(age, 1.18, 1.78));
-    const skating = !!path?.skating;
     const swing = Math.sin(phase) * walking;
     const breath = Math.sin(t * 2.18);
     stride(model, phase, walking, skating);
@@ -780,7 +780,7 @@ export function resident(info: Resident, index: number) {
     );
     const reading = look.job === "librarian" ? 0.31 : 0;
     const glance = MathUtils.clamp(
-      (hero.y + 1.41 - home[1] - 1.47 * scale) / Math.max(1, distance),
+      (hero.y + 1.41 - root.position.y - 1.47 * scale) / Math.max(1, distance),
       -0.31,
       0.43,
     );
@@ -789,10 +789,13 @@ export function resident(info: Resident, index: number) {
         (speaking ? 0 : glance) * attention -
         reading * (1 - attention),
       0.134 * Math.sin(t * 1.28) * (1 - attention) +
-        MathUtils.clamp(turn, -0.46, 0.46),
+        MathUtils.clamp(turn, -0.46, 0.46) * (motion ? 1 : attention),
       0.047 * Math.sin(t * 1.76) + 0.066 * salute,
     );
     model.mouth.scale.set(1, 0.024, 1);
+    if (motion?.resting && !speaking) {
+      atStop(model, motion, t, attention);
+    }
     if (speaking) {
       const seconds = dialogueTime;
       const voice = 1 - MathUtils.smoothstep(seconds, 5.13, 5.83);
@@ -826,12 +829,13 @@ export function resident(info: Resident, index: number) {
 export function createPeople() {
   const root = new Group();
   const people = [...faculty, ...walks].map(resident);
-  const actors = people.filter((person) => person.id !== "pupil");
+  const actors = people.slice(0, faculty.length);
+  const pupils = people.slice(faculty.length);
   for (const person of people) {
     root.add(person.root);
   }
   function update(time: number, hero: Vector3, speaker = "", dialogueTime = 0) {
-    for (const person of people) {
+    for (const person of actors) {
       person.update(time, hero, person.id === speaker ? dialogueTime : -1);
     }
   }
@@ -840,7 +844,7 @@ export function createPeople() {
       person.setSeason(season);
     }
   }
-  return { root, actors, people, update, setSeason };
+  return { root, actors, pupils, people, update, setSeason };
 }
 
 // Faculty teaching in the north wing have their own models and greetings.

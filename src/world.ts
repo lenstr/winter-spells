@@ -23,6 +23,7 @@ import { airLandscape } from "./skyway/landscape";
 import { canopyShade } from "./estate/forestPlan";
 import { enchantedForest } from "./estate/forest";
 import { createPeople } from "./people";
+import { promenade } from "./people/promenade";
 import { challenges } from "./adventure";
 import {
   chambers,
@@ -84,6 +85,7 @@ export async function createWorld(
   const flyover = airLandscape(scene, view.warm, traveler.journey);
   const forest = enchantedForest(scene, view.warm);
   const people = createPeople();
+  const passers = promenade(people, traveler.paths);
   const neighbours = locals(scene);
   const welcome = assembly(view, traveler, people, effects, (active) => {
     setAssemblyGrounds(grounds, active);
@@ -443,15 +445,72 @@ export async function createWorld(
     effects.fire(end, place === "stars" ? 1 : 0, 0.38, 27);
     target = undefined;
   }
-  let conversation: (typeof people.actors)[number] | undefined;
+  let conversation: { id: string; yaw: number; root: T.Group } | undefined;
   const previousCamera = new T.PerspectiveCamera();
   let speaking = 0;
+  let replyAt = 0;
+
+  // A passer can be beside a wall or a tree. Frame the shot from the
+  // player's side, trying a few nearby angles if the lens would clip.
+  function portraitAngle(root: T.Group) {
+    const feet = root.position;
+    const toward = Math.atan2(feet.x - traveler.pos.x, feet.z - traveler.pos.z);
+    const probe = vec();
+    for (const turn of [0, 0.46, -0.46, 1, -1, 1.65, -1.65, Math.PI]) {
+      const yaw = toward + turn;
+      let clear = true;
+      for (let d = 0.36; d <= 3; d += 0.18) {
+        probe.set(
+          feet.x - Math.sin(yaw) * d * root.scale.x,
+          feet.y + root.scale.x * 1.48,
+          feet.z - Math.cos(yaw) * d * root.scale.x,
+        );
+        if (traveler.cameraBlocked(probe)) {
+          clear = false;
+          break;
+        }
+      }
+      if (clear) {
+        return yaw;
+      }
+    }
+    return toward;
+  }
+
+  function animateWalks(dt: number, canGreet = false) {
+    if (welcome.active) {
+      return;
+    }
+    passers.update(
+      time,
+      dt,
+      traveler.pos,
+      season ?? "autumn",
+      traveler.cameraBlocked,
+      canGreet,
+      conversation,
+      speaking - replyAt,
+    );
+  }
+
+  function speaker(id: string) {
+    return (
+      people.actors.find((person) => person.id === id) ??
+      passers.visible.find((person) => person.id === id)
+    );
+  }
+
   function chat(id: string) {
-    const who = people.actors.find((person) => person.id === id);
+    const who = speaker(id);
     if (who && !conversation) {
       previousCamera.copy(camera, false);
       speaking = 0;
-      conversation = who;
+      replyAt = 0;
+      conversation = {
+        id,
+        root: who.root,
+        yaw: "yaw" in who ? who.yaw : portraitAngle(who.root),
+      };
       traveler.showParty(false);
       effects.showWand(false);
     } else if (!who && conversation) {
@@ -503,9 +562,13 @@ export async function createWorld(
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     people.update(time, traveler.pos, id, speaking);
+    animateWalks(dt);
     illuminate(time, season === "winter", clock.darkness);
     snow.update(time, traveler.pos);
     estate.update(time, dt, traveler.pos);
+    if (traveler.journey.onRoad) {
+      flyover(traveler.pos, season ?? "autumn", time, false);
+    }
     walks.update(time);
     if (place !== "yard") {
       rooms[place].update(time, idle);
@@ -572,6 +635,18 @@ export async function createWorld(
       camera.updateProjectionMatrix();
     }
     people.update(time, pos);
+    const { journey, ride } = traveler;
+    animateWalks(
+      dt,
+      !flight.active &&
+        !ride.active &&
+        !academic &&
+        !inResidence &&
+        !trial &&
+        !quests.mode &&
+        !inCottage(pos) &&
+        (!journey.locked || journey.onRoad),
+    );
     walks.update(time);
     post.update(time, dt, pos, traveler.heading, flight.active);
     estate.update(time, dt, pos);
@@ -721,6 +796,8 @@ export async function createWorld(
     traveler,
     pose,
     nearby,
+    speaker,
+    passers,
     neighbours,
     post,
     quarters,
@@ -732,6 +809,9 @@ export async function createWorld(
     crafting,
     infuse,
     chat,
+    answer() {
+      replyAt = speaking;
+    },
     converse,
     miss,
     enchant,

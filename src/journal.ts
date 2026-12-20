@@ -1,4 +1,5 @@
 import { second, steed } from "./duo";
+import type { Passer } from "./people/promenade";
 import { schoolDate } from "./calendar";
 import { castlePlan, mapPosition, pins, railPlan, relief } from "./cartography";
 import { subjects, inSchool } from "./academic/plan";
@@ -143,13 +144,19 @@ export function journal(save: Save) {
     <button class="cta secondary" data-action="map">${icon("map")}Карта и маршруты</button>`;
 }
 
-export function dialogue(actor: Speaker, save: Save) {
+export function dialogue(actor: Speaker | Passer, save: Save) {
   const { id, role } = actor;
   const finished = save.medals.includes(id);
   const cta = (action: string, text: string) =>
     `<button class="cta" data-action="${action}">${text}</button>`;
   function say(line: string, actions: string) {
-    return `<div class="summary">${role}</div><p>${line}</p><div class="choices">${actions}</div>`;
+    return `<div class="summary">${role}</div><p aria-live="polite">${line}</p><div class="choices">${actions}</div>`;
+  }
+  if ("story" in actor) {
+    return say(
+      actor.line,
+      cta("ask", actor.story.question) + cta("close", "До встречи!"),
+    );
   }
   if (id === "mentor") {
     if (save.seals.length === 3) {

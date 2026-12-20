@@ -16,6 +16,7 @@ import type { groves } from "./groves";
 import { projectFinish } from "./masonry";
 import { farmLayout, type Farm } from "./farmPlan";
 import { harvest } from "./harvest";
+import { farmStall } from "./homestead";
 
 const wood = surface(0x643232);
 const rails = surface(0xb87542);
@@ -159,7 +160,7 @@ function windmill(
   return wheel;
 }
 
-function pasture(parent: T.Group) {
+function pasture(parent: T.Group, farm: Farm, gateSide: number) {
   block(parent, grass, 0, -0.064, 0, 29, 0.17, 17);
   for (const side of [-1, 1]) {
     for (let i = -5; i <= 5; i++) {
@@ -169,10 +170,21 @@ function pasture(parent: T.Group) {
       block(parent, wood, side * 14.5, 0.95, 2.84 * i, 0.34, 2, 0.34);
     }
     for (const y of [0.61, 1.53]) {
-      block(parent, rails, 0, y, side * 8.52, 29.24, 0.26, 0.22);
+      const gap = side < 0 ? 2.9 : 0;
+      block(
+        parent,
+        rails,
+        (gateSide * gap) / 2,
+        y,
+        side * 8.52,
+        29.24 - gap,
+        0.26,
+        0.22,
+      );
       block(parent, rails, side * 14.5, y, 0, 0.22, 0.26, 17.13);
     }
   }
+  farmStall(parent, farm, gateSide);
 }
 
 const puffShape = new T.IcosahedronGeometry(1, 1);
@@ -224,7 +236,7 @@ export function* homestead(farm: Farm, forest: ReturnType<typeof groves>) {
   } = farmLayout(farm);
   const fixed = group(root);
   const sheepfold = group(fixed, pen.x, 0, pen.z);
-  pasture(sheepfold);
+  pasture(sheepfold, farm, side);
   const animals = group(root, pen.x, 0.035, pen.z);
   const graze = herd(animals, farm.stock, farm.x);
   yield;

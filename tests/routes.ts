@@ -1,5 +1,7 @@
 import { strict as assert } from "node:assert";
 import { companion } from "../src/companion";
+import { outings } from "../src/people/outings";
+import { Stroll } from "../src/people/stroll";
 import { chromium } from "playwright-core";
 import {
   distance,
@@ -52,6 +54,38 @@ async function loadObstacles() {
 
 const obstacles = await loadObstacles();
 const paths = pathways(obstacles);
+
+// Use the very same obstacles as the player. Walk every school errand all
+// the way back, including the winter route on the frozen lake.
+for (const [name, outing] of Object.entries(outings)) {
+  for (const stops of [outing.stops, outing.winter]) {
+    if (!stops) {
+      continue;
+    }
+    const ice = stops === outing.winter;
+    const walk = new Stroll(
+      stops,
+      outing.speed * (ice ? 1.65 : 1),
+      ice ? (_, to) => [to] : paths.route,
+    );
+    const visits = [...stops.slice(1), ...stops.slice(0, -1).reverse()];
+    const dt = 1 / 30;
+    for (let i = 0; i < 360 / dt && visits.length; i++) {
+      const { x, z } = walk;
+      walk.advance(dt, false);
+      assert.ok(paths.free(walk.x, walk.z), name + " встретил препятствие");
+      assert.ok(
+        Math.abs(floorHeight(x, z) - floorHeight(walk.x, walk.z)) < 0.09,
+        name + " у обрыва",
+      );
+      if (distance(walk, visits[0]) < 0.001) {
+        assert.equal(walk.line, visits[0].line);
+        visits.shift();
+      }
+    }
+    assert.equal(visits.length, 0, name + " не прошёл весь маршрут");
+  }
+}
 let checked = 0;
 let furthest = 0;
 let leftBehind = 0;

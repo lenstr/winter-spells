@@ -4,13 +4,18 @@ import { distance, sites } from "../src/land";
 import { coachX, townX } from "../src/rail/journey";
 import { loadSave } from "../src/rules";
 import { farmSites, gates, roadAt } from "../src/skyway/road";
+import { travellers } from "../src/skyway/travellers";
 import { createWorld } from "../src/world";
 
 type Waypoint = [x: number, picture: string];
 
 async function walk() {
   const canvas = document.querySelector("canvas")!;
-  const { traveler, view, update } = await createWorld(canvas, loadSave(null));
+  const { traveler, view, update, passers } = await createWorld(
+    canvas,
+    loadSave(null),
+  );
+  const unseen = new Set(travellers.map((person) => person.name));
   const { pos, pet, keys, journey } = traveler;
   const { camera, scene } = view;
   const dt = 1 / 30;
@@ -86,6 +91,9 @@ async function walk() {
   function tick() {
     last.copy(pos);
     update(dt, null);
+    for (const guest of passers.visible) {
+      unseen.delete(guest.name);
+    }
     const step = last.distanceTo(pos);
     if (!(step < 1.1)) {
       fail("Скачок с предыдущей позиции " + last.toArray());
@@ -188,6 +196,7 @@ async function walk() {
   keys.add("ShiftLeft");
   await leg(() => journey.inFlowerTown, 300, [
     [228, "first-farm"],
+    [246.95, "milk-stall"],
     [coachX, "past-coach"],
     [818, "pastures"],
   ]);
@@ -226,6 +235,9 @@ async function walk() {
     ],
   );
   await capture("home");
+  if (unseen.size) {
+    fail("На всём пути не встретились " + [...unseen].join(", "));
+  }
   return { outward, inbound, coachCrossings, walked, maxStep, maxPetGap };
 }
 

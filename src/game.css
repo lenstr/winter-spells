@@ -863,6 +863,15 @@ body:has(#epilogue:not([hidden])) #shade {
   color: var(--thread-strong);
   border-color: var(--thread);
 }
+.sign.passer {
+  width: 2.25em;
+  height: 2.25em;
+  color: #ffe5a7;
+  background: var(--grain), linear-gradient(#285052, #132e38);
+}
+.sign.passer::after {
+  background: #132e38;
+}
 #touch {
   display: none;
 }
