@@ -1,3 +1,4 @@
+import { reefCameraBlocked } from "./friendship/kingdom";
 import { second } from "./duo";
 import * as T from "three";
 import { vec } from "./art";
@@ -92,14 +93,21 @@ export function photoMode(world: Awaited<ReturnType<typeof createWorld>>) {
       const samples = Math.ceil(arm.radius * 13);
       for (let i = 1; i <= samples; i++) {
         obstacle.lerpVectors(target, point, i / samples);
-        if (traveler.cameraBlocked(obstacle)) {
+        if (
+          traveler.water.submerged
+            ? reefCameraBlocked(obstacle)
+            : traveler.cameraBlocked(obstacle)
+        ) {
           point.lerpVectors(target, point, (i - 1) / samples);
           break;
         }
       }
     }
     const gap = point.distanceTo(target);
-    if (gap > (traveler.flight.active ? 2.54 : 0.96) && point.y > 0.3) {
+    if (
+      gap > (traveler.flight.active ? 2.54 : 0.96) &&
+      (traveler.water.submerged || point.y > 0.3)
+    ) {
       camera.position.copy(point);
       camera.lookAt(target);
     }
@@ -140,7 +148,9 @@ export function photoMode(world: Awaited<ReturnType<typeof createWorld>>) {
     focus.hidden = !view.supportsFocus();
     focus.setAttribute("aria-pressed", "false");
     starting.copy(camera, false);
-    target.copy(traveler.pos);
+    target.copy(
+      traveler.water.submerged ? traveler.avatar.position : traveler.pos,
+    );
     target.y += traveler.flight.active
       ? 1.98
       : 1.26 + traveler.jumpHeight - traveler.swimming * 0.77;

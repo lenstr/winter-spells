@@ -18,6 +18,7 @@ import { houseById } from "./houses";
 import { onPitch } from "./pitchPlan";
 import { tournament } from "./tournament/game";
 import { friendshipQuest } from "./friendship/quest";
+import { type Member } from "./friendship/kingdomPlan";
 import { firstDecember } from "./friendship/story";
 import { fixture } from "./tournament/ui";
 import { isMatchDay, isMatchMorning } from "./tournament/schedule";
@@ -415,6 +416,10 @@ async function start() {
       return "";
     }
     if (traveler.diving || traveler.canDive) {
+      const resident = traveler.water.nearby;
+      if (traveler.diving && resident) {
+        return "Поговорить · " + resident.name;
+      }
       return traveler.diving ? "Всплыть" : "Нырнуть";
     }
     if (flight.active) {
@@ -603,6 +608,12 @@ async function start() {
     }
   }
 
+  function greetResident(resident: Member) {
+    traveler.rest();
+    ui.greet(resident);
+    music.play("pages", 1.14, -8);
+  }
+
   function interact() {
     if (!context()) {
       return;
@@ -614,6 +625,11 @@ async function start() {
     if (traveler.diving || traveler.canDive) {
       cancelCast();
       el("message").hidden = true;
+      const resident = traveler.water.nearby;
+      if (traveler.diving && resident) {
+        greetResident(resident);
+        return;
+      }
       traveler.toggleDive();
       music.play("lift", traveler.diving ? 0.62 : 1.14, -5);
       return;
@@ -807,6 +823,19 @@ async function start() {
       return;
     }
     if (showResultAt && (action === "context" || action === "start")) {
+      return;
+    }
+    if (action === "reef-talk") {
+      const resident = traveler.water.speaker;
+      if (traveler.diving && resident && !paused()) {
+        greetResident(resident);
+      }
+      return;
+    }
+    if (action === "reef-exit" && traveler.water.talking) {
+      ui.close();
+      traveler.toggleDive();
+      music.play("lift", 1.14, -5);
       return;
     }
     if (action.startsWith("friend-")) {

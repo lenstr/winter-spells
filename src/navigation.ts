@@ -87,6 +87,9 @@ export function travelers(
   const jump = new Jump();
   const dive = new Dive();
   const water = lakeView(scene, camera);
+  let swimYaw = 0;
+  let swimTilt = 0;
+  let swimHeading = 0;
   const journey = new Journey(second);
   const ride = new Excursion();
   const indoorTrail: T.Vector3[] = [];
@@ -168,6 +171,11 @@ export function travelers(
   function orbit(x: number, y: number) {
     if (flight.active) {
       flight.orbit(x, y);
+      return;
+    }
+    if (dive.diving || dive.amount > 0) {
+      swimYaw -= x * 0.0056;
+      swimTilt = clamp(swimTilt - y * 0.0047, -0.82, 0.44);
       return;
     }
     if (!destination) {
@@ -373,6 +381,10 @@ export function travelers(
     );
   }
   function resetDive() {
+    if (water.submerged) {
+      wizardGroup.position.copy(pos);
+      wizardGroup.rotation.y = bodyYaw;
+    }
     dive.reset();
     water.reset();
     water.opening(dive.opening);
@@ -395,6 +407,15 @@ export function travelers(
     stop();
     glide = 0;
     aim = 0;
+    walk = 0;
+    wandPose = 0;
+    velocity.setScalar(0);
+    if (dive.diving && dive.amount === 0) {
+      swimYaw = 0;
+      swimTilt = 0;
+      swimHeading = 0;
+      water.enter();
+    }
     return true;
   }
   function townLaunch() {
@@ -868,6 +889,46 @@ export function travelers(
     }
   }
 
+  // Keep the landing spot fixed while the hero explores the larger lake
+  // below it. A route picked on the map begins once the ascent finishes.
+  function swimFrame(t: number, dt: number, move: T.Vector3, running: boolean) {
+    const immersion = dive.update(dt, pos);
+    swimming = T.MathUtils.damp(swimming, immersion, 12, dt);
+    const depth = dive.amount;
+    if (dive.diving && depth > 0.95) {
+      move.applyAxisAngle(T.Object3D.DEFAULT_UP, swimYaw);
+      move.multiplyScalar(running ? 6.7 : 4.15);
+      velocity.lerp(move, 1 - Math.exp(-11 * dt));
+      const travel = water.swim(velocity, dt);
+      const pace = Math.min(1, travel / Math.max(0.0001, dt * 5.4));
+      walk = T.MathUtils.damp(walk, pace, 13, dt);
+      if (velocity.lengthSq() > 0.05) {
+        swimHeading = Math.atan2(-velocity.x, -velocity.z);
+      }
+    }
+    if (depth < 0.5) {
+      wizardGroup.position.copy(pos);
+      wizardGroup.position.y -= swimming * 0.79 + depth * 3.24;
+      wizardGroup.rotation.y = bodyYaw;
+      follow("yard", dt);
+    } else {
+      if (!water.submerged) {
+        wizardGroup.rotation.y = swimHeading;
+      }
+      const delta = swimHeading - wizardGroup.rotation.y;
+      wizardGroup.rotation.y +=
+        Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 12));
+    }
+    wizardGroup.rotation.x = -(0.13 + walk * 0.74) * depth;
+    wizard.update(t, walk, 0, false, 0, 0, 0, 0, 0, swimming);
+    fox.root.visible = false;
+    paw.visible = false;
+    underFoot.visible = false;
+    trace(t, feet, 0);
+    guideLight(t, pos, []);
+    water.update(t, dt, dive, wizardGroup, swimYaw, swimTilt, range);
+  }
+
   function walkFrame(
     t: number,
     dt: number,
@@ -948,7 +1009,6 @@ export function travelers(
     // Preserve arrow-key camera rotation in solo play and flight.
     const horizontal = held("ArrowRight") - held("ArrowLeft");
     const turn = held("KeyQ") - held("KeyE") - (second ? 0 : horizontal);
-    yaw += dt * 1.97 * turn;
     const move = vec(
       held("KeyD") - held("KeyA") + (second ? horizontal : 0) + stick.x,
       0,
@@ -961,6 +1021,13 @@ export function travelers(
     if (move.lengthSq() > 1) {
       move.normalize();
     }
+    const running = !!held("ShiftLeft", "ShiftRight") || stick.length() > 0.91;
+    if (dive.diving || dive.amount > 0) {
+      swimYaw += dt * 1.97 * turn;
+      swimFrame(t, dt, move, running);
+      return false;
+    }
+    yaw += dt * 1.97 * turn;
     const steering = move.lengthSq() > 0.01 || turn !== 0;
     if (steering && !destination) {
       guidedStar = -1;
@@ -979,7 +1046,6 @@ export function travelers(
     }
     following = walkingByCompass;
     const wasOnRoad = journey.onRoad;
-    const running = held("ShiftLeft", "ShiftRight") || stick.length() > 0.91;
     const top = running ? (wasOnRoad ? 10.2 : 7.35) : 4.12;
     const swimFactor = 1 - swimming * 0.42;
     move
@@ -1092,7 +1158,7 @@ export function travelers(
     const delta = bodyYaw - wizardGroup.rotation.y;
     wizardGroup.rotation.y +=
       Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16));
-    const depth = jump.airborne ? 0 : dive.update(dt, pos);
+    const depth = jump.airborne ? 0 : dive.immersionAt(pos);
     // Keep the navigation plane at y=0. Only the rendered body and the
     // camera settle into the water when the ice thaws under a stationary hero.
     swimming = T.MathUtils.damp(swimming, depth, 12, dt);
@@ -1102,11 +1168,8 @@ export function travelers(
     wizardGroup.position.copy(pos);
     const deck = !snowCovered && onPier(pos) ? 0.027 : 0;
     wizardGroup.position.y +=
-      jump.height +
-      deck -
-      swimming * (0.79 + 0.032 * Math.sin(t * 3.1)) -
-      dive.amount * 3.24;
-    wizardGroup.rotation.x = -(0.13 + walk * 0.74) * dive.amount;
+      jump.height + deck - swimming * (0.79 + 0.032 * Math.sin(t * 3.1));
+    wizardGroup.rotation.x = 0;
     wandPose = T.MathUtils.damp(
       wandPose,
       channel || aim > 0.27 ? 1 : 0,
@@ -1205,7 +1268,7 @@ export function travelers(
     metresLeft = guideLight(t, pos, route);
     follow(place, dt);
     flight.idle(t, dt);
-    water.update(t, dive, wizardGroup, tilt);
+    water.surfaceFrame(t, dive);
     return footfall;
   }
   return {
@@ -1291,7 +1354,11 @@ export function travelers(
       return dive.diving;
     },
     toggleDive,
+    water,
     setAmulet(active: boolean) {
+      if (!active && (dive.diving || dive.amount > 0)) {
+        resetDive();
+      }
       dive.setAmulet(active);
       water.opening(dive.opening);
     },

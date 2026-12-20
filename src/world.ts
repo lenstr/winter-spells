@@ -504,6 +504,7 @@ export async function createWorld(
   }
 
   function chat(id: string) {
+    traveler.water.endTalk();
     const who = speaker(id);
     if (who && !conversation) {
       previousCamera.copy(camera, false);
@@ -536,6 +537,11 @@ export async function createWorld(
   // The hero and trial clock stay still during a conversation. Use the same
   // simulated time for the set and actors so no one jumps ahead at the cut.
   function converse(dt: number) {
+    if (traveler.water.talking) {
+      time += dt;
+      traveler.water.converse(time, dt);
+      return;
+    }
     if (!conversation) {
       return;
     }

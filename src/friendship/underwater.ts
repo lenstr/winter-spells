@@ -1,6 +1,16 @@
 import * as T from "three";
 import { paint, randomSequence, tau, vec } from "../art";
 import type { Point } from "../land";
+import { kingdom, swimCamera, underIce, swimLevel } from "./kingdom";
+import {
+  entrance,
+  nearbyMember,
+  palaceBlocks,
+  slideInBasin,
+  swimObstacles,
+  underwaterLocation,
+  type Member,
+} from "./kingdomPlan";
 import { moonPool, type Dive } from "./dive";
 
 const surfaceVertex = `
@@ -98,7 +108,7 @@ function createOpening(seconds: T.IUniform<number>) {
 }
 
 function createBubbles() {
-  const count = 124;
+  const count = 420;
   const rand = randomSequence(192);
   const geometry = new T.BufferGeometry();
   const positions = new T.Float32BufferAttribute(
@@ -132,7 +142,7 @@ function createBubbles() {
   );
   points.frustumCulled = false;
   const seeds = Array.from({ length: count }, () =>
-    vec(rand() * 31 + 14, rand(), rand() * 23 + 31),
+    vec(rand() * 86 - 43, rand(), rand() * 86 - 43),
   );
   function update(t: number, swimmer: T.Vector3) {
     for (const [i, source] of seeds.entries()) {
@@ -140,7 +150,7 @@ function createBubbles() {
       // horizontal position as the swimmer moves away.
       const close = i < 12;
       const cycle = (source.y + t * (close ? 0.47 : 0.17)) % 1;
-      const y = -(1 - cycle) * (close ? 3.1 : 6.7) - 0.13;
+      const y = close ? swimLevel + 1.16 + cycle * 7.9 : -10.3 + cycle * 15;
       if (close && (positions.getY(i) > y || !positions.getY(i))) {
         source.x = swimmer.x + 0.25 * Math.cos(i * 5.38);
         source.z = swimmer.z + 0.25 * Math.sin(i * 5.38);
@@ -163,7 +173,7 @@ function createDepths(seconds: T.IUniform<number>) {
   const root = new T.Group();
   root.name = "Под водой";
   const volume = new T.Mesh(
-    new T.CylinderGeometry(146, 146, 7.3, 48),
+    new T.CylinderGeometry(94, 94, 15.5, 48),
     new T.ShaderMaterial({
       side: T.BackSide,
       uniforms: { seconds },
@@ -175,7 +185,7 @@ function createDepths(seconds: T.IUniform<number>) {
           float roof = smoothstep(.04, .52, ray.y);
           float floorGlow = smoothstep(.08, .68, -ray.y);
           float range = length(world - cameraPosition);
-          float clarity = exp(-range * .086);
+          float clarity = exp(-range * .044);
           vec3 haze = mix(vec3(.002,.026,.097), vec3(.012,.29,.45),
             smoothstep(-.63, .51, ray.y));
           vec2 uv = world.xz + .34 * sin(world.zx * .82 + seconds * .38);
@@ -199,7 +209,7 @@ function createDepths(seconds: T.IUniform<number>) {
       `,
     }),
   );
-  volume.position.set(30, -3.655, 42);
+  volume.position.y = -2.75;
   const bubbles = createBubbles();
   // Soften the instant at which the lens passes through the thin water
   // mesh. Once submerged, only a gentle blue edge tint remains.
@@ -226,26 +236,92 @@ function createDepths(seconds: T.IUniform<number>) {
         void main() {
           vec3 tint = mix(vec3(.004,.078,.18), vec3(.073,.52,.73), crossing);
           float shade = depth * (.067 + dot(offset, offset) * .145);
-          gl_FragColor = vec4(tint, mix(shade, .97, crossing));
+          gl_FragColor = vec4(tint, mix(shade, 1., crossing));
         }
       `,
     }),
   );
   veil.frustumCulled = false;
   veil.renderOrder = 99;
-  root.add(volume, bubbles.points, veil);
-  return { root, volume, bubbles, crossing, depth };
+  root.add(volume, bubbles.points);
+  const realm = kingdom(root);
+  root.traverse((part) => part.layers.set(underIce));
+  veil.layers.enable(underIce);
+  return { root, realm, veil, bubbles, crossing, depth };
 }
 
 // The camera below the ice must not see the underside of terrain,
 // foundations and scenery. Layers 0–2 are the world, surface and shadows.
-const underIce = 3;
-
 export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   const seconds = { value: 0 };
   let pool: T.Group | undefined;
   let depths: ReturnType<typeof createDepths> | undefined;
+  const mist = new T.Fog(0x086185, 7, 52);
+  const surfaceFog = scene.fog;
+  const follow = swimCamera(camera);
+  const swimmer = vec(entrance.x, swimLevel, entrance.z);
+  const obstacles = swimObstacles(palaceBlocks);
   let surfaceMask: number | undefined;
+  let talking: Member | undefined;
+  const previous = new T.PerspectiveCamera();
+  let speaking = 0;
+  let hero: T.Group | undefined;
+
+  function enter() {
+    swimmer.set(entrance.x, swimLevel, entrance.z);
+  }
+
+  function swim(velocity: T.Vector3, dt: number) {
+    const x = swimmer.x;
+    const z = swimmer.z;
+    swimmer.addScaledVector(velocity, dt);
+    slideInBasin(swimmer, obstacles);
+    return Math.hypot(swimmer.x - x, swimmer.z - z);
+  }
+
+  function talk(member: Member) {
+    previous.copy(camera, false);
+    talking = member;
+    speaking = 0;
+    if (hero) {
+      hero.visible = false;
+    }
+  }
+
+  function endTalk() {
+    if (!talking) {
+      return;
+    }
+    talking = undefined;
+    camera.position.copy(previous.position);
+    camera.quaternion.copy(previous.quaternion);
+    camera.updateMatrixWorld();
+    if (hero) {
+      hero.visible = true;
+    }
+  }
+
+  function animate(t: number) {
+    if (!depths) {
+      return;
+    }
+    seconds.value = t;
+    depths.realm.animate(t, swimmer, talking);
+    depths.bubbles.update(t, swimmer);
+  }
+
+  function converse(t: number, dt: number) {
+    if (!depths || !talking) {
+      return;
+    }
+    speaking += dt;
+    animate(t);
+    const mix = T.MathUtils.smootherstep(speaking, 0, 0.42);
+    depths.realm.portrait(camera, talking, speaking);
+    camera.position.lerp(previous.position, 1 - mix);
+    camera.quaternion.slerp(previous.quaternion, 1 - mix);
+    camera.updateMatrixWorld();
+  }
 
   function opening(center?: Point) {
     if (center && !pool) {
@@ -263,65 +339,92 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
 
   function surface() {
     if (surfaceMask !== undefined) {
+      scene.fog = surfaceFog;
       camera.layers.mask = surfaceMask;
       surfaceMask = undefined;
     }
   }
 
   function reset() {
+    endTalk();
     surface();
     if (depths) {
       depths.root.visible = false;
+      depths.veil.visible = false;
     }
   }
 
-  function update(t: number, dive: Dive, avatar: T.Group, tilt: number) {
+  function surfaceFrame(t: number, dive: Dive) {
     seconds.value = t;
     opening(dive.opening);
+    reset();
+  }
+
+  function update(
+    t: number,
+    dt: number,
+    dive: Dive,
+    avatar: T.Group,
+    yaw: number,
+    tilt: number,
+    range: number,
+  ) {
     const depth = dive.amount;
     if (depth === 0) {
-      reset();
+      surfaceFrame(t, dive);
       return;
     }
-    // Preserve the usual camera yaw and shoulder offset. Limit vertical
-    // tilt to keep the lens between the lakebed and the surface.
-    const submerge = T.MathUtils.smoothstep(depth, 0.26, 1);
-    camera.position.y = T.MathUtils.lerp(
-      camera.position.y,
-      -2.71 - tilt * 1.7,
-      submerge,
-    );
-    camera.rotation.x = T.MathUtils.lerp(
-      camera.rotation.x,
-      tilt * 0.56 - 0.056,
-      depth,
-    );
-    camera.updateMatrixWorld();
     if (!depths) {
       depths = createDepths(seconds);
-      depths.root.traverse((part) => part.layers.enable(underIce));
+      hero = avatar;
       avatar.traverse((part) => part.layers.enable(underIce));
-      for (const child of scene.children) {
-        if (child instanceof T.Light) {
-          child.layers.enable(underIce);
-        }
-      }
-      scene.add(depths.root);
+      scene.add(depths.root, depths.veil);
     }
-    depths.root.visible = true;
-    depths.depth.value = submerge;
+    seconds.value = t;
+    depths.veil.visible = true;
+    depths.depth.value = depth;
     depths.crossing.value =
-      (1 - T.MathUtils.smoothstep(Math.abs(camera.position.y), 0, 0.94)) *
-      T.MathUtils.smoothstep(depth, 0.12, 0.37);
-    depths.volume.visible = camera.position.y < 0;
-    depths.bubbles.points.visible = depths.volume.visible;
-    if (depths.volume.visible) {
+      1 - T.MathUtils.smoothstep(Math.abs(depth - 0.5), 0.105, 0.44);
+    depths.root.visible = depth >= 0.5;
+    if (depths.root.visible) {
       surfaceMask ??= camera.layers.mask;
       camera.layers.set(underIce);
-      depths.bubbles.update(t, avatar.position);
+      scene.fog = mist;
+      avatar.position.copy(swimmer);
+      avatar.position.y += 0.038 * Math.sin(t * 3);
+      follow(dt, swimmer, yaw, tilt, range);
+      animate(t);
     } else {
       surface();
+      camera.position.y -= depth * 2.7;
     }
+    camera.updateMatrixWorld();
   }
-  return { update, reset, opening };
+
+  return {
+    enter,
+    swim,
+    update,
+    surfaceFrame,
+    reset,
+    opening,
+    talk,
+    endTalk,
+    converse,
+    get submerged() {
+      return surfaceMask !== undefined;
+    },
+    get nearby() {
+      return surfaceMask !== undefined ? nearbyMember(swimmer) : undefined;
+    },
+    get speaker() {
+      return surfaceMask !== undefined ? nearbyMember(swimmer, 8) : undefined;
+    },
+    get talking() {
+      return talking;
+    },
+    get location() {
+      return underwaterLocation(swimmer);
+    },
+  };
 }

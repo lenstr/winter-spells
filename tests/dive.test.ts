@@ -43,29 +43,25 @@ describe("Нырок в Лунное озеро", () => {
     expect(swimmer.immersionAt(centre)).toBe(1);
   });
 
-  test("при всплытии вдали от пристани открывается выход во льду", () => {
+  test("ни берег, ни край рифа не прерывают нырок и не создают новую полынью", () => {
     const swimmer = winterSwimmer();
     expect(swimmer.toggle(moonPool)).toBe(true);
-    swimmer.update(1, moonPool);
-    expect(swimmer.update(0.2, centre)).toBe(1);
-    expect(swimmer.amount).toBe(1);
-    expect(swimmer.canDive(centre)).toBe(true);
-    expect(swimmer.toggle(centre)).toBe(true);
+    for (const point of [moonPool, centre, sites.lake, { x: 43, z: 0 }]) {
+      expect(swimmer.update(1, point)).toBe(1);
+      expect(swimmer.diving).toBe(true);
+      expect(swimmer.amount).toBe(1);
+      expect(swimmer.opening).toBe(moonPool);
+    }
+    expect(swimmer.toggle(moonPool)).toBe(true);
+    expect(swimmer.update(1, moonPool)).toBe(1);
     expect(swimmer.diving).toBe(false);
-    expect(swimmer.opening).toEqual(centre);
-    expect(swimmer.update(1, centre)).toBe(1);
     expect(swimmer.amount).toBe(0);
-    expect(swimmer.update(0.1, { x: 34, z: 42 })).toBe(0);
+    expect(swimmer.immersionAt(centre)).toBe(0);
     expect(swimmer.opening).toBe(moonPool);
   });
 
-  test("на мелководье, при смене сезона и потере амулета погружение завершается", () => {
+  test("при смене сезона и потере амулета погружение завершается", () => {
     const swimmer = winterSwimmer();
-    swimmer.toggle(moonPool);
-    swimmer.update(1, moonPool);
-    swimmer.update(0.1, sites.lake);
-    expect(swimmer.diving).toBe(false);
-    expect(swimmer.amount).toBe(0);
     swimmer.toggle(moonPool);
     swimmer.update(1, moonPool);
     swimmer.setWinter(false);

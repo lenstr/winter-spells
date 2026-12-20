@@ -13,7 +13,7 @@ renderer.info.autoReset = false;
 document.body.appendChild(renderer.domElement);
 const stage = new T.Scene();
 stage.background = new T.Color(0x293853);
-const camera = new T.PerspectiveCamera(26, 320 / 300, 0.05, 30);
+const camera = new T.PerspectiveCamera(26, 360 / 300, 0.05, 30);
 const key = new T.DirectionalLight(0xffe6cc, 2.4);
 key.position.set(3, 5, -4);
 const back = new T.DirectionalLight(0xffc680, 3.8);
@@ -61,8 +61,6 @@ function drawPortraits(season: Season) {
       -Math.cos(angle) * distance,
     );
     camera.lookAt(0, y, 0);
-    camera.aspect = 1.2;
-    camera.updateProjectionMatrix();
     const x = (i % 4) * 360;
     const bottom = 600 - Math.floor(i / 4) * 300;
     renderer.setViewport(x, bottom, 360, 300);

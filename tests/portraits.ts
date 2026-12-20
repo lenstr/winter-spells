@@ -12,7 +12,9 @@ try {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (line) => {
-    if (line.type() === "error") errors.push(line.text());
+    if (line.type() === "error") {
+      errors.push(line.text());
+    }
   });
   await page.setContent('<body style="margin:0"></body>');
   await page.addScriptTag({

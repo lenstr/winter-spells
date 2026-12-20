@@ -1,5 +1,7 @@
 import { forestEdge, motherTree } from "./estate/forestPlan";
 import { onPitch } from "./pitchPlan";
+import { exchange, type Member } from "./friendship/kingdomPlan";
+import { swimLevel } from "./friendship/kingdom";
 import { friendTarget, nextErrand } from "./friendship/story";
 import { nextMatchDay } from "./tournament/schedule";
 import { inPass, landingSite, flightName } from "./skyway/plan";
@@ -167,7 +169,7 @@ export function gameUI(
       <span><kbd>Enter</kbd> Действие</span>
       <span><kbd>H</kbd> Меню</span>`;
   }
-  function sign(actor: Speaker) {
+  function sign(actor: Pick<Speaker, "id" | "name">) {
     const node = document.createElement("button");
     node.hidden = true;
     node.title = actor.name;
@@ -179,6 +181,10 @@ export function gameUI(
     return node;
   }
   const markers = actors.map((actor) => ({ node: sign(actor), actor }));
+  const reefSign = sign({ id: "reef", name: "" });
+  reefSign.dataset.destination = "reef-talk";
+  reefSign.classList.add("passer", "reef");
+  const reefPosition = new T.Vector3();
   const passers = new Map<Passer, HTMLButtonElement>();
   const projection = camera.position.clone();
 
@@ -203,7 +209,19 @@ export function gameUI(
   }
 
   function showPassers() {
-    const guests = world.passers.visible;
+    const resident = traveler.diving && traveler.water.speaker;
+    if (resident) {
+      const { x, z } = resident.position;
+      if (reefSign.title !== resident.name) {
+        reefSign.title = resident.name;
+        reefSign.setAttribute("aria-label", "Поговорить · " + resident.name);
+      }
+      positionSign(reefSign, reefPosition.set(x, swimLevel, z), 2.27);
+    } else {
+      reefSign.hidden = true;
+    }
+    const guests =
+      traveler.diving || traveler.water.submerged ? [] : world.passers.visible;
     for (const [guest, node] of passers) {
       if (!node.hidden && !guests.includes(guest)) {
         node.hidden = true;
@@ -499,6 +517,11 @@ export function gameUI(
     world.chat(actor.id);
   }
 
+  function greet(member: Member) {
+    reply = member.reply;
+    show("dialogue", member.name, exchange(member));
+    traveler.water.talk(member);
+  }
   function ask() {
     if (mode !== "dialogue" || !reply) {
       return;
@@ -509,7 +532,9 @@ export function gameUI(
     paper
       .querySelector<HTMLButtonElement>(".choices button")
       ?.focus({ preventScroll: true });
-    world.answer();
+    if (!traveler.water.talking) {
+      world.answer();
+    }
   }
   function finale() {
     const lights = Array.from({ length: 7 }, () => icon("star8")).join("");
@@ -875,13 +900,19 @@ export function gameUI(
       (hint.includes("Соня") ||
         hint.includes("Эмма") ||
         hint === "Собрать булочки" ||
-        traveler.diving ||
         (save.friendship === "dive" && distance(pos, sites.lake) < 14))
     ) {
       title = "Браслет дружбы";
-      objective = traveler.diving
-        ? "Амулет воды · Под водой"
-        : nextErrand(save.friendship).title;
+      objective = nextErrand(save.friendship).title;
+    }
+    if (traveler.diving) {
+      location = traveler.water.location;
+      title = "Подводное королевство";
+      objective =
+        traveler.water.nearby?.name ??
+        (location === "Жемчужная тропа"
+          ? "Плыви за жемчужинами"
+          : "Исследуй глубины озера");
     }
     setCaption("place", location);
     announce(location, performance.now());
@@ -1074,6 +1105,7 @@ export function gameUI(
     },
     finale,
     talk,
+    greet,
     ask,
     help,
     map,

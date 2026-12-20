@@ -1,4 +1,5 @@
 import * as T from "three";
+import { underIce } from "./friendship/kingdom";
 import { firstNames, secondNames } from "./duo";
 import { inSchool } from "./academic/plan";
 import { shadow } from "./art";
@@ -65,6 +66,9 @@ function readPose(object: T.Object3D, pose: Float32Array) {
 }
 
 function zone({ traveler, quarters }: World) {
+  if (traveler.water.submerged) {
+    return 90;
+  }
   const pos = traveler.pos;
   if (traveler.journey.abroad) {
     const rail = traveler.journey;
@@ -160,12 +164,15 @@ function visibility({ view, traveler }: World) {
   return function clear(pose: Float32Array, riding: boolean, pet = false) {
     const radius = pet ? 0.34 : riding ? 1.68 : 0.62;
     centre.fromArray(pose);
-    const gap = centre.distanceToSquared(traveler.pos);
+    const self = traveler.water.submerged
+      ? traveler.avatar.position
+      : traveler.pos;
+    const gap = centre.distanceToSquared(self);
     const range = riding ? 116 : pet ? 31 : 57;
     if (gap > range * range || gap < (radius + 0.35) ** 2) {
       return false;
     }
-    aim.copy(traveler.pos);
+    aim.copy(self);
     aim.y += traveler.flight.active
       ? 1.98
       : 1.04 + traveler.jumpHeight - traveler.swimming * 0.64;
@@ -248,6 +255,7 @@ export function partner(world: World, save: Save, second: boolean) {
     let next = variants.get(heroIndex);
     if (!next) {
       next = createWizard(heroIndex, !second);
+      next.root.traverse((part) => part.layers.enable(underIce));
       variants.set(heroIndex, next);
     }
     const season = schoolDate(day).season;

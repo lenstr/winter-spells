@@ -18,7 +18,6 @@ export class Dive {
   private winter = false;
   private descending = false;
   private progress = 0;
-  private exit?: Point;
 
   get diving() {
     return this.descending;
@@ -29,13 +28,12 @@ export class Dive {
   }
 
   get opening() {
-    return this.amulet && this.winter ? (this.exit ?? moonPool) : undefined;
+    return this.amulet && this.winter ? moonPool : undefined;
   }
 
   reset() {
     this.descending = false;
     this.progress = 0;
-    this.exit = undefined;
   }
 
   setAmulet(active: boolean) {
@@ -84,34 +82,14 @@ export class Dive {
       return false;
     }
     this.descending = !this.descending;
-    // The amulet keeps a way back to the surface even after a long swim
-    // under the ice. The opening returns to the jetty once vacated.
-    if (!this.descending && this.winter && this.immersionAt(pos) < 0.9) {
-      this.exit = { x: pos.x, z: pos.z };
-    }
     return true;
   }
 
   update(dt: number, pos: Point) {
-    if (
-      this.exit &&
-      !this.descending &&
-      distance(this.exit, pos) > moonPool.radius
-    ) {
-      this.exit = undefined;
-    }
-    if (this.descending && immersion(pos) < 0.45) {
-      this.descending = false;
-    }
+    // Surface coordinates stay at the entry point. The reef has its own
+    // swim plane and approaching a cliff never triggers an ascent.
     const direction = this.descending ? 1 : -1;
     this.progress = clamp(this.progress + (direction * dt) / 0.94, 0, 1);
-    if (this.progress > 0) {
-      // The bank and the landing stage rise gradually to meet the swimmer.
-      const deep = smoothstep(immersion(pos), 0.08, 0.55);
-      this.progress = Math.min(this.progress, deep);
-    }
-    return this.descending
-      ? immersion(pos)
-      : Math.max(this.immersionAt(pos), this.amount);
+    return this.descending || this.progress > 0 ? 1 : this.immersionAt(pos);
   }
 }
