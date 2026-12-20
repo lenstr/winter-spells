@@ -177,6 +177,7 @@ export function createView(
   canvas.addEventListener("webglcontextrestored", () => {
     environment = environmentMap();
     scene.environment = environment?.texture ?? null;
+    renderer.shadowMap.needsUpdate = true;
   });
 
   const { texture: skyTexture, ready: skyReady } = embeddedTexture(
@@ -220,6 +221,9 @@ export function createView(
   // Supplying our own target bypasses Three's first-frame camera setup.
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.map = sunTarget(key.shadow.mapSize);
+  // Reflections reuse the last shadow pass. A first view over the lake
+  // must populate the depth texture even with automatic updates paused.
+  renderer.shadowMap.needsUpdate = true;
   key.shadow.normalBias = 0.021;
   key.shadow.bias = -0.00019;
   key.shadow.radius = 2.2;

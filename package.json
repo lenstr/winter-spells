@@ -23,7 +23,7 @@
     "railway": "bun run tests/railway.ts",
     "forest": "bun run build && bun run tests/forest.ts && bun run tests/forestDuo.ts",
     "calendar": "bun run build && bun run tests/calendar.ts",
-    "swimming": "bun run tests/swimming.ts",
+    "swimming": "bun run tests/swimming.ts && bun run tests/survey.ts beach swim shore",
     "postcards": "POSTCARDS=1 WIDTH=420 bun run tests/survey.ts postcard",
     "survey": "bun run tests/survey.ts",
     "conversations": "bun run build && bun run tests/conversations.ts",

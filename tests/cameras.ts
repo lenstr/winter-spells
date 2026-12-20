@@ -259,6 +259,11 @@ async function makeCameras() {
     stats.clear();
     renderer.info.reset();
     view.draw();
+    const gl = renderer.getContext();
+    const error = gl.getError();
+    if (error !== gl.NO_ERROR) {
+      throw new Error(`Ошибка WebGL ${error} при съёмке «${name}»`);
+    }
     return {
       image: target.toDataURL("image/jpeg", 0.96).split(",")[1],
       profile: [...stats]
