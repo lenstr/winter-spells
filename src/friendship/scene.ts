@@ -31,7 +31,8 @@ export function meetingFor(name: string) {
     skating: false,
     resting: 0,
     attentive: false,
-    sittingSadly: id === "emma",
+    sad: true,
+    seated: id === "emma",
     yaw: 0,
   };
   function prepare(season: Season) {

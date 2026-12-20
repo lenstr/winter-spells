@@ -109,11 +109,15 @@ type Garment = Piece & {
   finish: number;
 };
 
-// Each piece follows a single joint. Bake it in the bind pose so the walking
-// cycle, hands, blinking eyes and held objects all fit into one draw call.
+// Bake the pieces in the bind pose so the walking cycle, hands, blinking
+// eyes and held objects all fit into one draw call.
 export class Puppet {
   private bones: T.Bone[] = [];
   private shapes: Garment[] = [];
+  private anchors = new Map<
+    T.BufferGeometry,
+    { joint: number; weights: Float32Array }
+  >();
 
   joint(parent: T.Bone | null, at: Point) {
     const bone = new T.Bone();
@@ -146,14 +150,20 @@ export class Puppet {
     }
   }
 
-  // Build straight into the final buffer. Every vertex here is bound to
-  // exactly one joint, so the weights are always the integers 1, 0, 0, 0.
+  // Keep the blend data separate from the shared vertex layout. Only
+  // flexible pieces need a second joint, e.g. lips attached to the jaw.
+  anchorTo(surface: T.BufferGeometry, bone: T.Bone, weights: Float32Array) {
+    this.anchors.set(surface, { joint: this.bones.indexOf(bone), weights });
+  }
+
   private bindPose() {
     const geometry = combine(this.shapes);
     const count = geometry.attributes.position.count;
     const JointIndex = this.bones.length <= 256 ? Uint8Array : Uint16Array;
     const joints = new JointIndex(count * 4);
     const weights = new Uint8Array(count * 4);
+    const flexible = this.anchors.size > 0;
+    const fullWeight = flexible ? 255 : 1;
     const finishes = new Uint8Array(count * 3);
     let vertex = 0;
     for (const piece of this.shapes) {
@@ -161,17 +171,31 @@ export class Puppet {
       if (piece.geometry.userData.lanternGlass) {
         geometry.userData.lanternGlass = { first: vertex, end };
       }
+      const anchor = this.anchors.get(piece.geometry);
+      const first = vertex;
       for (; vertex < end; vertex++) {
         joints[vertex * 4] = piece.joint;
-        weights[vertex * 4] = 1;
+        weights[vertex * 4] = fullWeight;
         if (piece.finish >= 0) {
           finishes[vertex * 3 + piece.finish] = 1;
         }
       }
+      if (anchor) {
+        for (let i = first; i < end; i++) {
+          const weight = Math.round(anchor.weights[i - first] * fullWeight);
+          joints[i * 4 + 1] = anchor.joint;
+          weights[i * 4 + 1] = weight;
+          weights[i * 4] = fullWeight - weight;
+        }
+      }
     }
+    this.anchors.clear();
     geometry.setAttribute("tailoring", new T.BufferAttribute(finishes, 3));
     geometry.setAttribute("skinIndex", new T.BufferAttribute(joints, 4));
-    geometry.setAttribute("skinWeight", new T.BufferAttribute(weights, 4));
+    geometry.setAttribute(
+      "skinWeight",
+      new T.BufferAttribute(weights, 4, flexible),
+    );
     return geometry;
   }
 

@@ -426,10 +426,13 @@ function prepareFigure(look: Pattern) {
     const { mesh, bone } = rig.instantiate(detailed.geometry);
     const normal = expression && bone(expression.normal);
     const sad = expression && bone(expression.sad);
-    function setSad(on: boolean) {
-      if (normal && sad) {
+    const jaw = expression && bone(expression.jaw);
+    function setSad(on: boolean, opening = 0) {
+      if (normal && sad && jaw) {
         normal.scale.setScalar(on ? 0 : 1);
         sad.scale.setScalar(on ? 1 : 0);
+        const drop = on ? opening : 0;
+        jaw.position.set(0, -0.033 * drop, 0.015 * drop);
       }
     }
     setSad(false);
@@ -812,8 +815,9 @@ export function resident(info: Resident, index: number) {
       0.047 * Math.sin(t * 1.76) + 0.066 * salute,
     );
     model.mouth.scale.set(1, 0.024, 1);
-    model.setSad(!!motion?.sittingSadly);
-    if (motion?.sittingSadly) {
+    const sad = !!motion?.sad;
+    let opening = 0;
+    if (motion?.seated) {
       settleOnSeat(model, scale, 1, t, 0);
       model.chest.rotation.x = -0.11 + 0.012 * breath;
       model.head.rotation.x += speaking ? 0.078 : -0.135;
@@ -828,14 +832,21 @@ export function resident(info: Resident, index: number) {
       const phrasing = 0.5 + 0.5 * Math.sin(seconds * 4.12);
       const beat =
         0.5 + 0.5 * Math.sin(seconds * 23.166 + 0.7 * Math.sin(seconds * 7.42));
-      const opening = voice * (0.47 + 0.53 * phrasing) * beat;
-      model.mouth.scale.set(0.91 + 0.15 * phrasing, 0.054 + 0.869 * opening, 1);
+      opening = voice * (0.47 + 0.53 * phrasing) * beat;
+      if (!sad) {
+        model.mouth.scale.set(
+          0.91 + 0.15 * phrasing,
+          0.054 + 0.869 * opening,
+          1,
+        );
+      }
       model.head.rotation.x += 0.044 * Math.sin(seconds * 5.25) * voice;
       model.head.rotation.z += 0.046 * Math.sin(seconds * 3.86 + 1.328);
       model.head.rotation.y += 0.043 * Math.sin(seconds * 1.903);
       model.arms[0].elbow.rotation.x +=
         voice * 0.178 * Math.sin(seconds * 2.85);
     }
+    model.setSad(sad, opening);
     model.eyes.scale.y = Math.min(1, Math.abs((t % 3.73) - 1.21) * 12 + 0.044);
   }
   return {

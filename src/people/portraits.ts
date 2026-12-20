@@ -1,4 +1,4 @@
-import { TorusGeometry, type Bone } from "three";
+import { Color, PlaneGeometry, TorusGeometry, type Bone } from "three";
 import { blossom, brushedHair } from "../character/hairstyle";
 import { mild } from "../character/wardrobe";
 import { lathe, Parts, tau, type Point } from "../character/model";
@@ -155,8 +155,40 @@ function face(
   );
 }
 
-// Keep the two expressions in the shared pupil rig. Only their brows
-// and mouth differ, so talking and blinking still use the same joints.
+// The same strip makes the closed frown and the open mouth. Pin the
+// corners and top edge to the face, letting the jaw draw the centre down.
+function worriedMouth(rig: Puppet, face: Bone) {
+  const jaw = rig.joint(face, [0, 0, 0]);
+  const lips = new Parts<Swatch>();
+  const surface = lips.add(new PlaneGeometry(1, 1, 24, 8), 0x752339);
+  const { position, uv, color } = surface.attributes;
+  const anchors = new Float32Array(position.count);
+  const shade = new Color();
+  const tongue = new Color(0xe07877);
+  const rows = [
+    0x8c322f, 0x682132, 0x4f1427, 0x521428, 0x58162b, 0x6d1a31, 0x812533,
+    0x902d37, 0xa43f3d,
+  ];
+  for (let i = 0; i < position.count; i++) {
+    const side = 1 - 2 * uv.getX(i);
+    const down = 1 - uv.getY(i);
+    const arch = 1 - side * side;
+    const x = 0.069 * side;
+    const y = -0.155 + 0.034 * arch + (0.5 - down) * 0.013 * Math.sqrt(arch);
+    const depth = 0.276 * Math.sqrt(1 - (x / 0.284) ** 2 - (y / 0.305) ** 2);
+    position.setXYZ(i, x, y, -depth - 0.0045);
+    anchors[i] = 1 - down * arch;
+    shade.setHex(rows[Math.round(down * 8)]);
+    const blush = Math.max(0, 1 - 4 * side * side - 27 * (down - 0.73) ** 2);
+    shade.lerp(tongue, blush);
+    color.setXYZ(i, shade.r, shade.g, shade.b);
+  }
+  surface.computeVertexNormals();
+  rig.anchorTo(surface, face, anchors);
+  rig.dress(jaw, lips);
+  return jaw;
+}
+
 function pupilExpression(rig: Puppet, head: Bone, smile: Parts<Swatch>) {
   const normal = rig.joint(head, [0, 0, 0]);
   rig.dress(normal, smile);
@@ -173,17 +205,8 @@ function pupilExpression(rig: Puppet, head: Bone, smile: Parts<Swatch>) {
       "hair",
     );
   }
-  worried.cord(
-    [
-      [-0.071, -0.157, -0.229],
-      [0, -0.116, -0.26],
-      [0.071, -0.157, -0.229],
-    ],
-    [0.003, 0.011, 0.003],
-    0x862d2e,
-  );
   rig.dress(sad, worried);
-  return { normal, sad };
+  return { normal, sad, jaw: worriedMouth(rig, sad) };
 }
 
 function locks(head: Parts<Swatch>, look: Pattern) {
@@ -472,7 +495,7 @@ export function portrait(
     }
   }
   rig.dress(eyes, gaze);
-  const mouth = rig.joint(head, [0, -0.129, -0.256]);
+  const mouth = rig.joint(expression?.normal ?? head, [0, -0.129, -0.256]);
   const lips = new Parts<Swatch>();
   lips.oval([0, 0, 0], [0.051, 0.024, 0.008], 0x742336, "satin", 0, 16);
   lips.oval(
