@@ -36,7 +36,7 @@ function face(
     if (job === "mentor" || job === "astronomer") {
       head.jewel([s * 0.288, -0.119, -0.051], 0.032, 0, 0, 4, 1.52);
     }
-    const scale = child ? 1.08 : 0.99;
+    const scale = child ? 1.02 : 0.96;
     function lens(
       x: number,
       y: number,
@@ -48,28 +48,29 @@ function face(
       eyes
         .oval(
           [x, y, -d],
-          [r * scale, h * scale, r * 0.29],
+          [r * scale, h * scale, r * 0.22],
           tint,
           "gloss",
           0,
           18,
         )
         .rotateY(-s * 0.39)
-        .translate(s * 0.108, 0, -0.251);
+        .translate(s * 0.108, 0, -0.255);
     }
-    lens(0, 0, 0, 0.054, 0.066, 0xfff9ec);
-    lens(-s * 0.005, 0, 0.009, 0.04, 0.057, ink);
-    lens(-s * 0.005, -0.005, 0.014, 0.036, 0.049, look.eyes);
-    lens(-s * 0.005, 0.004, 0.02, 0.025, 0.039, ink);
-    lens(-0.016, 0.023, 0.027, 0.012, 0.013, 0xffffff);
-    lens(0.01, -0.017, 0.027, 0.005, 0.005, 0xffffff);
+    const gaze = -s * 0.005;
+    lens(0, 0, 0, 0.053, 0.056, 0xffefda);
+    lens(gaze, 0.002, 0.006, 0.039, 0.05, ink);
+    lens(gaze, -0.002, 0.01, 0.036, 0.043, look.eyes);
+    lens(gaze, 0.004, 0.015, 0.024, 0.032, ink);
+    lens(gaze - 0.011, 0.02, 0.02, 0.01, 0.01, 0xfffdf5);
+    lens(gaze + 0.012, -0.014, 0.02, 0.004, 0.004, 0xfff1d2);
     eyes.cord(
       [
-        [s * 0.056, 0.033, -0.268],
-        [s * 0.108, 0.059 * scale, -0.254],
-        [s * 0.169, 0.03, -0.221],
+        [s * 0.056, 0.017, -0.269],
+        [s * 0.108, 0.054 * scale, -0.257],
+        [s * 0.166, 0.024, -0.225],
       ],
-      [0.003, 0.009, 0.003],
+      [0.001, 0.008, 0.002],
       ink,
     );
     if (stern) {
