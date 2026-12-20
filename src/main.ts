@@ -25,6 +25,7 @@ import {
 import { lesson, schedule } from "./academic/lessons";
 import { nextDay, schoolDate } from "./calendar";
 import { dream } from "./dream";
+import { schoolTime } from "./daylight";
 import { sharedBedtime } from "./bedtime";
 import { icon } from "./icons";
 import { wandFocus } from "./aim";
@@ -72,7 +73,8 @@ async function start() {
   const preparing = music.prepare().catch((error) => {
     console.warn("Не удалось загрузить звук", error);
   });
-  const world = await createWorld(canvas, save);
+  const daylight = schoolTime();
+  const world = await createWorld(canvas, save, daylight.clock);
   await preparing;
   const refreshPartner = split ? partner(world, save, second) : undefined;
   const { view, traveler } = world;
@@ -656,6 +658,7 @@ async function start() {
     // Quests and the interface share this record. Keep the references and
     // the user's sound and graphics preferences while starting a new story.
     Object.assign(save, newYear(save));
+    daylight.morning();
     world.syncCalendar();
     world.pose("yard");
     world.tintWand();
@@ -1184,6 +1187,7 @@ async function start() {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     contextLost = true;
+    daylight.update(false);
     traveler.resetInputs();
     cancelCast();
     muteForOverlay();
@@ -1213,11 +1217,15 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
+    const playing =
+      !paused() && !night.active && !ceremony.active && !welcome.active;
+    daylight.update(playing, playing && !challenge.active && !brewing.active);
     bedtime?.update();
     refreshPartner?.(dt, night.active || ceremony.active || studio.active);
     if (night.active) {
       const transition = night.update(dt);
       if (transition === "day") {
+        daylight.morning();
         changeDay(nextDay(save.day));
       } else if (transition === "end") {
         traveler.resetInputs();

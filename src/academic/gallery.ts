@@ -1,5 +1,5 @@
 import * as T from "three";
-import { masonry, starMap } from "../art";
+import { masonry, starMap, tintWindow } from "../art";
 import {
   bake,
   ball,
@@ -458,8 +458,8 @@ export function gallery() {
       }),
     ),
   );
-  function update(time: number) {
-    glass.color.setScalar(1.11 + 0.114 * Math.sin(time * 0.887));
+  function update(time: number, darkness = 0) {
+    tintWindow(glass, darkness, 1.11 + 0.114 * Math.sin(time * 0.887));
     for (let i = 0; i < particles.count; i++) {
       const d = 0.72 + i * 0.202;
       const base =

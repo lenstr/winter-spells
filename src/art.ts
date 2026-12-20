@@ -99,6 +99,18 @@ export function shadow(w: number, d: number, opacity = 0.7) {
 export function standard(color: number, roughness = 0.85, metalness = 0) {
   return new T.MeshStandardMaterial({ color, roughness, metalness });
 }
+
+// Painted views through glass use unlit materials. Cool them independently
+// of the room's lamps and keep the original highlights in the artwork.
+const moonlitGlass = new T.Color(0x546bad);
+export function tintWindow(
+  glass: T.MeshBasicMaterial,
+  darkness: number,
+  light = 1,
+) {
+  glass.color.setScalar(light).lerp(moonlitGlass, darkness);
+}
+
 export function lit(color: number, brightness: number) {
   return new T.MeshBasicMaterial({
     color: new T.Color(color).multiplyScalar(brightness),

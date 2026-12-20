@@ -742,6 +742,65 @@ body:has(#epilogue:not([hidden])) #shade {
   mask: var(--star) center / contain no-repeat;
 }
 
+/* The moon takes the place of the arrival title, leaving the compass,
+   quest hints and the other player's invitation to sleep in view. */
+#hud:has(#bedtimeNotice:not([hidden])) #location {
+  visibility: hidden;
+}
+#bedtimeNotice {
+  position: absolute;
+  top: var(--gap);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.53em;
+  padding: 0.44em 1.13em 0.49em 0.92em;
+  white-space: nowrap;
+  font: 680 clamp(19px, 1.65vw, 29px)/1.1 var(--display);
+  color: #fff3d4;
+  background:
+    var(--grain),
+    radial-gradient(ellipse at top left, #3c4881, #19294c 55%, #101632);
+  border: 1px solid var(--thread);
+  border-radius: 2em;
+  outline: 1px dashed var(--thread-soft);
+  outline-offset: -5px;
+  box-shadow: 0 6px 20px #03071d80;
+  animation: moonrise 0.42s ease-out both;
+}
+@keyframes moonrise {
+  from {
+    transform: translateY(0.35em) scale(0.95);
+  }
+}
+#bedtimeNotice i,
+#menu #calendar[data-light="night"] #seasonSign {
+  color: var(--thread-strong);
+  filter: drop-shadow(0 0 5px #ffcf6e85);
+}
+#bedtimeNotice i {
+  font-size: 1.12em;
+}
+@media (min-width: 611px) and (max-width: 960px) {
+  #bedtimeNotice {
+    left: calc(50% - 72px);
+  }
+  .right-view #bedtimeNotice {
+    left: calc(50% + 72px);
+  }
+}
+@media (max-width: 610px) {
+  #bedtimeNotice {
+    top: calc(var(--gap) + 10.5rem);
+  }
+}
+@media (max-width: 485px) {
+  #hud:has(#routeCompass:not([hidden])) #bedtimeNotice {
+    top: calc(var(--gap) + 12.35rem);
+  }
+}
+
 #markers {
   position: absolute;
   inset: 0;

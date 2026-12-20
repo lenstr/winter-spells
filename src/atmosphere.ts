@@ -101,19 +101,24 @@ export function constellations() {
   geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
   geo.setAttribute("phase", new T.Float32BufferAttribute(phase, 1));
   const mat = new T.ShaderMaterial({
-    uniforms: { time: { value: 0 }, glint: { value: starMap } },
+    uniforms: {
+      time: { value: 0 },
+      glint: { value: starMap },
+      strength: { value: 0 },
+    },
     transparent: true,
     blending: T.AdditiveBlending,
     depthWrite: false,
     vertexShader: `
       uniform float time;
+      uniform float strength;
       attribute float phase;
       varying float flux;
       void main() {
         vec4 eye = modelViewMatrix * vec4(position, 1.0);
         float twinkle = 0.5 + 0.5 * sin(phase * 6.0 + time * (0.6 + phase * 0.26));
         float size = 1.0 + 4.0 * pow(phase / 6.29, 6.0);
-        flux = smoothstep(16.0, 71.0, position.y) * (0.08 + twinkle * 0.8);
+        flux = strength * smoothstep(16.0, 71.0, position.y) * (0.08 + twinkle * 0.8);
         gl_PointSize = (1.9 + twinkle) * size;
         gl_Position = projectionMatrix * eye;
       }
@@ -131,7 +136,9 @@ export function constellations() {
   points.frustumCulled = false;
   return {
     points,
-    update(t: number, camera: T.Camera) {
+    update(t: number, camera: T.Camera, strength: number) {
+      points.visible = strength > 0.001;
+      mat.uniforms.strength.value = strength;
       points.position.copy(camera.position);
       mat.uniforms.time.value = t;
     },

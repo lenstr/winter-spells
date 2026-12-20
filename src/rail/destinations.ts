@@ -87,6 +87,7 @@ export function destinations(scene: T.Scene, service: Journey, warm: Warm) {
     season: Season,
     pos: T.Vector3,
     ride: Excursion,
+    darkness: number,
   ) {
     if (!car) {
       if (service.zone === "coach") {
@@ -100,7 +101,7 @@ export function destinations(scene: T.Scene, service: Journey, warm: Warm) {
     if (car) {
       car.root.visible = service.zone === "coach";
       if (car.root.visible) {
-        car.update(time, service.motion, season);
+        car.update(time, service.motion, season, darkness);
       }
     }
     // Prepare scenery while the rider is still above the distant hills.

@@ -1,6 +1,7 @@
 import * as T from "three";
 import { professor } from "../people";
 import type { Season } from "../calendar";
+import type { SchoolClock } from "../daylight";
 import { prepare } from "../preparation";
 import type { Warm } from "../warmup";
 import { gallery } from "./gallery";
@@ -52,7 +53,7 @@ function* teachingRoom(subject: (typeof subjects)[number]) {
   return { root, teacher, animate: room.update };
 }
 
-export function teachingWing(scene: T.Scene, warm: Warm) {
+export function teachingWing(scene: T.Scene, warm: Warm, clock: SchoolClock) {
   const root = new T.Group();
   root.name = "Учебное крыло";
   scene.add(root);
@@ -85,7 +86,7 @@ export function teachingWing(scene: T.Scene, warm: Warm) {
       visible &&
       (eye.z <= libraryDoor.max.z || frustum.intersectsBox(libraryDoor));
     if (root.visible) {
-      stairs.update(time);
+      stairs.update(time, clock.darkness);
       if (play) {
         play.root.visible = seesGarden(eye, frustum);
       }
@@ -129,7 +130,7 @@ export function teachingWing(scene: T.Scene, warm: Warm) {
         root.add(room.root);
       }
       room.root.visible = true;
-      room.animate(time);
+      room.animate(time, clock.darkness);
       room.teacher.update(time, position, -1);
     }
   }

@@ -1,5 +1,4 @@
 import * as T from "three";
-import type { Season } from "../calendar";
 import {
   bake,
   ball,
@@ -258,11 +257,5 @@ export function* coach() {
   bake(interior);
   folds.dispose();
   yield;
-  const update = countryside(root);
-  return {
-    root,
-    update(time: number, motion: number, season: Season) {
-      update(time, motion, season);
-    },
-  };
+  return { root, update: countryside(root) };
 }

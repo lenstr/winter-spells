@@ -37,6 +37,7 @@ import {
   setAssemblyGrounds,
 } from "./grounds";
 import { schoolDate, type Season } from "./calendar";
+import { SchoolClock } from "./daylight";
 import { setSpruceSeason } from "./estate/spruce";
 import { createHall } from "./hall";
 import { Quarters } from "./quarters";
@@ -49,8 +50,12 @@ import { starGarden, magic, moonPuzzle, spellColors } from "./magic";
 import { travelers } from "./navigation";
 import type { Place, Room, Save, Trial } from "./rules";
 
-export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
-  const view = createView(canvas);
+export async function createWorld(
+  canvas: HTMLCanvasElement,
+  save: Save,
+  clock = new SchoolClock(),
+) {
+  const view = createView(canvas, clock);
   const { scene, camera } = view;
   if (save.economy) {
     view.economy(true);
@@ -197,7 +202,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   });
   let atKettle = false;
   const illuminate = paintWithLight(scene, view.mirrors);
-  const school = teachingWing(scene, view.warm);
+  const school = teachingWing(scene, view.warm, clock);
 
   // On the way back the towers and the griffin face the camera together.
   // Link their programs separately while the player explores the school.
@@ -247,7 +252,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
         material.color.setHex(winter ? 0xffffff : 0xb9a39a);
       }
     });
-    illuminate(time, winter);
+    illuminate(time, winter, clock.darkness);
   }
 
   // Direct placement is only used at startup and for the cuts of the recorded short.
@@ -452,7 +457,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     people.update(time, traveler.pos, id, speaking);
-    illuminate(time, season === "winter");
+    illuminate(time, season === "winter", clock.darkness);
     snow.update(time, traveler.pos);
     estate.update(time, dt, traveler.pos);
     walks.update(time);
@@ -481,7 +486,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   }
   function update(dt: number, trial: Trial | null) {
     time += dt;
-    illuminate(time, season === "winter");
+    illuminate(time, season === "winter", clock.darkness);
     const holding = !!trial?.lifted;
     const footfall =
       !welcome.active && traveler.walkFrame(time, dt, holding, quests.goal);
@@ -527,11 +532,17 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     const eastbound = flight.voyage === 0 || flight.voyage === 1;
     flyover(pos, season ?? "autumn", time, eastbound);
     forest(pos, season ?? "autumn");
-    resorts.update(time, season ?? "autumn", pos, traveler.ride);
+    resorts.update(
+      time,
+      season ?? "autumn",
+      pos,
+      traveler.ride,
+      clock.darkness,
+    );
     neighbours.update(time, pos, season ?? "autumn");
     const wing = quarters.door;
     rooms.hall.secrets(time, wing?.house.id, quarters.amount);
-    lodging.update(time);
+    lodging.update(time, clock.darkness);
     school.update(time, pos, place === "hall" && !inResidence);
     if (!courtyardReady && place === "hall") {
       courtyardReady = !!returning.next().done;
@@ -642,6 +653,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
   pose("yard");
   return {
     view,
+    clock,
     syncCalendar,
     welcome,
     tintWand: effects.tintWand,

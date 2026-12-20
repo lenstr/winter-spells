@@ -172,20 +172,31 @@ export function gameUI(
   });
   let messageTimer: number | undefined;
   let mode = "";
-  function updateProfile() {
+  let showingNight = false;
+  function updateDate() {
+    showingNight = world.clock.night;
     const date = schoolDate(save.day);
     const season = seasonNames[date.season];
     const calendar = el("calendar");
-    if (calendar.dataset.season !== date.season) {
+    const light = showingNight ? "night" : "day";
+    if (
+      calendar.dataset.season !== date.season ||
+      calendar.dataset.light !== light
+    ) {
+      calendar.dataset.light = light;
       calendar.dataset.season = date.season;
-      el("seasonSign").innerHTML = seasonSign(date.season);
+      el("seasonSign").innerHTML = showingNight
+        ? icon("sleep")
+        : seasonSign(date.season);
     }
-    calendar.setAttribute(
-      "aria-label",
-      `Календарь · ${season} · ${date.label}`,
-    );
-    calendar.title = `Календарь · ${season} · ${date.label} · ${second ? "I" : "K"}`;
+    const label =
+      `Календарь · ${season} · ${date.label}` + (showingNight ? " · Ночь" : "");
+    calendar.setAttribute("aria-label", label);
+    calendar.title = `${label} · ${second ? "I" : "K"}`;
     setCaption("date", date.label);
+  }
+  function updateProfile() {
+    updateDate();
     el("audio").innerHTML = icon(save.muted ? "muted" : "sound");
     setCaption("name", heroes[save.hero]);
     const house = houseById(save.house);
@@ -499,6 +510,9 @@ export function gameUI(
   let previousHint = "";
   let mounted = false;
   function update(place: Place, trial: Trial | null, hint: string) {
+    if (showingNight !== world.clock.night) {
+      updateDate();
+    }
     const outside = place === "yard";
     const casting = !!trial && !trial.finished;
     let location = names[place];

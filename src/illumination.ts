@@ -209,6 +209,7 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
   const grain = { value: frostGrain() };
   const clock = { value: 0 };
   const snowCovered = { value: false };
+  const lakeNight = { value: 0 };
   const seen = new Set<T.Material>();
   scene.traverse((node) => {
     if (!(node instanceof T.Mesh)) {
@@ -268,6 +269,9 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
       if (reflection) {
         Object.assign(shader.uniforms, mirrors.uniforms);
       }
+      if (reflection === "water") {
+        shader.uniforms.lakeNight = lakeNight;
+      }
       shader.fragmentShader =
         (reflection ? mirrorUniforms : "") +
         `
@@ -288,8 +292,9 @@ export function paintWithLight(scene: T.Scene, mirrors: Reflections) {
           );
     };
   });
-  return (time: number, winter: boolean) => {
+  return (time: number, winter: boolean, darkness: number) => {
     clock.value = time;
     snowCovered.value = winter;
+    lakeNight.value = darkness;
   };
 }

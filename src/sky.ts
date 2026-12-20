@@ -27,6 +27,7 @@ const skies = {
 export function enchantSky(material: T.MeshBasicMaterial) {
   const seconds = { value: 0 };
   const night = { value: 0 };
+  const aurora = { value: 0 };
   const daylight = { value: 0 };
   const zenith = { value: new T.Color() };
   const horizon = { value: new T.Color() };
@@ -35,20 +36,21 @@ export function enchantSky(material: T.MeshBasicMaterial) {
   const altitude = { value: 0 };
   const sunlight = { value: new T.Color() };
   const sunDirection = { value: new T.Vector3() };
+  let sky = skies.autumn;
+  const sunset = new T.Color(0xff7643);
+  const afterglow = new T.Color(0x5326a2);
   function setSeason(season: Season) {
     if (season === "winter") {
       return;
     }
-    const palette = skies[season];
-    zenith.value.setHex(palette.zenith);
-    horizon.value.setHex(palette.horizon);
-    sunlight.value.setHex(palette.light);
-    sunDirection.value.set(0.52, palette.elevation, -0.85).normalize();
+    sky = skies[season];
+    sunlight.value.setHex(sky.light);
   }
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       seconds,
       night,
+      aurora,
       daylight,
       zenith,
       horizon,
@@ -72,6 +74,7 @@ export function enchantSky(material: T.MeshBasicMaterial) {
         varying vec3 skyRay;
         uniform float seconds;
         uniform float night;
+        uniform float aurora;
         uniform float daylight;
         uniform float altitude;
         uniform float shade;
@@ -123,10 +126,15 @@ export function enchantSky(material: T.MeshBasicMaterial) {
           if (daylight > 0.001 && night < 0.999) {
             outgoingLight = mix(twilight, sunlitSky(ray, sampledDiffuseColor.rgb), daylight);
           }
+          // A moonlit sky needs no polar curtains. Only the potion
+          // enables the more expensive moving ribbons of light.
           if (night > 0.001) {
             vec3 dusk =
                 twilight * vec3(0.089, 0.138, 0.284) + vec3(0.004, 0.013, 0.035);
             dusk += lunar * 0.76;
+            outgoingLight = mix(outgoingLight, dusk, night);
+          }
+          if (aurora > 0.001) {
             vec2 bearing = normalize(ray.xz + vec2(0.00001, 0.));
             float a = atan(bearing.y, bearing.x);
             float age = seconds * 0.22;
@@ -150,8 +158,7 @@ export function enchantSky(material: T.MeshBasicMaterial) {
               vec3 hue = mix(jade, iris, smoothstep(0., 0.238, h + 0.058 * id));
               polar += hue * edge * threads * max(0.16, intensity);
             }
-            outgoingLight =
-                mix(outgoingLight, dusk + polar * smoothstep(0.047, 0.121, ray.y), night);
+            outgoingLight += polar * smoothstep(0.047, 0.121, ray.y) * aurora;
           }
           float mist = 1. - smoothstep(-0.035, 0.165, ray.y);
           outgoingLight = mix(outgoingLight, haze, mist * altitude);
@@ -168,13 +175,20 @@ export function enchantSky(material: T.MeshBasicMaterial) {
     fog: T.Color,
     height: number,
     cover: number,
+    dusk: number,
   ) {
     shade.value = cover;
     haze.value.copy(fog);
     altitude.value = T.MathUtils.smoothstep(height, 18, 46);
     seconds.value = time;
-    night.value = strength;
+    aurora.value = strength;
+    night.value = Math.max(strength, T.MathUtils.smoothstep(dusk, 0.18, 1));
     daylight.value = sun;
+    const setting = T.MathUtils.smoothstep(dusk, 0, 0.64);
+    zenith.value.setHex(sky.zenith).lerp(afterglow, setting);
+    horizon.value.setHex(sky.horizon).lerp(sunset, setting);
+    const elevation = T.MathUtils.lerp(sky.elevation, 0.045, setting);
+    sunDirection.value.set(0.52, elevation, -0.85).normalize();
   }
   return { setSeason, update };
 }

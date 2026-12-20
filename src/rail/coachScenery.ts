@@ -1,4 +1,5 @@
 import * as T from "three";
+import { tintWindow } from "../art";
 import type { Season } from "../calendar";
 import {
   bake,
@@ -182,11 +183,14 @@ function treeline() {
     spring: [0xa0cc69, 0x28726f, 0x87a86c],
     summer: [0x459373, 0x24455c, 0x497e67],
   };
-  function tint(season: Season) {
+  const night = new T.Color(0x6379b6);
+  const light = new T.Color();
+  function tint(season: Season, darkness: number) {
     const [needles, shade, meadow] = colours[season];
-    foliage.color.setHex(needles);
-    shadow.color.setHex(shade);
-    ground.color.setHex(meadow);
+    light.setHex(0xffffff).lerp(night, darkness);
+    foliage.color.setHex(needles).multiply(light);
+    shadow.color.setHex(shade).multiply(light);
+    ground.color.setHex(meadow).multiply(light);
   }
   return { tile, span, tint };
 }
@@ -213,10 +217,13 @@ export function countryside(root: T.Group) {
   horizon.map!.offset.y = -1.5;
   let previous: number | undefined;
   let lastSeason: Season | undefined;
-  return (time: number, motion: number, season: Season) => {
-    if (season !== lastSeason) {
-      trees.tint(season);
+  let lastDarkness = -1;
+  return (time: number, motion: number, season: Season, darkness: number) => {
+    if (season !== lastSeason || darkness !== lastDarkness) {
+      trees.tint(season, darkness);
+      tintWindow(horizon, darkness);
       lastSeason = season;
+      lastDarkness = darkness;
     }
     const dt = T.MathUtils.clamp(time - (previous ?? time), 0, 0.125);
     previous = time;

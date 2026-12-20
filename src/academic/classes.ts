@@ -1,4 +1,5 @@
 import * as T from "three";
+import { tintWindow } from "../art";
 import { palette, type Palette } from "../rooms/materials";
 import { candle, lantern, telescope } from "../rooms/decor";
 import {
@@ -227,6 +228,7 @@ function facade(room: T.Group, p: Paint) {
   for (const x of [-3, 3]) {
     star(room, p.gold, x, 4.462, -11.887, 0.338);
   }
+  return glasswork;
 }
 
 function climbingVine(ceiling: T.Group, p: Paint, z: number) {
@@ -312,14 +314,8 @@ function canopy(room: T.Group, p: Paint) {
     }
   });
   const dome = new T.SphereGeometry(4.912, 48, 16, 0, turn, 0, Math.PI / 2);
-  mesh(
-    ceiling,
-    dome,
-    new T.MeshBasicMaterial({ map: sky, side: T.BackSide }),
-    0,
-    0,
-    0,
-  ).scale.y = 0.543;
+  const skylight = new T.MeshBasicMaterial({ map: sky, side: T.BackSide });
+  mesh(ceiling, dome, skylight, 0, 0, 0).scale.y = 0.543;
   ring(ceiling, p.brass, 0, 0, 0, 4.868, 0.113, true, 72);
   for (let j = 0; j < 12; j++) {
     const rib = group(ceiling);
@@ -341,6 +337,7 @@ function canopy(room: T.Group, p: Paint) {
       star(rib, p.gold, 0, -0.876, 4.803, 0.273, 4);
     }
   }
+  return skylight;
 }
 
 function furnishings(room: T.Group, p: Paint) {
@@ -470,15 +467,24 @@ export function* classroom(index: number) {
   p.cloth.emissive.setHex(shade[index]).multiplyScalar(0.13);
   const room = group(root);
   yield;
-  facade(room, p);
+  const windows = facade(room, p);
   yield;
-  canopy(room, p);
+  const skylight = canopy(room, p);
   yield;
   furnishings(room, p);
   yield;
   bake(room);
   yield;
-  const update = exhibit(root, p);
-  update(0);
-  return { root, update };
+  const animate = exhibit(root, p);
+  animate(0);
+  return {
+    root,
+    update(time: number, darkness: number) {
+      tintWindow(windows, darkness);
+      if (skylight) {
+        tintWindow(skylight, darkness);
+      }
+      animate(time);
+    },
+  };
 }

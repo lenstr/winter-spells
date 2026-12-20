@@ -19,9 +19,9 @@ function furnish(door: Door) {
   root.rotation.y = -angle;
   rooms.root.position.z = -11;
   root.add(lounge.root, rooms.root);
-  function update(time: number, hero: number, bed?: number) {
+  function update(time: number, darkness: number, hero: number, bed?: number) {
     lounge.update(time);
-    rooms.update(time, hero, bed);
+    rooms.update(time, darkness, hero, bed);
   }
   return { root, update };
 }
@@ -30,7 +30,7 @@ export function residences(scene: T.Scene, quarters: Quarters, save: Save) {
   // Furnish a wing as the book starts to move. Keep its geometry for
   // subsequent visits, but never render it outside the open passage.
   const wings = new Map<Door, ReturnType<typeof furnish>>();
-  function update(time: number) {
+  function update(time: number, darkness: number) {
     const door = quarters.door;
     if (door && !wings.has(door)) {
       const room = furnish(door);
@@ -40,7 +40,7 @@ export function residences(scene: T.Scene, quarters: Quarters, save: Save) {
     for (const [entry, room] of wings) {
       room.root.visible = door === entry;
       if (room.root.visible) {
-        room.update(time, save.hero, quarters.bed);
+        room.update(time, darkness, save.hero, quarters.bed);
       }
     }
   }

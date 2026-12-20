@@ -16,6 +16,7 @@ import {
   star,
   starMap,
   tau,
+  tintWindow,
 } from "./art";
 import type { House } from "./houses";
 import { heroes } from "./rules";
@@ -418,7 +419,7 @@ function room(house: House) {
   }
   places.forEach(placeBed);
   set.bake(root);
-  return root;
+  return { root, windows };
 }
 
 function nameplate(house: House) {
@@ -509,10 +510,16 @@ function nameplate(house: House) {
 export function bedchambers(house: House) {
   const root = new T.Group();
   root.name = "Спальни · " + house.name;
-  const lower = room(house);
+  const { root: lower, windows } = room(house);
   const upper = lower.clone();
   upper.position.y = 4.2;
-  const { panel, update } = nameplate(house);
-  root.add(lower, upper, panel);
-  return { root, update };
+  const plate = nameplate(house);
+  root.add(lower, upper, plate.panel);
+  return {
+    root,
+    update(time: number, darkness: number, hero: number, bed?: number) {
+      tintWindow(windows, darkness, 1.37);
+      plate.update(time, hero, bed);
+    },
+  };
 }

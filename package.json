@@ -10,6 +10,7 @@
     "test": "bun test",
     "assembly": "bun run build && bun run tests/assembly.ts",
     "sleep-duo": "bun run build && bun run tests/sleepDuo.ts",
+    "night": "bun run build && bun run tests/night.ts && bun run tests/sleepDuo.ts",
     "duo": "bun run build && bun run tests/duo.ts",
     "academy": "bun run build && bun run tests/academy.ts && bun run tests/passages.ts",
     "fireflies": "bun run build && bun run tests/fireflies.ts && bun run tests/firefliesDuo.ts",

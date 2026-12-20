@@ -51,6 +51,7 @@ const waterUniforms = `
   uniform vec4 wakeSources[${wakeCount}];
   uniform sampler2D waves;
   uniform vec3 lakeHorizon;
+  uniform float lakeNight;
   varying float depthFraction;
 `;
 
@@ -87,6 +88,7 @@ export const waterReflection = `
   pool *= 0.9 + 0.26 * swell.b + 0.23 * chop.b + 0.1 * fine.b;
   float rays = 1.0 - smoothstep(0., 0.073, abs(chop.b + 0.63 * swell.b));
   pool += rays * shallows * vec3(0.135, 0.21, 0.18);
+  pool *= mix(vec3(1.), vec3(0.18, 0.29, 0.52), lakeNight);
 
   vec3 sight = normalize(cameraPosition - worldPoint);
   vec3 waveNormal = normalize(vec3(tilt.x * 0.29, 1., tilt.y * 0.29));
@@ -100,8 +102,12 @@ export const waterReflection = `
     float horizon = 1.0 - smoothstep(0.12, 0.68, ray.y);
     float clouds = 0.8 + 0.48 * swell.b + 0.31 * chop.b;
     sky = mix(sky, lakeHorizon * clouds, horizon);
+    vec3 moonSky = mix(vec3(0.012, 0.026, 0.095), vec3(0.038, 0.068, 0.19) * clouds, horizon);
+    sky = mix(sky, moonSky, lakeNight);
     float glint = max(dot(ray, normalize(vec3(0.52, 0.38, -0.85))), 0.0);
-    sky += vec3(2.4, 1.9, 1.4) * pow(glint, 155.0);
+    float moon = max(dot(ray, normalize(vec3(-0.74, 0.42, 0.86))), 0.0);
+    sky += mix(vec3(2.4, 1.9, 1.4) * pow(glint, 155.0),
+               vec3(1.3, 1.1, 0.83) * pow(moon, 190.0), lakeNight);
   }
   if (reflection > 0.0) {
     vec4 projection = mirroredView * vec4(worldPoint, 1.0);

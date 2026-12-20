@@ -99,6 +99,20 @@ async function chooseBeds() {
   assert.match(await right.locator("#context").innerText(), /Enter\s+Спать/);
 }
 
+async function checkLight(light: "day" | "night", reminder: boolean) {
+  for (const view of screens) {
+    assert.equal(
+      await view.locator("#calendar").getAttribute("data-light"),
+      light,
+    );
+    const notice = view.locator("#bedtimeNotice");
+    assert.equal(await notice.isVisible(), reminder);
+    if (reminder) {
+      assert.match(await notice.innerText(), /Пора спать/i);
+    }
+  }
+}
+
 async function checkDay(day: number) {
   const saves = await page.evaluate(() =>
     ["winter-spells.v1", "winter-spells.second.v1"].map((key) => {
@@ -146,13 +160,24 @@ try {
   await chooseBeds();
   await checkDay(0);
 
+  // Two active views must not consume ten minutes in five.
+  await clock.fastForward(310_000);
+  await advance(2);
+  await checkLight("day", false);
+  await clock.fastForward(305_000);
+  await advance(2);
+  await checkLight("night", true);
+
   await keyboard.press("KeyF");
   await advance(5);
   const warning = left.locator("#message");
   assert.ok(await warning.isVisible());
   assert.match(await warning.innerText(), /Нельзя уснуть без второго игрока/);
+  await checkLight("night", true);
   await capture("waiting");
-  await advance(45);
+  await clock.fastForward(3_600_000);
+  await advance(2);
+  await checkLight("night", false);
   await checkDay(0);
 
   // The second confirmation starts one shared night, even after a long wait.
@@ -173,6 +198,7 @@ try {
   await capture("sunrise");
   await advance(22);
   await checkDay(1);
+  await checkLight("day", false);
   await capture("morning");
 
   // Each calendar is independent even after both players slept together.
