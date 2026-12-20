@@ -185,9 +185,9 @@ function lantern(parts: Parts, look: Colours) {
   }
 }
 
-function crown(rig: Puppet, head: T.Bone, look: Colours) {
+export function crown(rig: Puppet, head: T.Bone, look: Colours, rival = false) {
   const circlet = new Parts();
-  const elder = look.job === "keeper";
+  const elder = look.job === "keeper" && !rival;
   const star = look.job === "astronomer";
   for (const s of [-1, 1]) {
     circlet.cord(

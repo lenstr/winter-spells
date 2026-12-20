@@ -7,6 +7,17 @@ import type { Look } from "./people/rig";
 import { townX } from "./rail/journey";
 import type { Point } from "./character/model";
 
+export interface Challenger {
+  index: number;
+  actor: T.Object3D;
+}
+
+interface Conversation {
+  name: string;
+  text: string;
+  rival?: Challenger;
+}
+
 interface Local {
   name: string;
   role: string;
@@ -426,7 +437,9 @@ export function locals(scene: T.Scene) {
 
   return {
     update,
-    nearby: (start = false) =>
-      keepers.nearby(start) ?? closest?.say(now, start),
+    pose: keepers.pose,
+    nearby(start = false): Conversation | undefined {
+      return keepers.nearby(start) ?? closest?.say(now, start);
+    },
   };
 }

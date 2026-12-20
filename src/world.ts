@@ -664,6 +664,7 @@ export async function createWorld(canvas: HTMLCanvasElement, save: Save) {
     converse,
     miss,
     enchant,
+    burst: effects.burst,
     catchLight,
     get bloom() {
       return school.play?.count ?? 0;

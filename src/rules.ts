@@ -1,6 +1,7 @@
 import { firstNames, second, secondNames } from "./duo";
 import { houseById, type House } from "./houses";
 import { readDay } from "./calendar";
+import { rivals } from "./estate/rivals";
 
 export const places = ["yard", "hall", "stars", "bells"] as const;
 export type Place = (typeof places)[number];
@@ -87,6 +88,7 @@ export interface Save {
   beds?: Record<number, number>;
   day: number;
   lessons: number[];
+  duels: number[];
   caught: number[];
   seals: Room[];
   hero: number;
@@ -137,6 +139,7 @@ export function loadSave(stored: string | null): Save {
   const fresh: Save = {
     day: 0,
     lessons: [],
+    duels: [],
     caught: [],
     seals: [],
     hero: 0,
@@ -176,6 +179,9 @@ export function loadSave(stored: string | null): Save {
       day: readDay(data.day),
       lessons: [0, 1, 2, 3].filter(
         (id) => Array.isArray(data.lessons) && data.lessons.includes(id),
+      ),
+      duels: rivals.flatMap((_, id) =>
+        Array.isArray(data.duels) && data.duels.includes(id) ? [id] : [],
       ),
       caught,
       seals: places.filter(

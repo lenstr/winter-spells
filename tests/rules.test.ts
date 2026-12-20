@@ -167,6 +167,7 @@ describe("Сохранение", () => {
   const fresh: Save = {
     day: 0,
     lessons: [],
+    duels: [],
     caught: [],
     seals: [],
     hero: 0,
@@ -223,6 +224,7 @@ describe("Сохранение", () => {
     const save: Save = {
       day: 61,
       lessons: [0, 3],
+      duels: [0, 2],
       caught: [0, stars.length - 1],
       seals: ["hall", "stars", "bells"],
       hero: 1,

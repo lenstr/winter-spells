@@ -48,6 +48,7 @@ const [page, css, script] = await Promise.all([
       "game",
       "compass",
       "dream",
+      "estate/duel",
       "duo",
       "academic/lessons",
       "rail/map",

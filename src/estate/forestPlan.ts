@@ -2,11 +2,17 @@ import * as T from "three";
 
 export const forestGate = { x: -15, z: 247 };
 export const motherTree = { x: -67, z: 272 };
-export const centaurGlades = [
+const friendlyGlades = [
   { x: -32, z: 246 },
   { x: -61, z: 265 },
   { x: -48, z: 304 },
 ];
+export const duelGlades = [
+  { x: -55, z: 225 },
+  { x: -38, z: 283 },
+  { x: -89, z: 262 },
+];
+export const centaurGlades = [...friendlyGlades, ...duelGlades];
 
 function trail(...points: [number, number][]) {
   const path = new T.CatmullRomCurve3(
@@ -91,7 +97,7 @@ function woodland() {
     if (
       nearTree < 11.6 ||
       nearGate < 7.2 ||
-      centaurGlades.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 4.2 ** 2) ||
+      friendlyGlades.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 4.2 ** 2) ||
       route.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 12.25)
     ) {
       continue;
@@ -116,8 +122,13 @@ function woodland() {
       angle: random() * Math.PI * 2,
     });
   }
-  // Open the view onto the hollow oak at the last bend of the main path.
+  // Cut space for the duel camera after planting. This preserves the seed
+  // sequence and all the familiar trees along the rest of the trails.
   return trees.filter(({ x, z }) => {
+    if (duelGlades.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < 6.2 ** 2)) {
+      return false;
+    }
+    // Open the view onto the hollow oak at the last bend of the main path.
     const east = x - motherTree.x;
     const sightline = motherTree.z - 0.35 * east;
     return east < 0 || east > 23 || Math.abs(z - sightline) > 4.64;

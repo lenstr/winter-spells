@@ -25,7 +25,14 @@ try {
     content: await bundleGame("tests/railwayScene.ts"),
   });
   const result = await page.evaluate(() => window.railwayFlight);
-  assert.deepEqual(result.residents, ["Яр", "Вега", "Тихон"]);
+  assert.deepEqual(result.residents, [
+    "Яр",
+    "Вега",
+    "Тихон",
+    "Ворон",
+    "Терна",
+    "Гром",
+  ]);
   assert.equal(result.forestSeasons, 4, "Лес должен быть виден во все сезоны");
   assert.equal(result.openClearings, 4 * 3, "Луг должен оставаться открытым");
   assert.equal(result.flights, 5);

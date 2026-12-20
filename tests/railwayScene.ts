@@ -13,6 +13,7 @@ import {
   trails,
   woodlandTrees,
 } from "../src/estate/forestPlan";
+import { rivals } from "../src/estate/rivals";
 import { sheet } from "../src/canvas";
 import { startPainting } from "../src/painting";
 import { paintStreet, streetSize, type Street } from "../src/rail/streetPaint";
@@ -117,71 +118,88 @@ function checkWorkshop() {
   }
 }
 
+function painting(plan: FloorPlan | Street) {
+  return { plan, job: startPainting(plan) };
+}
+
+// Keep requests concurrent, including cancellation. Wait for the whole
+// batch before painting references. Drawing the first street on the main
+// thread can otherwise flush antialiased strokes in the next worker.
+async function checkPaintings(...requests: ReturnType<typeof painting>[]) {
+  try {
+    const deadline = performance.now() + 8000;
+    while (
+      requests.some(({ job }) => job?.pending) &&
+      performance.now() < deadline
+    ) {
+      await new Promise(requestAnimationFrame);
+    }
+    for (const { plan, job } of requests) {
+      if (!job?.image) {
+        const title = typeof plan === "string" ? plan : "лес";
+        throw new Error("Фоновая отрисовка не вернула текстуру, " + title);
+      }
+      await comparePainting(plan, job.image);
+    }
+  } finally {
+    for (const { job } of requests) {
+      job?.dispose();
+    }
+  }
+}
+
 // Walking in gives the worker time to finish. A teleport uses the main
 // thread instead. Check the texture before lighting or colour conversion.
-async function checkPainting(plan: FloorPlan | Street) {
+async function comparePainting(plan: FloorPlan | Street, image: ImageBitmap) {
   const title = typeof plan === "string" ? plan : "лес";
   const [width, height] =
     typeof plan === "string" ? streetSize[plan] : [resolution, resolution];
-  const job = startPainting(plan);
-  if (!job) {
-    throw new Error("Не удалось запустить фоновую отрисовку, " + title);
-  }
-  try {
-    const deadline = performance.now() + 8000;
-    while (job.pending && performance.now() < deadline) {
+  const rendered = sheet(width, height).getContext("2d")!;
+  const pen = sheet(width, height).getContext("2d")!;
+  rendered.drawImage(image, 0, 0);
+  if (typeof plan === "string") {
+    for (const _stage of paintStreet(pen, plan)) {
       await new Promise(requestAnimationFrame);
     }
-    if (!job.image) {
-      throw new Error("Фоновая отрисовка не вернула текстуру, " + title);
+  } else {
+    paintFloor(pen, plan);
+  }
+  const prepared = rendered.getImageData(0, 0, width, height).data;
+  const immediate = pen.getImageData(0, 0, width, height).data;
+  for (let i = 0; i < prepared.length; i++) {
+    // Antialiased edges may round one channel to the adjacent byte
+    // when a browser copies the transparent avenue from an ImageBitmap.
+    const tolerance = plan === "avenue" && i % 4 !== 3 ? 1 : 0;
+    if (Math.abs(prepared[i] - immediate[i]) > tolerance) {
+      throw new Error(
+        `Изменилась текстура «${title}» в канале ${i}, ${prepared[i]} и ${immediate[i]}`,
+      );
     }
-    const rendered = sheet(width, height).getContext("2d")!;
-    const pen = sheet(width, height).getContext("2d")!;
-    rendered.drawImage(job.image, 0, 0);
-    if (typeof plan === "string") {
-      for (const _stage of paintStreet(pen, plan)) {
-        await new Promise(requestAnimationFrame);
-      }
-    } else {
-      paintFloor(pen, plan);
-    }
-    const prepared = rendered.getImageData(0, 0, width, height).data;
-    const immediate = pen.getImageData(0, 0, width, height).data;
-    for (let i = 0; i < prepared.length; i++) {
-      // Antialiased edges may round one channel to the adjacent byte
-      // when a browser copies the transparent avenue from an ImageBitmap.
-      const tolerance = plan === "avenue" && i % 4 !== 3 ? 1 : 0;
-      if (Math.abs(prepared[i] - immediate[i]) > tolerance) {
-        throw new Error(
-          `Изменилась текстура «${title}» в канале ${i}, ${prepared[i]} и ${immediate[i]}`,
-        );
-      }
-    }
-  } finally {
-    job.dispose();
   }
 }
 
 async function fly() {
   checkSpines();
   checkWorkshop();
-  await checkPainting({
-    palette: { floor: "#342c40", path: "#836355" },
-    woodlandTrees,
-    trails,
-    motherTree,
-  });
+  await checkPaintings(
+    painting({
+      palette: { floor: "#342c40", path: "#836355" },
+      woodlandTrees,
+      trails,
+      motherTree,
+    }),
+  );
   // The town requests both textures on the same tick. A cancelled
   // request must not steal a result from the next street in the queue.
-  const square = checkPainting("port");
+  const square = painting("port");
   const cancelled = startPainting("market");
-  const quay = checkPainting("quay");
+  const quay = painting("quay");
   cancelled?.dispose();
-  await Promise.all([square, quay]);
+  await checkPaintings(square, quay);
   if (!cancelled || cancelled.pending || cancelled.image) {
     throw new Error("Не удалось отменить фоновую отрисовку площади");
   }
-  await Promise.all([checkPainting("market"), checkPainting("avenue")]);
+  await checkPaintings(painting("market"), painting("avenue"));
   const save = loadSave(null);
   const { traveler, view, update, syncCalendar, neighbours } =
     await createWorld(document.querySelector("canvas")!, save);
@@ -457,15 +475,25 @@ async function fly() {
       throw new Error("На поляне не встретился кентавр " + pos.toArray());
     }
     residents.push(keeper.name);
-    const lines = new Set(
-      Array.from({ length: 3 }, () => neighbours.nearby(true)?.text),
-    );
-    if (
-      lines.size !== 3 ||
-      lines.has(undefined) ||
-      neighbours.nearby()?.text !== keeper.text
-    ) {
-      throw new Error("У кентавра пропали реплики " + keeper.name);
+    if (keeper.rival !== undefined) {
+      const opponent = rivals[keeper.rival.index];
+      if (
+        keeper.name !== opponent.name ||
+        neighbours.nearby(true)?.text !== opponent.warning
+      ) {
+        throw new Error("Перепутаны вызовы на дуэль у " + keeper.name);
+      }
+    } else {
+      const lines = new Set(
+        Array.from({ length: 3 }, () => neighbours.nearby(true)?.text),
+      );
+      if (
+        lines.size !== 3 ||
+        lines.has(undefined) ||
+        neighbours.nearby()?.text !== keeper.text
+      ) {
+        throw new Error("У кентавра пропали реплики " + keeper.name);
+      }
     }
     if (window.saveForest) {
       view.draw();

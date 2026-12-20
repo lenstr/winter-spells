@@ -1,4 +1,5 @@
 import { partner } from "./partner";
+import { forestChallenge } from "./estate/challenge";
 import { tickets } from "./rail/tickets";
 import { activityAt } from "./rail/excursion";
 import { towns } from "./rail/journey";
@@ -78,6 +79,7 @@ async function start() {
   const { flight, pos, journey, ride } = traveler;
   const { quests, welcome } = world;
   const ui = gameUI(world, save);
+  const challenge = forestChallenge(world, music, ui, save, store);
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
   const ceremony = finale(world, music);
@@ -537,8 +539,13 @@ async function start() {
     if (!flight.active) {
       const friend = world.neighbours.nearby(true);
       if (friend) {
-        ui.notify(friend.name + " · " + friend.text, 5000);
-        music.play("pages", 1.14, -8);
+        if (friend.rival !== undefined) {
+          cancelCast();
+          challenge.begin(friend.rival);
+        } else {
+          ui.notify(friend.name + " · " + friend.text, 5000);
+          music.play("pages", 1.14, -8);
+        }
         return;
       }
     }
@@ -658,7 +665,7 @@ async function start() {
     previous = performance.now();
   }
   function command(action: string) {
-    if (night.active) {
+    if (night.active || challenge.active) {
       return;
     }
     if (showResultAt && (action === "context" || action === "start")) {
@@ -1034,7 +1041,7 @@ async function start() {
     }
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
-    if (journey.sitting || ride.active) {
+    if (journey.sitting || ride.active || challenge.active) {
       return;
     }
     if (paused() || showResultAt || night.active || welcome.active) {
@@ -1138,6 +1145,9 @@ async function start() {
   controls(canvas, traveler, {
     unlock: () => music.unlock(),
     specialKey: (event) => {
+      if (challenge.key(event)) {
+        return true;
+      }
       if (night.active) {
         event.preventDefault();
         return true;
@@ -1152,6 +1162,7 @@ async function start() {
     },
     paused: () =>
       paused() ||
+      challenge.active ||
       brewing.active ||
       ceremony.active ||
       welcome.active ||
@@ -1190,6 +1201,7 @@ async function start() {
     muteForOverlay();
     if (
       paused() ||
+      challenge.active ||
       ceremony.active ||
       brewing.active ||
       welcome.active ||
@@ -1232,6 +1244,10 @@ async function start() {
       view.draw();
     } else if (ui.mode() === "dialogue") {
       world.converse(dt);
+      view.draw();
+    } else if (challenge.active) {
+      music.update(world.update(dt, null));
+      challenge.update(dt);
       view.draw();
     } else if (!paused()) {
       elapsed += dt;

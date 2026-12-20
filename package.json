@@ -18,6 +18,7 @@
     "train": "bun run build && bun run tests/train.ts && bun run tests/trainDuo.ts",
     "quarters": "bun run build && bun run tests/quarters.ts",
     "railway": "bun run tests/railway.ts",
+    "forest": "bun run build && bun run tests/forest.ts && bun run tests/forestDuo.ts",
     "calendar": "bun run build && bun run tests/calendar.ts",
     "postcards": "POSTCARDS=1 WIDTH=420 bun run tests/survey.ts postcard",
     "survey": "bun run tests/survey.ts",

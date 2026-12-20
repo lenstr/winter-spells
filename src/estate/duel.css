@@ -1,0 +1,221 @@
+/* The stage stays clear between the centaur and the raised wand. */
+#forestDuel {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: clamp(10px, 2.8vh, 30px) 12px;
+  background: linear-gradient(
+    0deg,
+    #03091ce6,
+    transparent 38%,
+    transparent 85%,
+    #03091c80
+  );
+  text-align: center;
+  isolation: isolate;
+  --rim: 1px solid var(--thread-soft);
+}
+.duel-exchange,
+.duel-score {
+  border: var(--rim);
+  border-radius: 20px;
+  background:
+    var(--grain), linear-gradient(115deg, #211d38fa, #0c1932f5 54%, #181a34fa);
+  box-shadow:
+    inset 0 0 0 4px #0a0c1a8c,
+    0 6px 26px #05081587;
+  outline: 1px dashed var(--thread-faint);
+  outline-offset: -6px;
+}
+.duel-exchange {
+  grid-row: 3;
+  width: min(600px, 100%);
+  padding: 14px 26px 16px;
+  text-wrap: balance;
+  max-height: 92vh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.duel-exchange h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  font: 730 clamp(24px, 3.8vh, 34px)/1.1 var(--display);
+  color: var(--thread-strong);
+}
+.duel-exchange h2::before,
+.duel-exchange h2::after {
+  content: "";
+  background: var(--thread);
+  width: 0.62em;
+  height: 0.62em;
+  mask: var(--star) center/contain no-repeat;
+}
+.duel-exchange p {
+  margin: 7px auto 16px;
+  font: 545 clamp(18px, 2.8vh, 23px)/1.19 var(--display);
+}
+.duel-options {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+#forestDuel button {
+  transition:
+    box-shadow 0.16s,
+    transform 0.12s;
+  position: relative;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.44em 1em;
+  border-radius: 24px;
+  border: 1px solid var(--thread-faint);
+  background: var(--night-700);
+  font-weight: 600;
+}
+.duel-options button {
+  flex: 1;
+  max-width: 260px;
+}
+#forestDuel button svg {
+  font-size: 1.24em;
+}
+#forestDuel .selected,
+#forestDuel[data-phase="attack"] [data-answer="cast"] {
+  background: linear-gradient(#ffda88, #f7a545);
+  border-color: var(--thread-strong);
+  box-shadow:
+    0 2px 0 #9e4c15,
+    0 0 18px #ffa02824;
+  color: var(--lantern-ink);
+}
+#forestDuel button:hover {
+  border-color: var(--thread-strong);
+}
+.duel-exchange small {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--snow-dim);
+}
+.duel-exchange small kbd {
+  font-size: 11px;
+  margin-right: 4px;
+  white-space: pre;
+}
+.duel-exchange small kbd + kbd {
+  margin-left: 13px;
+}
+.duel-score {
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  gap: clamp(10px, 2vw, 22px);
+}
+.duel-spell {
+  font: 665 clamp(18px, 3vh, 25px)/1.11 var(--display);
+  text-wrap: balance;
+}
+.duel-lives,
+.duel-stars {
+  display: flex;
+  gap: 3px;
+  color: #777e96;
+  font-size: clamp(15px, 3vw, 20px);
+}
+.duel-lives .lit {
+  color: #ff828c;
+}
+.duel-stars .lit {
+  color: #ffda7e;
+}
+.duel-score .lit svg {
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.duel-action {
+  grid-row: 3;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+#forestDuel [data-answer="cast"] {
+  padding: 0.47em 1.4em;
+  border: var(--rim);
+  font-size: clamp(17px, 2.85vh, 23px);
+  min-width: min(270px, 90vw);
+  border-radius: 40px;
+  overflow: hidden;
+}
+#forestDuel[data-phase="attack"] {
+  cursor: crosshair;
+}
+#forestDuel[data-phase="attack"] [data-answer="cast"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8% 2px;
+  height: 4px;
+  border-radius: 3px;
+  background: #954312;
+  transform: scaleX(var(--time-left, 1));
+  transform-origin: left center;
+}
+#forestDuel[data-phase="counter"] [data-answer="cast"] {
+  background: #105458;
+}
+#forestDuel[data-phase="hurt"] [data-answer="cast"] {
+  background: #682943;
+}
+#forestDuel [data-answer="retreat"] {
+  color: var(--snow-dim);
+  font-size: 14px;
+  min-height: 38px;
+  background: var(--felt);
+}
+@media (max-width: 510px) {
+  .duel-options {
+    flex-direction: column;
+  }
+  .duel-options button {
+    max-width: none;
+  }
+  .duel-score {
+    padding: 12px 15px;
+  }
+  .duel-exchange {
+    padding: 14px 16px;
+  }
+}
+@media (max-height: 510px) and (min-width: 511px) {
+  .duel-exchange {
+    padding: 9px 16px 13px;
+  }
+  .duel-exchange h2 {
+    font-size: 21px;
+  }
+  .duel-exchange p {
+    margin: 3px 0 8px;
+    font-size: 16px;
+  }
+  .duel-exchange small {
+    display: none;
+  }
+  .duel-action {
+    display: flex;
+  }
+}
+@media (pointer: coarse) {
+  .duel-exchange small,
+  .duel-action kbd {
+    display: none;
+  }
+}

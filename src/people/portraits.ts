@@ -5,7 +5,12 @@ import { lathe, Parts, tau, type Point } from "../character/model";
 import { gilt, ink, leather, linen, type Puppet } from "./rig";
 import type { Pattern, Swatch, Tint } from "./palette";
 
-function face(head: Parts<Swatch>, eyes: Parts<Swatch>, look: Pattern) {
+function face(
+  head: Parts<Swatch>,
+  eyes: Parts<Swatch>,
+  look: Pattern,
+  stern: boolean,
+) {
   const { skin, hair, job } = look;
   const glasses = job === "librarian" || job === "astronomer";
   const child = job === "pupil" || job === "skater";
@@ -66,15 +71,27 @@ function face(head: Parts<Swatch>, eyes: Parts<Swatch>, look: Pattern) {
       [0.003, 0.009, 0.003],
       ink,
     );
-    head.cord(
-      [
-        [s * 0.055, 0.077, -0.266],
-        [s * 0.105, 0.092, -0.245],
-        [s * 0.169, 0.068, -0.217],
-      ],
-      [0.009, child ? 0.013 : 0.018, 0.002],
-      hair,
-    );
+    if (stern) {
+      head.cord(
+        [
+          [s * 0.04, 0.021, -0.281],
+          [s * 0.107, 0.063, -0.255],
+          [s * 0.197, 0.091, -0.18],
+        ],
+        [0.013, 0.024, 0.003],
+        ink,
+      );
+    } else {
+      head.cord(
+        [
+          [s * 0.055, 0.077, -0.266],
+          [s * 0.105, 0.092, -0.245],
+          [s * 0.169, 0.068, -0.217],
+        ],
+        [0.009, child ? 0.013 : 0.018, 0.002],
+        hair,
+      );
+    }
     if (glasses) {
       head.add(
         new TorusGeometry(0.083, 0.007, 5, 24)
@@ -123,11 +140,13 @@ function face(head: Parts<Swatch>, eyes: Parts<Swatch>, look: Pattern) {
   }
   const nose = child ? 0.021 : 0.03;
   head.oval([0, -0.064, -0.268], [nose, nose * 0.91, nose], skin);
+  const corner = stern ? -0.159 : -0.111;
+  const lip = stern ? -0.123 : -0.14;
   head.cord(
     [
-      [-0.066, -0.111, -0.249],
-      [0, -0.14, -0.246],
-      [0.066, -0.111, -0.249],
+      [-0.066, corner, stern ? -0.228 : -0.249],
+      [0, lip, stern ? -0.255 : -0.246],
+      [0.066, corner, stern ? -0.228 : -0.249],
     ],
     [0.002, 0.01, 0.002],
     0x862d2e,
@@ -379,17 +398,24 @@ function hat(p: Parts<Swatch>, look: Pattern) {
   }
 }
 
-export function portrait(rig: Puppet, shoulders: Bone, look: Pattern) {
+export function portrait(
+  rig: Puppet,
+  shoulders: Bone,
+  look: Pattern,
+  stern = false,
+) {
   const head = rig.joint(shoulders, [0, 0.927, -0.017]);
   const eyes = rig.joint(head, [0, -0.016, 0]);
   const frame = new Parts<Swatch>();
   const gaze = new Parts<Swatch>();
-  face(frame, gaze, look);
+  face(frame, gaze, look, stern);
   locks(frame, look);
   rig.dress(head, frame);
   if (look.job !== "librarian" && look.job !== "astronomer") {
-    hat(frame, look);
-    rig.dress(head, frame, ["winter"]);
+    if (!stern) {
+      hat(frame, look);
+      rig.dress(head, frame, ["winter"]);
+    }
     const mentor = look.job === "mentor";
     const curls = look.job === "pupil" || look.job === "keeper";
     brushedHair(
@@ -402,8 +428,8 @@ export function portrait(rig: Puppet, shoulders: Bone, look: Pattern) {
       frame.jewel([-0.194, 0.219, -0.276], 0.083, -2.49, -0.3, 8, 1.3);
       frame.jewel([-0.072, 0.248, -0.317], 0.032, -2.85, -0.3, 4, 1.27);
     }
-    rig.dress(head, frame, mild);
-    if (mentor || look.job === "pupil") {
+    rig.dress(head, frame, stern ? undefined : mild);
+    if (!stern && (mentor || look.job === "pupil")) {
       blossom(frame, [0.29, 0.16, -0.181], 0.073, 0xffc7ce, 2.1);
       blossom(frame, [0.224, 0.24, -0.206], 0.047, 0xffe6cc, 2.28);
       rig.dress(head, frame, ["spring"]);
