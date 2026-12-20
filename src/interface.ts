@@ -1,5 +1,6 @@
 import { forestEdge, motherTree } from "./estate/forestPlan";
 import { onPitch } from "./pitchPlan";
+import { errand, title as chimeTitle } from "./chime/story";
 import { throne, type Member } from "./friendship/kingdomPlan";
 import { exchange, rescueOffer } from "./friendship/audience";
 import { rescueTitles } from "./friendship/rescue";
@@ -183,6 +184,10 @@ export function gameUI(
     return node;
   }
   const markers = actors.map((actor) => ({ node: sign(actor), actor }));
+  const felixSign = sign(world.felix);
+  felixSign.classList.add("felix");
+  felixSign.dataset.destination = "chime-talk";
+  felixSign.setAttribute("aria-label", world.felix.name + " · " + chimeTitle);
   const reefSign = sign({ id: "reef", name: "" });
   reefSign.dataset.destination = "reef-talk";
   reefSign.classList.add("passer", "reef");
@@ -904,6 +909,16 @@ export function gameUI(
       objective = traveler.ride.stage;
     }
     if (
+      save.chime &&
+      !route &&
+      (hint.includes("Феликс") ||
+        hint.includes("Барон") ||
+        hint === "Разгадать записку")
+    ) {
+      title = chimeTitle;
+      objective = errand(save.chime).step;
+    }
+    if (
       save.friendship &&
       !route &&
       !flight.active &&
@@ -1101,6 +1116,19 @@ export function gameUI(
       casting ||
       !!quests.mode ||
       !!route;
+    const felix = world.felix.root;
+    const questMark = !save.chime || save.chime === "return";
+    if (hideTeachers || !felix.visible || distance(pos, felix.position) > 10) {
+      felixSign.hidden = true;
+    } else {
+      if (felixSign.classList.contains("marked") !== questMark) {
+        felixSign.classList.toggle("marked", questMark);
+        felixSign.innerHTML = questMark
+          ? '<b aria-hidden="true">!</b>'
+          : icon("conversation");
+      }
+      positionSign(felixSign, felix.position, 2.38);
+    }
     for (const { node, actor } of markers) {
       const d = distance(pos, actor.root.position);
       if (hideTeachers || d > 10 || d < 1.6) {

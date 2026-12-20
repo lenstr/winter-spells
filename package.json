@@ -18,6 +18,7 @@
     "tournament": "bun run build && bun run tests/tournament.ts && bun run tests/tournamentDuo.ts",
     "kingdom": "bun run build && bun run tests/kingdom.ts && bun run tests/kingdomDuo.ts && bun run tests/rescue.ts && MOBILE=1 bun run tests/rescue.ts",
     "friendship": "bun run build && bun run tests/friendship.ts && bun run tests/friendshipDuo.ts",
+    "chime": "bun run build && bun run tests/chime.ts && WIDTH=390 HEIGHT=844 bun run tests/chime.ts && bun run tests/chimeDuo.ts",
     "fireflies": "bun run build && bun run tests/fireflies.ts && bun run tests/firefliesDuo.ts",
     "class-tour": "bun run build && bun run scripts/academyTour.ts",
     "train-tour": "bun run build && bun run scripts/academyTour.ts --train",

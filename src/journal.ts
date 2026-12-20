@@ -1,3 +1,4 @@
+import { journalChime } from "./chime/story";
 import { rescueTitles } from "./friendship/rescue";
 import { second, steed } from "./duo";
 import type { Passer } from "./people/promenade";
@@ -134,6 +135,9 @@ export function journal(save: Save) {
       <span><strong>${item.title}</strong><small>${done ? "Выполнено · " : ""}${item.detail}</small></span>
       ${icon(done ? "done" : "right")}</button>`;
   });
+  // The side story has its own ending and does not change the seven awards.
+  const story = journalChime(save.chime);
+  cards.splice(save.chime ? 0 : 2, 0, story);
   // One embroidered star per award, lit when the award is held.
   const pips = list
     .map(
@@ -156,7 +160,7 @@ export function journal(save: Save) {
     <span><strong>Браслет дружбы</strong><small>${chapter.title} · ${chapter.location}</small></span>
     ${icon("right")}</button>`
     : "";
-  return `<div class="summary"><span class="pips" aria-hidden="true">${pips}</span>Награды · ${save.medals.length} / ${cards.length}</div>
+  return `<div class="summary"><span class="pips" aria-hidden="true">${pips}</span>Награды · ${save.medals.length} / ${list.length}</div>
     ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${rescue}${bracelet}${cards.join("")}
     <button class="cta secondary" data-action="map">${icon("map")}Карта и маршруты</button>`;
 }

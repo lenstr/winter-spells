@@ -1,0 +1,284 @@
+.sign.felix.marked,
+.row.chime-card:not(.complete) .medal {
+  color: var(--thread-strong);
+  border-color: var(--thread);
+  background:
+    var(--grain), radial-gradient(ellipse at 42% 20%, #7a418f, #29183f 74%);
+}
+.sign.felix.marked::after {
+  background: #42215d;
+}
+.sign.felix.marked b {
+  font: 900 1.52em/1 var(--display);
+}
+#chime {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background:
+    linear-gradient(180deg, #0b0b23b8, transparent 23%),
+    linear-gradient(0deg, #060718f5, #080622c2 14%, transparent 42%),
+    radial-gradient(ellipse at center, transparent 53%, #140b3066);
+  padding: max(14px, env(safe-area-inset-top)) 14px
+    max(21px, env(safe-area-inset-bottom));
+}
+#chime[data-phase="hurt"] {
+  box-shadow: inset 0 0 5em #ff4d7e82;
+}
+#chime .chime-exit {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: max(14px, env(safe-area-inset-top));
+  width: 42px;
+  height: 42px;
+  background: var(--felt-deep);
+  border: 1px solid var(--thread-faint);
+  border-radius: 50%;
+  font-size: 19px;
+}
+.chime-top {
+  width: min(390px, 100% - 86px);
+  text-shadow: var(--lift);
+  pointer-events: none;
+}
+.chime-label {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  color: var(--thread-strong);
+  font: 760 clamp(20px, 3.8vh, 34px)/1.14 var(--display);
+}
+.chime-label::before,
+.chime-label::after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--thread));
+  flex: 1;
+}
+.chime-label::after {
+  transform: scaleX(-1);
+}
+.chime-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 7px 17px;
+  border-radius: 30px;
+  font-size: clamp(16px, 2.4vh, 24px);
+  color: #645879;
+  background: var(--grain), linear-gradient(100deg, #181636f2, #0e132afa);
+  border: 1px solid var(--thread-soft);
+  box-shadow: 0 6px 22px #0e022852;
+}
+.chime-score span {
+  display: flex;
+  gap: 0.24em;
+}
+.chime-lives {
+  padding-right: 12px;
+  border-right: 1px solid var(--thread-faint);
+}
+.chime-score .lit {
+  color: var(--thread-strong);
+  filter: drop-shadow(0 0 4px #ffbd5066);
+}
+.chime-lives .lit {
+  color: #ff84ac;
+  filter: drop-shadow(0 0 3px #f3408670);
+}
+.chime-bottom {
+  --frame: min(640px, 100%);
+  width: var(--frame);
+  text-shadow: var(--lift);
+  text-wrap: balance;
+}
+.chime-script h2 {
+  margin: 0;
+  font: 740 clamp(23px, 3.8vh, 35px)/1.06 var(--display);
+  color: var(--thread-strong);
+  text-shadow:
+    0 2px 6px #05071c,
+    0 0 17px #070921;
+}
+.chime-script p {
+  margin: 8px auto 0;
+  font-size: clamp(14px, 2.1vh, 18px);
+}
+.chime-bottom:has(.chime-tones[hidden]) {
+  padding: 17px clamp(14px, 3vw, 34px);
+  background:
+    var(--grain), linear-gradient(120deg, #201735f5, #0b142bf7 70%, #1b1630fa);
+  border: 1px solid var(--thread-soft);
+  border-radius: 22px;
+  outline: 1px dashed var(--thread-faint);
+  outline-offset: -6px;
+  box-shadow: 0 5px 30px #03071d80;
+}
+.chime-tones,
+.chime-replies {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px auto 0;
+  gap: clamp(8px, 2vw, 17px);
+}
+.chime-replies button {
+  min-height: 44px;
+  padding: 0.5em 1.3em;
+  border-radius: 2em;
+  border: 1px solid var(--thread-faint);
+  background: var(--night-700);
+  font-weight: 600;
+}
+.chime-replies button svg {
+  margin-right: 0.48em;
+}
+.chime-replies .chosen {
+  color: var(--lantern-ink);
+  background: linear-gradient(#ffe49b, #f5ab4d);
+  border-color: var(--thread-strong);
+  box-shadow: 0 2px 0 #9c450c;
+}
+.chime-tones {
+  position: relative;
+  max-width: 475px;
+}
+#chime[data-phase="attack"] .chime-tones::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #ffdf98;
+  border-radius: 4px;
+  transform: scaleX(var(--time, 1));
+  box-shadow: 0 0 10px #ffbc52;
+}
+.chime-tones button {
+  flex: 1;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 8px 7px;
+  font-size: clamp(14px, 1.9vh, 17px);
+  font-weight: 600;
+  color: var(--tone);
+  background: var(--grain), linear-gradient(170deg, #273054, #0c1025);
+  border: 1px solid var(--tone);
+  border-radius: 18px;
+  box-shadow:
+    0 4px 14px #040817ab,
+    inset 0 0 0 3px #04092070;
+}
+.chime-tones i {
+  font-size: 1.75em;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.chime-tones button:disabled {
+  opacity: 0.63;
+  cursor: default;
+}
+.chime-tones button.chosen,
+.chime-tones button:enabled:hover {
+  box-shadow:
+    0 0 12px var(--tone),
+    inset 0 0 0 2px var(--tone);
+}
+#chime .chime-trial {
+  margin-top: 7px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--snow-dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#chime button:enabled:hover {
+  color: white;
+  border-color: white;
+}
+#chime .chime-replies .chosen:hover {
+  color: var(--lantern-ink);
+  filter: brightness(1.09);
+}
+@media (max-width: 540px) {
+  .chime-tones {
+    max-width: 340px;
+  }
+  .chime-tones button {
+    flex-direction: column;
+    position: relative;
+    font-size: 14px;
+    min-width: 0;
+  }
+  .chime-tones kbd {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    min-width: 1.4em;
+    min-height: 1.4em;
+    padding: 1px;
+  }
+  .chime-replies button {
+    padding: 0.4em 0.9em;
+  }
+  .chime-script h2 {
+    font-size: 24px;
+  }
+  .chime-label {
+    font-size: 21px;
+    gap: 0.3em;
+  }
+}
+@media (pointer: coarse) {
+  .chime-tones kbd {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  #chime {
+    padding: 8px 10px;
+  }
+  #chime .chime-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: auto;
+  }
+  .chime-score {
+    margin: 0;
+    padding: 5px 12px;
+  }
+  .chime-label {
+    gap: 0;
+  }
+  .chime-bottom:has(.chime-tones[hidden]) {
+    padding: 11px 20px;
+  }
+  .chime-script h2 {
+    font-size: 21px;
+  }
+  .chime-script p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .chime-tones button {
+    min-height: 44px;
+    padding: 4px;
+  }
+  .chime-replies,
+  .chime-tones {
+    margin-top: 10px;
+  }
+  #chime .chime-trial {
+    margin: 0;
+  }
+}

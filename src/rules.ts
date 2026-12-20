@@ -1,3 +1,4 @@
+import { readChime, type Chime } from "./chime/story";
 import { readRescue, type Rescue } from "./friendship/rescue";
 import { firstNames, second, secondNames } from "./duo";
 import { houseById, type House } from "./houses";
@@ -92,6 +93,7 @@ export interface Save {
   broom?: boolean;
   cupWins?: number[];
   friendship?: Friendship;
+  chime?: Chime;
   rescue?: Rescue;
   day: number;
   lessons: number[];
@@ -120,6 +122,7 @@ export function newYear(save: Save): Save {
     broom: undefined,
     cupWins: undefined,
     friendship: undefined,
+    chime: undefined,
     rescue: undefined,
     muted: save.muted,
     levels: { ...save.levels },
@@ -193,6 +196,7 @@ export function loadSave(stored: string | null): Save {
         : undefined,
       day: readDay(data.day),
       friendship: readFriendship(data.friendship),
+      chime: readChime(data.chime),
       rescue: data.friendship === "dive" ? readRescue(data.rescue) : undefined,
       lessons: [0, 1, 2, 3].filter(
         (id) => Array.isArray(data.lessons) && data.lessons.includes(id),

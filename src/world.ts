@@ -23,6 +23,7 @@ import { airLandscape } from "./skyway/landscape";
 import { canopyShade } from "./estate/forestPlan";
 import { enchantedForest } from "./estate/forest";
 import { createPeople } from "./people";
+import { createFelix } from "./chime/felix";
 import { promenade } from "./people/promenade";
 import { visitingFriends, hasAmulet } from "./friendship/story";
 import { challenges } from "./adventure";
@@ -86,6 +87,8 @@ export async function createWorld(
   const flyover = airLandscape(scene, view.warm, traveler.journey);
   const forest = enchantedForest(scene, view.warm);
   const people = createPeople();
+  const felix = createFelix(save);
+  yard.add(felix.root);
   const passers = promenade(people, traveler.paths);
   const neighbours = locals(scene);
   const welcome = assembly(view, traveler, people, effects, (active) => {
@@ -250,6 +253,7 @@ export async function createWorld(
     path.flakes.visible = winter;
     traveler.setSeason(next);
     people.setSeason(next);
+    felix.setSeason(next);
     school.setSeason(next);
     setRoomSeason(rooms.bells.root, next);
     setRoomSeason(rooms.stars.root, next);
@@ -497,6 +501,9 @@ export async function createWorld(
   }
 
   function speaker(id: string) {
+    if (id === felix.id) {
+      return felix;
+    }
     return (
       people.actors.find((person) => person.id === id) ??
       passers.visible.find((person) => person.id === id)
@@ -574,6 +581,7 @@ export async function createWorld(
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     people.update(time, traveler.pos, id, speaking);
+    felix.update(time, traveler.pos, id === felix.id ? speaking - replyAt : -1);
     animateWalks(dt);
     illuminate(time, season === "winter", clock.darkness);
     snow.update(time, traveler.pos);
@@ -647,6 +655,11 @@ export async function createWorld(
       camera.updateProjectionMatrix();
     }
     people.update(time, pos);
+    if (welcome.active) {
+      felix.root.visible = false;
+    } else {
+      felix.update(time, pos);
+    }
     const { journey, ride } = traveler;
     animateWalks(
       dt,
@@ -814,6 +827,7 @@ export async function createWorld(
     post,
     quarters,
     actors: people.actors,
+    felix,
     quests,
     pick,
     charmLantern,

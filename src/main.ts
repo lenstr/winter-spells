@@ -1,3 +1,4 @@
+import { chimeQuest } from "./chime/quest";
 import { rescueGame } from "./friendship/rescueGame";
 import { partner } from "./partner";
 import { forestChallenge } from "./estate/challenge";
@@ -99,6 +100,7 @@ async function start() {
     travel("lake"),
   );
   const challenge = forestChallenge(world, music, ui, save, store);
+  const chime = chimeQuest(world, ui, save, music, store, travel, begin);
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
   const ceremony = finale(world, music);
@@ -112,6 +114,7 @@ async function start() {
   const lodging = houseActions(world, save, music, store, ui.notify, settleIn);
   let attending = false;
   const hasProgress =
+    save.chime ||
     save.friendship ||
     save.cupWins?.length ||
     save.errands ||
@@ -464,6 +467,10 @@ async function start() {
     if (friends.bakery()) {
       return "Собрать булочки";
     }
+    const chimeHint = chime.hint();
+    if (chimeHint) {
+      return chimeHint;
+    }
     if (onPitch(pos)) {
       return cup.available() ? "Сыграть в квиддич" : "Взлететь на метле";
     }
@@ -697,6 +704,10 @@ async function start() {
         return;
       }
     }
+    if (chime.open()) {
+      cancelCast();
+      return;
+    }
     if (place === "hall" && inSchool(pos)) {
       const feature = wingAction(pos);
       if (feature) {
@@ -827,7 +838,7 @@ async function start() {
     previous = performance.now();
   }
   function command(action: string) {
-    if (night.active || challenge.active) {
+    if (night.active || challenge.active || chime.active) {
       return;
     }
     if (showResultAt && (action === "context" || action === "start")) {
@@ -856,6 +867,14 @@ async function start() {
     }
     if (action.startsWith("friend-")) {
       friends.choose(action);
+      return;
+    }
+    if (action.startsWith("chime-")) {
+      cancelCast();
+      chime.command(
+        action,
+        !trial && !quests.mode && !welcome.active && !cup.active,
+      );
       return;
     }
     if (
@@ -1302,6 +1321,9 @@ async function start() {
     );
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
+    if (chime.active) {
+      return;
+    }
     if (
       traveler.diving &&
       !paused() &&
@@ -1438,7 +1460,7 @@ async function start() {
   controls(canvas, traveler, {
     unlock: () => music.unlock(),
     specialKey: (event) => {
-      if (challenge.key(event)) {
+      if (challenge.key(event) || chime.key(event)) {
         return true;
       }
       if (night.active) {
@@ -1456,6 +1478,7 @@ async function start() {
     paused: () =>
       paused() ||
       challenge.active ||
+      chime.active ||
       brewing.active ||
       ceremony.active ||
       welcome.active ||
@@ -1496,6 +1519,7 @@ async function start() {
     if (
       paused() ||
       challenge.active ||
+      chime.active ||
       ceremony.active ||
       brewing.active ||
       welcome.active ||
@@ -1510,7 +1534,10 @@ async function start() {
     const playing =
       !paused() && !night.active && !ceremony.active && !welcome.active;
     cup.setPaused(!playing);
-    daylight.update(playing, playing && !challenge.active && !brewing.active);
+    daylight.update(
+      playing,
+      playing && !challenge.active && !chime.active && !brewing.active,
+    );
     bedtime?.update();
     refreshPartner?.(dt, night.active || ceremony.active || studio.active);
     if (night.active) {
@@ -1548,6 +1575,10 @@ async function start() {
       music.update(world.update(dt, null));
       challenge.update(dt);
       view.draw();
+    } else if (chime.active) {
+      music.update(world.update(dt, null));
+      chime.update(dt);
+      view.draw();
     } else if (!paused()) {
       elapsed += dt;
       if (trial && !trial.finished) {
@@ -1562,6 +1593,7 @@ async function start() {
       const approaching = flight.voyage;
       const sailing = !!ride.cruise;
       const frame = world.update(dt, trial);
+      chime.walk();
       rescue.update();
       cup.update(dt);
       if (flight.broom.crossed) {
