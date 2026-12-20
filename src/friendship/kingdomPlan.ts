@@ -131,12 +131,3 @@ export function slideInBasin(point: Point, obstacles: readonly Obstacle[]) {
     }
   }
 }
-
-export function exchange(member: Member) {
-  const button = (action: string, label: string) =>
-    '<button class="cta" data-action="' + action + '">' + label + "</button>";
-  const ask = button("ask", member.question);
-  return `<div id="friend-story" class="reef-talk"><div class="summary">${member.place}</div>
-    <p aria-live="polite">${member.greeting}</p>
-    <div class="choices">${ask}${button("close", "До встречи!")}${button("reef-exit", "Всплыть")}</div></div>`;
-}

@@ -16,7 +16,7 @@
     "wings": "bun run build && bun run tests/wings.ts",
     "brooms": "bun run build && bun run tests/brooms.ts",
     "tournament": "bun run build && bun run tests/tournament.ts && bun run tests/tournamentDuo.ts",
-    "kingdom": "bun run build && bun run tests/kingdom.ts && bun run tests/kingdomDuo.ts",
+    "kingdom": "bun run build && bun run tests/kingdom.ts && bun run tests/kingdomDuo.ts && bun run tests/rescue.ts && MOBILE=1 bun run tests/rescue.ts",
     "friendship": "bun run build && bun run tests/friendship.ts && bun run tests/friendshipDuo.ts",
     "fireflies": "bun run build && bun run tests/fireflies.ts && bun run tests/firefliesDuo.ts",
     "class-tour": "bun run build && bun run scripts/academyTour.ts",

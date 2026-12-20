@@ -174,6 +174,9 @@ export function travelers(
       return;
     }
     if (dive.diving || dive.amount > 0) {
+      if (water.rescue.battle) {
+        return;
+      }
       swimYaw -= x * 0.0056;
       swimTilt = clamp(swimTilt - y * 0.0047, -0.82, 0.44);
       return;
@@ -415,6 +418,8 @@ export function travelers(
       swimTilt = 0;
       swimHeading = 0;
       water.enter();
+    } else if (!dive.diving) {
+      water.rescue.leave();
     }
     return true;
   }
@@ -896,13 +901,44 @@ export function travelers(
     swimming = T.MathUtils.damp(swimming, immersion, 12, dt);
     const depth = dive.amount;
     if (dive.diving && depth > 0.95) {
-      move.applyAxisAngle(T.Object3D.DEFAULT_UP, swimYaw);
-      move.multiplyScalar(running ? 6.7 : 4.15);
-      velocity.lerp(move, 1 - Math.exp(-11 * dt));
+      const path = water.route(swimYaw);
+      if (path && keys.has("KeyG") && move.lengthSq() < 0.01) {
+        const atCourt =
+          water.rescue.stage === "return" && water.remaining < 4.8;
+        const course = atCourt ? 0 : Math.atan2(-path.x, -path.z);
+        const delta = course - swimYaw;
+        swimYaw +=
+          Math.atan2(Math.sin(delta), Math.cos(delta)) *
+          (1 - Math.exp(-7 * dt));
+        swimTilt = T.MathUtils.damp(swimTilt, 0, 9, dt);
+        const speed = Math.min(
+          atCourt ? 4.1 : 6.7,
+          path.length() / Math.max(dt, 0.001),
+        );
+        velocity.copy(path).normalize().multiplyScalar(speed);
+      } else {
+        move.applyAxisAngle(T.Object3D.DEFAULT_UP, swimYaw);
+        move.multiplyScalar(running ? 6.7 : 4.15);
+        velocity.lerp(move, 1 - Math.exp(-11 * dt));
+      }
       const travel = water.swim(velocity, dt);
       const pace = Math.min(1, travel / Math.max(0.0001, dt * 5.4));
       walk = T.MathUtils.damp(walk, pace, 13, dt);
-      if (velocity.lengthSq() > 0.05) {
+      if (water.rescue.battle) {
+        swimYaw = 0;
+        swimHeading = 0;
+        swimTilt = 0;
+      } else if (
+        water.rescue.stage === "return" &&
+        keys.has("KeyG") &&
+        water.remaining < 1.6 &&
+        move.lengthSq() < 0.01
+      ) {
+        swimHeading = 0;
+        if (!path) {
+          velocity.setScalar(0);
+        }
+      } else if (velocity.lengthSq() > 0.05) {
         swimHeading = Math.atan2(-velocity.x, -velocity.z);
       }
     }
@@ -920,7 +956,12 @@ export function travelers(
         Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 12));
     }
     wizardGroup.rotation.x = -(0.13 + walk * 0.74) * depth;
-    wizard.update(t, walk, 0, false, 0, 0, 0, 0, 0, swimming);
+    aim = Math.max(0, aim - dt);
+    wandPose = T.MathUtils.damp(wandPose, aim > 0 ? 1 : 0, 22, dt);
+    wizard.update(t, walk, wandPose, false, 0, 0, 0, 0, 0, swimming);
+    if (wandPose > 0.02) {
+      wizard.pointWandAt(castTarget, wandPose);
+    }
     fox.root.visible = false;
     paw.visible = false;
     underFoot.visible = false;
@@ -1355,6 +1396,15 @@ export function travelers(
     },
     toggleDive,
     water,
+    underwaterSpell(x: number, y: number) {
+      const target = water.shoot(x, y, wizard.tip);
+      if (!target) {
+        return false;
+      }
+      castTarget.copy(target);
+      aim = 0.28;
+      return true;
+    },
     setAmulet(active: boolean) {
       if (!active && (dive.diving || dive.amount > 0)) {
         resetDive();

@@ -1,6 +1,8 @@
 import { forestEdge, motherTree } from "./estate/forestPlan";
 import { onPitch } from "./pitchPlan";
-import { exchange, type Member } from "./friendship/kingdomPlan";
+import { throne, type Member } from "./friendship/kingdomPlan";
+import { exchange, rescueOffer } from "./friendship/audience";
+import { rescueTitles } from "./friendship/rescue";
 import { swimLevel } from "./friendship/kingdom";
 import { friendTarget, nextErrand } from "./friendship/story";
 import { nextMatchDay } from "./tournament/schedule";
@@ -519,7 +521,7 @@ export function gameUI(
 
   function greet(member: Member) {
     reply = member.reply;
-    show("dialogue", member.name, exchange(member));
+    show("dialogue", member.name, exchange(member, save.rescue));
     traveler.water.talk(member);
   }
   function ask() {
@@ -612,7 +614,13 @@ export function gameUI(
     herald = window.setTimeout(() => box.classList.remove("herald"), 3900);
   }
 
-  const point = compass(() => traveler.stop());
+  const point = compass(() => {
+    if (traveler.diving) {
+      traveler.water.rescue.tracking = false;
+    } else {
+      traveler.stop();
+    }
+  });
   let previousHint = "";
   let mounted = false;
   function update(place: Place, trial: Trial | null, hint: string) {
@@ -647,7 +655,11 @@ export function gameUI(
       location = "Часовая галерея";
     }
     const route = traveler.destination;
-    point(traveler.bearing, traveler.metresLeft);
+    if (traveler.diving) {
+      point(traveler.water.bearing, traveler.water.remaining);
+    } else {
+      point(traveler.bearing, traveler.metresLeft);
+    }
     let title = outside ? "Тайна лунных часов" : trials[place];
     let objective = outside
       ? `Печати замка · ${save.seals.length} / 3`
@@ -913,6 +925,19 @@ export function gameUI(
         (location === "Жемчужная тропа"
           ? "Плыви за жемчужинами"
           : "Исследуй глубины озера");
+      const mission = traveler.water.rescue;
+      if (!mission.stage && location === "Крабий грот") {
+        objective = "О решётке знает король Нерей";
+      } else if (mission.stage && mission.stage !== "pearl") {
+        title = "Просьба Нерея";
+        const guide = second ? "L" : "G";
+        objective =
+          mission.stage === "return" &&
+          traveler.water.nearby?.position === throne
+            ? "Поговори с Нереем"
+            : rescueTitles[mission.stage] +
+              (mission.tracking ? " · " + guide : "");
+      }
     }
     setCaption("place", location);
     announce(location, performance.now());
@@ -1106,6 +1131,12 @@ export function gameUI(
     finale,
     talk,
     greet,
+    offerRescue(member: Member) {
+      paper.querySelector(".reef-talk")!.outerHTML = rescueOffer(member);
+      paper
+        .querySelector<HTMLButtonElement>(".choices button")
+        ?.focus({ preventScroll: true });
+    },
     ask,
     help,
     map,

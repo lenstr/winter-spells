@@ -390,6 +390,7 @@ export function partner(world: World, save: Save, second: boolean) {
       !remote ||
       now - remote.stamp > 900 ||
       remote.zone !== own.zone ||
+      world.traveler.water.rescue.battle ||
       own.gathering !== remote.gathering ||
       (!remote.gathering &&
         !clear(remote.riding ? remote.mount : remote.avatar, !!remote.riding))

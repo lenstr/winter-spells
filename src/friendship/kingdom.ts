@@ -1,6 +1,10 @@
 import * as T from "three";
 import { vec } from "../art";
 import { distance } from "../land";
+import { moonCavern } from "./cavern";
+import { pearlVillage, villageBlocks } from "./village";
+import { beasts } from "./battle";
+import { passageWidth } from "./rescue";
 import {
   basinRadius,
   court,
@@ -13,10 +17,19 @@ import { pearlPalace } from "./palace";
 import { coralReef } from "./reef";
 import { shoals } from "./shoals";
 
+export const structures = [...palaceBlocks, ...villageBlocks];
 export const swimLevel = -4.5;
 export const underIce = 3;
 
 export function reefCameraBlocked(eye: T.Vector3) {
+  if (eye.z < -39.5 && Math.abs(eye.x) < 12) {
+    return (
+      eye.y < -5.9 ||
+      eye.y > -1.5 ||
+      eye.z < -74.8 ||
+      Math.abs(eye.x) > passageWidth(eye.z)
+    );
+  }
   if (
     eye.y < -5.9 ||
     eye.y > -1.5 ||
@@ -24,9 +37,7 @@ export function reefCameraBlocked(eye: T.Vector3) {
   ) {
     return true;
   }
-  return palaceBlocks.some(
-    (block) => distance(block, eye) < block.radius + 0.22,
-  );
+  return structures.some((block) => distance(block, eye) < block.radius + 0.22);
 }
 
 function lightWater(root: T.Group) {
@@ -42,7 +53,9 @@ function lightWater(root: T.Group) {
 
 export function kingdom(root: T.Group) {
   const reef = coralReef();
-  root.add(reef.root, pearlPalace());
+  const cave = moonCavern();
+  const arena = beasts(root);
+  root.add(reef.root, pearlPalace(), pearlVillage(), cave.root);
   lightWater(root);
   const drift = shoals(root);
   const residents = court.map((member, index) => {
@@ -101,7 +114,7 @@ export function kingdom(root: T.Group) {
       position.z,
     );
   }
-  return { animate, portrait };
+  return { animate, portrait, cave, arena };
 }
 
 export function swimCamera(camera: T.PerspectiveCamera) {

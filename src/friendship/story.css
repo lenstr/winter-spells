@@ -82,3 +82,141 @@
     font-size: 0.9em;
   }
 }
+
+/* Keep the middle of the water clear for pointer and touch hits. */
+#hud:has(#reef-battle:not([hidden]))
+  :is(#quest, #actionSlot, #hints, #touch, #location, #message) {
+  display: none;
+}
+body:has(#reef-battle:not([hidden])) #world {
+  cursor: crosshair;
+}
+#routeCompass:has(.reef-follow:not([hidden])) :is(.byKeys, .byStick) {
+  display: none;
+}
+#routeCompass .reef-follow {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0 0.6em;
+  width: auto;
+  height: 2.2em;
+  border-radius: 0.55em;
+  color: var(--aurora);
+  font-weight: 650;
+  background: var(--thread-ghost);
+  touch-action: none;
+}
+#reef-battle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: box-shadow 180ms ease-out;
+}
+#reef-battle.injured {
+  box-shadow: inset 0 0 4em #ef5423cc;
+}
+#reef-battle .reef-vitals,
+#reef-battle .reef-prompt,
+#reef-battle .reef-retreat {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.78em 1.15em;
+  background: var(--grain), linear-gradient(#193752ed, #0b152bee);
+  color: var(--thread-strong);
+  border: 1px solid var(--thread-soft);
+  border-radius: 2em;
+  box-shadow: 0 0.25em 1em #0213257a;
+  white-space: nowrap;
+}
+.reef-vitals,
+.reef-prompt {
+  left: 50%;
+  translate: -50% 0;
+}
+.reef-vitals {
+  top: calc(var(--gap) + 4.2em);
+}
+.reef-vitals strong {
+  font: 700 1.25em var(--display);
+}
+.reef-hearts,
+.reef-enemies,
+.reef-enemies span {
+  display: flex;
+  gap: 0.2em;
+  color: #ff9893;
+}
+.reef-hearts svg {
+  width: 1.28em;
+  height: 1.28em;
+  fill: currentColor;
+}
+.reef-enemies {
+  gap: 0.45em;
+}
+.reef-enemies i {
+  width: 1.12em;
+  height: 0.62em;
+  border-radius: 0.15em;
+  background: #69f2e7;
+  box-shadow: 0 0 0.52em #37cddd6b;
+}
+.reef-vitals .spent {
+  opacity: 0.2;
+}
+#reef-battle .reef-prompt {
+  bottom: calc(var(--gap) + 0.5em);
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+  font-weight: 650;
+}
+#reef-battle[data-phase="danger"] .reef-prompt {
+  color: #fff5da;
+  background: var(--grain), linear-gradient(#a83b29, #631726);
+}
+#reef-battle .reef-retreat {
+  pointer-events: auto;
+  right: var(--gap);
+  bottom: var(--gap);
+  font-size: 0.95em;
+}
+#reef-battle .reef-retreat:hover {
+  color: white;
+  border-color: var(--thread);
+}
+@media (max-width: 760px) {
+  #reef-battle .reef-prompt {
+    bottom: calc(var(--gap) + 3.8em);
+    width: max-content;
+  }
+  #reef-battle .reef-vitals {
+    gap: 0.65em;
+    padding: 0.6em 0.83em;
+  }
+  .reef-enemies i {
+    width: 0.85em;
+  }
+}
+
+@media (max-width: 425px) {
+  #hud:has(#reef-battle:not([hidden])) #schedule {
+    display: none;
+  }
+}
+@media (max-height: 465px) {
+  #reef-battle .reef-vitals {
+    top: var(--gap);
+    font-size: 0.9em;
+    left: calc(var(--gap) + 10em);
+    translate: none;
+  }
+  #reef-battle .reef-prompt {
+    bottom: var(--gap);
+    max-width: calc(100% - 18em);
+    padding-block: 0.6em;
+  }
+}

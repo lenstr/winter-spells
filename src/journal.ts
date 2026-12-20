@@ -1,3 +1,4 @@
+import { rescueTitles } from "./friendship/rescue";
 import { second, steed } from "./duo";
 import type { Passer } from "./people/promenade";
 import { schoolDate } from "./calendar";
@@ -140,6 +141,14 @@ export function journal(save: Save) {
         `<i${save.medals.includes(item.id) ? ' class="lit"' : ""}>${icon("star8")}</i>`,
     )
     .join("");
+  const pearl = save.rescue === "pearl";
+  const rescue = save.rescue
+    ? `<button class="row friendship${pearl ? " complete" : ""}" data-action="reef-track">
+    <i class="medal">${icon("star8")}</i>
+    <span><strong>Просьба Нерея</strong>
+    <small>${pearl ? "Выполнено · " : ""}${rescueTitles[save.rescue]}${pearl ? "" : " · Подводное королевство"}</small></span>
+    ${icon(pearl ? "done" : "right")}</button>`
+    : "";
   const chapter = save.friendship && nextErrand(save.friendship);
   const bracelet = chapter
     ? `<button class="row friendship" data-action="friend-guide">
@@ -148,7 +157,7 @@ export function journal(save: Save) {
     ${icon("right")}</button>`
     : "";
   return `<div class="summary"><span class="pips" aria-hidden="true">${pips}</span>Награды · ${save.medals.length} / ${cards.length}</div>
-    ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${bracelet}${cards.join("")}
+    ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${rescue}${bracelet}${cards.join("")}
     <button class="cta secondary" data-action="map">${icon("map")}Карта и маршруты</button>`;
 }
 

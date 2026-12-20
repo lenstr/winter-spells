@@ -51,7 +51,7 @@ async function talk(label: string, id: string) {
   await advance(12);
   await capture(id);
   const line = await paper.locator("p").innerText();
-  await choice("ask");
+  await choice(id === "king" ? "reef-bracelet" : "ask");
   await advance(10);
   assert.notEqual(await paper.locator("p").innerText(), line);
   await capture(id + "-reply");
@@ -95,6 +95,9 @@ try {
   await advance(5);
   await capture("throne");
   await talk("Король Нерей", "king");
+  await choice("close");
+  await advance(5);
+  await keyboard.press("KeyF");
   await choice("reef-exit");
   await advance(22);
   assert.match(await context.innerText(), /Нырнуть/);

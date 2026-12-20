@@ -1,3 +1,4 @@
+import { rescueGame } from "./friendship/rescueGame";
 import { partner } from "./partner";
 import { forestChallenge } from "./estate/challenge";
 import { tickets } from "./rail/tickets";
@@ -94,6 +95,9 @@ async function start() {
   const cup = tournament(world, ui, music, save, store);
   const friends = friendshipQuest(world, ui, save, music, store, command);
   traveler.setAmulet(save.friendship === "dive");
+  const rescue = rescueGame(traveler, ui, music, save, store, () =>
+    travel("lake"),
+  );
   const challenge = forestChallenge(world, music, ui, save, store);
   const aim = wandFocus(canvas, el("hud"), world);
   const studio = photoMode(world);
@@ -413,6 +417,9 @@ async function start() {
       return "Взять управление";
     }
     if (trial || quests.mode || flight.landing || night.active) {
+      return "";
+    }
+    if (traveler.water.rescue.battle) {
       return "";
     }
     if (traveler.diving || traveler.canDive) {
@@ -807,6 +814,7 @@ async function start() {
     // Quests and the interface share this record. Keep the references and
     // the user's sound and graphics preferences while starting a new story.
     Object.assign(save, newYear(save));
+    traveler.water.rescue.reset();
     traveler.setAmulet(false);
     view.lanterns.reset();
     daylight.morning();
@@ -836,6 +844,14 @@ async function start() {
       ui.close();
       traveler.toggleDive();
       music.play("lift", 1.14, -5);
+      return;
+    }
+    if (action.startsWith("reef-")) {
+      rescue.command(action);
+      return;
+    }
+    if (ui.mode() === "reef-retry" && action === "close") {
+      rescue.retreat();
       return;
     }
     if (action.startsWith("friend-")) {
@@ -1286,6 +1302,17 @@ async function start() {
     );
   }
   function cast(clientX?: number, clientY?: number, note?: number) {
+    if (
+      traveler.diving &&
+      !paused() &&
+      clientX !== undefined &&
+      clientY !== undefined
+    ) {
+      if (traveler.underwaterSpell(clientX, clientY)) {
+        music.play("wand", 1.31, -3);
+      }
+      return;
+    }
     if (traveler.diving || journey.sitting || ride.active || challenge.active) {
       return;
     }
@@ -1535,6 +1562,7 @@ async function start() {
       const approaching = flight.voyage;
       const sailing = !!ride.cruise;
       const frame = world.update(dt, trial);
+      rescue.update();
       cup.update(dt);
       if (flight.broom.crossed) {
         music.play("star", 1.25, -5);

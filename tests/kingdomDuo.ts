@@ -93,7 +93,7 @@ async function approach(view: FrameLocator, label: string) {
   const prompt = view.locator("#context").filter({ hasText: label });
   await keyboard.down(key);
   try {
-    for (let step = 0; step < 45; step++) {
+    for (let step = 0; step < 105; step++) {
       await advance(1);
       if (await prompt.isVisible()) {
         return;
@@ -118,6 +118,79 @@ async function separate() {
   }
   const [first, second] = await poses();
   assert.notEqual(first.zone, second.zone);
+}
+
+async function stages() {
+  const saves = await page.evaluate(() =>
+    ["winter-spells.v1", "winter-spells.second.v1"].map((key) =>
+      localStorage.getItem(key),
+    ),
+  );
+  return saves.map((record) => loadSave(record).rescue);
+}
+
+async function secondPlayerRescue() {
+  const [waiting] = await poses();
+  await keyboard.press("Enter");
+  await advance(21);
+  await approach(right, "Нерей");
+  await keyboard.press("Enter");
+  await advance(10);
+  for (const action of ["reef-bracelet", "reef-accept"]) {
+    const option = right.locator(`#friend-story [data-action="${action}"]`);
+    assert.ok(await option.isVisible(), action);
+    await keyboard.press("Enter");
+    await advance(7);
+  }
+  assert.deepEqual(await stages(), [undefined, "crabs"]);
+  const battle = right.locator("#reef-battle");
+  await keyboard.down("KeyL");
+  try {
+    for (let i = 0; i < 36 && (await battle.isHidden()); i++) {
+      await advance(4);
+    }
+  } finally {
+    await keyboard.up("KeyL");
+  }
+  await advance(8);
+  assert.ok(
+    await battle.isVisible(),
+    "L должна довести второго игрока до крабов",
+  );
+  assert.equal(await battle.getAttribute("data-wave"), "crabs");
+  const [idle, diver] = await poses();
+  assert.equal(idle.x, waiting.x);
+  assert.equal(idle.z, waiting.z);
+  assert.ok(diver.z < -43 && diver.y < -4);
+  const enemies = battle.locator(".reef-enemies i:not(.spent)");
+  assert.equal(await enemies.count(), 6);
+  await keyboard.down("KeyW");
+  await keyboard.press("Enter");
+  await advance(8);
+  await keyboard.up("KeyW");
+  assert.ok(await battle.isVisible());
+  assert.equal(await enemies.count(), 6);
+  assert.ok(await left.locator("#reef-battle").isHidden());
+  const [moving, fighting] = await poses();
+  assert.ok(moving.z < waiting.z - 1);
+  assert.ok(fighting.z < -43 && fighting.y < -4);
+  await capture("crabs");
+  const retreat = await battle
+    .getByRole("button", { name: "Отступить" })
+    .boundingBox();
+  assert.ok(retreat);
+  await page.mouse.click(
+    retreat.x + retreat.width / 2,
+    retreat.y + retreat.height / 2,
+  );
+  await advance(10);
+  assert.ok(await battle.isHidden());
+  const [first, second] = await poses();
+  assert.ok(first.z > 15 && first.y < -4);
+  assert.ok(second.z > fighting.z + 2 && second.z < -39 && second.y < -4);
+  assert.match(await right.locator("#context").innerText(), /Всплыть/);
+  assert.deepEqual(await stages(), [undefined, "crabs"]);
+  await capture("retreat");
 }
 
 try {
@@ -171,9 +244,10 @@ try {
   assert.match(await right.locator("#context").innerText(), /Нырнуть/);
   assert.match(await left.locator("#context").innerText(), /Всплыть/);
   await capture("surface");
+  await secondPlayerRescue();
   assert.deepEqual(errors, []);
   console.log(
-    "Игра вдвоём · встреча под водой, беседа с Лирой и раздельное всплытие",
+    "Игра вдвоём · встреча под водой, беседа с Лирой, раздельное всплытие и бой второго игрока",
   );
 } catch (error) {
   await capture("failure");

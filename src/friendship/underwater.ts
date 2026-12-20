@@ -1,12 +1,17 @@
 import * as T from "three";
 import { paint, randomSequence, tau, vec } from "../art";
 import type { Point } from "../land";
-import { kingdom, swimCamera, underIce, swimLevel } from "./kingdom";
+import { gate, RescueMission, swimLimit } from "./rescue";
+import {
+  structures,
+  kingdom,
+  swimCamera,
+  underIce,
+  swimLevel,
+} from "./kingdom";
 import {
   entrance,
   nearbyMember,
-  palaceBlocks,
-  slideInBasin,
   swimObstacles,
   underwaterLocation,
   type Member,
@@ -260,23 +265,57 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   const surfaceFog = scene.fog;
   const follow = swimCamera(camera);
   const swimmer = vec(entrance.x, swimLevel, entrance.z);
-  const obstacles = swimObstacles(palaceBlocks);
+  const obstacles = swimObstacles(structures);
+  const rescue = new RescueMission();
+  const last = vec();
+  const heading = vec();
+  let bearing: number | undefined;
   let surfaceMask: number | undefined;
   let talking: Member | undefined;
   const previous = new T.PerspectiveCamera();
   let speaking = 0;
+  let combatDepth = 0;
   let hero: T.Group | undefined;
 
   function enter() {
+    combatDepth = 0;
+    depths?.realm.arena.reset();
     swimmer.set(entrance.x, swimLevel, entrance.z);
+    rescue.reset(rescue.stage);
+    bearing = undefined;
+  }
+
+  function route(yaw: number) {
+    const guide = rescue.guide(swimmer, obstacles);
+    if (!guide) {
+      bearing = undefined;
+      return;
+    }
+    heading.set(guide.x - swimmer.x, 0, guide.z - swimmer.z);
+    const angle = Math.atan2(heading.x, -heading.z) + yaw;
+    bearing = Math.atan2(Math.sin(angle), Math.cos(angle));
+    return heading;
   }
 
   function swim(velocity: T.Vector3, dt: number) {
-    const x = swimmer.x;
-    const z = swimmer.z;
-    swimmer.addScaledVector(velocity, dt);
-    slideInBasin(swimmer, obstacles);
-    return Math.hypot(swimmer.x - x, swimmer.z - z);
+    last.copy(swimmer);
+    rescue.tick(dt, swimmer);
+    if (rescue.battle) {
+      const station = rescue.battle.station;
+      swimmer.x = T.MathUtils.damp(swimmer.x, station.x, 11, dt);
+      swimmer.z = T.MathUtils.damp(swimmer.z, station.z, 11, dt);
+      velocity.setScalar(0);
+    } else {
+      swimmer.addScaledVector(velocity, dt);
+      swimLimit(swimmer, last, obstacles, rescue.open);
+    }
+    return swimmer.distanceTo(last);
+  }
+
+  function shoot(x: number, y: number, tip: T.Object3D) {
+    if (rescue.battle && surfaceMask !== undefined) {
+      return depths?.realm.arena.click(camera, x, y, tip);
+    }
   }
 
   function talk(member: Member) {
@@ -307,6 +346,11 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
     }
     seconds.value = t;
     depths.realm.animate(t, swimmer, talking);
+    // The north tunnel is fully behind the lake fog from the entrance.
+    depths.realm.cave.root.visible = swimmer.z < 18;
+    if (depths.realm.cave.root.visible) {
+      depths.realm.cave.update(t, rescue.opening);
+    }
     depths.bubbles.update(t, swimmer);
   }
 
@@ -346,6 +390,10 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   }
 
   function reset() {
+    if (surfaceMask !== undefined) {
+      rescue.leave();
+      bearing = undefined;
+    }
     endTalk();
     surface();
     if (depths) {
@@ -391,8 +439,18 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       camera.layers.set(underIce);
       scene.fog = mist;
       avatar.position.copy(swimmer);
-      avatar.position.y += 0.038 * Math.sin(t * 3);
-      follow(dt, swimmer, yaw, tilt, range);
+      // Duck beneath the line of fire so the hat never covers an opponent.
+      combatDepth = T.MathUtils.damp(
+        combatDepth,
+        rescue.battle ? 1.06 : 0,
+        10,
+        dt,
+      );
+      avatar.position.y += 0.038 * Math.sin(t * 3) - combatDepth;
+      if (!rescue.battle) {
+        follow(dt, swimmer, yaw, tilt, range);
+      }
+      depths.realm.arena.update(rescue, camera, t, dt);
       animate(t);
     } else {
       surface();
@@ -404,6 +462,18 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   return {
     enter,
     swim,
+    rescue,
+    route,
+    shoot,
+    retreat() {
+      rescue.retreat(swimmer);
+    },
+    get bearing() {
+      return rescue.battle || !rescue.tracking ? undefined : bearing;
+    },
+    get remaining() {
+      return rescue.remaining(swimmer);
+    },
     update,
     surfaceFrame,
     reset,
@@ -424,7 +494,10 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       return talking;
     },
     get location() {
-      return underwaterLocation(swimmer);
+      if (swimmer.z < gate) {
+        return "Логово акулы";
+      }
+      return swimmer.z < -38 ? "Крабий грот" : underwaterLocation(swimmer);
     },
   };
 }

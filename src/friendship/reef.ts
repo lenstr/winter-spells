@@ -1,5 +1,6 @@
 import * as T from "three";
 import { mist, plane, randomSequence, Scenery, tau } from "../art";
+import { villageBlocks } from "./village";
 import {
   kelp,
   limestone,
@@ -12,7 +13,7 @@ import {
 
 const seabed = -10.5;
 
-function finish(time: T.IUniform<number>, flexible = false) {
+export function reefFinish(time: T.IUniform<number>, flexible = false) {
   const drift = flexible
     ? `
     transformed.x += 0.124 * sin(current + 3.2 * position.y) * position.y;
@@ -62,9 +63,9 @@ export function coralReef() {
   const layout = new Scenery();
   const random = randomSequence(62904);
   const time = { value: 0 };
-  const nacre = finish(time);
-  const streamers = finish(time, true);
-  const slate = finish(time);
+  const nacre = reefFinish(time);
+  const streamers = reefFinish(time, true);
+  const slate = reefFinish(time);
   slate.map = strataMap();
   slate.side = T.FrontSide;
   const contact = new T.MeshBasicMaterial({
@@ -261,6 +262,9 @@ export function coralReef() {
     const angle = (tau * i) / 58;
     const x = Math.sin(angle);
     const z = Math.cos(angle);
+    if (z < 0 && Math.abs(x) < 0.3) {
+      continue;
+    }
     const h = 5.5 + random() * 4.8;
     const width = 2.2 + random() * 2.14;
     const radius = 48.5 + 2.35 * Math.sin(i * 5.4) ** 2;
@@ -313,6 +317,14 @@ export function coralReef() {
   oyster(7.43, 13.8, 1.91, -0.52, 0xb69bff);
   starfish(5.74, 15.9, 0.68, 0xff7432);
   starfish(-5.91, 13.4, 0.61, 0xff7a88);
+  function clearWater(x: number, z: number) {
+    return (
+      (z < -25 && Math.abs(x) < 7) ||
+      villageBlocks.some(
+        (site) => Math.hypot(site.x - x, site.z - z) < site.radius + 3.25,
+      )
+    );
+  }
   for (let i = 0; i < 47; i++) {
     const r = 17 + (i % 3) * 10.2 + random() * 3;
     const a = i * 2.4;
@@ -320,14 +332,15 @@ export function coralReef() {
     const z = Math.cos(a) * r;
     if (
       (Math.abs(x) < 11 && z > 0) ||
+      clearWater(x, z) ||
       Math.hypot(Math.abs(x) - 34, z + Math.sign(x) * 15) < 8
     ) {
       continue;
     }
     garden(x, z, 1.21 + random() * 1.34, a + Math.PI + random() - 0.5, i);
-    if (i % 7 === 0 && r > 20) {
+    if (i % 7 === 0 && r > 20 && !clearWater(x * 0.8, z * 0.8)) {
       oyster(x * 0.8, z * 0.8, 1.67, a + Math.PI, 0xff919c);
-    } else {
+    } else if (!clearWater(x * 0.85, z * 0.85)) {
       starfish(
         x * 0.85,
         z * 0.85,
