@@ -151,7 +151,7 @@ function tree(seed: number) {
 }
 
 export const needleMap = boughs();
-const bareNeedles = boughs(0);
+export const bareNeedles = boughs(0);
 
 // Courtyard trees, wreaths and the hillside forest use different amounts of
 // powder. Restore the exact original map on each material after the thaw.

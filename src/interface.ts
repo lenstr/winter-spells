@@ -12,7 +12,6 @@ import {
 import type { createWorld } from "./world";
 import {
   distance,
-  floorHeight,
   inCourtyard,
   inCottage,
   meadowStart,
@@ -578,8 +577,7 @@ export function gameUI(
     }
     if (flight.active) {
       title = flight.landing ? "Приземление" : steed;
-      const ground = pos.z > meadowStart ? floorHeight(pos.x, pos.z) : 0;
-      objective = `Высота · ${Math.round(pos.y - ground)} м`;
+      objective = `Высота · ${Math.round(flight.altitude)} м`;
     }
     const quarters = world.quarters;
     const spot = quarters.inside(pos);

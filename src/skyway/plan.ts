@@ -1,6 +1,8 @@
 import { MathUtils } from "three";
 import { distance, flightHalfWidth, flightLimit, type Point } from "../land";
 import { townX, towns } from "../rail/journey";
+import { passWidth } from "./country";
+import { countryLane, gates } from "./road";
 
 export type AirStop = "home" | 0 | 1;
 
@@ -20,44 +22,53 @@ export function nearestStop(p: Point): AirStop {
   return p.x < (townX(0) + townX(1)) / 2 ? 0 : 1;
 }
 
-// The eastern mountain pass opens into the old valley along its entire
-// eastern bank, leaving the two railway tunnels outside the flight path.
-const passX = flightHalfWidth(0);
-const neckZ = 58;
+// The mouth of the pass overlaps the castle flight area. Treat only
+// the walkable cut in the ridge as countryside on this side of the pass.
+const neckZ = 100;
 const farEast = townX(1) + 92;
 export function inPass(p: Point) {
-  return p.x > passX && p.z <= 100;
+  return (
+    p.x > flightHalfWidth(p.z) ||
+    (p.x > gates.castle.x && Math.abs(p.z - gates.castle.z) <= passWidth)
+  );
 }
+
+export function overCountry(p: Point) {
+  return countryLane(p.x) && inPass(p);
+}
+
 export function moveInSky(
   p: Point,
   dx: number,
   dz: number,
   localOnly: boolean,
 ) {
-  if (!localOnly && (inPass(p) || (p.z <= neckZ && p.x + dx > passX))) {
-    p.x = MathUtils.clamp(p.x + dx, -passX, farEast);
-    // Widen the corridor beyond the viaduct. The taper lets the
-    // griffin cross back into the valley from either side of the pass.
-    const extra = MathUtils.smoothstep(p.x, passX, 190);
+  // Keep the entire valley open, including the approaches to the railway.
+  // Only constrain Z once the rider has actually left it to the east.
+  const x = p.x + dx;
+  const z = MathUtils.clamp(p.z + dz, flightLimit.north, flightLimit.south);
+  const reach = flightHalfWidth(z);
+  if (localOnly || x <= reach || (z > neckZ && !inPass(p))) {
+    p.x = MathUtils.clamp(x, -reach, reach);
+    p.z = z;
+  } else {
+    p.x = Math.min(x, farEast);
+    const extra = MathUtils.smoothstep(p.x, flightLimit.east, 190);
     p.z = MathUtils.clamp(
       p.z + dz,
-      flightLimit.north - 22 * extra,
-      neckZ + 42 * extra,
+      flightLimit.north - 42 * extra,
+      neckZ + 20 * extra,
     );
-    return;
   }
-  p.z = MathUtils.clamp(p.z + dz, flightLimit.north, flightLimit.south);
-  const reach = flightHalfWidth(p.z);
-  p.x = MathUtils.clamp(p.x + dx, -reach, reach);
 }
 
 export function nextBeacon(from: Point, goal: Point): Point {
   // A direct line from the southern meadow would push the rider into
   // the viaduct portal. Bend round it on the courtyard side.
-  if (from.z > neckZ && !inPass(from) && goal.x > flightLimit.east) {
+  if (from.z > neckZ && !inPass(from) && inPass(goal)) {
     return { x: 48, z: 33 };
   }
-  if (inPass(from) && goal.z > neckZ && goal.x <= flightLimit.east) {
+  if (inPass(from) && goal.z > neckZ && !inPass(goal)) {
     return { x: 48, z: 33 };
   }
   return goal;
@@ -70,13 +81,17 @@ export function overflightHeight(x: number, z: number) {
   const outsidePass =
     MathUtils.smoothstep(z, 70, 124) * (1 - MathUtils.smoothstep(x, 78, 124));
   const ridge = MathUtils.smoothstep(x, 53, 121) * (1 - outsidePass);
+  // Trees and mill sails in the fields top out at 32 m. Manual flight can
+  // skim closer to the farms while the map route still cruises at 56 m.
+  const fields = MathUtils.lerp(53, 36, MathUtils.smoothstep(x, 199, 278));
   const nearest = nearestStop({ x, z });
   if (nearest === "home") {
-    return 53 * ridge;
+    return fields * ridge;
   }
   const centre = { x: townX(nearest), z: 0 };
-  const outskirts = MathUtils.smoothstep(distance({ x, z }, centre), 33, 94);
-  return MathUtils.lerp(28, 53, outskirts);
+  const gap = distance({ x, z }, centre);
+  const outskirts = MathUtils.lerp(28, 53, MathUtils.smoothstep(gap, 33, 94));
+  return MathUtils.lerp(outskirts, fields, MathUtils.smoothstep(gap, 94, 174));
 }
 
 export function flightName(p: Point) {

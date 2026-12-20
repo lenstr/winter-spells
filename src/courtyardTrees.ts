@@ -104,6 +104,7 @@ const bark = new T.MeshStandardMaterial({
   map: barkTexture(),
   roughness: 0.94,
 });
+export const groveMaps = { leaves, flowers, bark: bark.map! };
 const limb = new T.CylinderGeometry(0.61, 1, 1, 8, 1, true);
 const foldedSpray = new T.PlaneGeometry(1, 1, 2, 1);
 foldedSpray.attributes.position.setZ(1, 0.092);

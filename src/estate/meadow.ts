@@ -266,6 +266,12 @@ export function meadow(root: T.Group) {
       tuft(x, z, 0.32 + drifts() * 0.36, j % 3 !== 0, floorHeight(x, z) - 0.07);
     }
   }
+  for (const side of [-1, 1]) {
+    for (let z = 41; z < 169; z += 0.2 + drifts() * 0.5) {
+      const x = side * (valleyHalfWidth(z) - drifts() ** 3 * 3);
+      tuft(x, z, 0.24 + drifts() * 0.42, drifts() < 0.15, -0.07);
+    }
+  }
   for (const route of meadowRoads) {
     for (let i = 17; i < route.length; i++) {
       const { x, z } = route[i];

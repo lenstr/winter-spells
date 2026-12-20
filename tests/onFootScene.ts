@@ -149,6 +149,40 @@ async function walk() {
     }
   }
 
+  // First follow the pass in person, step off the paving towards the
+  // trees and come back without a reset or the map.
+  traveler.orbit(Math.PI / 2 / 0.0056, 0);
+  keys.add("KeyW");
+  keys.add("ShiftLeft");
+  await leg(() => pos.x > 119, 12, []);
+  await capture("mountain-pass");
+  function coastToStop() {
+    traveler.resetInputs();
+    for (let frame = 0; frame < 18; frame++) {
+      update(dt, null);
+      checkCameraAndPet();
+    }
+  }
+  coastToStop();
+  const start = pos.clone();
+  for (const key of ["KeyD", "KeyA"]) {
+    keys.add(key);
+    for (let frame = 0; frame < 38; frame++) {
+      update(dt, null);
+      checkCameraAndPet();
+      if (!journey.onRoad || !journey.legal(pos)) {
+        fail("Нельзя сойти с мостовой на перевале");
+      }
+    }
+    coastToStop();
+    if (key === "KeyD" && distance(pos, start) < 4.5) {
+      fail("Невидимая стена на обочине перевала");
+    }
+  }
+  if (distance(pos, start) > 0.5) {
+    fail("Не удалось вернуться на тропу");
+  }
+  traveler.orbit(-Math.PI / 2 / 0.0056, 0);
   // Strafe east without a map or camera steering, even on the steep bends.
   keys.add("KeyD");
   keys.add("ShiftLeft");

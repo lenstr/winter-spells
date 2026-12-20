@@ -195,6 +195,35 @@ try {
   assert.ok(Math.hypot(paused.x - outward.x, paused.z - outward.z) < 0.05);
   assert.ok(Math.hypot(resumed.x - returning.x, resumed.z - returning.z) > 1);
   assert.ok(await right.locator("#routeCompass").isVisible());
+  // Both riders can stop and take off independently in the countryside,
+  // with the other journey well outside the first player's visible tiles.
+  await keyboard.press("KeyB");
+  await keyboard.press("KeyN");
+  await advance(54);
+  for (const view of [left, right]) {
+    assert.match(
+      await view.locator("#context").innerText(),
+      /Сесть поблизости/,
+    );
+  }
+  await keyboard.press("KeyN");
+  await advance(8);
+  assert.match(await left.locator("#context").innerText(), /Сесть поблизости/);
+  await keyboard.press("KeyB");
+  await advance(103);
+  await capture("two-clearings");
+  const landed = await positions();
+  for (const [i, before] of [paused, resumed].entries()) {
+    const after = landed[i];
+    assert.ok(
+      Math.hypot(after.x - before.x, after.z - before.z) < 28,
+      "Посадка рядом с тропой",
+    );
+    assert.ok(
+      after.petScale > 0 && after.petDistance < 5,
+      "Питомец вернулся после посадки",
+    );
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

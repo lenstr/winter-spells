@@ -16,6 +16,7 @@ import { second, split } from "./duo";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
 import { Excursion } from "./rail/excursion";
+import { countryDismount, countryHeight } from "./skyway/country";
 import { hikeRoute, square } from "./skyway/walk";
 import { type AirStop } from "./skyway/plan";
 import { Journey, type Arrival } from "./rail/journey";
@@ -334,6 +335,7 @@ export function travelers(
   }
   function takeOff() {
     if (flight.active) {
+      flight.steer();
       if (!flight.landing) {
         resetInputs();
         flight.land();
@@ -396,6 +398,9 @@ export function travelers(
       z > southMeadow &&
       (z > flightLimit.south || Math.abs(x) > valleyHalfWidth(z))
     ) {
+      if (z < 169 && y < 5) {
+        return true;
+      }
       return y < elevation(x, z) + 0.4;
     }
     if (inCottage(point)) {
@@ -770,26 +775,32 @@ export function travelers(
           flight.land(sites[destination]);
         }
       }
-      const port = flight.voyage;
-      flight.update(t, dt, keys, stick, ringGoal);
+      const arrival = flight.update(t, dt, keys, stick, ringGoal);
       wizard.update(t, 0, 0, true, flight.speed, flight.bank);
       yaw = bodyYaw = flight.yaw;
-      if (!flight.active) {
+      if (arrival !== undefined) {
         tilt = 0;
         walk = 0;
-        if (port !== undefined && port !== "home") {
-          journey.town = port;
-          journey.alight();
+        if (arrival === "home") {
+          pup.reset(fox.root.position, pos, yaw);
+        } else {
           indoorTrail.length = 0;
           indoors = true;
-          fox.root.position.copy(pos);
-          fox.root.position.x -= 1.12;
-          fox.root.position.z += 0.7;
+          if (arrival === "road") {
+            journey.zone = "road";
+            const pet = countryDismount(pos, yaw + Math.PI / 2);
+            fox.root.position.set(pet.x, countryHeight(pet.x, pet.z), pet.z);
+          } else {
+            journey.town = arrival;
+            journey.alight();
+            fox.root.position.set(pos.x - 1.12, pos.y, pos.z + 0.7);
+          }
           fox.root.rotation.y = yaw + 1.93;
-        } else {
-          pup.reset(fox.root.position, pos, yaw);
         }
         if (destination) {
+          if (arrival === "road") {
+            hiking = "home";
+          }
           planWalk(destination);
         }
       }
@@ -1006,6 +1017,9 @@ export function travelers(
     let paddling = 0;
     if (studying || wing || journey.locked) {
       run = followInside(friend, dt);
+      if (journey.onRoad) {
+        friend.y = countryHeight(friend.x, friend.z);
+      }
     } else {
       if (indoors) {
         indoorTrail.length = 0;
@@ -1041,7 +1055,7 @@ export function travelers(
         0,
         0,
       );
-      tiltOnHills(mark);
+      tiltOnHills(mark, journey.onRoad ? countryHeight : undefined);
     }
     if (snowCovered && !journey.locked) {
       print.update(

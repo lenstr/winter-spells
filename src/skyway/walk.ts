@@ -1,5 +1,7 @@
 import { distance, sites, type pathways, type Point } from "../land";
 import { townX, type Journey } from "../rail/journey";
+import { approach } from "./approach";
+import { countryFree, countryHeight } from "./country";
 import type { AirStop } from "./plan";
 import { gates, roadAt } from "./road";
 
@@ -12,10 +14,15 @@ export function square(stop: AirStop) {
 }
 
 function lane(from: Point, to: Point) {
-  const count = Math.ceil(Math.abs(to.x - from.x) / 2);
-  const path = [];
+  const detour = approach(from, countryFree);
+  if (!detour) {
+    return [];
+  }
+  const path = detour.map(({ x, z }) => ({ x, z, y: countryHeight(x, z) }));
+  const start = detour.at(-1) ?? from;
+  const count = Math.ceil(Math.abs(to.x - start.x) / 2);
   for (let i = 1; i < count; i++) {
-    const x = from.x + ((to.x - from.x) * i) / count;
+    const x = start.x + ((to.x - start.x) * i) / count;
     const { y, z } = roadAt(x);
     path.push({ x, y, z });
   }
@@ -37,7 +44,7 @@ export function hikeRoute(
   const last = stop === "home" ? 0 : stop === 0 ? 2 : 4;
   let section = 0;
   if (journey.onRoad) {
-    section = from.x < gates.west.x ? 1 : 3;
+    section = from.x <= gates.west.x ? 1 : 3;
   } else if (journey.zone === "village") {
     section = journey.town === 0 ? 2 : 4;
   }

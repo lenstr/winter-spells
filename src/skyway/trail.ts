@@ -14,55 +14,24 @@ import {
   rng,
   type Point,
 } from "../rooms/workshop";
-import { farmSites, gates, roadAt } from "./road";
+import { gates, roadAt, signPosts } from "./road";
+import { paving } from "./paving";
+import { dressVerges, roadside, crags } from "./roadside";
+import { passLights } from "./pass";
 
 const timber = new T.MeshLambertMaterial({ color: 0x71372a });
 const amber = new T.MeshLambertMaterial({ color: 0xcf8844 });
 const iron = new T.MeshLambertMaterial({ color: 0x244058 });
-const gravel = new T.MeshLambertMaterial({ color: 0xb6825c });
-const rocks = new T.IcosahedronGeometry(1, 0);
+const gravel = new T.MeshLambertMaterial({ color: 0x866e67 });
 const flame = new T.MeshBasicMaterial({ color: new T.Color(4.2, 2.45, 0.81) });
 
-function earth() {
-  const rand = rng(7318);
-  const map = painting(384, 768, (ctx) => {
-    const gradient = ctx.createLinearGradient(0, 0, 384, 0);
-    for (const [offset, color] of [
-      [0, "#a7784d"],
-      [0.11, "#dead73"],
-      [0.25, "#efc88b"],
-      [0.49, "#d69d64"],
-      [0.72, "#f1c48b"],
-      [0.91, "#dead78"],
-      [1, "#a6754d"],
-    ] as const) {
-      gradient.addColorStop(offset, color);
-    }
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 384, 768);
-    for (let i = 0; i < 12000; i++) {
-      const x = 384 * rand();
-      const y = 768 * rand();
-      ctx.fillStyle = i % 2 ? "#a7643c32" : "#fff7c853";
-      ctx.fillRect(x, y, 0.64 + rand() * 2.57, 0.84 + rand() * 4.79);
-    }
-    for (let i = 0; i < 334; i++) {
-      const x =
-        i % 3 === 0 ? 384 * rand() : i % 2 ? 384 - 44 * rand() : 44 * rand();
-      const y = 768 * rand();
-      const r = 1.2 + rand() ** 3 * 6.4;
-      ctx.fillStyle = "#803d2f66";
-      ctx.beginPath();
-      ctx.ellipse(x, y + 0.74, r, r * 0.68, 0, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.fillStyle = i % 2 ? "#c68d64" : "#ffdea0";
-      ctx.beginPath();
-      ctx.ellipse(x, y - 0.7, r * 0.88, r * 0.48, 0, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-  });
-  return new T.MeshLambertMaterial({
+function flagstones() {
+  const map = paving(false);
+  return new T.MeshStandardMaterial({
     map,
+    bumpMap: map,
+    bumpScale: 0.036,
+    roughness: 0.82,
     polygonOffset: true,
     polygonOffsetUnits: -2,
     polygonOffsetFactor: -1,
@@ -103,9 +72,13 @@ function planks() {
   return new T.MeshLambertMaterial({ map });
 }
 
-function signFace(left: string, right: string) {
+function signFace(back: string, ahead: string) {
   const map = painting(768, 320, (ctx) => {
-    ctx.fillStyle = "#14344d";
+    const enamel = ctx.createLinearGradient(0, 0, 0, 320);
+    enamel.addColorStop(0, "#204b68");
+    enamel.addColorStop(0.52, "#122e49");
+    enamel.addColorStop(1, "#22233e");
+    ctx.fillStyle = enamel;
     ctx.fillRect(0, 0, 768, 320);
     ctx.strokeStyle = "#f1b558";
     ctx.lineWidth = 7;
@@ -116,15 +89,15 @@ function signFace(left: string, right: string) {
     ctx.textBaseline = "middle";
     ctx.font = "bold 91px Georgia, serif";
     ctx.fillStyle = "#fff6d8";
-    ctx.fillText(right, 328, 84, 571);
-    ctx.fillText(left, 439, 241, 575);
-    for (const [x, y, side] of [
-      [684, 80, 1],
-      [84, 240, -1],
+    ctx.fillText(ahead, 439, 84, 575);
+    ctx.fillText(back, 439, 241, 575);
+    for (const [y, side] of [
+      [80, -1],
+      [240, 1],
     ]) {
       ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(side, 1);
+      ctx.translate(84, y);
+      ctx.rotate((side * Math.PI) / 2);
       ctx.fillStyle = "#ffd571";
       ctx.fillRect(-53, -8, 75, 16);
       ctx.beginPath();
@@ -155,7 +128,7 @@ function trailPalette(signs = trailSigns()) {
     transparent: true,
     depthWrite: false,
   });
-  return { dirt: earth(), deck: planks(), signs, glow };
+  return { stones: flagstones(), deck: planks(), signs, glow };
 }
 
 type Palette = ReturnType<typeof trailPalette>;
@@ -186,7 +159,14 @@ function surface(root: T.Group, p: Palette, row: Sample[], bridge: boolean) {
       }
     }
     pavement.push(x, y, z - 2, x, y, z + 2);
-    uv.push(0, length / (bridge ? 3.44 : 8), 1, length / (bridge ? 3.44 : 8));
+    // Project the cut across the lane onto its tangent. Without this
+    // adjustment, steep bends shear the stonework into long diamonds.
+    const before = row[Math.max(0, i - 1)];
+    const after = row[Math.min(i + 1, row.length - 1)];
+    const dz = after.z - before.z;
+    const shift = (2 * dz) / Math.hypot(after.x - before.x, dz);
+    const repeat = bridge ? 3.44 : 8;
+    uv.push(0, (length - shift) / repeat, 1, (length + shift) / repeat);
     const base = y - (bridge ? 0.34 : 1.04);
     const skirt = bridge ? 2 : 2.55;
     sides.push(
@@ -214,7 +194,7 @@ function surface(root: T.Group, p: Palette, row: Sample[], bridge: boolean) {
   }
   const top = geometry(pavement, tread);
   top.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  mesh(root, top, bridge ? p.deck : p.dirt, 0, 0, 0);
+  mesh(root, top, bridge ? p.deck : p.stones, 0, 0, 0);
   const bank = geometry(sides, edge);
   bank.setAttribute(
     "uv",
@@ -232,12 +212,30 @@ function lantern(
 ) {
   cylinder(root, iron, x, y + 0.09, z, 0.25, 0.15, 0.18, 6);
   cylinder(root, flame, x, y + 0.398, z, 0.204, 0.173, 0.45, 6);
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * Math.PI) / 3;
+    const dx = Math.sin(angle);
+    const dz = Math.cos(angle);
+    bar(
+      root,
+      iron,
+      [x + 0.176 * dx, y + 0.16, z + 0.176 * dz],
+      [x + 0.209 * dx, y + 0.62, z + 0.209 * dz],
+      0.018,
+    );
+  }
+  cylinder(root, amber, x, y + 0.609, z, 0.32, 0.26, 0.064, 6);
   cylinder(root, iron, x, y + 0.751, z, 0.037, 0.32, 0.268, 6);
   cylinder(root, amber, x, y + 0.896, z, 0.04, 0.088, 0.121, 6);
   lights.push(x, y + 0.39, z);
 }
 
 function bridgeRails(root: T.Group, lights: number[], row: Sample[]) {
+  // A brass-bound sill conceals the angled cut between timber and stone.
+  for (const { x, y, z } of [row[0], row[row.length - 1]]) {
+    block(root, timber, x, y, z, 0.23, 0.043, 4.01);
+    block(root, amber, x, y + 0.018, z, 0.058, 0.017, 4.02);
+  }
   const supports = [row[0]];
   let gap = 0;
   for (let i = 1; i < row.length; i++) {
@@ -265,7 +263,9 @@ function bridgeRails(root: T.Group, lights: number[], row: Sample[]) {
       block(root, timber, x, (top - 1) / 2, z, 0.21, top + 1, 0.21);
       block(root, amber, x, top, z, 0.27, 0.112, 0.27);
       block(root, iron, x, y + 0.13, z, 0.244, 0.16, 0.244);
+      block(root, iron, x, top - 0.113, z, 0.24, 0.12, 0.24);
       if (high) {
+        block(root, amber, x, y + 1.15, z, 0.24, 0.067, 0.24);
         lantern(root, lights, x, top, z);
       }
       if (i === 0) {
@@ -287,14 +287,22 @@ function waymark(
   root: T.Group,
   lights: number[],
   p: Palette,
-  x: number,
-  side: number,
+  { x, y, z }: (typeof signPosts)[number],
 ) {
-  const { y, z } = roadAt(x);
-  const post = group(root, x, y, z + side * 3.93);
-  post.rotation.y = side * 0.97;
+  const post = group(root, x, y, z);
+  // Both panels face the approaching traveler. The upper arrow always
+  // continues down the road, regardless of which verge holds the post.
+  const dz = roadAt(x + 2).z - roadAt(x - 2).z;
+  post.rotation.y = Math.atan2(-4, -dz);
   block(post, timber, 0, 1.12, 0, 0.22, 4.59, 0.245);
   block(post, amber, 0, 3.33, 0, 0.33, 0.15, 0.33);
+  block(post, iron, 0, 0.25, 0, 0.53, 0.92, 0.53);
+  block(post, amber, 0, 0.73, 0, 0.59, 0.09, 0.59);
+  for (const direction of [-1, 1]) {
+    const eave = block(post, iron, direction * 0.99, 3.23, 0, 2.1, 0.12, 0.62);
+    eave.rotation.z = direction * -0.109;
+    bar(post, timber, [0, 0.87, 0], [direction * 1.4, 1.45, 0], 0.085);
+  }
   block(post, timber, 0, 2.24, 0, 3.84, 1.68, 0.3);
   const labels = p.signs[x < gates.west.x ? 0 : 1];
   panel(post, labels[0], 0, 2.24, 0.156, 3.68, 1.54);
@@ -304,26 +312,12 @@ function waymark(
 
 function section(root: T.Group, from: number, to: number, p: Palette) {
   const lights: number[] = [];
-  const rand = rng(from);
   let row: Sample[] = [sample(from)];
   const step = 0.5;
   for (let x = from; x < to; x += step) {
     const bridge = roadAt(x + step * 0.5).bridge;
     const end = sample(x + step);
     row.push(end);
-    if (!bridge && rand() < 0.37) {
-      const side = rand() < 0.5 ? -1 : 1;
-      const size = 0.07 + rand() * 0.16;
-      const stone = mesh(
-        root,
-        rocks,
-        gravel,
-        end.x,
-        end.y,
-        end.z + side * (1.68 + rand() * 0.34),
-      );
-      stone.scale.set(size, 0.38 * size, size * 0.68);
-    }
     if (x + step === to || bridge !== roadAt(x + step * 1.5).bridge) {
       surface(root, p, row, bridge);
       if (bridge) {
@@ -332,20 +326,26 @@ function section(root: T.Group, from: number, to: number, p: Palette) {
       row = [end];
     }
   }
-  for (const [i, x] of [
-    68, 188, 419, 612, 762, 936, 1068, 1136, 1263, 1404, 1622,
-  ].entries()) {
-    if (
-      x < from ||
-      x >= to ||
-      roadAt(x).bridge ||
-      farmSites.some((site) => Math.abs(site.x - x) < 41)
-    ) {
-      continue;
+  for (const sign of signPosts) {
+    if (sign.x >= from && sign.x < to) {
+      waymark(root, lights, p, sign);
     }
-    waymark(root, lights, p, x, i % 2 === 0 ? -1 : 1);
+  }
+  for (const { x, y, z } of passLights) {
+    if (x >= from && x < to) {
+      block(root, iron, x, y + 0.19, z, 0.66, 0.65, 0.66);
+      block(root, amber, x, y + 0.51, z, 0.7, 0.085, 0.7);
+      cylinder(root, timber, x, y + 1.03, z, 0.135, 0.2, 1.02, 8);
+      cylinder(root, amber, x, y + 1.32, z, 0.171, 0.18, 0.092, 8);
+      cylinder(root, iron, x, y + 1.45, z, 0.279, 0.139, 0.18, 8);
+      lantern(root, lights, x, y + 1.54, z);
+    }
   }
   bake(root);
+  const rockFace = crags(from, to);
+  if (rockFace) {
+    root.add(rockFace);
+  }
   if (lights.length > 0) {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(lights, 3));
@@ -358,7 +358,12 @@ export function trail(scene: T.Scene, warm: Warm) {
   root.name = "Тропа через фермы";
   root.visible = false;
   scene.add(root);
-  const chunks: { from: number; to: number; model?: T.Group }[] = [];
+  const chunks: {
+    from: number;
+    to: number;
+    model?: T.Group;
+    verge?: T.Group;
+  }[] = [];
   for (const [start, end] of [
     [48, gates.west.x],
     [gates.east.x, gates.harbour.x],
@@ -377,7 +382,7 @@ export function trail(scene: T.Scene, warm: Warm) {
   let palette: Palette | undefined;
   function* approach(x: number): Generator<"building" | void> {
     if (!palette) {
-      // Font rasterisation and the twelve thousand flecks on the path
+      // Font rasterisation and the weathered stonework on the path
       // would otherwise coincide with the start of the takeoff animation.
       const signs = trailSigns();
       yield "building";
@@ -388,6 +393,18 @@ export function trail(scene: T.Scene, warm: Warm) {
         yield "building";
         chunk.model = group(root);
         section(chunk.model, chunk.from, chunk.to, palette);
+      }
+    }
+    for (const chunk of chunks) {
+      if (
+        chunk.model &&
+        !chunk.verge &&
+        chunk.from - x < 90 &&
+        x - chunk.to < 90
+      ) {
+        yield "building";
+        chunk.verge = roadside(chunk.from, chunk.to);
+        chunk.model.add(chunk.verge);
       }
     }
     yield "building";
@@ -428,7 +445,8 @@ export function trail(scene: T.Scene, warm: Warm) {
     root.visible = true;
     preparing = undefined;
     palette ??= trailPalette();
-    palette.dirt.color.setHex(season === "winter" ? 0xe0efff : 0xffffff);
+    palette.stones.map = palette.stones.bumpMap = paving(season === "winter");
+    dressVerges(season);
     palette.glow.opacity = 0.75 + 0.09 * Math.sin(time * 2.35);
     for (const chunk of chunks) {
       const visible = chunk.from - x < 385 && x - chunk.to < 385;
@@ -438,6 +456,14 @@ export function trail(scene: T.Scene, warm: Warm) {
       }
       if (chunk.model) {
         chunk.model.visible = visible;
+        const nearby = chunk.from - x < 90 && x - chunk.to < 90;
+        if (nearby && !chunk.verge) {
+          chunk.verge = roadside(chunk.from, chunk.to);
+          chunk.model.add(chunk.verge);
+        }
+        if (chunk.verge) {
+          chunk.verge.visible = nearby;
+        }
       }
     }
     return false;

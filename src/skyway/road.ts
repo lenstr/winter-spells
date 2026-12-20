@@ -54,7 +54,7 @@ const lanes = [
   { x: 105, y: 0, z: 20 },
   ...farmSites.flatMap((site) => {
     const z = site.z + 0.5 * Math.sign(site.z);
-    const y = site.y + 0.02;
+    const y = site.y + 0.049;
     return [
       { x: site.x - 37, y, z },
       { x: site.x + 37, y, z },
@@ -93,3 +93,16 @@ export function countryLane(x: number) {
 export function roadGap(p: Point) {
   return abs(p.z - roadAt(p.x).z);
 }
+
+// Keep the walkable shoulder clear of the actual signposts. A bridge
+// has its own railings and there is no sign inside a farmyard.
+export const signPosts = [
+  68, 188, 419, 612, 762, 936, 1068, 1136, 1263, 1404, 1622,
+].flatMap((x, i) => {
+  const { y, z, bridge } = roadAt(x);
+  if (bridge || farmSites.some((farm) => abs(farm.x - x) < 41)) {
+    return [];
+  }
+  const side = i % 2 === 0 ? -1 : 1;
+  return [{ x, y, z: z + side * 3.93, side }];
+});

@@ -2,13 +2,14 @@ import * as T from "three";
 import {
   beyondRail,
   flightLimit,
+  ravineStart,
   shoreline,
-  southMeadow,
   trackOffset,
   valleyHalfWidth,
 } from "../land";
 import { nearbyTrees, needleMap } from "./spruce";
 import { distantRange } from "./ridges";
+import { ravine } from "./ravine";
 import { paint, randomSequence, tau } from "../art";
 import type { Season } from "../calendar";
 import { plantGrove } from "../courtyardTrees";
@@ -25,13 +26,16 @@ import {
   trees,
 } from "./layout";
 
-const terrainWidth = 314;
-const terrainDepth = terrainWidth + beyondRail;
-const northBank = 11 - terrainWidth / 2;
-const southBank = northBank + terrainDepth;
-const tile = 43;
-const columns = 6 * tile;
-const rows = Math.ceil(terrainDepth / (terrainWidth / 6)) * tile;
+import {
+  columns,
+  rows,
+  terrainWidth,
+  terrainDepth,
+  tile,
+  northBank,
+  southBank,
+} from "./terrainGrid";
+
 const splitRow =
   Math.round(((113 - northBank) * rows) / terrainDepth / tile) * tile;
 const splitZ = northBank + (splitRow / rows) * terrainDepth;
@@ -513,8 +517,9 @@ export function woodland(root: T.Group) {
     if (d > 1 && d < 41 && !underSpires) {
       const height = 3.7 + rand() * 10.1;
       const besideMeadow =
-        z > southMeadow - 4 && Math.abs(x) < valleyHalfWidth(z) + 5;
-      if (!besideMeadow && Math.abs(trackOffset(x, z)) > 6) {
+        z > ravineStart - 4 && Math.abs(x) < valleyHalfWidth(z) + 5;
+      const inPass = x > 64 && Math.abs(z - 20) < 14;
+      if (!inPass && !besideMeadow && Math.abs(trackOffset(x, z)) > 6) {
         distant.push([x, z, height]);
       }
     }
@@ -527,6 +532,7 @@ export function woodland(root: T.Group) {
     alphaTest: 0.28,
   });
   root.add(distantRange());
+  ravine(root);
   const winter = new T.Group();
   const crowns = new T.Group();
   root.add(winter, crowns);

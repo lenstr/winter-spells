@@ -414,6 +414,7 @@ async function fly() {
       await captureTrail("arch-" + season, 0, 247, Math.PI / 2);
       await captureTrail("viaduct-" + season, 0, 71.5, Math.PI);
       await captureTrail("path-" + season, 1, 152, Math.PI - 0.18);
+      await captureTrail("tunnel-" + season, 81, 81, -2.01);
       const { x, z } = sites.meadow;
       traveler.reset("yard", vec(x, floorHeight(x, z), z), sites.meadow.angle);
       tick();
@@ -502,14 +503,14 @@ async function fly() {
     throw new Error(leg + " · маршрут прервался в точке " + pos.toArray());
   }
 
-  function manualLeg(targetX: number) {
+  function manualLeg(targetX: number, targetZ = pos.z) {
     const east = pos.x < targetX;
     if (!traveler.takeOff()) {
       throw new Error("Грифон не взлетел в точке " + pos.toArray());
     }
     // Turn with the same mouse gesture used in the game. Do not select
     // a destination or change the player's position between towns.
-    const heading = east ? -Math.PI / 2 : Math.PI / 2;
+    const heading = Math.atan2(pos.x - targetX, pos.z - targetZ);
     traveler.orbit((flight.yaw - heading) / 0.0056, 0);
     keys.add("KeyW");
     keys.add("ShiftLeft");
@@ -522,11 +523,40 @@ async function fly() {
       throw new Error("Потеряно ручное управление над перевалом");
     }
     traveler.resetInputs();
+    const selected = pos.clone();
     traveler.takeOff();
     if (!flight.landing) {
       throw new Error("Не началась посадка над " + pos.toArray());
     }
     flyUntil(() => !flight.active && !flight.dismounting, 15, "Посадка");
+    return selected;
+  }
+
+  function checkClearing(selected: typeof pos, maxGap: number) {
+    const mount = flight.body.position;
+    if (
+      !journey.onRoad ||
+      !traveler.openSky ||
+      distance(mount, selected) > maxGap
+    ) {
+      throw new Error("Грифон не сел на ближайшей поляне " + pos.toArray());
+    }
+    if (!traveler.pet.visible || traveler.pet.position.distanceTo(pos) > 2.4) {
+      throw new Error("Питомец остался на месте взлёта");
+    }
+    for (const point of [pos, mount, traveler.pet.position]) {
+      const ground = journey.height(point);
+      if (
+        !journey.legal(point) ||
+        ground === undefined ||
+        Math.abs(point.y - ground) > 0.001
+      ) {
+        throw new Error("Небезопасная высадка " + point.toArray());
+      }
+    }
+    if (view.camera.position.y <= pos.y) {
+      throw new Error("Камера оказалась в земле " + pos.toArray());
+    }
   }
 
   function walkInTown(stop: number) {
@@ -550,8 +580,32 @@ async function fly() {
   }
 
   traveler.reset("yard", vec(3, 0, 25), -Math.PI / 2);
+  for (const x of [93, 103]) {
+    const arch = manualLeg(x, 94);
+    if (journey.locked || !traveler.openSky || distance(pos, arch) > 9) {
+      throw new Error(
+        "У тоннеля выбрана посадка за перевалом " + pos.toArray(),
+      );
+    }
+  }
+  checkClearing(manualLeg(110, 20), 0.1);
+  traveler.guide("road");
+  keys.add("KeyG");
+  flyUntil(() => !traveler.destination, 12, "Назад через перевал");
+  traveler.resetInputs();
+  if (journey.locked || distance(pos, sites.road) > 1) {
+    throw new Error("Не удалось вернуться пешком после посадки на перевале");
+  }
+  checkClearing(manualLeg(244, 25.5), 4);
+  checkClearing(manualLeg(369, -37.5), 4);
+  // Above the river the rider needs a nearby bank, not the train
+  // interior that shares this stretch of the world's X axis.
+  checkClearing(manualLeg(600, 11), 24);
+  checkClearing(manualLeg(999, -16.5), 4);
   manualLeg(townX(0) - 5);
   walkInTown(0);
+  checkClearing(manualLeg(1458, 14.5), 4);
+  checkClearing(manualLeg(1570, -14.5), 4);
   manualLeg(townX(1) - 5);
   walkInTown(1);
   manualLeg(3);
@@ -571,8 +625,8 @@ async function fly() {
   flyUntil(() => !flight.active && !flight.dismounting, 56, "Полёт от лугов");
   walkInTown(0);
 
-  // Take the reins before reaching the next town and turn back. Landing
-  // should now select the nearest square, not the old destination.
+  // Take the reins before reaching the next town and turn back. Land
+  // in the fields, then continue on foot with the compass.
   if (!traveler.flyTo(1)) {
     throw new Error("Не удалось задать курс в Лунную Гавань");
   }
@@ -587,9 +641,38 @@ async function fly() {
   if (!flight.active || flight.landing || flight.voyage !== undefined) {
     throw new Error("Грифон продолжил полёт по карте");
   }
+  const field = pos.clone();
   traveler.takeOff();
   flyUntil(() => !flight.active && !flight.dismounting, 18, "Обратная посадка");
+  checkClearing(field, 28);
+  if (!traveler.hike(0)) {
+    throw new Error("Не найден путь от поляны до Цветогорья");
+  }
+  keys.add("KeyG");
+  flyUntil(() => !traveler.destination, 40, "Пешком после посадки");
+  traveler.resetInputs();
   walkInTown(0);
+
+  // B can also request a stop directly while the map route is active.
+  if (!traveler.flyTo(1)) {
+    throw new Error("Не удалось снова взлететь в Цветогорье");
+  }
+  flyUntil(() => pos.x > 1460, 18, "У мельницы");
+  const mill = pos.clone();
+  traveler.takeOff();
+  if (flight.voyage !== undefined) {
+    throw new Error("Запрос посадки не отменил полёт по карте");
+  }
+  flyUntil(() => !flight.active && !flight.dismounting, 15, "У мельницы");
+  checkClearing(mill, 18);
+  const start = pos.clone();
+  keys.add("KeyW");
+  flyUntil(() => distance(start, pos) > 1, 2, "Прогулка у мельницы");
+  traveler.resetInputs();
+  if (!journey.legal(pos) || !traveler.takeOff()) {
+    throw new Error("Не удалось взлететь с поляны у мельницы");
+  }
+  flyUntil(() => flight.altitude > 8, 4, "Подъём над полями");
   view.draw();
   return {
     residents,

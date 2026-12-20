@@ -10,12 +10,14 @@ import {
   surface,
 } from "../rooms/workshop";
 import { mist } from "../art";
+import type { Season } from "../calendar";
+import type { groves } from "./groves";
+import { cullStatic } from "../visibility";
 import type { Point } from "../land";
+import type { Garden } from "./farmPlan";
 
-const leaves = surface(0x54823b);
-const evergreen = surface(0x296044);
-const berries = surface(0xef4825);
-const petals = surface(0xffbb29);
+const brass = surface(0xd38f37);
+const iron = surface(0x28394d);
 const timber = surface(0x71352c);
 const topiary = new T.IcosahedronGeometry(1, 0);
 const lantern = new T.MeshStandardMaterial({
@@ -32,39 +34,130 @@ const halo = new T.MeshBasicMaterial({
 });
 
 function gardenGate(parent: T.Group, lights: T.Group, x: number, z: number) {
-  cylinder(parent, timber, x, 1.93, z, 0.12, 0.26, 3.98, 5);
-  block(parent, lantern, x, 4.21, z, 0.91, 1.23, 0.91);
-  cylinder(parent, timber, x, 4.98, z, 0.04, 1.06, 0.86, 4).rotation.y =
+  cylinder(parent, iron, x, 0.29, z, 0.32, 0.41, 0.65, 8);
+  cylinder(parent, brass, x, 0.64, z, 0.36, 0.41, 0.12, 8);
+  cylinder(parent, timber, x, 2.12, z, 0.13, 0.21, 3.05, 8);
+  cylinder(parent, brass, x, 3.45, z, 0.22, 0.2, 0.14, 8);
+  cylinder(parent, iron, x, 3.62, z, 0.41, 0.19, 0.24, 4).rotation.y =
     Math.PI / 4;
-  const light = mesh(lights, new T.PlaneGeometry(8, 8), halo, x, 4.21, z);
+  block(parent, lantern, x, 4.12, z, 0.52, 0.79, 0.52);
+  for (const side of [-1, 1]) {
+    const frame = group(parent, x, 4.12, z);
+    if (side < 0) {
+      frame.rotation.y = Math.PI / 2;
+    }
+    for (const direction of [-1, 1]) {
+      block(
+        parent,
+        iron,
+        x + 0.26 * direction,
+        4.12,
+        z + 0.26 * side,
+        0.052,
+        0.86,
+        0.052,
+      );
+      for (const face of [-1, 1]) {
+        block(frame, iron, 0, 0, 0.267 * face, 0.035, 0.94, 0.043).rotation.z =
+          0.57 * direction;
+      }
+    }
+  }
+  block(parent, brass, x, 4.52, z, 0.68, 0.071, 0.68);
+  cylinder(parent, iron, x, 4.75, z, 0.075, 0.63, 0.44, 4).rotation.y =
+    Math.PI / 4;
+  cylinder(parent, brass, x, 5, z, 0.029, 0.09, 0.24, 6);
+  const light = mesh(lights, new T.PlaneGeometry(7, 7), halo, x, 4.12, z);
   light.rotation.x = -Math.PI / 2;
 }
 
-function fruitTree(parent: T.Group, x: number, z: number, scale: number) {
-  const tree = group(parent, x, 0, z);
-  tree.scale.setScalar(scale);
-  cylinder(tree, timber, 0, 1.92, 0, 0.22, 0.48, 4.17, 6);
-  for (let i = 0; i < 5; i++) {
-    const u = Math.sin(i * 2.39);
-    const v = Math.cos(i * 2.39);
-    const y = 3.55 + i * 0.49;
-    const crown = mesh(
-      tree,
-      topiary,
-      i % 2 ? leaves : evergreen,
-      u * 1.16,
-      y,
-      v * 1.16,
-    );
-    crown.scale.set(2.07, 1.93, 2.1);
-    crown.rotation.y = i;
-    mesh(tree, topiary, berries, u * 2.98, y + 0.29, v * 2.98).scale.setScalar(
-      0.52,
-    );
-    mesh(tree, topiary, petals, u * 2.19, y + 1.35, v * 2.19).scale.setScalar(
-      0.39,
-    );
+// Reuse the valley leaf sprays for the orchard and low hedges. Keep the
+// berries in a separate batch to hide them when winter arrives.
+function orchard(
+  root: T.Group,
+  forest: ReturnType<typeof groves>,
+  { trees, beds }: Garden,
+  side: number,
+) {
+  const count = trees.length + 6 * beds.length;
+  const crowns = new T.InstancedMesh(
+    forest.shapes[1],
+    forest.materials[1],
+    count,
+  );
+  const fruit = new T.InstancedMesh(
+    topiary,
+    new T.MeshLambertMaterial(),
+    count * 5,
+  );
+  const pose = new T.Object3D();
+  let index = 0;
+  let fruits = 0;
+  function plant(
+    x: number,
+    z: number,
+    width: number,
+    height: number,
+    hedge: boolean,
+  ) {
+    pose.position.set(x, hedge ? -0.41 : 0, z);
+    pose.scale.set(width, height, width);
+    pose.rotation.y = index * 2.4;
+    pose.updateMatrix();
+    crowns.setMatrixAt(index++, pose.matrix);
+    for (let i = 0; i < 5; i++) {
+      const angle = 2.4 * i + index;
+      const radius = width * (0.27 + 0.049 * (i % 2));
+      pose.position.set(
+        x + Math.cos(angle) * radius,
+        height * (0.52 + i * 0.051) - (hedge ? 0.35 : 0),
+        z + Math.sin(angle) * radius,
+      );
+      pose.scale.setScalar(hedge ? 0.11 : 0.16);
+      pose.updateMatrix();
+      fruit.setMatrixAt(fruits++, pose.matrix);
+    }
   }
+  for (const { x, z, scale } of trees) {
+    plant(x, z, 7.72 * scale, 7.83 * scale, false);
+  }
+  for (const plot of beds) {
+    plot.flowers.forEach((height, n) => {
+      plant(
+        plot.x + side * (n - 2.5) * 0.81,
+        plot.z,
+        2.14,
+        height * 1.49,
+        true,
+      );
+    });
+  }
+  root.add(crowns, fruit);
+  crowns.receiveShadow = true;
+  cullStatic(crowns);
+  cullStatic(fruit);
+  const palette = {
+    autumn: [0xd06823, 0x7f902e],
+    winter: [0xcad4ff, 0x9ebcca],
+    spring: [0xffb4d7, 0xec8faa],
+    summer: [0x6bb136, 0x3c8d40],
+  };
+  let current: Season | undefined;
+  const tone = new T.Color();
+  return (season: Season) => {
+    if (current === season) {
+      return;
+    }
+    current = season;
+    const [leaf, hedge] = palette[season];
+    for (let i = 0; i < count; i++) {
+      tone.setHex(i < trees.length ? leaf : hedge);
+      crowns.setColorAt(i, tone.multiplyScalar(0.82 + 0.11 * (i % 4)));
+    }
+    crowns.instanceColor!.needsUpdate = true;
+    fruit.visible = season !== "winter";
+    fruit.material.color.setHex(season === "spring" ? 0xfff0da : 0xea3025);
+  };
 }
 
 // A single transparent patch adds little paths, trampled soil and
@@ -113,7 +206,6 @@ function groundCover(
       ctx.fillStyle = gradient;
       ctx.fillRect(x - r, z - r, r * 2, r * 2);
     }
-    lane(-38, -0.5, 38, -0.5);
     for (const home of homes) {
       lane(home.x, 0, home.x, home.z);
       shadow(home, 8.35);
@@ -130,48 +222,18 @@ function groundCover(
 
 export function gardens(
   root: T.Group,
+  forest: ReturnType<typeof groves>,
   fixed: T.Group,
   seed: number,
   homes: Point[],
   side: number,
+  gardenPlan: Garden,
   mill?: Point,
 ) {
-  const random = rng(seed * 784);
+  const { gates, trees } = gardenPlan;
   const lights = group(root);
-  const trees: Point[] = [];
-  for (const [i, home] of homes.entries()) {
-    gardenGate(fixed, lights, home.x - 2.27 * side, -2.14);
-    const offset = home.x - 7.52 * side;
-    if (offset > -38 && offset < 38) {
-      const z = home.z + 2.7;
-      fruitTree(fixed, offset, z, 0.81 + random() * 0.32);
-      trees.push({ x: offset, z });
-    }
-    const bed = group(fixed, home.x + 3.99 * side, 0, -3.6);
-    for (let n = 0; n < 6; n++) {
-      const x = side * (n - 2.5) * 0.81;
-      mesh(bed, topiary, n % 2 ? leaves : evergreen, x, 0.58, 0).scale.set(
-        0.87,
-        0.83,
-        0.93,
-      );
-      mesh(
-        bed,
-        topiary,
-        i % 2 ? petals : berries,
-        x,
-        1.28 + random() * 0.3,
-        0,
-      ).scale.setScalar(0.41);
-    }
-  }
-  for (const z of [5, 11, 17]) {
-    const x = side * (35.5 + random() * 1.42);
-    fruitTree(fixed, x, z, 0.73 + random() * 0.38);
-    trees.push({ x, z });
-  }
-  for (const x of [-36, 36]) {
-    gardenGate(fixed, lights, x, 2.32);
+  for (const post of gates) {
+    gardenGate(fixed, lights, post.x, post.z);
   }
   bake(lights);
   const path = new T.MeshBasicMaterial({
@@ -188,4 +250,5 @@ export function gardens(
     0,
   );
   garden.rotation.x = -Math.PI / 2;
+  return orchard(root, forest, gardenPlan, side);
 }

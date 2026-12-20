@@ -4,6 +4,7 @@ import { elevation } from "./estate/layout";
 import {
   canSummon,
   clearance,
+  flightLimit,
   floorHeight,
   trackOffset,
   distance,
@@ -12,11 +13,18 @@ import {
 } from "./land";
 import { createSteed } from "./steed";
 import {
+  countryBlocks,
+  countryDismount,
+  countryHeight,
+  countryLanding,
+} from "./skyway/country";
+import {
   inPass,
   landingSite,
   moveInSky,
   nearestStop,
   nextBeacon,
+  overCountry,
   overflightHeight,
   type AirStop,
 } from "./skyway/plan";
@@ -24,6 +32,13 @@ import {
 const clamp = T.MathUtils.clamp;
 const damp = T.MathUtils.damp;
 export const roost = { x: 3, z: 25 };
+
+function groundBelow(point: Point) {
+  return overCountry(point)
+    ? countryHeight(point.x, point.z)
+    : floorHeight(point.x, point.z);
+}
+
 export function createFlight(
   scene: T.Scene,
   camera: T.PerspectiveCamera,
@@ -43,6 +58,8 @@ export function createFlight(
   const mountingFrom = vec();
   const dismountFrom = vec();
   const birdFrom = vec();
+  const cameraProbe = vec();
+  let cameraReach = 1;
   let approachOnFoot = false;
   let gust = 0;
   let boost = 0;
@@ -52,7 +69,7 @@ export function createFlight(
   let lift = 0;
   let targetHeight = 0;
   let bank = 0;
-  let landing: Point | undefined;
+  let landing: (Point & { onRoad?: boolean }) | undefined;
   let voyage: AirStop | undefined;
   const roofHeight = (x: number, z: number) =>
     Math.max(clearance(x, z), overflightHeight(x, z));
@@ -91,6 +108,7 @@ export function createFlight(
       return false;
     }
     active = true;
+    cameraReach = 1;
     age = 0;
     lift = 0;
     yaw = heading;
@@ -130,27 +148,62 @@ export function createFlight(
     landing = undefined;
     targetHeight = pos.y;
   }
-  function land(destination: Point & { angle?: number } = pos) {
-    if (active && !landing && destination === pos && inPass(pos)) {
-      flyTo(nearestStop(pos));
+  function nearbyLanding() {
+    const clearing = countryLanding(pos);
+    if (!clearing) {
       return;
     }
-    if (active && !landing) {
-      const lateral = destination.angle;
-      const offset =
-        lateral === undefined
-          ? pos
-          : {
-              x: destination.x - 4.1 * Math.cos(lateral),
-              z: destination.z + 4.1 * Math.sin(lateral),
-            };
-      landing = paths.nearest(offset, true);
+    // At the ridge above the tunnel, the valley floor can be much
+    // closer than the trail on the opposite side of the mountain.
+    const gap = distance(pos, clearing);
+    if (gap > 0 && pos.x - gap < flightLimit.east) {
+      const valley = paths.nearest(pos, true);
+      if (distance(pos, valley) < gap) {
+        return valley;
+      }
     }
+    return { ...clearing, onRoad: true };
+  }
+  function land(destination: Point & { angle?: number } = pos) {
+    if (!active || landing) {
+      return;
+    }
+    if (destination === pos && inPass(pos)) {
+      landing = nearbyLanding();
+      if (!landing) {
+        flyTo(nearestStop(pos));
+      }
+      return;
+    }
+    const lateral = destination.angle;
+    const offset =
+      lateral === undefined
+        ? pos
+        : {
+            x: destination.x - 4.1 * Math.cos(lateral),
+            z: destination.z + 4.1 * Math.sin(lateral),
+          };
+    landing = paths.nearest(offset, true);
   }
   function orbit(dx: number, dy: number) {
     yaw -= dx * 0.0056;
     gust = clamp(gust - dx * 0.017, -1, 1);
     pitch = clamp(pitch + dy * 0.004, -0.12, 1.04);
+  }
+  // Beside a cottage the rider can clear the wall while the camera is
+  // still behind it. Bring the lens in, then ease it back past the roof.
+  function followOverFields(eye: T.Vector3, pivot: T.Vector3, dt: number) {
+    let reach = 1;
+    for (let step = 1; step <= 28; step++) {
+      cameraProbe.lerpVectors(pivot, eye, step / 28);
+      if (countryBlocks(cameraProbe)) {
+        reach = (step - 1) / 28;
+        break;
+      }
+    }
+    cameraReach = Math.min(reach, damp(cameraReach, reach, 6, dt));
+    eye.lerp(pivot, 1 - cameraReach);
+    eye.y += 2.4 * (1 - T.MathUtils.smoothstep(cameraReach, 0, 0.46));
   }
   function idle(t: number, dt: number) {
     body.visible = distance(pos, body.position) < 56;
@@ -176,7 +229,7 @@ export function createFlight(
     keys: Set<string>,
     stick: T.Vector2,
     goal?: T.Vector3,
-  ) {
+  ): AirStop | "road" | undefined {
     age += dt;
     const held = (...list: string[]) =>
       Number(list.some((code) => keys.has(code)));
@@ -251,7 +304,7 @@ export function createFlight(
       top,
       roofHeight(pos.x + velocity.x * 0.5, pos.z + velocity.z * 0.5),
     );
-    const base = floorHeight(pos.x, pos.z);
+    const base = groundBelow(pos);
     const cruising = voyage !== undefined;
     const journeyHeight = cruising
       ? T.MathUtils.lerp(21, 56, T.MathUtils.smoothstep(gap, 18, 141))
@@ -260,7 +313,12 @@ export function createFlight(
     const launchPower = T.MathUtils.smootherstep(age, 0.35, 0.77);
     const step = clamp((aim - pos.y) * 3, -13, 23 * launchPower) * dt;
     pos.y = Math.max(base, pos.y + step);
-    if (pos.y > top - 0.8 && age > 0.4 && !approach) {
+    if (approach && landing) {
+      // Finish centring on the clearing as the wings fold. Even a small
+      // horizontal snap at touchdown is visible against a sloping bank.
+      pos.x = damp(pos.x, landing.x, 6, dt);
+      pos.z = damp(pos.z, landing.z, 6, dt);
+    } else if (pos.y > top - 0.8 && age > 0.4) {
       moveInSky(pos, velocity.x * dt, velocity.z * dt, !!goal);
     }
     if (voyage !== undefined && gap < 12) {
@@ -305,7 +363,8 @@ export function createFlight(
     // when climbing or descending beside a pier. Above the arches it can
     // swing freely to show the whole valley, even in portrait orientation.
     const fromRail = Math.abs(trackOffset(pos.x, pos.z));
-    const nearRail = 1 - T.MathUtils.smoothstep(fromRail, 14, 24);
+    const fields = overCountry(pos);
+    const nearRail = fields ? 0 : 1 - T.MathUtils.smoothstep(fromRail, 14, 24);
     const low = 1 - T.MathUtils.smoothstep(pos.y, 15, 27);
     const fullArm = 10.18 + momentum * 1.51 + (camera.aspect < 1 ? 3.5 : 0);
     const back = T.MathUtils.lerp(fullArm, 4.9, nearRail * low);
@@ -330,21 +389,26 @@ export function createFlight(
       pos.y + 3.1 + back * Math.sin(viewPitch),
       pos.z + arm * Math.cos(yaw),
     );
-    const lookAhead = 4.8 - overhead * 1.52;
-    focus.x -= Math.sin(yaw) * lookAhead;
-    focus.z -= Math.cos(yaw) * lookAhead;
     camera.position.x -= bank * 1.711 * Math.cos(yaw);
     camera.position.z += bank * 1.711 * Math.sin(yaw);
     // The wings can clear a spire while the trailing camera is still below it.
     // Blend in this constraint after take-off so the launch remains at eye level.
     const airborne = T.MathUtils.smoothstep(pos.y - base, 7, 17);
     const eye = camera.position;
-    const ground = inPass(pos) ? 0 : elevation(eye.x, eye.z);
+    const ground = inPass(eye) ? groundBelow(eye) : elevation(eye.x, eye.z);
     const roof = Math.max(clearance(eye.x, eye.z) - 1.4, ground + 3.5);
     camera.position.y += airborne * Math.max(0, roof - camera.position.y);
     // At the last landing strip the lens may be outside the walking
     // boundary even while the rider is standing on level ground.
     camera.position.y = Math.max(camera.position.y, ground + 1.3);
+    if (fields && (pos.y - base < 28 || cameraReach < 0.99)) {
+      followOverFields(eye, focus, dt);
+    } else {
+      cameraReach = 1;
+    }
+    const lookAhead = (4.8 - overhead * 1.52) * cameraReach;
+    focus.x -= Math.sin(yaw) * lookAhead;
+    focus.z -= Math.cos(yaw) * lookAhead;
     camera.lookAt(focus);
     camera.rotateZ(bank * 0.084);
     const ease = 1 - T.MathUtils.smoothstep(age, 0, 1.18);
@@ -354,20 +418,19 @@ export function createFlight(
     camera.quaternion.slerp(startRotation, ease);
     camera.updateMatrixWorld();
     if (landing && approach && pos.y - base < 0.12) {
-      body.position.set(
-        landing.x,
-        floorHeight(landing.x, landing.z),
-        landing.z,
-      );
+      const arrival = landing.onRoad ? "road" : (voyage ?? "home");
+      const height = landing.onRoad ? countryHeight : floorHeight;
+      body.position.set(landing.x, height(landing.x, landing.z), landing.z);
       body.rotation.set(0, yaw, 0);
       body.scale.setScalar(1);
       hero.scale.setScalar(1);
       hero.getWorldPosition(dismountFrom);
-      const next =
-        voyage !== undefined
+      const next = landing.onRoad
+        ? countryDismount(landing, yaw)
+        : voyage !== undefined
           ? { x: landing.x - 2.95, z: landing.z + 0.6 }
           : paths.dismount(landing, yaw);
-      pos.set(next.x, floorHeight(next.x, next.z), next.z);
+      pos.set(next.x, height(next.x, next.z), next.z);
       scene.add(hero);
       hero.position.copy(pos);
       hero.rotation.set(0, yaw, 0);
@@ -377,6 +440,7 @@ export function createFlight(
       active = false;
       voyage = undefined;
       landing = undefined;
+      return arrival;
     }
   }
   return {
@@ -390,6 +454,9 @@ export function createFlight(
     },
     get remaining() {
       return landing ? distance(pos, landing) : 0;
+    },
+    get altitude() {
+      return Math.max(0, pos.y - groundBelow(pos));
     },
     orbit,
     update,

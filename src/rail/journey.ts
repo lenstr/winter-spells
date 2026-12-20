@@ -1,3 +1,10 @@
+import {
+  countryBlocks,
+  countryFree,
+  countryHeight,
+  countrySlide,
+  passWidth,
+} from "../skyway/country";
 import { countryLane, gates, roadAt, roadGap } from "../skyway/road";
 import { distance, railway, sites, type Point } from "../land";
 import { TownPlan, landmarks, type Landmark } from "./townPlan";
@@ -477,7 +484,7 @@ export class Journey {
 
   legal(p: Point) {
     if (this.onRoad) {
-      return countryLane(p.x) && roadGap(p) <= 1.85;
+      return countryFree(p);
     }
     if (this.zone === "coach") {
       return aisle(p);
@@ -497,15 +504,16 @@ export class Journey {
   // Only the four open gates connect different walking surfaces. The
   // train carriage shares its X coordinate with a bend, but lives indoors.
   private entersRoad(from: Point, next: Point) {
-    function crosses(gate: Point, direction: 1 | -1) {
+    function crosses(gate: Point, direction: 1 | -1, halfWidth = 1.64) {
       return (
         (from.x - gate.x) * direction <= 0 &&
         (next.x - gate.x) * direction > 0 &&
-        Math.abs(next.z - gate.z) <= 1.83
+        Math.abs(next.z - gate.z) <= halfWidth &&
+        countryFree(next)
       );
     }
     if (this.zone === "grounds") {
-      return crosses(gates.castle, 1);
+      return crosses(gates.castle, 1, passWidth);
     }
     if (this.zone !== "village") {
       return false;
@@ -523,35 +531,50 @@ export class Journey {
       this.zone = "road";
       this.town = -1;
     }
-    // Slide along the verge instead of getting stuck when holding left
-    // or right through a bend. Uphill footsteps use the same surface.
-    const lane = roadAt(next.x);
-    next.z = Math.max(lane.z - 1.76, Math.min(lane.z + 1.76, next.z));
-    if (next.x <= gates.castle.x) {
-      this.reset();
-    } else if (
-      next.x >= gates.harbour.x ||
-      (next.x >= gates.west.x && next.x <= gates.east.x)
+    if (
+      next.x <= gates.castle.x &&
+      Math.abs(next.z - gates.castle.z) <= passWidth
     ) {
-      this.town = next.x >= gates.harbour.x ? 1 : 0;
-      this.alight();
+      this.reset();
+      return true;
+    }
+    const enteringHarbour = next.x >= gates.harbour.x;
+    const enteringGarden = next.x >= gates.west.x && next.x <= gates.east.x;
+    if (enteringHarbour || enteringGarden) {
+      const gate = enteringHarbour
+        ? gates.harbour
+        : pos.x <= gates.west.x
+          ? gates.west
+          : gates.east;
+      if (Math.abs(next.z - gate.z) <= 1.64) {
+        this.town = enteringHarbour ? 1 : 0;
+        this.alight();
+      }
     }
     return true;
   }
+
   move(pos: Point, next: Point) {
-    if (this.onRoad) {
-      // A bend can be steeper than 1:1. Keep the runner and the pet at
-      // their usual pace when the edge redirects a horizontal step.
-      const stride = Math.hypot(next.x - pos.x, next.z - pos.z);
-      const centre = roadAt(next.x).z;
-      const dz =
-        Math.max(centre - 1.76, Math.min(centre + 1.76, next.z)) - pos.z;
-      const projected = Math.hypot(next.x - pos.x, dz);
-      if (projected > stride) {
-        next.x = pos.x + ((next.x - pos.x) * stride) / projected;
+    const wasOnRoad = this.onRoad;
+    // Holding just left or right while already on the path follows its
+    // bends at constant speed. A side step is always free to leave it.
+    if (
+      wasOnRoad &&
+      Math.abs(next.z - pos.z) < 0.00001 &&
+      roadGap(pos) < 1.03
+    ) {
+      const dx = next.x - pos.x;
+      const start = roadAt(pos.x).z;
+      const dz = roadAt(next.x).z - start;
+      if (dz !== 0) {
+        next.x = pos.x + (dx * Math.abs(dx)) / Math.hypot(dx, dz);
+        next.z = roadAt(next.x).z + pos.z - start;
       }
     }
     if (this.crossRoad(pos, next)) {
+      if (wasOnRoad && this.onRoad) {
+        countrySlide(pos, next);
+      }
       return true;
     }
     if (!this.locked) {
@@ -580,7 +603,7 @@ export class Journey {
   }
   height(p: Point) {
     if (this.onRoad) {
-      return roadAt(p.x).y;
+      return countryHeight(p.x, p.z);
     }
     if (this.atStation) {
       return rampHeight(p);
@@ -605,8 +628,7 @@ export class Journey {
       this.onRoad ||
       (countryLane(p.x) && p.x >= gates.castle.x && roadGap(p) < 4)
     ) {
-      const lane = roadAt(p.x);
-      return p.y < lane.y + 0.18 || Math.abs(p.z - lane.z) > 6.6;
+      return countryBlocks(p);
     }
     if (this.zone === "village") {
       const x = p.x - townX(this.town);

@@ -6,6 +6,7 @@ import {
   meadowLane,
   stationLane,
   floorHeight,
+  ravineStart,
   southMeadow,
   railway,
   trackOffset,
@@ -71,7 +72,7 @@ export function border(x: number, z: number) {
 // outermost footsteps at the valley's floor height. Retain the mountain
 // ridges outside the meadow and the tunnel portals at each end of the line.
 export function elevation(x: number, z: number) {
-  if (z <= southMeadow - 12) {
+  if (z <= ravineStart) {
     const natural = mountainHeight(x, z);
     if (x < 68) {
       return natural;
@@ -86,8 +87,13 @@ export function elevation(x: number, z: number) {
   if (outside <= 1.8) {
     return floorHeight(x, z) - 0.04;
   }
-  const slope = T.MathUtils.smoothstep(outside, 1.8, 27);
-  const approach = T.MathUtils.smoothstep(z, southMeadow - 12, southMeadow);
+  // The cut must close before the train enters the mountain. The wider
+  // shoulder on the bend accommodates both corners of a terrain cell.
+  const bend = 1 - T.MathUtils.smoothstep(z, southMeadow - 9, southMeadow);
+  const shoulder = 1.8 + 1.12 * bend;
+  const rise = 9 + 18 * T.MathUtils.smoothstep(Math.abs(z - 73), 10, 52);
+  const slope = T.MathUtils.smoothstep(outside, shoulder, rise);
+  const approach = T.MathUtils.smoothstep(z, ravineStart, ravineStart + 10);
   return T.MathUtils.lerp(mountainHeight(x, z), -0.04, approach * (1 - slope));
 }
 

@@ -266,14 +266,17 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-// Keep both mouths of the railway tunnel outside the flight envelope.
-// The valley opens out after the last bend of the viaduct.
-export function flightHalfWidth(z: number) {
-  return 78 + (flightLimit.east - 78) * smooth((z - 140) / 85);
+// The ravine opens *before* the outer arches. Follow the rock face up
+// to both tunnel mouths, then widen again towards the distant meadow.
+export const ravineStart = 39;
+export function valleyHalfWidth(z: number) {
+  const approach = smooth((z - ravineStart) / (southMeadow - ravineStart));
+  const meadow = smooth((z - 134) / 91);
+  return 68 + 31 * approach + (flightLimit.east - 99) * meadow;
 }
 
-export function valleyHalfWidth(z: number) {
-  return Math.min(flightHalfWidth(z), 68 + Math.max(0, z - southMeadow) * 0.5);
+export function flightHalfWidth(z: number) {
+  return Math.max(78, valleyHalfWidth(z));
 }
 
 // The terrain, walker, pets and griffins share one smooth height field.
@@ -420,7 +423,7 @@ export function canSummon(x: number, z: number) {
   // Walk underneath the viaduct, but leave enough sky to open both wings
   // before taking off. Allow a little more room for the watchtowers.
   if (
-    z > southMeadow &&
+    z > southMeadow - 12 &&
     (Math.abs(trackOffset(x, z)) < 9 ||
       watchtowers.some((tower) => Math.hypot(x - tower.x, z - tower.z) < 10))
   ) {

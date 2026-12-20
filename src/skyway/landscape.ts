@@ -1,32 +1,32 @@
 import * as T from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { groves } from "./groves";
+import { mist } from "../art";
 import { gridIndex, smoothNormals } from "../geometry";
 import type { Season } from "../calendar";
 import { prepare } from "../preparation";
 import { townX, type Journey } from "../rail/journey";
 import type { Warm } from "../warmup";
-import { elevation } from "../estate/layout";
 import {
-  channel,
-  countryLane,
-  roadAt,
-  farmSites as homesteads,
-  meadowTown,
-  port,
-  outerBank,
-} from "./road";
+  spacing,
+  west,
+  townDistance,
+  terrainColumn,
+  terrainVertex,
+  groundHeight,
+  registerTree,
+} from "./countryTerrain";
+import { channel, roadAt, farmSites as homesteads, outerBank } from "./road";
 import { painting, rng } from "../rooms/workshop";
 import { cullStatic, visibleGrove } from "../visibility";
 // Keep the road materials ahead of the farm meshes at shared edges.
 import { trail } from "./trail";
-import { clearingEdge, homestead } from "./farms";
+import { homestead } from "./farms";
+import { clearingEdge } from "./farmPlan";
 
-const { smoothstep, lerp } = T.MathUtils;
+const { smoothstep } = T.MathUtils;
 const { sin, cos, abs } = Math;
-const west = 96;
 const tileSize = 180;
 
-const spacing = 3;
 const east = west + tileSize * 12;
 const columns = tileSize / spacing;
 const rows = (2 * outerBank) / spacing;
@@ -35,98 +35,155 @@ const vertexCount = (columns + 1) * (rows + 1);
 // The twelve tiles share one immutable index buffer.
 let terrainIndex: T.BufferAttribute | undefined;
 
-function townDistance(x: number, z: number) {
-  const alpine = Math.max(abs(x - meadowTown) - 65, abs(z + 32) - 56);
-  const quay = Math.max(abs(x - port) - 56, abs(z + 6.5) - 22);
-  return Math.min(alpine, quay);
-}
-
-function basin(x: number, z: number, water: ReturnType<typeof channel>) {
-  const bank = Math.max(water.low - z, z - water.high);
-  const shore = smoothstep(bank, -5, 6);
-  const valley = smoothstep(bank, 5, 72);
-  const peaks = smoothstep(abs(z - 4), 96, 228);
-  const folds = sin(x * 0.04 + z * 0.018) * cos(z * 0.047 - x * 0.015);
-  const rib = 1 - abs(sin(x * 0.031 + z * 0.016 + folds));
-  const rough = cos(x * 0.19 - z * 0.08) * sin(z * 0.171 + x * 0.093);
-  const hills = 8 + folds * 6 + rib ** 3 * 8 + rough * 1.8;
-  const mountains = peaks * (17 + 27 * rib ** 2 + 5.2 * rough);
-  const land = water.level + 1.15 + valley * (hills + mountains) + rough * 0.35;
-  const riverbed = lerp(water.level - 1.33, land, shore);
-  const skirt = smoothstep(townDistance(x, z), 0, 21);
-  const y = lerp(-0.77, riverbed, skirt);
-  if (x >= 201) {
-    return y;
-  }
-  // Overlap the last strip of the estate, then descend on its east side.
-  // Never raise the walkable portion of the southern meadow.
-  const edge = elevation(Math.min(x, 157), z);
-  const overlap = edge - 7 * (1 - smoothstep(x, 151, 158));
-  return lerp(overlap, y, smoothstep(x, 159, 201));
-}
-
 function patchwork() {
   const random = rng(3107);
-  const texture = painting(512, 512, (ctx) => {
-    ctx.fillStyle = "#ecebeb";
-    ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 32; i++) {
-      const left = random() * 450;
-      const top = random() * 445;
-      const width = 32 + random() * 74;
-      const height = 37 + random() * 109;
-      const color = ["#9abe9280", "#ebbe6f5f", "#fcdef462", "#76b09747"][i % 4];
-      for (const x of [left, left - 512]) {
-        for (const y of [top, top - 512]) {
-          ctx.fillStyle = color;
-          ctx.fillRect(x, y, width, height);
-          ctx.fillStyle = "#3921441b";
-          for (let offset = 2; offset < height; offset += 3.8) {
-            ctx.fillRect(x, y + offset, width, 0.89);
+  const texture = painting(
+    512,
+    512,
+    (ctx) => {
+      ctx.fillStyle = "#ecebeb";
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 32; i++) {
+        const left = random() * 450;
+        const top = random() * 445;
+        const width = 32 + random() * 74;
+        const height = 37 + random() * 109;
+        const color = ["#9abe9280", "#ebbe6f5f", "#fcdef462", "#76b09747"][
+          i % 4
+        ];
+        for (const x of [left, left - 512]) {
+          for (const y of [top, top - 512]) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, width, height);
+            ctx.fillStyle = "#3921441b";
+            for (let offset = 2; offset < height; offset += 3.8) {
+              ctx.fillRect(x, y + offset, width, 0.89);
+            }
           }
         }
       }
-    }
-    for (let i = 0; i < 26000; i++) {
-      ctx.fillStyle = i % 2 ? "#faffbe41" : "#43476b28";
-      ctx.fillRect(512 * random(), 512 * random(), 0.55 + random() * 1.7, 1);
-    }
-  });
+    },
+    "valley-fields",
+  );
   return texture;
+}
+
+function fieldMaterial() {
+  const ground = new T.MeshLambertMaterial({
+    vertexColors: true,
+    map: patchwork(),
+  });
+  const detail = painting(
+    512,
+    512,
+    (ctx) => {
+      const rand = rng(513);
+      const image = ctx.createImageData(512, 512);
+      for (let i = 0; i < image.data.length; i += 4) {
+        const shade = 155 + (rand() + rand() - 1) * 65;
+        image.data.fill(shade, i, i + 3);
+        image.data[i + 3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      for (let i = 0; i < 5200; i++) {
+        const x = 512 * rand();
+        const y = 512 * rand();
+        const w = 3 + rand() * 5;
+        const h = 2 + rand() * 6;
+        ctx.fillStyle = i % 2 ? "#fff3c046" : "#33284150";
+        ctx.beginPath();
+        ctx.moveTo(x - w, y);
+        ctx.lineTo(x - w * 0.3, y - h);
+        ctx.lineTo(x, y - 1);
+        ctx.lineTo(x + w * 0.4, y - h);
+        ctx.lineTo(x + w * 0.37, y);
+        ctx.fill();
+      }
+    },
+    "valley-grass",
+  );
+  // Keep the large fields visible from the air. Fine blades and grit tile
+  // independently every six metres and fade naturally in the mip chain.
+  ground.onBeforeCompile = (shader) => {
+    shader.uniforms.grassMap = { value: detail };
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform sampler2D grassMap;",
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        diffuseColor.rgb *= 0.66 + texture2D(grassMap, vMapUv * 29.0).rgb;`,
+      );
+  };
+  return ground;
 }
 
 function riverMesh() {
   const random = rng(33);
-  const ripples = painting(256, 256, (ctx) => {
-    ctx.fillStyle = "#146683";
-    ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 410; i++) {
-      ctx.fillStyle = random() < 0.5 ? "#0b325d7c" : "#a1f3ef89";
-      ctx.fillRect(
-        random() * 256,
-        random() * 256,
-        random() ** 3 * 38 + 1,
-        random() * 1.5 + 0.3,
-      );
-    }
-  });
+  const ripples = painting(
+    512,
+    512,
+    (ctx) => {
+      ctx.fillStyle = "#86c8dd";
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 1300; i++) {
+        const x = random() * 512;
+        const y = random() * 512;
+        const radius = 2 + random() ** 2 * 36;
+        ctx.fillStyle = i % 3 ? "#10375935" : "#e4ffffbc";
+        for (const left of [x, x < 256 ? x + 512 : x - 512]) {
+          ctx.beginPath();
+          ctx.ellipse(
+            left,
+            y,
+            radius,
+            0.42 + random() * 1.08,
+            0.21 * (random() - 0.5),
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
+      }
+    },
+    "valley-ripples",
+  );
   const source = 171;
   const steps = (east - source) / spacing;
-  const sheet = new T.PlaneGeometry(1, 1, steps, 1);
+  const depths = [
+    0x99fffa, 0x6ad8c8, 0x2d98ad, 0x276d9e, 0x2d98ad, 0x6ad8c8, 0x99fffa,
+  ].map((hex) => new T.Color(hex));
+  const sheet = new T.PlaneGeometry(1, 1, steps, depths.length - 1);
   const position = sheet.getAttribute("position");
   const uv = sheet.getAttribute("uv");
+  const color = new T.BufferAttribute(new Float32Array(3 * position.count), 3);
   for (let i = 0; i <= steps; i++) {
     const x = source + i * spacing;
     const { low, high, level } = channel(x);
-    for (let side = 0; side <= 1; side++) {
-      const k = i + side * (steps + 1);
-      const z = side === 0 ? low - 7 : high + 7;
+    const bank = Math.min(4.5, (high - low) * 0.28);
+    const crossSection = [
+      low - 7,
+      low,
+      low + bank,
+      (low + high) / 2,
+      high - bank,
+      high,
+      high + 7,
+    ];
+    for (const [j, z] of crossSection.entries()) {
+      const k = i + j * (steps + 1);
       position.setXYZ(k, x, level, z);
-      uv.setXY(k, x / 21, -z / 8);
+      uv.setXY(k, x / 12, -z / 7);
+      const shade = depths[j];
+      color.setXYZ(k, shade.r, shade.g, shade.b);
     }
   }
+  sheet.setAttribute("color", color);
   sheet.computeVertexNormals();
   const surface = new T.MeshStandardMaterial({
+    vertexColors: true,
     map: ripples,
     bumpMap: ripples,
     bumpScale: 0.31,
@@ -138,54 +195,59 @@ function riverMesh() {
 
 // Meadow, undergrowth, river sand, spruce, maple, flowering tree.
 const palette: Record<Season, number[]> = {
-  autumn: [0xc8a153, 0x897d47, 0xe3bd79, 0x245d57, 0xe05d1e, 0xf39728],
-  winter: [0xf6f7ff, 0xd1def4, 0xe6e5f7, 0x527481, 0xb8cfe6, 0xc0e0e9],
-  spring: [0x9aca6c, 0x5da05e, 0xf1d596, 0x1c6960, 0x7abe37, 0xf1b0db],
-  summer: [0x86b54f, 0x528d46, 0xe2c887, 0x105749, 0x6bb836, 0x308956],
+  autumn: [0xc8a153, 0x897d47, 0xe3bd79, 0xffffff, 0xe05d1e, 0xf39728],
+  winter: [0xf6f7ff, 0xd1def4, 0xe6e5f7, 0xffffff, 0xb8cfe6, 0xc0e0e9],
+  spring: [0x9aca6c, 0x5da05e, 0xf1d596, 0xffffff, 0x7abe37, 0xf1b0db],
+  summer: [0x86b54f, 0x528d46, 0xe2c887, 0xffffff, 0x6bb836, 0x308956],
 };
 
-function treeShape(broad: boolean) {
-  const trunk = new T.CylinderGeometry(
-    0.038,
-    0.043,
-    0.62,
-    5,
-    1,
-    true,
-  ).translate(0, 0.12, 0);
-  const tiers = broad
-    ? [
-        trunk,
-        new T.SphereGeometry(0.32, 7, 5)
-          .scale(1, 1.22, 0.94)
-          .translate(0, 0.586, 0),
-        new T.SphereGeometry(0.21, 6, 3).translate(0.19, 0.473, 0),
-      ]
-    : [
-        trunk,
-        new T.ConeGeometry(0.285, 0.48, 7, 1, true).translate(0, 0.41, 0),
-        new T.ConeGeometry(0.239, 0.49, 7, 1, true).translate(0, 0.605, 0),
-        new T.ConeGeometry(0.16, 0.43, 7, 1, true).translate(0, 0.785, 0),
-      ];
-  for (const [i, tier] of tiers.entries()) {
-    const points = tier.getAttribute("position");
-    const color = new T.BufferAttribute(new Float32Array(points.count * 3), 3);
-    for (let k = 0; k < points.count; k++) {
-      const light = i === 0 ? 0.24 : 0.28 + points.getY(k) * 1.17;
-      color.setXYZ(k, light, light, light);
-    }
-    tier.setAttribute("color", color);
-  }
-  return mergeGeometries(tiers);
-}
-
 type Sapling = { matrix: T.Matrix4; leaf: number; light: number };
+
+// On steep ground a flat shadow would cut through the slope. Project the
+// soft footprints of the pass firs onto the same triangles as the walker.
+function passShade(firs: Sapling[]) {
+  const xyz: number[] = [];
+  const uv: number[] = [];
+  const faces: number[] = [];
+  for (const { matrix } of firs) {
+    const centre = new T.Vector3().setFromMatrixPosition(matrix);
+    const radius = new T.Vector3().setFromMatrixScale(matrix).x * 0.53;
+    for (let i = 0; i <= 6; i++) {
+      for (let j = 0; j <= 6; j++) {
+        const x = centre.x + ((j - 3) * radius) / 3;
+        const z = centre.z + ((i - 3) * radius) / 3;
+        const k = xyz.length / 3;
+        xyz.push(x, groundHeight(x, z) + 0.023, z);
+        uv.push(j / 6, i / 6);
+        if (i && j) {
+          faces.push(k - 8, k - 1, k - 7, k - 1, k, k - 7);
+        }
+      }
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  geo.setIndex(faces);
+  return new T.Mesh(
+    geo,
+    new T.MeshBasicMaterial({
+      map: mist,
+      transparent: true,
+      depthWrite: false,
+      color: 0x231832,
+      opacity: 0.66,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  );
+}
 
 function* valleyTile(
   start: number,
   ground: T.Material,
-  shapes: T.BufferGeometry[],
-  canopy: T.Material,
+  forest: ReturnType<typeof groves>,
 ) {
   const root = new T.Group();
   const field = new T.BufferGeometry();
@@ -201,35 +263,45 @@ function* valleyTile(
   const random = rng(start * 7367);
   const woods: Sapling[][] = [[], []];
   const plant = new T.Object3D();
+  // Bring the same firs down to the road on both sides of the pass.
+  // Leave the central glade and the doorway to the estate clear.
+  if (start === west) {
+    const firs = rng(4175);
+    for (const side of [-1, 1]) {
+      for (let x = 75; x < 198; x += 3.1 + firs() * 4.1) {
+        const { z: centre } = roadAt(x);
+        const z = centre + side * (7.2 + 5.2 * firs());
+        const y = groundHeight(x, z);
+        const h = 4.5 + 6.7 * firs();
+        const width = 0.82 * h;
+        registerTree(x, z, width, h);
+        plant.position.set(x, y - 0.18, z);
+        plant.rotation.y = firs() * Math.PI * 2;
+        plant.scale.set(width, h, width);
+        plant.updateMatrix();
+        woods[0].push({
+          matrix: plant.matrix.clone(),
+          leaf: 3,
+          light: 0.74 + 0.31 * firs(),
+        });
+      }
+    }
+    root.add(passShade(woods[0]));
+  }
   for (let col = 0; col <= columns; col++) {
     if (col && col % 16 === 0) {
       yield;
     }
     const x = start + col * spacing;
-    const water = channel(x);
-    const road = countryLane(x) ? roadAt(x) : undefined;
-    const farm = homesteads.find((f) => abs(f.x - x) < 61);
+    const slice = terrainColumn(x);
+    const { water, road, farm } = slice;
     for (let row = 0; row <= rows; row++) {
       const index = row * (columns + 1) + col;
       const z = row * spacing - outerBank;
       const edge = farm ? clearingEdge(farm, x, z) : Infinity;
-      const natural = basin(x, z, water);
       const bank = Math.max(water.low - z, z - water.high);
-      const cultivated = (1 - smoothstep(edge, 0, 20)) * smoothstep(bank, 0, 4);
-      // Include a full grid cell beyond the last foot of every building.
-      const fieldHeight = farm ? lerp(natural, farm.y, cultivated) : natural;
       const fromLane = road ? abs(road.z - z) : Infinity;
-      const shoulder = 1 - smoothstep(fromLane, 10, 19);
-      // Carve only the passing trail through each ridge. At the river
-      // retain the channel below the bridge and taper the embankments.
-      const level = road ? road.y - 0.085 : 0;
-      const roadbed =
-        road?.bridge && bank < 3 ? Math.min(fieldHeight, level) : level;
-      const y = lerp(
-        fieldHeight,
-        roadbed,
-        shoulder * (1 - smoothstep(x, 1742, 1748)),
-      );
+      const y = terrainVertex(slice, z, edge);
       position.setXYZ(index, x, y, z);
       // Avoid stretching the fields vertically across the pass.
       uv.setXY(
@@ -264,14 +336,13 @@ function* valleyTile(
       }
       const px = x + (random() - 0.5) * spacing;
       const pz = z + (random() - 0.5) * spacing;
-      const py = farm
-        ? lerp(basin(px, pz, channel(px)), farm.y, cultivated)
-        : basin(px, pz, channel(px));
+      const py = groundHeight(px, pz);
       const height = 3.1 + random() * 7.8;
       if (py + height > 32 || py < 0.24) {
         continue;
       }
       const width = height * (0.78 + random() * 0.49);
+      registerTree(px, pz, width, height);
       plant.position.set(px, py - 0.42, pz);
       plant.rotation.y = random() * 6.28;
       plant.scale.set(width, height, width);
@@ -294,7 +365,11 @@ function* valleyTile(
   cullStatic(terrain);
   root.add(terrain);
   const groves = woods.map((plants, kind) => {
-    const trees = new T.InstancedMesh(shapes[kind], canopy, plants.length);
+    const trees = new T.InstancedMesh(
+      forest.shapes[kind],
+      forest.materials[kind],
+      plants.length,
+    );
     const paletteIndex = new Uint8Array(plants.length);
     const brightness = new Float64Array(plants.length);
     plants.forEach(({ matrix, leaf, light }, i) => {
@@ -387,20 +462,13 @@ export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
   scene.add(root);
   const river = riverMesh();
   root.add(river);
-  const ground = new T.MeshLambertMaterial({
-    vertexColors: true,
-    map: patchwork(),
-  });
-  const trees = [treeShape(false), treeShape(true)];
-  const canopy = new T.MeshLambertMaterial({
-    vertexColors: true,
-    flatShading: true,
-  });
+  const ground = fieldMaterial();
+  const forest = groves();
   const roadside = trail(scene, warm);
   let season: Season = "autumn";
   let firstFieldReady = false;
   function* field(start: number) {
-    const tile = yield* valleyTile(start, ground, trees, canopy);
+    const tile = yield* valleyTile(start, ground, forest);
     yield;
     tile.refresh(season);
     firstFieldReady = true;
@@ -417,7 +485,7 @@ export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
   });
   const villages = homesteads.map((farm) => ({
     center: farm.x,
-    ...parcel(root, homestead(farm), warmFarm),
+    ...parcel(root, homestead(farm, forest), warmFarm),
   }));
   return (
     pos: T.Vector3,
@@ -426,6 +494,7 @@ export function airLandscape(scene: T.Scene, warm: Warm, journey: Journey) {
     eastbound: boolean,
   ) => {
     season = climate;
+    forest.refresh(season);
     // The coach is a separate interior. Prepare the next station instead
     // of the land beneath the coach's arbitrary world position.
     const x = journey.zone === "coach" ? undefined : pos.x;

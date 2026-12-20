@@ -2,7 +2,13 @@ import { partner } from "./partner";
 import { tickets } from "./rail/tickets";
 import { activityAt } from "./rail/excursion";
 import { towns } from "./rail/journey";
-import { inPass, landingSite, nearestStop, type AirStop } from "./skyway/plan";
+import {
+  inPass,
+  landingSite,
+  nearestStop,
+  overCountry,
+  type AirStop,
+} from "./skyway/plan";
 import { townStops } from "./rail/townPlan";
 import { harbourKeys } from "./harbour/plan";
 import { split, second, toggleDuo } from "./duo";
@@ -301,7 +307,9 @@ async function start() {
     ui.notify("Курс · " + landingSite(stop).title);
   }
   function flightAction() {
-    if (flight.landing || traveler.airborne || quests.mode === "lake") {
+    const approaching =
+      flight.landing && (flight.voyage === undefined || flight.remaining <= 7);
+    if (approaching || traveler.airborne || quests.mode === "lake") {
       return;
     }
     if (!traveler.takeOff()) {
@@ -335,6 +343,9 @@ async function start() {
       return "";
     }
     if (flight.active) {
+      if (overCountry(pos)) {
+        return "Сесть поблизости";
+      }
       return inPass(pos)
         ? "Сесть · " + landingSite(nearestStop(pos)).title
         : "Начать гонку";

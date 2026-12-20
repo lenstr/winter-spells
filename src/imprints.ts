@@ -80,17 +80,17 @@ function onSnow(point: T.Vector3) {
 const normal = new T.Vector3();
 const vertical = new T.Vector3(0, 1, 0);
 const slope = new T.Quaternion();
-export function tiltOnHills(mark: T.Object3D) {
+export function tiltOnHills(mark: T.Object3D, terrain?: typeof floorHeight) {
   const { x, z } = mark.position;
-  if (z <= meadowStart) {
+  if (!terrain && z <= meadowStart) {
     return;
   }
+  const sample = terrain ?? floorHeight;
+  const dx = sample(x - 0.5, z) - sample(x + 0.5, z);
+  const dz = sample(x, z - 0.5) - sample(x, z + 0.5);
+  // A probe across a bridge railing hits the riverbed, not the deck.
   normal
-    .set(
-      floorHeight(x - 0.5, z) - floorHeight(x + 0.5, z),
-      1,
-      floorHeight(x, z - 0.5) - floorHeight(x, z + 0.5),
-    )
+    .set(Math.abs(dx) > 1.2 ? 0 : dx, 1, Math.abs(dz) > 1.2 ? 0 : dz)
     .normalize();
   mark.quaternion.premultiply(slope.setFromUnitVectors(vertical, normal));
 }

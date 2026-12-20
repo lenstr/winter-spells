@@ -2,6 +2,7 @@ import { nextLandmark } from "../src/focus";
 import { pins } from "../src/cartography";
 import { describe, expect, test } from "bun:test";
 import { randomSequence } from "../src/random";
+import { elevation, estateBlocks } from "../src/estate/layout";
 import {
   canSummon,
   chambers,
@@ -9,6 +10,7 @@ import {
   distance,
   floorHeight,
   flightLimit,
+  flightHalfWidth,
   inCourtyard,
   inPassage,
   onFloor,
@@ -113,7 +115,8 @@ describe("Непрерывная территория замка", () => {
     expect(meadow.z).toBeCloseTo(60);
     expect(onFloor(0, flightLimit.south + 0.01)).toBe(false);
     expect(onFloor(edge.x, edge.z)).toBe(true);
-    expect(onFloor(-69, 50)).toBe(false);
+    expect(onFloor(-69, 50)).toBe(true);
+    expect(onFloor(-76, 50)).toBe(false);
     expect(onFloor(-65, -53)).toBe(false);
   });
 });
@@ -145,9 +148,31 @@ function firstBlocked(
 }
 
 describe("Поляна за железной дорогой", () => {
+  test("у каждого тоннеля можно пройти сквозь крайние арки и сесть на траву", () => {
+    const valley = pathways(estateBlocks);
+    for (const side of [-1, 1]) {
+      for (const station of [72, 84, 96]) {
+        const angle = (side * station) / railway.radius;
+        const x = Math.sin(angle) * railway.radius;
+        const z = railway.centre + Math.cos(angle) * railway.radius;
+        expect(valley.clearLine({ x, z: z - 6 }, { x, z: z + 6 }, 0.3)).toBe(
+          true,
+        );
+        expect(canSummon(x, z)).toBe(false);
+      }
+      const landing = { x: 94 * side, z: 110 };
+      expect(valley.clearLine({ x: side * 58, z: 110 }, landing, 1)).toBe(true);
+      expect(valley.nearest(landing, true)).toEqual(landing);
+      expect(flightHalfWidth(landing.z)).toBeGreaterThan(Math.abs(landing.x));
+      expect(elevation(landing.x, landing.z)).toBeLessThan(0);
+      expect(elevation(side * 110, 73)).toBeGreaterThan(12);
+      expect(onFloor(side * 110, 73)).toBe(false);
+    }
+  });
+
   test("под каждой доступной аркой есть проход, а внутрь опор и башен попасть нельзя", () => {
     for (const pier of viaductPiers) {
-      if (Math.abs(pier.station) > 66) {
+      if (Math.abs(pier.station) > 90) {
         continue;
       }
       const at = (offset: number) => ({

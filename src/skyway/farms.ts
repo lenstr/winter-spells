@@ -6,20 +6,16 @@ import {
   cylinder,
   group,
   panel,
-  rng,
   surface,
   turn,
 } from "../rooms/workshop";
 import { cottage } from "./cottages";
 import { herd } from "./herd";
 import { gardens } from "./gardens";
-
-import { farmSites as homesteads } from "./road";
-type Farm = (typeof homesteads)[number];
-
-export function clearingEdge(farm: Farm, x: number, z: number) {
-  return Math.max(Math.abs(x - farm.x) - 41, Math.abs(z - farm.z) - 22);
-}
+import type { groves } from "./groves";
+import { projectFinish } from "./masonry";
+import { farmLayout, type Farm } from "./farmPlan";
+import { harvest } from "./harvest";
 
 const wood = surface(0x643232);
 const rails = surface(0xb87542);
@@ -34,19 +30,20 @@ const lamp = new T.MeshStandardMaterial({
   emissiveIntensity: 3.2,
 });
 const thatch = surface(0xe2922d);
-const fields = [0xb98441, 0x699e43, 0xefaf4b, 0x985e3a].map((color) =>
-  surface(color),
-);
-fields[1].userData.snowRoof = true;
-fields[2].userData.snowRoof = true;
+const grass = surface(0x699e43);
+const pastureGround = new T.MeshLambertMaterial();
+const wheelFinish = new T.MeshLambertMaterial({ vertexColors: true });
 
-// Sharing coloured vertices keeps each hamlet down to a masonry batch,
-// a roof batch that can turn white in winter, and the glowing windows.
+// Keep the glowing windows, masonry, snowy roofs and pasture in separate
+// batches, even when they share one footprint.
 const masonry = new T.MeshLambertMaterial({ vertexColors: true });
 const windows = new T.MeshBasicMaterial({ color: new T.Color(3.8, 1.8, 0.43) });
 const snow = new T.MeshLambertMaterial({ color: 0xe9efff });
 function pack(model: T.Group) {
   bake(model, undefined, (finish) => {
+    if (finish === grass) {
+      return { material: pastureGround };
+    }
     if (finish.emissive.getHex() !== 0) {
       return { material: windows };
     }
@@ -55,11 +52,40 @@ function pack(model: T.Group) {
       tint: finish.color,
     };
   });
+  for (const piece of model.children) {
+    if (
+      piece instanceof T.Mesh &&
+      (piece.material === masonry || piece.material === tiles)
+    ) {
+      projectFinish(piece, piece.material === tiles);
+    }
+  }
   return model.children.find(
     (child) => child instanceof T.Mesh && child.material === tiles,
   ) as T.Mesh | undefined;
 }
 const tiles = masonry.clone();
+
+function millDoor(root: T.Group, x: number, z: number) {
+  const porch = group(root, x, 0, z + Math.sign(z) * 0.09);
+  porch.rotation.y = z < 0 ? 0 : Math.PI;
+  block(porch, wood, 0, 1.7, 5.01, 2.74, 3.45, 0.61);
+  for (let i = -3; i <= 3; i++) {
+    block(porch, rails, i * 0.318, 1.55, 5.31, 0.297, 3.06, 0.15);
+  }
+  for (const y of [0.52, 2.8]) {
+    block(porch, wood, 0, y, 5.39, 2.2, 0.16, 0.09);
+    for (const offset of [-0.88, 0.88]) {
+      block(porch, thatch, offset, y, 5.45, 0.08, 0.08, 0.04);
+    }
+  }
+  block(porch, thatch, 0, 3.33, 5.22, 3.14, 0.18, 0.66);
+  block(porch, thatch, 0.8, 1.25, 5.5, 0.21, 0.18, 0.25);
+  panel(porch, lamp, 0, 2, 5.4, 0.78, 0.78).rotation.z = Math.PI / 4;
+  for (const angle of [0, Math.PI / 2]) {
+    panel(porch, wood, 0, 2, 5.42, 0.065, 1.18).rotation.z = angle;
+  }
+}
 
 function windmill(
   buildings: T.Group,
@@ -68,11 +94,15 @@ function windmill(
   z: number,
   facing: number,
 ) {
+  millDoor(buildings, x, z);
   const tower = group(buildings, x, 0, z);
   tower.rotation.y = facing;
   cylinder(tower, chalk, 0, 7.65, 0, 3.55, 5, 15.4, 12);
   cylinder(tower, wood, 0, 0.55, 0, 5.04, 5.24, 1.26, 12);
   cylinder(tower, clay, 0, 13.3, 0, 3.91, 4.14, 2.1, 12);
+  cylinder(tower, rails, 0, 1.15, 0, 5.2, 5.23, 0.17, 12);
+  cylinder(tower, thatch, 0, 12.31, 0, 4.2, 4.25, 0.19, 12);
+  cylinder(tower, thatch, 0, 14.33, 0, 4, 4.04, 0.15, 12);
   cylinder(tower, slate, 0, 18, 0, 0.36, 5.18, 5.69, 12);
   cylinder(tower, thatch, 0, 20.86, 0, 0.51, 0.85, 0.97, 8);
   cylinder(tower, wood, 0, 6.1, 0, 5.88, 5.7, 0.55, 12);
@@ -84,11 +114,20 @@ function windmill(
     block(wall, rails, 0, 7.65, 5.51, 3.05, 0.22, 0.31);
     if (i % 2 === 0) {
       for (const height of [3.2, 10.05]) {
+        if (
+          height < 4 &&
+          Math.cos(facing + wall.rotation.y) * Math.sign(z) < -0.85
+        ) {
+          continue;
+        }
         const face = group(wall, 0, height, 4.89 - height * 0.095);
         face.rotation.x = -0.093;
         block(face, wood, 0, 0, 0, 1.92, 2.64, 0.29);
         panel(face, lamp, 0, 0, 0.16, 1.41, 2.16);
-        block(face, wood, 0, 0, 0.23, 1.51, 0.19, 0.18);
+        block(face, wood, 0, 0, 0.23, 1.51, 0.14, 0.18);
+        block(face, wood, 0, 0, 0.22, 0.13, 2.24, 0.12);
+        block(face, rails, 0, -1.26, 0.13, 2.19, 0.19, 0.51);
+        block(face, rails, 0, 1.26, 0.13, 2.13, 0.17, 0.42);
       }
     }
   }
@@ -110,12 +149,15 @@ function windmill(
       block(blade, rails, 1.31, 3.79 + k * 1.9, 0, 2.39, 0.12, 0.28);
     }
   }
-  pack(wheel);
+  bake(wheel, undefined, (finish) => ({
+    material: wheelFinish,
+    tint: finish.color,
+  }));
   return wheel;
 }
 
 function pasture(parent: T.Group) {
-  block(parent, fields[1], 0, -0.064, 0, 29, 0.17, 17);
+  block(parent, grass, 0, -0.064, 0, 29, 0.17, 17);
   for (const side of [-1, 1]) {
     for (let i = -5; i <= 5; i++) {
       block(parent, wood, 2.9 * i, 0.95, side * 8.52, 0.34, 2, 0.34);
@@ -127,31 +169,6 @@ function pasture(parent: T.Group) {
       block(parent, rails, 0, y, side * 8.52, 29.24, 0.26, 0.22);
       block(parent, rails, side * 14.5, y, 0, 0.22, 0.26, 17.13);
     }
-  }
-}
-
-function hay(parent: T.Group, x: number, z: number) {
-  const bale = group(parent, x, 1.27, z);
-  bale.rotation.z = Math.PI / 2;
-  cylinder(bale, thatch, 0, 0, 0, 1.3, 1.3, 2.83, 10);
-  for (const side of [-1, 1]) {
-    cylinder(bale, rails, 0, 0.88 * side, 0, 1.35, 1.35, 0.14, 10);
-  }
-}
-
-function crops(parent: T.Group, x: number, z: number) {
-  block(parent, fields[3], x, 0.03, z, 17.85, 0.12, 14);
-  for (let i = -5; i <= 5; i++) {
-    block(
-      parent,
-      fields[i % 3 === 0 ? 1 : 2],
-      x + i * 1.55,
-      0.32,
-      z,
-      1.28,
-      0.68,
-      13.41,
-    );
   }
 }
 
@@ -186,52 +203,51 @@ function chimneySmoke(parent: T.Group, tips: T.Vector3[]) {
   };
 }
 
-export function* homestead(farm: Farm) {
+export function* homestead(farm: Farm, forest: ReturnType<typeof groves>) {
   const parent = new T.Group();
   const root = group(parent, farm.x, farm.y, farm.z);
   root.name = "Ферма · " + farm.x;
   if (farm.z > 0) {
     root.rotation.y = Math.PI;
   }
-  const random = rng(farm.x * 91);
+  const {
+    side,
+    millX,
+    millZ,
+    pasture: pen,
+    crops,
+    plots,
+    garden,
+  } = farmLayout(farm);
   const fixed = group(root);
-  const side = random() < 0.5 ? 1 : -1;
-  const barnRow = side * 16;
-  const sheepfold = group(fixed, barnRow, 0, 10.2);
+  const sheepfold = group(fixed, pen.x, 0, pen.z);
   pasture(sheepfold);
-  const animals = group(root, barnRow, 0.035, 10.2);
+  const animals = group(root, pen.x, 0.035, pen.z);
   const graze = herd(animals, farm.stock, farm.x);
   yield;
   const tips: T.Vector3[] = [];
-  const millX = -side * 26;
-  const millZ = random() > 0.5 ? -7 : 8;
   const mill = farm.mill
     ? windmill(fixed, root, millX, millZ, -1.18 - root.rotation.y)
     : undefined;
-  const homes = farm.mill ? [32, 17, 2] : [32, 17, 2, -14, -30];
-  const plots = homes.map((offset, i) => {
-    const x = side * offset;
-    const z = -10 - random() * 3.8;
+  for (const { x, z, yaw, variant } of plots) {
     const house = group(fixed, x, 0, z);
-    house.rotation.y = (random() - 0.5) * 0.82;
-    const tip = cottage(house, i === 0 ? 3 : (i + farm.x) % 3);
+    house.rotation.y = yaw;
+    const tip = cottage(house, variant);
     house.updateMatrix();
     tips.push(tip.applyMatrix4(house.matrix));
-    return { x, z };
-  });
+  }
   yield;
-  gardens(
+  const dressGarden = gardens(
     root,
+    forest,
     fixed,
     farm.x,
     plots,
     side,
+    garden,
     mill ? { x: millX, z: millZ } : undefined,
   );
-  crops(fixed, millX, !mill || millZ < 0 ? 11 : -11);
-  for (let i = 0; i < 3; i++) {
-    hay(fixed, -side * 7.7, 6 + i * 3.58);
-  }
+  const dressField = harvest(root, side, crops.x, crops.z);
   yield;
   const roof = pack(fixed);
   const smoke = chimneySmoke(root, tips);
@@ -242,6 +258,11 @@ export function* homestead(farm: Farm) {
     if (mill) {
       mill.rotation.z = time * (0.62 + 0.07 * (farm.x % 5)) + farm.x;
     }
+    pastureGround.color.setHex(
+      season === "winter" ? 0xe9efff : grass.color.getHex(),
+    );
+    dressField(season);
+    dressGarden(season);
     smoke(time);
     graze(time);
   }
