@@ -1,4 +1,6 @@
 const artwork: Record<string, string> = {
+  broom:
+    '<path d="m11 13 9.5-10a1.1 1.1 0 0 1 1.5 1.5L12 14m-1-3 3 3-3.5 5Q8 22 2 21q2.5-2.7 2.6-5.3T11 11Z" fill="currentColor" fill-opacity=".22"/><path d="m8 13 4 4m-5-1-2 4m4-3-1 2M5 2v5M2.5 4.5h5"/>',
   forest: '<path d="M12 2 7 9h2l-5 7h3l-3 3h16l-3-3h3l-5-7h2ZM12 19v3"/>',
   boat: '<path d="M3 16h18l-3 5H6Zm8-2H4l7-10Zm3-10v10h6Z"/>',
   shell:

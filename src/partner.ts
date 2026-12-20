@@ -11,6 +11,8 @@ import { inMill } from "./mill";
 import { secretDoors } from "./quarters";
 import { places, type Save } from "./rules";
 import { createSteed } from "./steed";
+import { createBroom } from "./broomArt";
+import { houses } from "./houses";
 import type { createWorld } from "./world";
 
 type World = Awaited<ReturnType<typeof createWorld>>;
@@ -38,6 +40,8 @@ function snapshot() {
     height: 0,
     cast: 0,
     riding: 0,
+    broom: false,
+    livery: -1,
     speed: 0,
     bank: 0,
     lift: 0,
@@ -125,6 +129,8 @@ function publish(
   out.height = jumpHeight;
   out.cast = wandPose;
   out.riding = Number(flight.active);
+  out.broom = flight.broom.active;
+  out.livery = houses.findIndex((house) => house === flight.broom.house);
   writePose(out.avatar, avatar);
   if (flight.active) {
     writePose(out.mount, flight.body);
@@ -209,7 +215,7 @@ export function partner(world: World, save: Save, second: boolean) {
   function showName(remote: Snapshot) {
     const riding = !!remote.riding;
     marker.fromArray(riding ? remote.mount : remote.avatar);
-    marker.y += riding ? 4.7 : 2.44;
+    marker.y += riding && !remote.broom ? 4.7 : 2.44;
     marker.project(world.view.camera);
     const inFrame =
       marker.z < 1 &&
@@ -232,6 +238,8 @@ export function partner(world: World, save: Save, second: boolean) {
   let hero: ReturnType<typeof createWizard> | undefined;
   let pet: ReturnType<typeof createFox> | undefined;
   let steed: ReturnType<typeof createSteed> | undefined;
+  let broom: T.Group | undefined;
+  let livery = -1;
   let lastDay = -1;
   let lastHero = -1;
 
@@ -256,7 +264,10 @@ export function partner(world: World, save: Save, second: boolean) {
       hero = dress(heroIndex, day);
     }
     if (steed) {
-      steed.root.visible = !!riding;
+      steed.root.visible = !!riding && !remote.broom;
+    }
+    if (broom) {
+      broom.visible = remote.broom;
     }
     paws.visible = false;
     if (pet) {
@@ -274,6 +285,21 @@ export function partner(world: World, save: Save, second: boolean) {
       hero.update(time, 0, 0);
       feet.position.set(1.47, 0.024, 9.3);
       feet.material.opacity = 0.82;
+      return;
+    }
+    if (remote.broom) {
+      if (!broom || livery !== remote.livery) {
+        broom?.removeFromParent();
+        livery = remote.livery;
+        broom = createBroom(houses[livery]);
+        root.add(broom);
+      }
+      readPose(broom, remote.mount);
+      if (hero.root.parent !== broom) {
+        broom.add(hero.root);
+      }
+      readPose(hero.root, remote.avatar);
+      hero.update(time, 0, 0, "broom", remote.speed, remote.bank);
       return;
     }
     if (riding) {

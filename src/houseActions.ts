@@ -1,7 +1,8 @@
 import { Vector3 } from "three";
 import { secretBookPosition } from "./hall";
 import { chambers } from "./land";
-import { nearBook, bedCentres } from "./quarters";
+import { nearBook, bedCentres, broomCabinet } from "./quarters";
+import { second } from "./duo";
 import type { createWorld } from "./world";
 import type { Music } from "./music";
 import type { Save } from "./rules";
@@ -23,6 +24,9 @@ export function houseActions(
         return "";
       }
       return "Книга · " + book.house.name;
+    }
+    if (quarters.nearBrooms(pos)) {
+      return save.broom ? "К полю «Квиддич»" : "Взять метлу";
     }
     const bed = quarters.bedAt(pos);
     if (bed !== undefined) {
@@ -88,6 +92,28 @@ export function houseActions(
     }
     const room = quarters.room(pos);
     if (room === "girls" || room === "boys") {
+      const cabinet = door.world(
+        broomCabinet.x + broomCabinet.halfDepth,
+        broomCabinet.depth,
+        room === "boys" ? 5.85 : 1.65,
+      );
+      const handle = new Vector3(cabinet.x, cabinet.y, cabinet.z);
+      if (quarters.nearBrooms(pos) && matches(handle, 1.4)) {
+        const fresh = !save.broom;
+        if (fresh) {
+          save.broom = true;
+          store();
+          world.enchant(handle);
+          music.play("star", 1.16);
+        }
+        traveler.guide("pitch");
+        const lead = fresh ? "Метла твоя!" : "Квиддич";
+        notify(
+          lead + " Иди по стрелке или удерживай " + (second ? "L" : "G"),
+          4600,
+        );
+        return true;
+      }
       const point = (id: number) => {
         const local = door.world(
           bedCentres[id],

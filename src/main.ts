@@ -14,6 +14,8 @@ import { townStops } from "./rail/townPlan";
 import { harbourKeys } from "./harbour/plan";
 import { split, second, toggleDuo } from "./duo";
 import { houseActions } from "./houseActions";
+import { houseById } from "./houses";
+import { onPitch } from "./pitchPlan";
 import { secretDoors, type Door } from "./quarters";
 import { sorting } from "./sorting";
 import {
@@ -294,6 +296,10 @@ async function start() {
   }
   function startJourney(stop: AirStop) {
     ui.close();
+    if (flight.broom.active) {
+      ui.notify("Сначала приземлись. Для дальних полётов позови грифона.");
+      return;
+    }
     if (!traveler.flyTo(stop)) {
       ui.notify(
         flight.landing
@@ -312,7 +318,34 @@ async function start() {
     world.celebrate();
     ui.notify("Курс · " + landingSite(stop).title);
   }
+  function practice() {
+    if (flight.broom.active) {
+      if (flight.landing) {
+        return;
+      }
+      traveler.takeOff();
+      music.play("lift", 0.86, -6);
+      return;
+    }
+    const house = save.broom ? houseById(save.house) : undefined;
+    if (!traveler.practice(house)) {
+      return;
+    }
+    cancelCast();
+    music.play("lift", 1.17, -2);
+    world.burst(pos, house?.tint ?? 0x72efff, 60, 1.24, 1);
+    const instructions = matchMedia("(pointer: coarse)").matches
+      ? "Слева — полёт, справа — высота"
+      : second
+        ? "Стрелки — полёт · Правый Shift и ⌫ — высота"
+        : "WASD — полёт · Пробел и C — высота";
+    ui.notify(instructions, 3900);
+  }
   function flightAction() {
+    if (flight.broom.active) {
+      practice();
+      return;
+    }
     const approaching =
       flight.landing && (flight.voyage === undefined || flight.remaining <= 7);
     if (approaching || traveler.airborne || quests.mode === "lake") {
@@ -349,6 +382,9 @@ async function start() {
       return "";
     }
     if (flight.active) {
+      if (flight.broom.active) {
+        return "Приземлиться";
+      }
       if (overCountry(pos)) {
         return "Сесть поблизости";
       }
@@ -372,6 +408,9 @@ async function start() {
     }
     if (journey.locked) {
       return "";
+    }
+    if (onPitch(pos)) {
+      return "Взлететь на метле";
     }
     if (inCottage(pos)) {
       return "Сварить зелье";
@@ -519,6 +558,13 @@ async function start() {
 
   function interact() {
     if (!context()) {
+      return;
+    }
+    if (
+      flight.broom.active ||
+      (!flight.active && !journey.locked && onPitch(pos))
+    ) {
+      practice();
       return;
     }
     if (flight.voyage !== undefined) {
@@ -1325,6 +1371,9 @@ async function start() {
       const approaching = flight.voyage;
       const sailing = !!ride.cruise;
       const frame = world.update(dt, trial);
+      if (flight.broom.crossed) {
+        music.play("star", 1.25, -5);
+      }
       if (approaching !== undefined && !flight.active) {
         music.play("star", 1.14, -4);
       }

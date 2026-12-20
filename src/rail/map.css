@@ -630,8 +630,23 @@
   }
 }
 
-.pin-forest .short-name {
+.pin-pitch .medal {
+  color: #fff3bd;
+  background: linear-gradient(#297f73, #103d4e);
+  border-color: #dfc479;
+}
+.pin .short-name {
   display: none;
+}
+@media (max-width: 520px) {
+  .pin-meadow small span:first-child,
+  .pin-stones small span:first-child {
+    display: none;
+  }
+  .pin-meadow .short-name,
+  .pin-stones .short-name {
+    display: inline;
+  }
 }
 @media (max-width: 700px), (max-height: 570px) {
   .pin-forest small span:first-child {

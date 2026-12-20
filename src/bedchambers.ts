@@ -20,6 +20,8 @@ import {
   tintWindow,
 } from "./art";
 import type { House } from "./houses";
+import { createBroom } from "./broomArt";
+import { broomCabinet } from "./quarters";
 import { heroes } from "./rules";
 
 const places = [-3, 0, 3];
@@ -248,6 +250,100 @@ function drape() {
 }
 const curtain = drape();
 
+function cupboardSign(house: House, arrow = false) {
+  const map = paint(arrow ? 256 : 512, (ctx) => {
+    if (arrow) {
+      ctx.scale(0.5, 0.5);
+    }
+    ctx.fillStyle = house.velvet;
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.scale(1, 4);
+    ctx.strokeStyle = "#ffcf74";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(6, 6, 500, 116);
+    ctx.fillStyle = "#fff2ce";
+    ctx.font = "700 88px Alegreya, Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Мётлы", arrow ? 318 : 256, 90, arrow ? 337 : 305);
+    if (arrow) {
+      ctx.fill(new Path2D("M24 64 L80 23 V50 H130 V78 H80 V105Z"));
+      return;
+    }
+    const crest = new Path2D(house.sign);
+    ctx.fillStyle = "#ffdb87";
+    for (const x of [51, 461]) {
+      ctx.save();
+      ctx.translate(x - 36, 28);
+      ctx.scale(1.5, 1.5);
+      ctx.fill(crest);
+      ctx.restore();
+    }
+  });
+  return new T.MeshBasicMaterial({ map });
+}
+
+function broomCupboard(
+  root: T.Group,
+  set: Scenery,
+  house: House,
+  cloth: T.Material,
+) {
+  const cabinet = new T.Group();
+  cabinet.position.set(broomCabinet.x, 0, broomCabinet.localZ);
+  cabinet.rotation.y = Math.PI / 2;
+  cabinet.updateMatrix();
+  root.add(cabinet);
+  set.frame.copy(cabinet.matrix);
+  const width = broomCabinet.halfWidth * 2;
+  const depth = broomCabinet.halfDepth * 2;
+  set.put(cube, timber, 0, 1.56, -0.31, width, 2.95, 0.12);
+  set.put(cube, cloth, 0, 1.56, -0.24, width - 0.18, 2.8, 0.029);
+  for (const y of [0.16, 3.04]) {
+    set.put(block, timber, 0, y, 0, width, 0.21, depth);
+    set.put(cube, gold, 0, y, 0.392, width - 0.06, 0.028, 0.019);
+  }
+  for (const side of [-1, 1]) {
+    const x = side * 0.99;
+    set.put(cube, timber, x, 1.58, 0, 0.15, 3.14, depth - 0.04);
+    set.put(rod, gold, x, 1.586, 0.376, 0.025, 2.67, 0.025);
+    for (const y of [0.34, 2.835]) {
+      set.put(block, gold, x, y, 0.349, 0.176, 0.076, 0.122);
+    }
+    set.put(ball, timber, x, 0.073, 0.277, 0.091, 0.077, 0.091);
+    set.put(star, starlight, x, 3.308, 0.291, 0.091);
+  }
+  set.put(block, timber, 0, 3.29, 0, width - 0.07, 0.52, 0.535);
+  set.put(plane, cupboardSign(house), 0, 3.292, 0.275, 1.756, 0.439);
+  set.put(block, gold, 0, 3.55, 0, width, 0.066, 0.57);
+  for (const x of [-0.6, 0, 0.6]) {
+    for (const y of [0.85, 2.366]) {
+      set.put(rod, gold, x, y, -0.076, 0.028, 0.338, 0.028, Math.PI / 2);
+      set.put(block, timber, x, y, 0.046, 0.346, 0.053, 0.134);
+    }
+    const broom = createBroom(house);
+    broom.position.set(x, 1.813, 0.065);
+    broom.rotation.x = Math.PI / 2;
+    broom.scale.setScalar(0.835);
+    cabinet.add(broom);
+    const light = lightSprite(house.tint, 0.7, 0.45);
+    light.position.set(x, 2.79, 0.297);
+    cabinet.add(light);
+  }
+  set.frame.identity();
+  const contact = shadow(3.42, 1.84, 0.77);
+  contact.position.set(0, 0.018, 0.192);
+  cabinet.add(contact);
+
+  // From the doorway the wall on the left can be outside the camera.
+  // Hang a small direction board in the gap between the canopies.
+  set.put(rod, gold, -1.5, 2.85, -4.57, 0.023, 1.08, 0.023, 0, 0, Math.PI / 2);
+  for (const x of [-1.8, -1.2]) {
+    set.put(rod, gold, x, 2.24, -4.57, 0.011, 1.21, 0.011);
+  }
+  set.put(block, timber, -1.5, 1.65, -4.57, 0.974, 0.35, 0.085);
+  set.put(plane, cupboardSign(house, true), -1.5, 1.65, -4.52, 0.924, 0.295);
+}
+
 function room(house: House) {
   const root = new T.Group();
   const set = new Scenery();
@@ -368,7 +464,8 @@ function room(house: House) {
     set.put(cube, gold, side * 1.26, 1.597, -0.12, 0.024, 3.194, 0.022);
     set.put(cube, timber, side * 4.746, 0.417, -3.8, 0.108, 0.834, 7.6);
     set.put(cube, gold, side * 4.741, 0.847, -3.8, 0.144, 0.036, 7.6);
-    for (const z of [-1.76, -4.06]) {
+    // The first bay on the left holds the open cabinet instead of glass.
+    for (const z of side < 0 ? [-4.06] : [-1.76, -4.06]) {
       set.put(
         plane,
         windows,
@@ -420,6 +517,7 @@ function room(house: House) {
     root.add(aura);
   }
   places.forEach(placeBed);
+  broomCupboard(root, set, house, cloth);
   set.bake(root);
   return { root, windows };
 }

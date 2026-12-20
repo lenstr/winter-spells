@@ -99,6 +99,21 @@ export type Door = (typeof secretDoors)[number];
 export type Position = Point & { y: number };
 type Spot = { x: number; depth: number };
 export const bedCentres = [-3, 0, 3];
+const cabinetOffset = 1.7;
+export const broomCabinet = {
+  x: -4.36,
+  depth: threshold + cabinetOffset,
+  localZ: -cabinetOffset,
+  halfWidth: 1.08,
+  halfDepth: 0.39,
+};
+
+function inCabinet(spot: Spot, margin: number) {
+  return (
+    spot.x < broomCabinet.x + broomCabinet.halfDepth + margin &&
+    Math.abs(spot.depth - broomCabinet.depth) < broomCabinet.halfWidth + margin
+  );
+}
 
 function inEntry({ x, depth }: Spot) {
   return depth > wall && depth <= 0.35 && Math.abs(x) < 0.89;
@@ -127,7 +142,7 @@ function walkable(spot: Spot, boy: boolean, high: boolean, layout: Layout) {
   }
   if (depth > threshold - 0.36) {
     const atDoor = depth < threshold + 0.39;
-    return boy === high && (!atDoor || across < 0.86);
+    return boy === high && (!atDoor || across < 0.86) && !inCabinet(spot, 0.34);
   }
   if (depth >= landing && high) {
     return x >= -1.12 && (depth > landing + 0.35 || x > stairLeft + 0.33);
@@ -229,9 +244,20 @@ export class Quarters {
   get boy() {
     return this.save.hero === 1;
   }
+  nearBrooms(pos: Position) {
+    const spot = this.inside(pos);
+    const upperFloor = pos.y > hall.y + rise / 2;
+    return (
+      !!spot &&
+      spot.x < -1.78 &&
+      spot.depth > threshold + 0.39 &&
+      spot.depth < 13.43 &&
+      this.boy === upperFloor
+    );
+  }
   bedAt(pos: Position) {
     const spot = this.inside(pos);
-    if (!spot || spot.depth < 12.83) {
+    if (!spot || spot.depth < 12.83 || this.nearBrooms(pos)) {
       return;
     }
     const index = bedCentres.findIndex((x) => Math.abs(x - spot.x) < 1.36);
@@ -357,6 +383,9 @@ export class Quarters {
     const h = point.y - hall.y;
     const edge = Math.abs(x);
     if (edge > 4.66 || depth > 18.48 || h < 0.18 || h > 8.04) {
+      return true;
+    }
+    if (inCabinet({ x, depth }, 0.13)) {
       return true;
     }
     if (depth < 0.16) {

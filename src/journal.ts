@@ -214,6 +214,12 @@ export function dialogue(actor: Speaker, save: Save) {
   return say(line[room], cta("start", trials[room]));
 }
 
+const shortNames: Partial<Record<Site, string>> = {
+  forest: "Лес",
+  meadow: "Луга",
+  stones: "Камни",
+};
+
 function valley(pos: Point, heading: number, save: Save) {
   const aboard = pos.x > coachX - 20;
   const [x, y] = mapPosition(
@@ -243,10 +249,10 @@ function valley(pos: Point, heading: number, save: Save) {
         nearest = distance;
         offset = x < left ? -1 : 1;
       }
-      const label =
-        id === "forest"
-          ? `<span>${site.title}</span><span class="short-name">Лес</span>`
-          : site.title;
+      const short = shortNames[id];
+      const label = short
+        ? `<span>${site.title}</span><span class="short-name">${short}</span>`
+        : site.title;
       return `<button type="button" class="pin pin-${id}${done ? " complete" : ""}" style="left:${left}%;top:${top}%" data-action="${id}" aria-label="${site.title}">
       <i class="medal">${icon(done ? "done" : lakeIce ? "snow" : site.icon)}</i><small>${label}</small></button>`;
     })

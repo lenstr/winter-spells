@@ -16,7 +16,7 @@ import { gridIndex, smoothNormals } from "../geometry";
 import { paving } from "../skyway/paving";
 import type { Season } from "../calendar";
 import { painting } from "../rooms/workshop";
-import { forestSigns, meadowRoads } from "./layout";
+import { trailSigns, meadowRoads } from "./layout";
 
 // Keep the low-resolution earth in the two landscape atlases. At walking
 // distance the stone joints need a finer texture, shared with the river road.
@@ -104,7 +104,7 @@ function wayboard(title: string, direction: number) {
 }
 
 export function forestWaymarks(set: Scenery) {
-  for (const [i, { x, z }] of forestSigns.entries()) {
+  for (const { x, z, destination, turn } of trailSigns) {
     set.frame.makeTranslation(x, floorHeight(x, z), z);
     set.put(block, timber, 0, 1.24, 0, 0.24, 3.2, 0.24);
     for (const h of [0.25, 1.15, 2.77]) {
@@ -114,8 +114,8 @@ export function forestWaymarks(set: Scenery) {
     set.put(block, snow, 0, 2.45, 0, 3.57, 0.085, 0.31);
     lantern(set, 0, 3.22, 0, 1.36);
     for (const side of [-1, 1]) {
-      const title = i === 0 && side > 0 ? "Замок" : sites.forest.title;
-      const face = wayboard(title, i === 0 ? 0 : -side);
+      const title = turn === 0 && side > 0 ? "Замок" : sites[destination].title;
+      const face = wayboard(title, turn * side);
       set.put(
         plane,
         face,

@@ -12,11 +12,12 @@ export const pins: Record<Site, [number, number]> = {
   bells: [78, 48],
   perch: [50, 64],
   hut: [24, 66],
-  brew: [13, 85],
-  stones: [37, 85],
-  station: [61, 85],
+  brew: [10, 85],
+  stones: [31, 85],
+  station: [51, 85],
+  pitch: [69, 85],
   lake: [73, 66],
-  meadow: [85, 85],
+  meadow: [88, 85],
   forest: [90, 60],
   road: [89, 32],
 };
@@ -34,7 +35,7 @@ export function mapPosition(pos: Point) {
   for (const id of siteIds) {
     // The path past the bridge is compressed into the southeast of
     // the illustrated map. Do not bend the castle around this far pin.
-    if (id === "meadow" || id === "forest") {
+    if (id === "meadow" || id === "forest" || id === "pitch") {
       continue;
     }
     const reference = sites[id];
@@ -52,6 +53,24 @@ export function mapPosition(pos: Point) {
   }
   const span = sites.meadow.z - sites.stones.z;
   const progress = (pos.z - sites.stones.z) / span;
+  const bend = Math.min(1, (pos.z - sites.station.z) / 68);
+  const along = pins.stones[0] + (pins.meadow[0] - pins.stones[0]) * progress;
+  const across = pins.stones[1] + (pins.meadow[1] - pins.stones[1]) * progress;
+  const roadX = u + (along + pos.x * 0.044 - u) * bend;
+  const roadY = v + (across - pos.x * 0.055 - v) * bend;
+  if (pos.z > 108 && pos.z < 191 && pos.x > 3) {
+    const weight = Math.min(
+      1,
+      (pos.x - 3) / 12,
+      (pos.z - 108) / 15,
+      (191 - pos.z) / 18,
+    );
+    const [left, top] = pins.pitch;
+    return [
+      clamp(roadX + (left + (pos.x - sites.pitch.x) * 0.07 - roadX) * weight),
+      clamp(roadY + (top + (pos.z - sites.pitch.z) * 0.17 - roadY) * weight),
+    ];
+  }
   if (pos.x < 0 && pos.z > 205 && pos.z < 333) {
     const influence = Math.min(
       1,
@@ -61,17 +80,11 @@ export function mapPosition(pos: Point) {
     );
     const [fx, fy] = pins.forest;
     return [
-      clamp(85 + (fx - 85) * influence),
-      clamp(85 + (fy - 85) * influence),
+      clamp(pins.meadow[0] + (fx - pins.meadow[0]) * influence),
+      clamp(pins.meadow[1] + (fy - pins.meadow[1]) * influence),
     ];
   }
-  const bend = Math.min(1, (pos.z - sites.station.z) / 68);
-  const along = pins.stones[0] + (pins.meadow[0] - pins.stones[0]) * progress;
-  const across = pins.stones[1] + (pins.meadow[1] - pins.stones[1]) * progress;
-  return [
-    clamp(u + (along + pos.x * 0.044 - u) * bend),
-    clamp(v + (across - pos.x * 0.055 - v) * bend),
-  ];
+  return [clamp(roadX), clamp(roadY)];
 }
 
 function use(name: string, x: number, y: number, scale = 1) {
@@ -196,11 +209,19 @@ function pictograms() {
       <path d="M-19-11v-10m38 10v-10M0-30v-8" stroke="#ffd277" stroke-width="7"/>
       <path d="M-18-62q-19-7-8-16t-11-17" fill="none" opacity=".65"/>
     </g></g>
-    <g transform="translate(565 380) rotate(5)">
+    <g transform="translate(548 374) rotate(-8)" fill="#204b44">
+      <ellipse rx="65" ry="24"/>
+      <ellipse rx="55" ry="18" stroke="#fff1b1"/>
+      <path d="M0 -18V18M-45 0v-24M45 0v-24" stroke-width="2.4"/>
+      <g fill="none" stroke="#ffe096" stroke-width="3">
+        <circle cx="-45" cy="-31" r="7"/><circle cx="45" cy="-31" r="7"/>
+      </g>
+    </g>
+    <g transform="translate(405 380) rotate(5)">
       <path d="M-50 13V-14H50V13H43V3a8 8 0 0 0-16 0v10H19V3a8 8 0 0 0-16 0v10H-4V3a8 8 0 0 0-16 0v10H-27V3a8 8 0 0 0-16 0v10Z" fill="#7984a1" stroke="#ded5b4"/>
       <path d="M-56-15H55" stroke="#ffd28a" stroke-width="4"/>
     </g>
-    <g transform="translate(296 371) scale(.8)">
+    <g transform="translate(248 371) scale(.8)">
       <ellipse rx="87" ry="29" fill="#304768"/>
       <ellipse rx="78" ry="24" fill="none" stroke-dasharray="1 5"/>
       ${Array.from({ length: 12 }, (_, i) => {
@@ -244,8 +265,8 @@ export function relief() {
     <path d="${roads}" stroke="#162b49" stroke-width="7" fill="none" opacity=".55"/>
     <path d="${roads}" stroke="#ffce78" stroke-width="2.7" fill="none" stroke-dasharray="2 6" opacity=".94"/>
     ${pictograms()}
-    ${engine(418, 355, 0.47)}
-    <path d="M383 360H485M383 365H486" fill="none" stroke="#f6ca7a" stroke-width="1.7"/>
+    ${engine(372, 350, 0.47)}
+    <path d="M350 354H453M350 359H454" fill="none" stroke="#f6ca7a" stroke-width="1.7"/>
     </svg>`;
 }
 

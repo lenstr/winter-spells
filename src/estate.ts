@@ -19,6 +19,8 @@ import {
   tau,
 } from "./art";
 import { wildlife } from "./estate/wildlife";
+import { createPitch } from "./pitchArt";
+import { pitch } from "./pitchPlan";
 import { viaduct } from "./estate/viaduct";
 import { Journey } from "./rail/journey";
 import { platform } from "./rail/platform";
@@ -278,6 +280,9 @@ export function createEstate(
   const train = viaduct(root);
   const station = platform();
   root.add(station.root);
+  const stadium = createPitch();
+  stadium.position.set(pitch.x, 0, pitch.z);
+  root.add(stadium);
   const animals = wildlife(root, clear);
   const turn = windmill(root);
   const set = new Scenery();

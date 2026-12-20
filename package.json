@@ -14,6 +14,7 @@
     "duo": "bun run build && bun run tests/duo.ts",
     "academy": "bun run build && bun run tests/academy.ts && bun run tests/passages.ts",
     "wings": "bun run build && bun run tests/wings.ts",
+    "brooms": "bun run build && bun run tests/brooms.ts",
     "fireflies": "bun run build && bun run tests/fireflies.ts && bun run tests/firefliesDuo.ts",
     "class-tour": "bun run build && bun run scripts/academyTour.ts",
     "train-tour": "bun run build && bun run scripts/academyTour.ts --train",

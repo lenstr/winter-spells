@@ -1,4 +1,12 @@
 import { steed } from "./duo";
+import {
+  nearGoal,
+  onPitch,
+  pitch,
+  pitchEntry,
+  pitchFork,
+  pitchPath,
+} from "./pitchPlan";
 import { canWalkMill, millCentre, millDoor } from "./mill";
 import type { Place, Room } from "./rules";
 
@@ -73,6 +81,12 @@ export const sites = {
     icon: "meadow",
     angle: Math.PI,
   },
+  pitch: {
+    ...pitchEntry,
+    title: "Квиддич",
+    icon: "broom",
+    angle: -Math.PI / 2,
+  },
   crystals: { x: -52, z: -20, title: "Кристаллы", icon: "spark", angle: 0 },
   mill: { x: 53, z: -14, title: "Мельница", icon: "wind", angle: 0 },
 } as const;
@@ -95,7 +109,7 @@ export const meadowLane: Point[] = [
   { x: 0, z: 63 },
   { x: 0, z: 94 },
   { x: 0, z: 113 },
-  { x: 2.8, z: 136 },
+  pitchFork,
   { x: 1.5, z: 151 },
   { x: -3.2, z: 174 },
   { x: -2.6, z: 188 },
@@ -107,13 +121,34 @@ export const meadowLane: Point[] = [
   sites.meadow,
 ];
 
-function meadowTurns(from: Point, goal: Point) {
+function meadowTurns(from: Point, goal: Point): Point[] {
+  const toPitch = distance(goal, sites.pitch) < 1.5;
+  const fromPitch = onPitch(from);
+  if (toPitch && (from.z < pitchFork.z - 2 || from.z > pitch.z + 15)) {
+    const approach = roadTurns(from, pitchFork);
+    return [...approach, ...pitchPath];
+  }
+  if (
+    fromPitch &&
+    !toPitch &&
+    (goal.z < pitchFork.z || goal.z > pitch.z + 15)
+  ) {
+    return [
+      sites.pitch,
+      ...pitchPath.slice().reverse(),
+      ...roadTurns(pitchFork, goal),
+    ];
+  }
+  return roadTurns(from, goal);
+}
+
+function roadTurns(from: Point, goal: Point): Point[] {
   const toForest = distance(goal, sites.forest) < 0.1;
   const toMeadow = distance(goal, sites.meadow) < 0.1;
   const atGate =
     from.x < -2 && from.x > -24 && Math.abs(from.z - forestFork.z) < 4;
   const returning = goal.z < meadowLane[0].z && from.z > southMeadow;
-  if (!toForest && !toMeadow && !returning) {
+  if (!toForest && !toMeadow && !returning && distance(goal, pitchFork) > 0.1) {
     return [];
   }
   // Follow the road from the castle or while on the trail. Keep shortcuts
@@ -417,6 +452,9 @@ function atStationWall(x: number, z: number) {
 }
 
 export function canSummon(x: number, z: number) {
+  if (nearGoal(x, z)) {
+    return false;
+  }
   if (x > -1 && x < 32 && z > 86 && z < 104) {
     return false;
   }
@@ -455,6 +493,7 @@ export function clearance(x: number, z: number) {
   }
   return Math.max(
     z > meadowStart ? floorHeight(x, z) + 14 : 14,
+    19 - Math.max(0, Math.abs(x - pitch.x) - 36, Math.abs(z - pitch.z) - 25),
     towerLimit,
     26 -
       Math.hypot(

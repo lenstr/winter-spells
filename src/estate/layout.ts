@@ -13,6 +13,7 @@ import {
   valleyHalfWidth,
 } from "../land";
 import { randomSequence } from "../random";
+import { pitchBlocks, pitchPath } from "../pitchPlan";
 
 const tau = Math.PI * 2;
 
@@ -49,14 +50,16 @@ export const roads = [
 export const meadowRoads = [
   road(...meadowLane.map(({ x, z }): [number, number] => [x, z])),
   road([forestFork.x, forestFork.z], [-5, 247], [forestGate.x, forestGate.z]),
+  road(...pitchPath.map(({ x, z }): [number, number] => [x, z])),
 ];
-export const forestSigns = [
-  { x: -3.72, z: 79 },
-  { x: -3.72, z: forestFork.z - 3.7 },
-];
+export const trailSigns = [
+  { x: -3.72, z: 79, destination: "forest", turn: 0 },
+  { x: -3.72, z: forestFork.z - 3.7, destination: "forest", turn: -1 },
+  { x: 6.22, z: 135.4, destination: "pitch", turn: 1 },
+] as const;
 
 export function onMeadowRoad(x: number, z: number) {
-  if (x < -18 || x > 6 || z > meadowLane.at(-1)!.z + 2) {
+  if (x < -18 || x > 19 || z > meadowLane.at(-1)!.z + 2) {
     return false;
   }
   return meadowRoads.some((road) =>
@@ -248,8 +251,9 @@ function woodland() {
 
 export const trees = woodland();
 export const estateBlocks: number[][] = [
+  ...pitchBlocks,
   ...forestObstacles,
-  ...forestSigns.map(({ x, z }) => [x, z, 0.22, floorHeight(x, z) + 3.75, 0]),
+  ...trailSigns.map(({ x, z }) => [x, z, 0.22, floorHeight(x, z) + 3.75, 0]),
   ...stones,
   [2.77, 51.25, 0.24],
   ...crystals,

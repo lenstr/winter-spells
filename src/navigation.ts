@@ -19,6 +19,7 @@ import {
   wingTrail,
 } from "./castle/wingPlan";
 import { second, split } from "./duo";
+import { laneOffset } from "./pitchPlan";
 import { createKitten } from "./kitten";
 import { companion } from "./companion";
 import { Excursion } from "./rail/excursion";
@@ -56,6 +57,7 @@ import {
 import { speakerBlocks } from "./people";
 import { estateBlocks } from "./estate";
 import { createFlight } from "./flight";
+import type { House } from "./houses";
 import { inMill, millCameraBlocked, millDoor, millCentre } from "./mill";
 import { elevation } from "./estate/layout";
 import { Jump } from "./jump";
@@ -188,6 +190,9 @@ export function travelers(
   }
   let lastPlan = 0;
   let following = false;
+  const fieldEntrance = split
+    ? { ...sites.pitch, z: sites.pitch.z + (second ? laneOffset : -laneOffset) }
+    : sites.pitch;
   function walkTarget(site: Site) {
     if (hiking !== undefined) {
       return hiking === "home" ? sites[site] : square(hiking);
@@ -198,7 +203,11 @@ export function travelers(
     if (lesson !== undefined) {
       return schoolStop(lesson).desk;
     }
-    return shelf?.approach ?? lookouts[guidedStar] ?? sites[site];
+    return (
+      shelf?.approach ??
+      lookouts[guidedStar] ??
+      (site === "pitch" ? fieldEntrance : sites[site])
+    );
   }
   function planWalk(site: Site) {
     if (hiking !== undefined) {
@@ -363,6 +372,21 @@ export function travelers(
       journey.legal(pos)
     );
   }
+  function practice(house?: House) {
+    if (
+      jump.airborne ||
+      journey.locked ||
+      ride.active ||
+      !flight.practice(yaw, house)
+    ) {
+      return false;
+    }
+    stop();
+    jump.reset();
+    resetInputs();
+    velocity.setScalar(0);
+    return true;
+  }
   function takeOff() {
     if (flight.active) {
       flight.steer();
@@ -395,7 +419,10 @@ export function travelers(
   }
 
   function flyTo(port: AirStop) {
-    if (flight.landing && flight.voyage === undefined) {
+    if (
+      flight.broom.active ||
+      (flight.landing && flight.voyage === undefined)
+    ) {
       return false;
     }
     if (!flight.active && !takeOff()) {
@@ -824,7 +851,14 @@ export function travelers(
         }
       }
       const arrival = flight.update(t, dt, keys, stick, ringGoal);
-      wizard.update(t, 0, 0, true, flight.speed, flight.bank);
+      wizard.update(
+        t,
+        0,
+        0,
+        flight.broom.active ? "broom" : flight.active,
+        flight.speed,
+        flight.bank,
+      );
       yaw = bodyYaw = flight.yaw;
       if (arrival !== undefined) {
         tilt = 0;
@@ -1187,6 +1221,7 @@ export function travelers(
       return jump.landed;
     },
     takeOff,
+    practice,
     flyTo,
     flight,
     get heading() {

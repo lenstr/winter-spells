@@ -2,7 +2,7 @@ import * as T from "three";
 import { mist, starMap, tau, vec } from "./art";
 import { distance, floorHeight, type Point } from "./land";
 
-function stream(parent: T.Object3D, count: number, size: number) {
+export function stream(parent: T.Object3D, count: number, size: number) {
   const vertices = new T.Float32BufferAttribute(new Float32Array(count * 3), 3);
   const tints = new T.Float32BufferAttribute(new Float32Array(count * 3), 3);
   const geom = new T.BufferGeometry();

@@ -141,7 +141,7 @@ export function createWizard(variant = 0, second = false) {
     time: number,
     speed: number,
     cast: number,
-    riding = false,
+    riding: boolean | "broom" = false,
     wind = 0,
     bank = 0,
     glide = 0,
@@ -223,7 +223,28 @@ export function createWizard(variant = 0, second = false) {
       leftArm.shoulder.rotation.x *= 1 - 0.71 * balance;
       rightArm.shoulder.rotation.x *= 1 - 0.71 * balance;
     }
-    if (riding) {
+    rightArm.wrist.visible = riding !== "broom";
+    if (riding === "broom") {
+      // Narrow seat, knees tucked back and both hands on the wrapped grip.
+      const leanForward = 0.62 + wind * 0.18;
+      pelvis.position.y = 0.56 + breath * 0.009;
+      waist.rotation.x = -leanForward;
+      waist.rotation.z -= bank * 0.11;
+      head.rotation.x += leanForward * 0.87;
+      for (const [leg, arm, side] of [
+        [leftLeg, leftArm, -1],
+        [rightLeg, rightArm, 1],
+      ] as const) {
+        leg.hip.rotation.set(0.65, 0, side * 0.24);
+        leg.knee.rotation.x = -1.52 - wind * 0.13;
+        arm.shoulder.rotation.set(1.06 + side * 0.1, 0, -side * 0.44);
+        arm.elbow.rotation.x = 0.35 + wind * 0.25;
+      }
+      cape.rotation.x -= 0.12 + wind * 0.21 + Math.sin(time * 7) * 0.043;
+      for (const end of ends) {
+        end.rotation.x -= 0.5 + wind * 0.49 + Math.sin(time * 8) * 0.1;
+      }
+    } else if (riding) {
       pelvis.position.y = 0.562 + breath * 0.012;
       for (const [limb, side] of [
         [leftLeg, -1],

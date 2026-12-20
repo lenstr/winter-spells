@@ -86,6 +86,7 @@ export interface Save {
   house?: House["id"];
   attended?: boolean;
   beds?: Record<number, number>;
+  broom?: boolean;
   day: number;
   lessons: number[];
   duels: number[];
@@ -110,6 +111,7 @@ export function newYear(save: Save): Save {
     house: undefined,
     attended: undefined,
     beds: undefined,
+    broom: undefined,
     muted: save.muted,
     levels: { ...save.levels },
     economy: save.economy,
@@ -176,6 +178,7 @@ export function loadSave(stored: string | null): Save {
       house: houseById(data.house)?.id,
       attended: data.attended === true || undefined,
       beds: houseById(data.house) ? savedBeds(data.beds) : undefined,
+      broom: houseById(data.house) && data.broom === true ? true : undefined,
       day: readDay(data.day),
       lessons: [0, 1, 2, 3].filter(
         (id) => Array.isArray(data.lessons) && data.lessons.includes(id),

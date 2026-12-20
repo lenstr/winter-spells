@@ -12,6 +12,9 @@ import {
   type Point,
 } from "./land";
 import { createSteed } from "./steed";
+import { createBroomRide } from "./broomRide";
+import { onPitch } from "./pitchPlan";
+import type { House } from "./houses";
 import {
   countryBlocks,
   countryDismount,
@@ -48,6 +51,7 @@ export function createFlight(
   second = false,
 ) {
   const mount = createSteed(second);
+  const broom = createBroomRide(scene, camera, hero, pos, paths);
   const body = mount.root;
   body.position.set(roost.x, 0, roost.z);
   body.rotation.order = "YXZ";
@@ -80,6 +84,7 @@ export function createFlight(
   let pitch = 0.37;
   const deltaAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
   function reset() {
+    broom.reset();
     active = false;
     voyage = undefined;
     landing = undefined;
@@ -99,9 +104,19 @@ export function createFlight(
     camera.zoom = 1;
     camera.updateProjectionMatrix();
   }
+  function practice(heading: number, house?: House) {
+    if (active || broom.active || !onPitch(pos)) {
+      return false;
+    }
+    returnTime = 0;
+    body.visible = false;
+    broom.launch(heading, house);
+    return true;
+  }
   function launch(heading: number, fromTown = false) {
     if (
       active ||
+      broom.active ||
       (!fromTown &&
         (!canSummon(pos.x, pos.z) || !paths.free(pos.x, pos.z, 0.65)))
     ) {
@@ -165,6 +180,10 @@ export function createFlight(
     return { ...clearing, onRoad: true };
   }
   function land(destination: Point & { angle?: number } = pos) {
+    if (broom.active) {
+      broom.land();
+      return;
+    }
     if (!active || landing) {
       return;
     }
@@ -186,6 +205,10 @@ export function createFlight(
     landing = paths.nearest(offset, true);
   }
   function orbit(dx: number, dy: number) {
+    if (broom.active) {
+      broom.orbit(dx, dy);
+      return;
+    }
     yaw -= dx * 0.0056;
     gust = clamp(gust - dx * 0.017, -1, 1);
     pitch = clamp(pitch + dy * 0.004, -0.12, 1.04);
@@ -230,6 +253,23 @@ export function createFlight(
     stick: T.Vector2,
     goal?: T.Vector3,
   ): AirStop | "road" | undefined {
+    if (broom.active) {
+      const touchedDown = broom.update(t, dt, keys, stick);
+      yaw = broom.yaw;
+      if (touchedDown) {
+        startView.copy(camera.position);
+        startRotation.copy(camera.quaternion);
+        hero.getWorldPosition(dismountFrom);
+        scene.add(hero);
+        pos.y = 0;
+        hero.position.copy(pos);
+        hero.rotation.set(0, yaw, 0);
+        broom.reset();
+        returnTime = 0.62;
+        return "home";
+      }
+      return;
+    }
     age += dt;
     const held = (...list: string[]) =>
       Number(list.some((code) => keys.has(code)));
@@ -445,6 +485,8 @@ export function createFlight(
   }
   return {
     reset,
+    broom,
+    practice,
     launch,
     land,
     flyTo,
@@ -461,7 +503,9 @@ export function createFlight(
     orbit,
     update,
     idle,
-    body,
+    get body() {
+      return broom.active ? broom.body : body;
+    },
     accelerate() {
       boost = 1.51;
     },
@@ -469,28 +513,28 @@ export function createFlight(
       return lift;
     },
     get velocity() {
-      return momentum;
+      return broom.active ? broom.speed : momentum;
     },
     get active() {
-      return active;
+      return active || broom.active;
     },
     get dismounting() {
       return returnTime > 0;
     },
     get landing() {
-      return !!landing;
+      return !!landing || broom.landing;
     },
     get yaw() {
       return yaw;
     },
     get speed() {
-      return speed;
+      return broom.active ? broom.speed : speed;
     },
     get downstroke() {
-      return mount.downstroke;
+      return broom.active ? 0 : mount.downstroke;
     },
     get bank() {
-      return bank;
+      return broom.active ? broom.bank : bank;
     },
   };
 }

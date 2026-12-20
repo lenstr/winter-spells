@@ -679,7 +679,19 @@ export async function createWorld(
     } else if (footfall && ice) {
       effects.burst(traveler.contact, 0x71eaff, 9, 0.24, 0.531);
     }
-    effects.callSteed(pos, flight.active ? pos.y : Infinity);
+    if (flight.broom.crossed) {
+      effects.burst(
+        vec(pos.x, pos.y + 1, pos.z),
+        flight.broom.house?.tint ?? 0xffdf7c,
+        42,
+        1.9,
+        1.15,
+      );
+    }
+    effects.callSteed(
+      pos,
+      flight.active && !flight.broom.active ? pos.y : Infinity,
+    );
     welcome.update(time, dt);
     effects.update(dt, time, traveler.tip());
     return {

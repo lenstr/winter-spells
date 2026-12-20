@@ -1,4 +1,5 @@
 import { forestEdge, motherTree } from "./estate/forestPlan";
+import { onPitch, pitchRadius } from "./pitchPlan";
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
 import { inMill } from "./mill";
@@ -520,7 +521,10 @@ export function gameUI(
     const outside = place === "yard";
     const casting = !!trial && !trial.finished;
     let location = names[place];
-    if (pos.z > meadowStart) {
+    const field = onPitch(pos);
+    if (field) {
+      location = sites.pitch.title;
+    } else if (pos.z > meadowStart) {
       location =
         forestEdge(pos.x, pos.z) < 1.07
           ? sites.forest.title
@@ -596,6 +600,15 @@ export function gameUI(
     if (flight.active) {
       title = flight.landing ? "Приземление" : steed;
       objective = `Высота · ${Math.round(flight.altitude)} м`;
+      if (flight.broom.active && !flight.landing) {
+        title = "Метла · " + (flight.broom.house?.name ?? "учебная");
+        if (pitchRadius(pos) > 0.975) {
+          objective = "Край поля · Развернись";
+        }
+      }
+    } else if (field) {
+      title = "Свободный полёт";
+      objective = save.broom ? "Метла факультета" : "Учебная метла";
     }
     const quarters = world.quarters;
     const spot = quarters.inside(pos);
@@ -627,6 +640,9 @@ export function gameUI(
         objective = "Спальня мальчиков наверху";
       } else {
         location = room === "girls" ? "Спальня девочек" : "Спальня мальчиков";
+        if (!save.broom) {
+          title = "Мётлы в шкафу слева";
+        }
         objective =
           quarters.bed === undefined
             ? "Выбери кровать · навсегда"
@@ -676,6 +692,11 @@ export function gameUI(
         objective = flight.active
           ? "За поезд · " + (second ? "N" : "B") + " для посадки"
           : "Иди за виадук по стрелке";
+      }
+      if (route === "pitch") {
+        objective = flight.active
+          ? "Сядь на поле · " + (second ? "N" : "B")
+          : "За виадук · " + (second ? "L" : "G") + " по стрелке";
       }
       if (traveler.subject) {
         if ("action" in traveler.subject) {
@@ -750,6 +771,11 @@ export function gameUI(
           : landingSite(traveler.hiking).title;
       objective = "Иди по стрелке · " + (second ? "L" : "G");
     }
+    if (route && flight.broom.active) {
+      objective = flight.landing
+        ? "Приземление"
+        : "Сначала приземлись · " + (second ? "Enter" : "F");
+    }
     if (flight.active && inPass(pos)) {
       location = flightName(pos);
     }
@@ -801,7 +827,7 @@ export function gameUI(
       el("lower").hidden = !mounted;
 
       el("wings").title =
-        (mounted ? "Приземлиться · " : "Взлететь · ") + (second ? "N" : "B");
+        (mounted ? "Приземлиться · " : steed + " · ") + (second ? "N" : "B");
     }
     const passenger = traveler.ride.active || traveler.journey.sitting;
     jump.hidden = mounted || passenger;
@@ -813,12 +839,19 @@ export function gameUI(
       jump.setAttribute("aria-disabled", unavailable);
     }
     el("wings").hidden =
+      flight.broom.active ||
       (!flight.active && (!traveler.openSky || !!quests.mode)) ||
       flight.landing;
     if (previousHint !== hint) {
       previousHint = hint;
       context.hidden = !hint;
-      context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${hint === "Спать" ? icon("sleep") : ""} ${hint}`;
+      const emblem =
+        hint === "Спать"
+          ? icon("sleep")
+          : hint.includes("метл") || flight.broom.active
+            ? icon("broom")
+            : "";
+      context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${emblem} ${hint}`;
     }
     el("hints").hidden =
       passenger || !!hint || casting || !!quests.mode || flight.active;
