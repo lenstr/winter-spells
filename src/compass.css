@@ -102,7 +102,8 @@
   }
 }
 @media (min-width: 486px) and (max-width: 610px) and (max-height: 465px) {
-  #hud:has(#routeCompass:not([hidden])) #actionSlot {
+  #hud:has(#routeCompass:not([hidden]), #inventoryTray:not([hidden]))
+    #actionSlot {
     bottom: calc(var(--gap) + 12px);
     max-width: calc(100vw - 268px);
   }

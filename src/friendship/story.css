@@ -85,7 +85,7 @@
 
 /* Keep the middle of the water clear for pointer and touch hits. */
 #hud:has(#reef-battle:not([hidden]))
-  :is(#quest, #actionSlot, #hints, #touch, #location, #message) {
+  :is(#quest, #actionSlot, #hints, #touch, #location, #message, #trayArea) {
   display: none;
 }
 body:has(#reef-battle:not([hidden])) #world {
@@ -202,8 +202,8 @@ body:has(#reef-battle:not([hidden])) #world {
   }
 }
 
-@media (max-width: 425px) {
-  #hud:has(#reef-battle:not([hidden])) #schedule {
+@media (max-width: 485px) {
+  #hud:has(#reef-battle:not([hidden])) #schoolTools {
     display: none;
   }
 }

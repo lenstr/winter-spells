@@ -216,8 +216,12 @@
   }
 }
 
-/* Keep the timetable in reach in both halves of a shared screen. */
-#menu #schedule,
+/* Keep both labelled buttons in reach in each half of a shared screen. */
+#schoolTools {
+  display: flex;
+  gap: 3px;
+}
+#menu #schoolTools button,
 .school-link {
   display: inline-flex;
   align-items: center;
@@ -229,7 +233,7 @@
   font-weight: 600;
   background: var(--thread-ghost);
 }
-#menu #schedule:hover,
+#menu #schoolTools button:hover,
 .school-link:hover {
   background: rgb(236 187 107 / 0.23);
 }
@@ -249,8 +253,8 @@
 #paper .day-plan .row {
   padding-block: 0.61em;
 }
-@media (max-width: 760px) {
-  #menu #schedule i {
+@media (max-width: 900px) {
+  #menu #schoolTools i {
     display: none;
   }
 }
@@ -259,40 +263,62 @@
     display: none;
   }
 }
-@media (max-width: 425px) {
-  #menu #schedule {
+@media (max-width: 610px) {
+  #menu #schoolTools button {
+    padding-inline: 0.6em;
+  }
+}
+@media (min-width: 486px) and (max-width: 535px) {
+  #menu .round {
+    min-width: 36px;
+  }
+}
+@media (max-width: 485px) {
+  #schoolTools {
     position: absolute;
     top: calc(100% + 1.16em);
     right: 0;
+  }
+  #menu #schoolTools button {
     background: var(--grain), var(--felt);
     border: 1px solid var(--thread-soft);
-    padding-inline: 0.92em;
   }
-  #menu #schedule:hover {
+  #menu #schoolTools button:hover {
     background-color: #253753;
   }
-  .right-view #menu #schedule {
+  .right-view #schoolTools {
     right: auto;
     left: 0;
   }
   #hud #quest,
   #hud:has(#routeCompass:not([hidden])) #quest {
-    max-width: calc(100vw - 2 * var(--gap) - 6.2em);
+    max-width: calc(100vw - 2 * var(--gap) - 11.7em);
+  }
+  #questTitle,
+  #objective {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
-@media (min-width: 611px) and (max-width: 960px) {
+@media (max-width: 385px) {
+  #quest {
+    padding-inline: 0.8em;
+  }
+  #questTitle {
+    font-size: 1.07em;
+  }
+  #compass {
+    display: none;
+  }
+}
+@media (min-width: 611px) and (max-width: 1440px) {
   #place::before,
   #place::after {
     display: none;
   }
-  #location {
-    left: 40%;
-  }
-  .right-view #location {
-    left: 60%;
-  }
   #location.herald #place {
-    font-size: clamp(1.05em, 2.28vw, 1.65em);
+    font-size: clamp(1.05em, 2.28vw, 2.35em);
   }
 }
 

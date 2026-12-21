@@ -113,6 +113,7 @@ export function controls(
     player: "hero",
     calendar: "calendar",
     schedule: "schedule",
+    inventory: "inventory",
     map: "map",
     audio: "sound",
     pause: "menu",

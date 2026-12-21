@@ -17,6 +17,10 @@ const artwork: Record<string, string> = {
     '<path d="M1 18Q6 10 12 16Q17 12 23 16M2 21H22M12 16V9M12 13q-4 0-5-3M12 11l5-3"/><path d="M10 4q2-5 4 0q6-1 2 3q2 5-4 2q-6 3-4-2Q4 3 10 4Z" fill="currentColor" fill-opacity=".4"/>',
   express:
     '<rect x="4" y="2" width="16" height="16" rx="4"/><path d="M5 11h14M5 6h14m-7 0v5M8 18l-4 4m12-4 4 4M6 21h12"/><circle cx="8" cy="14.5" r=".7"/><circle cx="16" cy="14.5" r=".7"/>',
+  satchel:
+    '<path d="M8 6V4q0-2 4-2t4 2v2M3 9v9q0 3 3 3h12q3 0 3-3V9" />' +
+    '<path d="M5 6h14q3 0 3 3v2q-10 5-20 0V9q0-3 3-3Z" fill="currentColor" fill-opacity=".22"/>' +
+    '<path d="m12 10 3 3-3 4-3-4Z" fill="currentColor"/>',
   academy:
     '<path d="M1 8 12 3 23 8 12 13Z" fill="currentColor" fill-opacity=".26"/><path d="M5 10v6q7 5 14 0v-6M22 9v7m-1 3 1-3 1 3" />',
   sleep:

@@ -155,6 +155,11 @@ export function gameUI(
     : "Плыть · удерживай " + (second ? "/" : split ? "левый Shift" : "Shift");
   const heightKey = second ? "правый Shift" : "Пробел";
   const castKey = second ? "⌫" : "C";
+  if (split) {
+    const inventoryKey = second ? "=" : "-";
+    el("inventory").title = "Инвентарь · " + inventoryKey;
+    el("inventory").setAttribute("aria-keyshortcuts", inventoryKey);
+  }
   if (second) {
     const labels: Record<string, string> = {
       player: "Сменить волшебника · U",
@@ -343,7 +348,7 @@ export function gameUI(
       .querySelectorAll<HTMLInputElement>("input[type=range]")
       .forEach(paintLevel);
     const primary = paper.querySelector<HTMLElement>(
-      "[data-month][aria-pressed=true], .cta:enabled, .row",
+      "[data-month][aria-pressed=true], #pinInventory, .cta:enabled, .row",
     );
     primary?.focus({ preventScroll: true });
   }

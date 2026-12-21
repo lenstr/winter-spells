@@ -114,6 +114,32 @@ async function reloadProfiles() {
   assert.ok(moved.x > second.x + 0.4 && Math.abs(still.x - first.x) < 0.02);
 }
 
+async function separateInventories() {
+  await keyboard.press("Minus");
+  await keyboard.press("Equal");
+  await keyboard.press("KeyF");
+  assert.ok(await left.locator("#pinInventory").isChecked());
+  assert.ok(!(await right.locator("#pinInventory").isChecked()));
+  await keyboard.press("Escape");
+  await keyboard.press("KeyH");
+  assert.ok(await left.locator("#inventoryTray").isVisible());
+  assert.ok(await right.locator("#inventoryTray").isHidden());
+  await right.locator("#inventory").click();
+  await keyboard.press("Enter");
+  await keyboard.press("KeyH");
+  assert.ok(await right.locator("#inventoryTray").isVisible());
+  const positions = await page.evaluate(() =>
+    ["winter-spells.v1", "winter-spells.second.v1"].map(
+      (key) => JSON.parse(localStorage.getItem(key)!).inventoryTray,
+    ),
+  );
+  assert.deepEqual(positions, [
+    { x: 1, y: 0 },
+    { x: 0, y: 0 },
+  ]);
+  await page.screenshot({ path: "test-results/workshop/duo-inventory.jpg" });
+}
+
 try {
   await start();
   await left.locator('[data-part="slot"][data-option="1"]').click();
@@ -134,6 +160,7 @@ try {
     [secondName, 0, 3, "grove"],
   ]);
   await reloadProfiles();
+  await separateInventories();
   assert.deepEqual(errors, []);
   console.log(
     "Проверены два имени, выбор факультетов и нарядов, сохранение и раздельное управление",

@@ -91,10 +91,10 @@ function deliver(child: Window, event: KeyboardEvent, code: string) {
     if (
       code === "KeyF" &&
       !event.repeat &&
-      button?.tagName === "BUTTON" &&
+      button?.matches('button, input[type="checkbox"]') &&
       dialog.contains(button)
     ) {
-      (button as HTMLButtonElement).click();
+      (button as HTMLElement).click();
       return;
     }
   }

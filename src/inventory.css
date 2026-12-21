@@ -1,6 +1,42 @@
 #paper[data-view="inventory"] {
   width: min(94vw, 710px);
 }
+.pin-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72em;
+  padding: 0.64em 1em;
+  min-height: 44px;
+  color: var(--thread-strong);
+  font-weight: 600;
+  background: var(--thread-ghost);
+  border: 1px solid var(--thread-faint);
+  border-radius: 0.8em;
+  text-align: left;
+  cursor: pointer;
+}
+.pin-choice:hover,
+.pin-choice:has(:checked) {
+  border-color: var(--thread-soft);
+}
+#pinInventory {
+  cursor: pointer;
+  flex: none;
+  margin: 0;
+  width: 1.32em;
+  height: 1.32em;
+  font: inherit;
+  accent-color: var(--thread);
+}
+.pin-tip {
+  display: none;
+  color: var(--snow-dim);
+  margin: 0.6em auto;
+  text-wrap: balance;
+}
+.pin-choice:has(:checked) + .pin-tip {
+  display: block;
+}
 .satchel {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
@@ -38,4 +74,117 @@
 }
 #paper .satchel + .cta {
   margin-top: 0.9em;
+}
+
+/* The tray moves within one player's view, below the permanent toolbar. */
+#trayArea {
+  position: absolute;
+  inset: calc(var(--gap) + 5em) var(--gap) var(--gap);
+  z-index: 1;
+}
+/* Brief announcements stay legible even if the tray was moved over them. */
+#message,
+#bedtimeNotice {
+  z-index: 2;
+}
+#inventoryTray {
+  position: absolute;
+  top: var(--tray-y);
+  left: var(--tray-x);
+  translate: calc(-1 * var(--tray-x)) calc(-1 * var(--tray-y));
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 0.52em 0.66em 0.52em 0;
+  border: 1px solid var(--thread-soft);
+  outline: 1px dashed var(--thread-faint);
+  outline-offset: -5px;
+  border-radius: 1em;
+  color: var(--thread-strong);
+  background: var(--grain), linear-gradient(140deg, #253654ef, #0b142bf2);
+  box-shadow: 0 5px 16px #03071d66;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#inventoryTray:hover {
+  border-color: var(--thread-strong);
+}
+#inventoryTray:active {
+  cursor: grabbing;
+  transform: none;
+  box-shadow:
+    0 4px 18px #03071d99,
+    0 0 9px #f1cf8838;
+}
+#inventoryGrip {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 2.45em;
+  cursor: grab;
+}
+#inventoryGrip::before {
+  content: "";
+  width: 14px;
+  height: 21px;
+  background: radial-gradient(circle, var(--thread-soft) 1.6px, transparent 2px)
+    center / 7px 7px;
+}
+#inventoryTray:active #inventoryGrip {
+  cursor: grabbing;
+}
+#trayContents {
+  display: flex;
+  align-items: center;
+  gap: 0.34em;
+}
+#trayContents i {
+  width: 1.65em;
+  height: 1.65em;
+  font-size: min(1.46em, 6vw);
+  border-radius: 50%;
+  background: radial-gradient(at 48% 20%, #475e86, #15203e);
+  border: 1px solid var(--thread-soft);
+  box-shadow: inset 0 0 5px #0006;
+}
+#trayContents b {
+  font: 600 1.12em var(--display);
+  padding: 0 0.45em 0 0.22em;
+  color: var(--snow);
+}
+#trayContents strong {
+  min-width: 2.3em;
+  font-weight: 600;
+}
+@media (max-width: 940px) {
+  #hud:has(#routeCompass:not([hidden])) #trayArea {
+    top: calc(var(--gap) + 10.1em);
+  }
+}
+@media (min-width: 941px) {
+  #hud.class-route:has(#routeCompass:not([hidden])) #trayArea {
+    top: calc(var(--gap) + 10.1em);
+  }
+}
+@media (min-width: 486px) and (max-width: 610px) {
+  #hud:has(#inventoryTray:not([hidden])) #quest {
+    max-width: calc(100vw - 2 * var(--gap) - 20em);
+  }
+}
+@media (max-width: 485px) {
+  #trayArea {
+    top: calc(var(--gap) + 10.1em);
+  }
+  #hud:has(#inventoryTray:not([hidden])) #location {
+    top: calc(var(--gap) + 14.8em);
+  }
+  #hud:has(#routeCompass:not([hidden])) #trayArea {
+    top: calc(var(--gap) + 15.1em);
+  }
+  #hud:has(#routeCompass:not([hidden])):has(#inventoryTray:not([hidden]))
+    #location {
+    top: calc(var(--gap) + 19.2em);
+  }
 }

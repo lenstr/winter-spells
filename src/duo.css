@@ -15,15 +15,13 @@ body.two-screens {
   outline: 1.5px dashed var(--thread-strong);
   outline-offset: -3px;
 }
+.right-view #hud {
+  grid-template-areas: "tools caption profile";
+  grid-template-columns: max-content var(--caption-column) minmax(0, auto);
+}
 .right-view #player {
-  right: var(--gap);
-  left: auto;
   flex-direction: row-reverse;
   text-align: right;
-}
-.right-view #menu {
-  left: var(--gap);
-  right: auto;
 }
 .right-view #quest {
   left: auto;

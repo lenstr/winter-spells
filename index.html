@@ -45,16 +45,28 @@
           <i id="seasonSign"></i>
           <span id="date"></span>
         </button>
-        <button
-          id="schedule"
-          class="round"
-          aria-keyshortcuts="T"
-          aria-haspopup="dialog"
-          title="Уроки и расписание · T"
-        >
-          <i data-icon="academy"></i>
-          Уроки
-        </button>
+        <div id="schoolTools">
+          <button
+            id="schedule"
+            class="round"
+            aria-keyshortcuts="T"
+            aria-haspopup="dialog"
+            title="Уроки и расписание · T"
+          >
+            <i data-icon="academy"></i>
+            Уроки
+          </button>
+          <button
+            id="inventory"
+            class="round"
+            aria-keyshortcuts="I"
+            aria-haspopup="dialog"
+            title="Инвентарь · I"
+          >
+            <i data-icon="satchel"></i>
+            Инвентарь
+          </button>
+        </div>
         <button
           id="map"
           class="round"
@@ -85,6 +97,21 @@
         ></button>
       </div>
       <div id="markers"></div>
+      <div id="trayArea">
+        <button
+          id="inventoryTray"
+          aria-haspopup="dialog"
+          aria-label="Открыть инвентарь"
+          hidden
+        >
+          <span
+            id="inventoryGrip"
+            title="Перетащи инвентарь"
+            aria-hidden="true"
+          ></span>
+          <span id="trayContents"></span>
+        </button>
+      </div>
       <button id="quest" aria-label="Дневник заданий">
         <i id="compass" data-icon="compass"></i>
         <span

@@ -321,7 +321,32 @@ test("поддерживает независимые уровни звука с
   first.levels.score = 5;
   expect(loadSave(null).levels.score).toBe(100);
 });
-test("Новая игра оставляет только настройки звука и графики", () => {
+test("Положение инвентаря хранится в пределах экрана", () => {
+  function restore(inventoryTray: unknown) {
+    const data = { caught: [], seals: [], inventoryTray };
+    return loadSave(JSON.stringify(data)).inventoryTray;
+  }
+  for (const bad of [
+    undefined,
+    null,
+    {},
+    { x: 0.9 },
+    { x: 1.1, y: 1 },
+    { x: 0, y: -1 },
+    { x: "0", y: 1 },
+  ]) {
+    expect(restore(bad)).toBeUndefined();
+  }
+  for (const point of [
+    { x: 0, y: 1 },
+    { x: 1, y: 0 },
+    { x: 0.7, y: 0.5 },
+  ]) {
+    expect(restore(point)).toEqual(point);
+  }
+});
+
+test("Новая игра сохраняет настройки звука, графики и панели предметов", () => {
   const progress = loadSave(null);
   progress.hero = 2;
   progress.day = 66;
@@ -334,12 +359,14 @@ test("Новая игра оставляет только настройки з�
   progress.medals.push(...awards);
   progress.muted = progress.economy = true;
   progress.levels.effects = 37;
+  progress.inventoryTray = { x: 0.45, y: 1 };
   const again = newYear(progress);
   expect(again).toEqual({
     ...loadSave(null),
     muted: true,
     economy: true,
     levels: progress.levels,
+    inventoryTray: progress.inventoryTray,
   });
   expect(again.levels).not.toBe(progress.levels);
   expect(progress.house).toBe("wing");

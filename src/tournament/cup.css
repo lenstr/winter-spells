@@ -91,7 +91,8 @@
   font: 700 1.2em var(--text);
   font-variant-numeric: tabular-nums;
 }
-#hud.playing-cup :is(#quest, #location, #schedule, #calendar, #journal, #map) {
+#hud.playing-cup
+  :is(#quest, #location, #schoolTools, #trayArea, #calendar, #journal, #map) {
   display: none;
 }
 #scoreboard {

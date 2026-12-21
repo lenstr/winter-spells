@@ -2,7 +2,7 @@ import { chimeQuest } from "./chime/quest";
 import { creator } from "./character/creator";
 import { recital, towerHarp } from "./recital/recital";
 import { pastimes } from "./castle/pastimes";
-import { inventory } from "./inventory";
+import { inventory, inventoryTray } from "./inventory";
 import { rescueGame } from "./friendship/rescueGame";
 import { partner } from "./partner";
 import { forestChallenge } from "./estate/challenge";
@@ -105,6 +105,7 @@ async function start() {
   const { flight, pos, journey, ride } = traveler;
   const { quests, welcome } = world;
   const ui = gameUI(world, save);
+  const refreshTray = inventoryTray(save, store, () => command("inventory"));
   const crafts = pastimes(world, ui, save, music, store);
   const cup = tournament(world, ui, music, save, store);
   const friends = friendshipQuest(world, ui, save, music, store, command);
@@ -190,6 +191,7 @@ async function start() {
 
   function store() {
     ui.updateProfile();
+    refreshTray();
     try {
       saveOwner.localStorage.setItem(storageKey, JSON.stringify(save));
     } catch {

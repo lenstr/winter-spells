@@ -1,6 +1,8 @@
 import { gifts } from "./castle/gifts";
+import { second } from "./duo";
 import { hasAmulet } from "./friendship/story";
 import { icon } from "./icons";
+import { el } from "./interface";
 import { entries } from "./journal";
 import { names, type Save } from "./rules";
 
@@ -16,12 +18,12 @@ function picture(kind: string) {
     : icon(kind);
 }
 
-export function inventory(save: Save) {
-  const items: string[] = [];
+type Item = { kind: string; title: string; detail: string };
+
+function belongings(save: Save) {
+  const items: Item[] = [];
   function add(kind: string, title: string, detail: string) {
-    items.push(
-      `<li><i>${picture(kind)}</i><div><b>${title}</b><small>${detail}</small></div></li>`,
-    );
+    items.push({ kind, title, detail });
   }
   add("wand", "Волшебная палочка", "Для чар и заклинаний");
   if (save.rescue === "pearl") {
@@ -69,5 +71,145 @@ export function inventory(save: Save) {
       "Выиграно матчей · " + save.cupWins.length,
     );
   }
-  return `<ul class="satchel">${items.join("")}</ul><button class="cta secondary" data-action="journal">${icon("journal")} Дневник заданий</button>`;
+  return items;
+}
+
+export function inventory(save: Save) {
+  const cards = belongings(save).map(
+    ({ kind, title, detail }) => `
+    <li>
+      <i>${picture(kind)}</i>
+      <div><b>${title}</b><small>${detail}</small></div>
+    </li>`,
+  );
+  return `
+    <label class="pin-choice">
+      <input id="pinInventory" type="checkbox" ${save.inventoryTray ? "checked" : ""} />
+      Показывать инвентарь на экране
+    </label>
+    <small class="pin-tip">Закрой окно и перетащи панель с предметами в удобное место.</small>
+    <ul class="satchel">${cards.join("")}</ul>
+    <button class="cta secondary" data-action="journal">
+      ${icon("journal")} Дневник заданий
+    </button>`;
+}
+
+function pocketIcons(items: Item[]) {
+  const shown = items.slice(0, 5);
+  const slots = shown.map(
+    ({ kind, title }) => `<i title="${title}">${picture(kind)}</i>`,
+  );
+  if (items.length === 1) {
+    slots.push(`<b>${items[0].title}</b>`);
+  } else if (items.length > shown.length) {
+    slots.push(`<strong>+${items.length - shown.length}</strong>`);
+  }
+  return slots.join("");
+}
+
+// Percentages refer to the free space around the tray. A corner stays a
+// corner after rotating the phone, changing players or picking up a reward.
+function fraction(distance: number, space: number) {
+  return space > 0 ? Math.max(0, Math.min(1, distance / space)) : 0;
+}
+
+export function inventoryTray(save: Save, store: () => void, open: () => void) {
+  const tray = el("inventoryTray");
+  const area = el("trayArea");
+  const contents = el("trayContents");
+  let lastIcons = "";
+  function place(x: number, y: number) {
+    tray.style.setProperty("--tray-x", x * 100 + "%");
+    tray.style.setProperty("--tray-y", y * 100 + "%");
+  }
+  function refresh() {
+    tray.hidden = !save.inventoryTray;
+    if (!save.inventoryTray) {
+      return;
+    }
+    place(save.inventoryTray.x, save.inventoryTray.y);
+    const icons = pocketIcons(belongings(save));
+    if (icons !== lastIcons) {
+      contents.innerHTML = icons;
+      lastIcons = icons;
+    }
+  }
+  el("paper").addEventListener("change", (event) => {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.id === "pinInventory") {
+      save.inventoryTray = input.checked
+        ? { x: second ? 0 : 1, y: 0 }
+        : undefined;
+      store();
+    }
+  });
+
+  let destination: Save["inventoryTray"];
+  let drag:
+    | {
+        id: number;
+        startX: number;
+        startY: number;
+        left: number;
+        top: number;
+        freeWidth: number;
+        freeHeight: number;
+      }
+    | undefined;
+  tray.onpointerdown = (event) => {
+    if (drag || event.button !== 0) {
+      return;
+    }
+    destination = undefined;
+    const box = tray.getBoundingClientRect();
+    const bounds = area.getBoundingClientRect();
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: box.left - bounds.left,
+      top: box.top - bounds.top,
+      freeWidth: bounds.width - box.width,
+      freeHeight: bounds.height - box.height,
+    };
+    tray.setPointerCapture(event.pointerId);
+  };
+  tray.onpointermove = (event) => {
+    if (event.pointerId !== drag?.id) {
+      return;
+    }
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!destination && Math.hypot(dx, dy) < 5) {
+      return;
+    }
+    destination = {
+      x: fraction(drag.left + dx, drag.freeWidth),
+      y: fraction(drag.top + dy, drag.freeHeight),
+    };
+    place(destination.x, destination.y);
+  };
+  tray.onpointerup = (event) => {
+    if (event.pointerId !== drag?.id) {
+      return;
+    }
+    drag = undefined;
+    if (destination && save.inventoryTray) {
+      save.inventoryTray = destination;
+      store();
+    }
+  };
+  tray.onlostpointercapture = (event) => {
+    if (drag?.id === event.pointerId) {
+      drag = undefined;
+      refresh();
+    }
+  };
+  tray.onclick = (event) => {
+    if (!destination || event.detail === 0) {
+      open();
+    }
+  };
+  refresh();
+  return refresh;
 }

@@ -97,6 +97,7 @@ export function loadLevels(input?: unknown): Levels {
 
 export interface Save {
   profile?: Profile;
+  inventoryTray?: { x: number; y: number };
   house?: House["id"];
   attended?: boolean;
   beds?: Record<number, number>;
@@ -142,7 +143,30 @@ export function newYear(save: Save): Save {
     muted: save.muted,
     levels: { ...save.levels },
     economy: save.economy,
+    inventoryTray: save.inventoryTray,
   };
+}
+
+function savedTray(input: unknown): Save["inventoryTray"] {
+  if (
+    !input ||
+    typeof input !== "object" ||
+    !("x" in input) ||
+    !("y" in input)
+  ) {
+    return;
+  }
+  const { x, y } = input;
+  if (
+    typeof x === "number" &&
+    x >= 0 &&
+    x <= 1 &&
+    typeof y === "number" &&
+    y >= 0 &&
+    y <= 1
+  ) {
+    return { x, y };
+  }
 }
 
 function savedBeds(input: unknown) {
@@ -203,6 +227,7 @@ export function loadSave(stored: string | null): Save {
     }
     return {
       profile: readProfile(data.profile),
+      inventoryTray: savedTray(data.inventoryTray),
       house: houseById(data.house)?.id,
       attended: data.attended === true || undefined,
       beds: houseById(data.house) ? savedBeds(data.beds) : undefined,

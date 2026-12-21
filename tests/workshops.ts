@@ -69,6 +69,8 @@ async function close(id: number) {
   await capture("reward-" + id);
   await board.locator("[data-action=close]").click();
   await page.locator("#modal").waitFor({ state: "hidden" });
+  const slot = page.locator("#trayContents").getByTitle(gifts[id][1]);
+  assert.ok(await slot.isVisible(), "Новый сувенир сразу появился на панели");
   console.log("Получено", gifts[id][1]);
 }
 async function bakery() {
@@ -160,6 +162,9 @@ async function dawn() {
 }
 try {
   await page.evaluate(accelerateWalks);
+  await page.locator("#inventory").click();
+  await page.locator("#pinInventory").check();
+  await keyboard.press("Escape");
   await bakery();
   await mail();
   await frost();
