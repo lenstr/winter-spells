@@ -1,11 +1,16 @@
 import { MathUtils } from "three";
 import { distance, type Point } from "../land";
+import { cottageFront, openCottages } from "./cottagePlan";
+import { shoreWall, wingAxis, wingRear } from "./wingPlan";
 import {
   acrossWall,
   backZ,
   basinRadius,
   gateZ,
   innerGateZ,
+  rearAxis,
+  rearLanding,
+  rearRun,
   sides,
   slideInBasin,
   throne,
@@ -330,13 +335,24 @@ function pathTo(from: Point, goal: Point, obstacles: readonly Obstacle[]) {
   for (const z of [gateZ, innerGateZ]) {
     points.push({ x: 0, z: z - 1.2 }, { x: 0, z: z + 1.2 });
   }
+  for (const home of openCottages) {
+    points.push(home, { x: home.x, z: cottageFront + 1.65 });
+  }
+  points.push({ x: 0, z: 15.6 });
   for (const side of sides) {
     points.push(
       { x: side * 5.5, z: 1.2 },
       { x: side * 2.2, z: 1.2 },
-      { x: side * 5.35, z: backZ + 1.3 },
-      { x: side * 5.35, z: backZ - 1.3 },
-      { x: side * 9.5, z: gateZ + 1.3 },
+      { x: side * rearAxis, z: backZ + 1.3 },
+      { x: side * rearAxis, z: rearLanding - rearRun - 1.35 },
+      { x: side * wingAxis, z: 1.2 },
+      { x: side * wingAxis, z: -11.65 },
+      { x: side * wingAxis, z: -19.5 },
+      { x: side * 8, z: gateZ + 1.1 },
+      { x: side * 8, z: 19 },
+      { x: side * (shoreWall + 2.15), z: 19 },
+      { x: side * (shoreWall + 2.15), z: gateZ + 1.1 },
+      { x: side * (shoreWall + 2.15), z: wingRear - 1.8 },
     );
   }
   for (const block of obstacles) {

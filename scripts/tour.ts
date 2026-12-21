@@ -11,7 +11,7 @@ const seasonal = process.argv.includes("--seasons");
 const welcomeFrames = 925;
 const skipFrame = 899;
 const walkStep = 85;
-const approachSteps = 115;
+const approachSteps = 235;
 const visitFrames = 460;
 const calendarOpen = 391;
 const calendarClose = 442;
@@ -132,7 +132,7 @@ async function visitHouse(page: Page, frame: number) {
   const context = page.locator("#context");
   switch (frame) {
     case 0:
-      // The ceremony already marked the selected house's book on the map.
+      // The compass follows the west wing up to the star crest.
       await followRoute(page, approachSteps);
       break;
     case 24:
@@ -181,7 +181,8 @@ async function visitHouse(page: Page, frame: number) {
 // The calendar freezes the world while the simulated walk keeps it moving.
 function stepsToViaduct() {
   const midpoint = 1.5 * 6.57;
-  const crossing = (2 * 336 - 21 + midpoint) / 7.65;
+  // The trip from the new upper dormitory needs one more train circuit.
+  const crossing = (3 * 336 - 21 + midpoint) / 7.65;
   const pausedFrames = calendarClose - calendarOpen;
   const elapsed = (flightStart + 65 - pausedFrames) / fps;
   return Math.round(((crossing - elapsed) * 1000) / walkStep) - approachSteps;

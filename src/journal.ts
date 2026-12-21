@@ -5,7 +5,7 @@ import type { Passer } from "./people/promenade";
 import { schoolDate } from "./calendar";
 import { castlePlan, mapPosition, pins, railPlan, relief } from "./cartography";
 import { subjects, inSchool } from "./academic/plan";
-import { wingStops, wingRoom } from "./castle/wingPlan";
+import { houseGalleries, wingStops, wingRoom } from "./castle/wingPlan";
 import { houseById, crest } from "./houses";
 import { airChart } from "./skyway/chart";
 import { townMap } from "./rail/townMap";
@@ -342,11 +342,14 @@ function castleMap(save: Save) {
   }
   const house = houseById(save.house);
   const study = mapStop("hall", icon("hall"), "Большой зал", "Под часами");
-  const homeward = house
-    ? mapStop("book", crest(house), house.name, "За стеллажом")
-    : save.day === 0
-      ? mapStop("school", icon("academy"), "Факультет", "Распределение")
-      : mapStop("yard", icon("yard"), "Двор замка", "Главный вход");
+  const gallery = houseGalleries.find((entry) => entry.house === house?.id);
+  const homeward = gallery
+    ? mapStop("atlas-wings", icon("wing"), "Крылья замка", "К галереям")
+    : house
+      ? mapStop("book", crest(house), house.name, "За стеллажом")
+      : save.day === 0
+        ? mapStop("school", icon("academy"), "Факультет", "Распределение")
+        : mapStop("yard", icon("yard"), "Двор замка", "Главный вход");
   function floor(number: string, left: string, right: string) {
     return `<div class="floor-row">${left}<strong>${number} <small>этаж</small></strong>${right}</div>`;
   }
@@ -359,7 +362,11 @@ function castleMap(save: Save) {
       </div>
     </div>
     <div class="legend castle-legend">
-      <button type="button" class="atlas-stop garden-link" data-action="atlas-wings">${icon("wing")} Крылья замка ${icon("right")}</button>
+      ${
+        gallery && house
+          ? `<button type="button" class="atlas-stop garden-link" data-action="book">${crest(house)} ${house.name} · ${gallery.rise ? "III" : "II"} этаж</button>`
+          : `<button type="button" class="atlas-stop garden-link" data-action="atlas-wings">${icon("wing")} Крылья замка ${icon("right")}</button>`
+      }
       <button type="button" class="atlas-stop garden-link" data-action="fireflies">${icon("spark")} Сад светлячков</button>
       <button type="button" class="atlas-stop school-link" data-action="schedule">${icon("academy")} Уроки</button>
     </div>`;
@@ -369,11 +376,12 @@ function wingMap(pos: Point, save: Save) {
   const here = wingRoom(pos);
   const stop = (id: number) => {
     const room = wingStops[id];
+    const gallery = houseGalleries.find((entry) => entry.via === room);
     return mapStop(
       "wing-" + id,
       icon(room.icon),
       room.title,
-      here === room ? "Вы здесь" : room.action,
+      here === room ? "Вы здесь" : (gallery?.bridge ?? room.action),
     );
   };
   const rows = [
@@ -395,6 +403,7 @@ function wingMap(pos: Point, save: Save) {
     </div>
     <div class="legend castle-legend">
       <button type="button" class="atlas-stop garden-link" data-action="atlas-castle">${icon("academy")} Классы и Большой зал</button>
+      ${save.house ? `<button type="button" class="atlas-stop garden-link" data-action="book">${crest(houseById(save.house)!)} К своей гостиной</button>` : ""}
     </div>`;
 }
 

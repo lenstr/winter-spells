@@ -11,7 +11,7 @@ import * as T from "three";
 import { vec, stoneReady } from "./art";
 import { createCastle } from "./castle";
 import { createWings } from "./castle/wings";
-import { wingAt, type Workshop } from "./castle/wingPlan";
+import { bridgeStart, wingAt, type Workshop } from "./castle/wingPlan";
 import { winterPath } from "./frost";
 import { createFireworks } from "./fireworks";
 import { createWalks } from "./castle/walks";
@@ -161,7 +161,12 @@ export async function createWorld(
     const upstairs =
       place === "hall" && (inSchool(eye) || inSchool(traveler.pos));
     const sidePassage = upstairs && (wingAt(traveler.pos) || wingAt(eye));
-    const arcade = sidePassage && Math.max(eye.z, traveler.pos.z) > -32;
+    // The upper bridges have open arcades on both sides. Keep the
+    // landscape in view through the workshop door as well.
+    const arcade =
+      sidePassage &&
+      (Math.max(eye.z, traveler.pos.z) > -32 ||
+        Math.max(Math.abs(eye.x), Math.abs(traveler.pos.x)) > bridgeStart - 12);
     const inside =
       residence || (sidePassage ? !arcade : (upstairs || library) && !opening);
     // The two openings of the clock passage are eight metres apart. Extend
@@ -219,7 +224,7 @@ export async function createWorld(
     grounds.visible = nearCastle && (!inTower || frustum.intersectsBox(centre));
     roofs.visible = nearCastle;
     walks.root.visible = nearCastle;
-    wings.show(eye, time, nearCastle, upstairs);
+    wings.show(eye, time, nearCastle, upstairs, quarters);
   });
   let atKettle = false;
   const illuminate = paintWithLight(scene, view.mirrors, view.lanterns);

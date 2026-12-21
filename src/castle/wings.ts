@@ -6,8 +6,12 @@ import type { Paints } from "./paints";
 import { Mason, paint, type Surface } from "./stonework";
 import { furnish } from "./furnish";
 import { furnishAnnex } from "./annexDecor";
+import { skyGalleries } from "./skyGalleries";
+import type { Quarters } from "../quarters";
 import {
   wingStops,
+  houseGalleries,
+  bridgeStart,
   annexDoor,
   sides,
   galleryGate,
@@ -295,6 +299,24 @@ function indoors(paints: Paints, side: Side) {
   label(second.title, side * outerAxis, 12.62, northBridge + 4.56, Math.PI);
   label("Учебное крыло", side * 28.44, 12.62, northBridge, side * quarterTurn);
   label(third.title, side * 27.56, 12.62, northBridge, -side * quarterTurn);
+  for (const gallery of houseGalleries) {
+    if (gallery.via.side === side) {
+      label(
+        gallery.bridge,
+        side * (bridgeStart - 0.48),
+        12.66,
+        gallery.via.z,
+        -side * quarterTurn,
+      );
+      label(
+        gallery.via.title,
+        side * (bridgeStart + 0.52),
+        12.66,
+        gallery.via.z,
+        side * quarterTurn,
+      );
+    }
+  }
   result.add(m.finish("Дубовые переходы"));
   return result;
 }
@@ -326,6 +348,8 @@ function workshop(room: WingStop) {
 
 export function createWings(paints: Paints) {
   const root = new T.Group();
+  const galleries = skyGalleries(paints, arcade);
+  root.add(galleries.root);
   const workshops = wingStops.map(workshop);
   const wings = sides.map((side) => {
     const walls = outerWalls(paints, side);
@@ -343,7 +367,14 @@ export function createWings(paints: Paints) {
     time: number,
     exterior: boolean,
     atSchool: boolean,
+    quarters?: Quarters,
   ) {
+    galleries.root.visible =
+      exterior ||
+      ((atSchool || !!quarters?.door?.gallery) && Math.abs(eye.x) > 24);
+    if (galleries.root.visible) {
+      galleries.show(eye, quarters?.door, quarters?.amount);
+    }
     for (const { side, walls, inside } of wings) {
       const alongGallery = eye.z < -3 && eye.z > -85 && eye.x * side > 4;
       const atLanding = atSchool && eye.z < -59 && eye.x * side > -10;

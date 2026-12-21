@@ -22,6 +22,7 @@ import {
   mainRooms,
 } from "../src/castle/wingPlan";
 import { onFloor, floorHeight, type Point } from "../src/land";
+import { nearBook, secretDoors } from "../src/quarters";
 
 function height(point: Point) {
   return inSchool(point) ? schoolFloor(point) : floorHeight(point.x, point.z);
@@ -58,6 +59,31 @@ function walk(from: Point, route: Point[]) {
 }
 
 describe("Галереи замка", () => {
+  for (const door of secretDoors) {
+    const gallery = door.gallery;
+    if (!gallery) {
+      continue;
+    }
+    test(gallery.bridge + " · из двора до герба и обратно через классы", () => {
+      const { via } = gallery;
+      const start = wingEntrance(via.side);
+      const desk = walk(start, wingTrail(via.side, start, via));
+      const window = walk(desk, [{ x: via.side * 44, z: via.z }]);
+      expect(schoolLocation(window)).toBe(gallery.bridge);
+      expect(schoolFloor(window)).toBe(via.y + gallery.rise / 2);
+      const seal = walk(window, [door.approach]);
+      expect(nearBook(seal)).toBe(door);
+      expect(schoolFloor(seal)).toBe(door.floor);
+      expect(schoolLocation(seal)).toBe(gallery.foyer);
+      const locked = door.world(0, -3.1);
+      schoolMove(seal, locked);
+      expect(inSchool(locked)).toBe(true);
+      const landing = walk(seal, schoolRoute(seal, 0));
+      expect(schoolLocation(landing)).toBe(subjects[0].title);
+      const outside = walk(seal, wingTrail(via.side, seal, "front"));
+      expect(wingAt(outside)).toBe(false);
+    });
+  }
   for (const side of sides) {
     const start = wingEntrance(side);
     const rooms = wingStops.filter((stop) => stop.side === side);

@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { openGame } from "./browser";
 import { loadSave } from "../src/rules";
 import { houses } from "../src/houses";
+import { secretDoors } from "../src/quarters";
 const { page, browser, errors } = await openGame(1280, 720, true);
 const { clock, keyboard } = page;
 async function advance(count: number) {
@@ -31,6 +32,34 @@ async function action(name: string) {
     .locator(`#paper [data-action="${name}"]`)
     .evaluate((button) => (button as HTMLElement).click());
 }
+async function findEntrance(index: number) {
+  const { gallery, house } = secretDoors[index];
+  if (!gallery) {
+    await action("book");
+    return;
+  }
+  await keyboard.press("KeyM");
+  await page
+    .locator('#paper [data-action="atlas-castle"]')
+    .evaluate((button: HTMLElement) => button.click());
+  await advance(6);
+  const home = page.locator('#paper [data-action="book"]');
+  assert.ok((await home.innerText()).includes(house.name));
+  assert.ok(
+    (await home.innerText()).includes(gallery.rise ? "III этаж" : "II этаж"),
+  );
+  if (house.id === "star") {
+    await page
+      .locator('#paper [data-action="atlas-wings"]')
+      .evaluate((button: HTMLElement) => button.click());
+    await advance(6);
+    assert.ok(
+      (await page.locator("#paper").innerText()).includes(gallery.bridge),
+    );
+  }
+  await image(house.id + "-map");
+  await home.evaluate((button: HTMLElement) => button.click());
+}
 const save = async () =>
   page.evaluate(() => JSON.parse(localStorage.getItem("winter-spells.v1")!));
 try {
@@ -49,12 +78,18 @@ try {
     await page.reload();
     await page.locator("#loading.ready").waitFor({ state: "attached" });
     await clock.fastForward(820);
-    await action("book");
+    await findEntrance(index);
     await advance(8);
     await image(suffix + "-route");
     assert.ok(await page.locator("#routeCompass").isVisible());
     await keyboard.down("KeyG");
-    await advance(116);
+    for (
+      let i = 0;
+      i < 40 && (await page.locator("#routeCompass").isVisible());
+      i++
+    ) {
+      await advance(10);
+    }
     await keyboard.up("KeyG");
     await image(suffix + "-book");
     assert.ok(
@@ -114,7 +149,16 @@ try {
     await advance(62);
     await keyboard.up("KeyG");
     await image(suffix + "-return");
-    assert.equal(await page.locator("#place").textContent(), "Большой зал");
+    const returned = secretDoors[index].gallery?.foyer ?? "Большой зал";
+    assert.equal(await page.locator("#place").textContent(), returned);
+    const gallery = secretDoors[index].gallery;
+    if (gallery) {
+      await walk("KeyS", 33);
+      assert.equal(await page.locator("#place").textContent(), gallery.bridge);
+      await image(suffix + "-bridge");
+      await walk(gallery.via.side > 0 ? "KeyE" : "KeyQ", 10);
+      await image(suffix + "-panorama");
+    }
   }
   assert.deepEqual(errors, []);
 } finally {

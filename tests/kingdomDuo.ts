@@ -1,6 +1,9 @@
 import { strict as assert } from "node:assert";
 import type { FrameLocator } from "playwright-core";
 import { firstDecember } from "../src/friendship/story";
+import { sandLevel } from "../src/friendship/lakeFloor";
+import { openCottages } from "../src/friendship/cottagePlan";
+import { wingAxis } from "../src/friendship/wingPlan";
 import { loadSave } from "../src/rules";
 import { openGame } from "./browser";
 
@@ -25,15 +28,119 @@ async function capture(name: string) {
 
 async function poses() {
   return page.evaluate(() => {
-    type Slot = { avatar: Float32Array; zone: number };
+    type Slot = { avatar: Float32Array; zone: number; swim: number };
     const host: Window & { winterSpellsPlayers?: Slot[] } = window;
-    return (host.winterSpellsPlayers ?? []).map(({ avatar, zone }) => ({
+    return (host.winterSpellsPlayers ?? []).map(({ avatar, zone, swim }) => ({
       zone,
+      swim,
       x: avatar[0],
       y: avatar[1],
       z: avatar[2],
     }));
   });
+}
+
+async function moveBoth(axis: "x" | "z", targets: number[]) {
+  const start = await poses();
+  const signs = targets.map((goal, i) => Math.sign(goal - start[i][axis]));
+  const keys =
+    axis === "x"
+      ? [
+          signs[0] < 0 ? "KeyA" : "KeyD",
+          signs[1] < 0 ? "ArrowLeft" : "ArrowRight",
+        ]
+      : [
+          signs[0] < 0 ? "KeyW" : "KeyS",
+          signs[1] < 0 ? "ArrowUp" : "ArrowDown",
+        ];
+  for (const key of keys) {
+    await keyboard.down(key);
+  }
+  const held = new Set(keys);
+  try {
+    for (let frame = 0; frame < 135 && held.size; frame++) {
+      await advance(1);
+      const current = await poses();
+      for (const [i, key] of keys.entries()) {
+        const remaining = signs[i] * (targets[i] - current[i][axis]);
+        if (held.has(key) && remaining < 0.39) {
+          await keyboard.up(key);
+          held.delete(key);
+        }
+      }
+    }
+    assert.equal(held.size, 0, "Путь преграждён");
+  } finally {
+    for (const key of held) {
+      await keyboard.up(key);
+    }
+  }
+  await advance(10);
+  for (const [i, pose] of (await poses()).entries()) {
+    assert.ok(Math.abs(pose[axis] - targets[i]) < 0.5);
+  }
+}
+
+async function visitCottages() {
+  await keyboard.down("KeyA");
+  await keyboard.down("ArrowRight");
+  await keyboard.down("Slash");
+  await advance(10);
+  const [walker, swimmer] = await poses();
+  assert.ok(walker.swim < 0.01 && swimmer.swim > 0.95);
+  assert.ok(Math.abs(walker.y - sandLevel) < 0.1 && swimmer.y > walker.y + 1.6);
+  await capture("walk-swim");
+  await keyboard.up("Slash");
+  await keyboard.up("ArrowRight");
+  await keyboard.up("KeyA");
+  await advance(12);
+  assert.equal((await poses())[1].swim, 0);
+  await moveBoth(
+    "x",
+    openCottages.map((home) => home.x),
+  );
+  await moveBoth(
+    "z",
+    openCottages.map((home) => home.z),
+  );
+  for (const [i, view] of views.entries()) {
+    assert.equal(
+      await view.locator("#place").textContent(),
+      openCottages[i].name,
+    );
+  }
+  await capture("cottages");
+  await moveBoth("z", [25, 25]);
+  await moveBoth("x", [0, 0]);
+}
+
+async function visitGalleries() {
+  await moveBoth("z", [1.2, 1.2]);
+  await moveBoth("x", [-wingAxis, wingAxis]);
+  await advance(15);
+  assert.equal(await left.locator("#objective").innerText(), "Летучие книги");
+  assert.equal(
+    await right.locator("#objective").innerText(),
+    "Дождь самоцветов",
+  );
+  await capture("library-vault");
+  await moveBoth("z", [-10, -10]);
+  await capture("galleries");
+  await moveBoth("z", [-18.6, -18.6]);
+  await advance(18);
+  assert.equal(
+    await left.locator("#place").textContent(),
+    "Звёздная обсерватория",
+  );
+  assert.equal(await right.locator("#place").textContent(), "Бальный зал");
+  assert.equal(await left.locator("#objective").innerText(), "Созвездие Кита");
+  assert.equal(await right.locator("#objective").innerText(), "Вальс огоньков");
+  await capture("observatory-ballroom");
+  await keyboard.press("KeyF");
+  await keyboard.press("Enter");
+  await advance(23);
+  await dive(right);
+  await dive(left);
 }
 
 async function meetAtPier() {
@@ -225,6 +332,8 @@ try {
     );
   }
 
+  await visitCottages();
+  await visitGalleries();
   await approach(right, "Лира");
   await keyboard.press("Enter");
   await advance(8);

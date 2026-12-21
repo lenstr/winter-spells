@@ -111,9 +111,7 @@ function residences(d: Details) {
   const { m, p } = d;
   for (const door of secretDoors) {
     const { x, z } = door.world(0, 0);
-    // Clip the return of the diagonal ranges where they join the stair hall.
-    // These inner bays share masonry with the north passage of the library.
-    const sharedSide = z < chambers.hall.z - 1 ? -Math.sign(x) : 0;
+    const podium = door.floor - chambers.hall.y;
     const tiles = paint(
       p.roof.material,
       tileColours[door.house.id],
@@ -123,12 +121,16 @@ function residences(d: Details) {
       p.flag.material,
       Number("0x" + door.house.velvet.slice(1)),
     );
-    m.local(x, 0, z, -door.angle, () => {
+    m.local(x, podium, z, -door.angle, () => {
+      if (podium) {
+        m.block(p.shadow, 0, -podium / 2, -8.4, 10.36, podium + 0.44, 20.92);
+        m.block(p.moulding, 0, -0.22, -8.4, 10.54, 0.23, 21.1);
+      }
       m.block(p.shadow, 0, 1.8, -8.4, 10.34, 4.14, 20.9, 0.63, 1);
       m.block(p.moulding, 0, 3.83, -8.42, 10.56, 0.32, 20.96);
       for (const side of [-1, 1]) {
         m.local(side * 5.16, 0, 0, (side * Math.PI) / 2, () => {
-          const from = side === sharedSide ? 2.92 : -1.905;
+          const from = -1.905;
           const to = 18.825;
           const centre = (side * (to + from)) / 2;
           const extent = to - from;
@@ -182,7 +184,7 @@ function residences(d: Details) {
       // The room ends at the original wall. The short southern return
       // fills the joint with the twelve-sided reading room.
       for (const sign of [-1, 1]) {
-        const width = sign === sharedSide ? 1.44 : 3.98;
+        const width = 3.98;
         m.block(
           p.wall,
           sign * (1.11 + width / 2),

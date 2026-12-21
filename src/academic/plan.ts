@@ -1,6 +1,7 @@
 import type { Point } from "../land";
 import {
   galleryGate,
+  galleryFloor,
   galleryZ,
   innerAxis,
   northThreshold,
@@ -68,7 +69,7 @@ export function byFireflies(p: Point) {
 // The staircase collision surface passes through the middle of each tread.
 export function schoolFloor(p: Point) {
   if (wingAt(p)) {
-    return wingFloor(p.z);
+    return galleryFloor(p) ?? wingFloor(p.z);
   }
   const d = northDoor - p.z;
   if (Math.abs(p.x) > 10) {

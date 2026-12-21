@@ -15,7 +15,7 @@ import {
   schoolFloor,
   byFireflies,
 } from "./academic/plan";
-import { wingAt, wingRoom, northBridge } from "./castle/wingPlan";
+import { galleryAt, wingAt, wingRoom, northBridge } from "./castle/wingPlan";
 import type { Door } from "./quarters";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -309,6 +309,7 @@ export function createView(
     const academic = hall && inSchool(pos);
     const classroom = academic ? schoolRoom(pos) : undefined;
     const workshop = academic ? wingRoom(pos) : undefined;
+    const bridge = academic && galleryAt(pos);
     const hut = outside && pos.y < 3.19 && inCottage(pos);
     const away = pos.z > 19 || Math.abs(pos.x) > 36;
     const mix = dt >= 1 ? 1 : 1 - Math.exp(-dt * 2.83);
@@ -344,14 +345,15 @@ export function createView(
       0x405669,
       aurora ? 0x35467c : 0x273766,
     );
-    const haze = outside
-      ? T.MathUtils.lerp(
-          palette.density - (away ? 0.0004 : 0),
-          palette.flightDensity *
-            (1 - 0.21 * T.MathUtils.smoothstep(pos.x, 80, 209)),
-          altitude,
-        )
-      : 0.016;
+    const haze =
+      outside || bridge
+        ? T.MathUtils.lerp(
+            palette.density - (away ? 0.0004 : 0),
+            palette.flightDensity *
+              (1 - 0.21 * T.MathUtils.smoothstep(pos.x, 80, 209)),
+            altitude,
+          )
+        : 0.016;
     fog.density = T.MathUtils.lerp(
       fog.density,
       T.MathUtils.lerp(haze, 0.048, cover),
@@ -390,7 +392,11 @@ export function createView(
     );
     key.intensity = T.MathUtils.lerp(
       key.intensity,
-      outside ? T.MathUtils.lerp(sunlight, 0.72, cover) : hall ? 0.43 : 1.33,
+      outside || bridge
+        ? T.MathUtils.lerp(sunlight, 0.72, cover)
+        : hall
+          ? 0.43
+          : 1.33,
       mix,
     );
     fade(
@@ -491,7 +497,7 @@ export function createView(
         );
       } else if (academic && !classroom) {
         const across = wingAt(pos)
-          ? Math.abs(pos.z - northBridge) < 2
+          ? !!bridge || Math.abs(pos.z - northBridge) < 2
           : Math.abs(pos.x) > 2.35;
         const lateral = (i % 2 === 0 ? -1 : 1) * 1.98;
         const advance = i < 2 ? -3.9 : 3.9;
@@ -500,7 +506,8 @@ export function createView(
           0,
           pos.z + (across ? lateral : advance),
         );
-        destination.y = schoolFloor(destination) + 3.7;
+        destination.y =
+          (bridge ? schoolFloor(pos) : schoolFloor(destination)) + 3.7;
       }
       lamp.position.lerp(destination, academic ? Math.max(mix, 0.54) : mix);
       lamp.intensity = T.MathUtils.lerp(

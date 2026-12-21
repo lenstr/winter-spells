@@ -17,12 +17,15 @@ import {
   type Member,
 } from "./kingdomPlan";
 import { moonPool, type Dive } from "./dive";
+import { wingInside, wingMosaicAt } from "./wingPlan";
+import { palacePassage, type Passage } from "./palacePassage";
 import {
-  palacePassage,
-  footing,
-  floorLevel,
-  type Passage,
-} from "./palacePassage";
+  lakeFloor,
+  sandLevel,
+  seabed,
+  strokeBlend,
+  waterline,
+} from "./lakeFloor";
 
 const surfaceVertex = `
   varying vec3 world;
@@ -161,7 +164,9 @@ function createBubbles() {
       // horizontal position as the swimmer moves away.
       const close = i < 12;
       const cycle = (source.y + t * (close ? 0.47 : 0.17)) % 1;
-      const y = close ? swimmer.y + 1.16 + cycle * 7.9 : -10.3 + cycle * 15;
+      const y = close
+        ? swimmer.y + 1.16 + cycle * 7.9
+        : T.MathUtils.lerp(seabed, waterline, cycle);
       if (close && (positions.getY(i) > y || !positions.getY(i))) {
         source.x = swimmer.x + 0.25 * Math.cos(i * 5.38);
         source.z = swimmer.z + 0.25 * Math.sin(i * 5.38);
@@ -184,7 +189,7 @@ function createDepths(seconds: T.IUniform<number>, passage: Passage) {
   const root = new T.Group();
   root.name = "Под водой";
   const volume = new T.Mesh(
-    new T.CylinderGeometry(94, 94, 15.5, 48),
+    new T.CylinderGeometry(94, 94, waterline - seabed, 48),
     new T.ShaderMaterial({
       side: T.BackSide,
       uniforms: { seconds },
@@ -194,15 +199,19 @@ function createDepths(seconds: T.IUniform<number>, passage: Passage) {
         void main() {
           vec3 ray = normalize(world - cameraPosition);
           float roof = smoothstep(.04, .52, ray.y);
-          float floorGlow = smoothstep(.08, .68, -ray.y);
+          float floorGlow = 1. - smoothstep(-10.49, -10.25, world.y);
           float range = length(world - cameraPosition);
           float clarity = exp(-range * .044);
-          vec3 haze = mix(vec3(.002,.026,.097), vec3(.012,.29,.45),
-            smoothstep(-.63, .51, ray.y));
+          vec3 haze = mix(vec3(.002,.016,.079), vec3(.006,.21,.38),
+            smoothstep(-.35, .9, ray.y));
           vec2 uv = world.xz + .34 * sin(world.zx * .82 + seconds * .38);
           float caustic = caustics(uv * 1.51);
-          vec3 sand = vec3(.026,.24,.31) * (.8 + caustic * 1.14);
-          vec3 surface = vec3(.081,.93,1.12) * (.61 + caustic * .93);
+          float ridge = sin(world.z * 9. + sin(world.x * 2. + sin(world.z)) + .7 * sin(world.x * 4. + world.z));
+          vec2 grain = floor(world.xz * 94.);
+          float fleck = fract(52.982 * fract(dot(grain, vec2(.06711, .00583))));
+          vec3 sand = vec3(.098,.29,.35) * (.8 + caustic * .76 +
+            (.08 * ridge + .16 * fleck) * (1. - smoothstep(5., 19., range)));
+          vec3 surface = vec3(.055,.71,1.05) * (.68 + caustic * .9);
           vec3 water = mix(haze, sand, floorGlow * clarity);
           water = mix(water, surface, roof * clarity);
           vec2 light = normalize(vec2(.49,.85));
@@ -220,7 +229,7 @@ function createDepths(seconds: T.IUniform<number>, passage: Passage) {
       `,
     }),
   );
-  volume.position.y = -2.75;
+  volume.position.y = (waterline + seabed) / 2;
   const bubbles = createBubbles();
   // Soften the instant at which the lens passes through the thin water
   // mesh. Once submerged, only a gentle blue edge tint remains.
@@ -271,7 +280,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   const surfaceFog = scene.fog;
   const passage = palacePassage();
   const follow = swimCamera(camera, passage);
-  const swimmer = vec(entrance.x, swimLevel, entrance.z);
+  const swimmer = vec(entrance.x, sandLevel, entrance.z);
   const rescue = new RescueMission();
   const last = vec();
   const heading = vec();
@@ -280,14 +289,16 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   let talking: Member | undefined;
   const previous = new T.PerspectiveCamera();
   let speaking = 0;
-  let combatDepth = 0;
+  let afloat = 1;
+  let combat = 0;
   let hero: T.Group | undefined;
 
   function enter() {
-    combatDepth = 0;
+    afloat = 1;
+    combat = 0;
     depths?.realm.arena.reset();
     depths?.realm.mosaics.reset();
-    swimmer.set(entrance.x, swimLevel, entrance.z);
+    swimmer.set(entrance.x, sandLevel + 1.85, entrance.z);
     passage.update(swimmer, 2);
     rescue.reset(rescue.stage);
     bearing = undefined;
@@ -305,7 +316,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
     return heading;
   }
 
-  function swim(velocity: T.Vector3, dt: number) {
+  function swim(velocity: T.Vector3, dt: number, sprint: boolean) {
     if (!depths) {
       return 0;
     }
@@ -327,7 +338,21 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
         passage.doors,
       );
     }
-    return swimmer.distanceTo(last);
+    const travel = Math.hypot(swimmer.x - last.x, swimmer.z - last.z);
+    afloat = strokeBlend(
+      afloat,
+      !!rescue.battle || (sprint && travel > 0.001),
+      dt,
+    );
+    // The battle cuts to a fixed camera. After combat glide back down
+    // to the walking surface without counting the descent as a stride.
+    combat = rescue.battle ? 1 : strokeBlend(combat, false, dt);
+    swimmer.y = T.MathUtils.lerp(
+      lakeFloor(swimmer) + 1.85 * afloat,
+      swimLevel - 1.06,
+      combat,
+    );
+    return travel;
   }
 
   function shoot(x: number, y: number, tip: T.Object3D) {
@@ -458,18 +483,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       camera.layers.set(underIce);
       scene.fog = mist;
       avatar.position.copy(swimmer);
-      // Duck beneath the line of fire so the hat never covers an opponent.
-      combatDepth = T.MathUtils.damp(
-        combatDepth,
-        rescue.battle ? 1.06 : 0,
-        10,
-        dt,
-      );
-      avatar.position.y = T.MathUtils.lerp(
-        swimLevel + 0.038 * Math.sin(t * 3) - combatDepth,
-        floorLevel,
-        footing(swimmer),
-      );
+      avatar.position.y += afloat * 0.038 * Math.sin(t * 3);
       if (!rescue.battle) {
         follow(dt, swimmer, yaw, tilt, range);
       }
@@ -511,12 +525,18 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       return surfaceMask !== undefined;
     },
     get walking() {
-      return surfaceMask !== undefined ? footing(swimmer) : 0;
+      return surfaceMask !== undefined ? 1 - afloat : 0;
     },
     get mosaic() {
       if (surfaceMask !== undefined) {
         return mosaicAt(swimmer);
       }
+    },
+    get wingHint() {
+      if (!wingInside(swimmer)) {
+        return;
+      }
+      return wingMosaicAt(swimmer)?.title ?? "Встань на звезду на полу";
     },
     get performance() {
       return depths?.realm.mosaics.active;

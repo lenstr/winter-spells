@@ -13,6 +13,9 @@ import {
 } from "./academic/plan";
 import {
   galleryGate,
+  galleryAt,
+  bridgeStart,
+  vestibuleStart,
   wingAt,
   wingEntrance,
   wingStops,
@@ -228,63 +231,81 @@ export function travelers(
     );
   }
   function planWalk(site: Site) {
+    // Continue on the public floor reached by the secret passage. Only
+    // the library door opens straight onto the outdoor pathfinder.
+    const passage = quarters.exit(pos);
+    const start = passage.at(-1) ?? pos;
+    const inside = inSchool(start);
     if (hiking !== undefined) {
-      const exit = inSchool(pos) ? schoolRoute(pos) : quarters.exit(pos);
-      if (wingAt(pos) && !exit.length) {
+      const school = inside ? schoolRoute(start) : [];
+      if (wingAt(start) && !school.length) {
         route = [];
         return;
       }
       const path = hikeRoute(
-        exit.at(-1) ?? pos,
+        school.at(-1) ?? start,
         hiking,
         journey,
         paths,
         sites[site],
       );
-      route = [...exit, ...path];
+      route = [...passage, ...school, ...path];
       return;
     }
     if (journey.locked) {
       route = journey.route(pos);
       return;
     }
-    const inside = inSchool(pos);
+    const gallery = shelf?.gallery;
+    if (shelf && gallery && galleryAt(start) === gallery) {
+      const centre = { x: start.x, y: schoolFloor(start), z: gallery.via.z };
+      route = [...passage, centre, shelf.approach];
+      return;
+    }
+    const stopIndex = gallery ? firstWingIndex + gallery.via.id : lesson;
     const wing =
-      lesson === undefined ? undefined : wingStops[lesson - firstWingIndex];
-    if (wing && !inside && !quarters.inside(pos) && pos.z > -22) {
-      const start = wingEntrance(wing.side);
+      stopIndex === undefined
+        ? undefined
+        : wingStops[stopIndex - firstWingIndex];
+    const bridge = shelf && gallery ? [shelf.approach] : [];
+    if (wing && !inside && start.z > -22) {
+      const gate = wingEntrance(wing.side);
       route = [
-        ...paths.route(pos, start),
-        ...wingTrail(wing.side, start, wing),
+        ...passage,
+        ...paths.route(start, gate),
+        ...wingTrail(wing.side, gate, wing),
+        ...bridge,
       ];
       return;
     }
-    if (lesson !== undefined && inside) {
-      route = schoolRoute(pos, lesson);
+    if (stopIndex !== undefined && inside) {
+      route = [...passage, ...schoolRoute(start, stopIndex), ...bridge];
       return;
     }
     const directExit =
-      wingAt(pos) && lesson === undefined && site !== "hall" && pos.z > -62;
+      wingAt(start) && site !== "hall" && (start.z > -62 || galleryAt(start));
     const wayOut = directExit
-      ? wingTrail(pos.x < 0 ? -1 : 1, pos, "front")
+      ? wingTrail(start.x < 0 ? -1 : 1, start, "front")
       : inside
-        ? schoolRoute(pos)
-        : quarters.exit(pos);
-    if (wingAt(pos) && !wayOut.length) {
+        ? schoolRoute(start)
+        : [];
+    if (wingAt(start) && !wayOut.length) {
       route = [];
       return;
     }
-    const origin = wayOut.at(-1) ?? pos;
-    if (lesson !== undefined) {
+    const origin = wayOut.at(-1) ?? start;
+    if (stopIndex !== undefined) {
       route = [
+        ...passage,
         ...wayOut,
         ...paths.route(origin, entrance),
-        ...schoolRoute(entrance, lesson),
+        ...schoolRoute(entrance, stopIndex),
+        ...bridge,
       ];
       return;
     }
     const goal = walkTarget(site);
-    route = [...wayOut, ...paths.route(origin, goal)];
+    route = [...passage, ...wayOut, ...paths.route(origin, goal)];
   }
   function hike(goal: AirStop, valleyGoal: Site = "yard") {
     if (
@@ -513,6 +534,10 @@ export function travelers(
       return railBlock;
     }
     const { x, y, z } = point;
+    const inWing = quarters.blocksCamera(point);
+    if (inWing !== undefined) {
+      return inWing;
+    }
     const inClass = schoolCamera(point);
     if (inClass !== undefined) {
       return inClass;
@@ -527,10 +552,6 @@ export function travelers(
       y < 7.03
     ) {
       return false;
-    }
-    const inWing = quarters.blocksCamera(point);
-    if (inWing !== undefined) {
-      return inWing;
     }
     // The camera fits in the space above the furniture, beyond the walking limit.
     if (inMill(point) || millDoor(point)) {
@@ -710,7 +731,15 @@ export function travelers(
     arm = Math.min(reach, T.MathUtils.damp(arm, reach, 9, dt));
     view.lerpVectors(pivot, desired, arm);
     const close = 1 - T.MathUtils.smoothstep(arm * distance, 1, 4.78);
-    view.y = Math.max(pos.y + 0.63, view.y) + 1.55 * close;
+    // At an open arch the short boom should frame the horizon, not
+    // point straight at the rug as it does beside an opaque wall.
+    const acrossBridge = galleryAt(pos)
+      ? T.MathUtils.smoothstep(Math.abs(Math.cos(yaw)), 0.36, 0.88) *
+        T.MathUtils.smoothstep(Math.abs(pos.x) - bridgeStart, 0, 1.45) *
+        T.MathUtils.smoothstep(vestibuleStart - Math.abs(pos.x), 0, 1.45)
+      : 0;
+    const shoulderLift = T.MathUtils.lerp(1.55, 0.49, acrossBridge);
+    view.y = Math.max(pos.y + 0.63, view.y) + shoulderLift * close;
     if (!jump.airborne) {
       view.y +=
         0.027 * walk * (1 - swimming) * Math.sin(wizard.stride * 2 + 0.4);
@@ -733,15 +762,16 @@ export function travelers(
     }
     if (wing || quarters.inside(view)) {
       const room = quarters.room(pos);
+      const base = quarters.base;
       const ceiling =
         room === "girls" || room === "lounge" || room === "passage"
-          ? 7.72
-          : 11.92;
+          ? base + 3.72
+          : base + 7.92;
       view.y = Math.min(ceiling, view.y, pos.y + (nearDoor ? 2.91 : 3.58));
       const lens = quarters.inside(view);
       if (lens && (lens.depth < 0.24 || Math.abs(lens.depth - 11) < 0.31)) {
-        const upstairs = lens.depth > 8 && pos.y > 7.72;
-        view.y = Math.min(view.y, upstairs ? 11.23 : 7.03);
+        const upstairs = lens.depth > 8 && pos.y > base + 3.72;
+        view.y = Math.min(view.y, base + (upstairs ? 7.23 : 3.03));
       }
     }
     if (inCottage(pos)) {
@@ -788,6 +818,13 @@ export function travelers(
       lookDown,
       Math.max(close, interior * 0.62, journey.atStation ? 0.91 : 0),
     );
+    if (acrossBridge) {
+      camera.rotation.x = T.MathUtils.lerp(
+        camera.rotation.x,
+        tilt * 0.78 - 0.12,
+        acrossBridge,
+      );
+    }
     if (shop) {
       camera.rotation.y += 0.21 * arm;
       camera.rotation.x = T.MathUtils.lerp(lookDown, -0.23 + tilt * 0.6, arm);
@@ -914,7 +951,8 @@ export function travelers(
         swimTilt = T.MathUtils.damp(swimTilt, 0, 9, dt);
       }
       const path = water.route(swimYaw);
-      if (path && keys.has("KeyG") && move.lengthSq() < 0.01) {
+      const guiding = path && keys.has("KeyG") && move.lengthSq() < 0.01;
+      if (guiding) {
         const atCourt =
           water.rescue.stage === "return" && water.remaining < 4.8;
         const course = atCourt ? 0 : Math.atan2(-path.x, -path.z);
@@ -933,7 +971,7 @@ export function travelers(
         move.multiplyScalar(running ? 6.7 : 4.15);
         velocity.lerp(move, 1 - Math.exp(-11 * dt));
       }
-      const travel = water.swim(velocity, dt);
+      const travel = water.swim(velocity, dt, running || !!guiding);
       const pace = Math.min(1, travel / Math.max(0.0001, dt * 5.4));
       walk = T.MathUtils.damp(walk, pace, 13, dt);
       if (water.rescue.battle) {
@@ -1172,8 +1210,8 @@ export function travelers(
       }
       if (
         !journey.move(pos, next) &&
-        !schoolMove(pos, next) &&
-        !quarters.move(pos, next)
+        !quarters.move(pos, next) &&
+        !schoolMove(pos, next)
       ) {
         paths.slide(next, pos);
       }

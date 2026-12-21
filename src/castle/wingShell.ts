@@ -5,6 +5,7 @@ import { spireRoof } from "./spires";
 import { Mason, paint } from "./stonework";
 import {
   mainRooms,
+  houseGalleries,
   annexDoor,
   sides,
   galleryGate,
@@ -301,8 +302,9 @@ function roomShell(d: Details, room: WingStop) {
   );
   for (const s of sides) {
     const inward = s === -side;
+    const toGallery = !inward && houseGalleries.some(({ via }) => via === room);
     const door =
-      inward && index === 2
+      (inward && index === 2) || toGallery
         ? 0
         : inward && index === 0
           ? -side * (annexDoor - room.z)

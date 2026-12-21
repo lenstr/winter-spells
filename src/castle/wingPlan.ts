@@ -109,6 +109,60 @@ export const wingStops = [...mainRooms, ...annexes];
 export type Workshop = (typeof mainRooms)[number];
 export type WingStop = (typeof wingStops)[number];
 
+// Each upper passage starts at a workshop's outer wall. The gallery
+// widens into a public antechamber before the hidden entrance.
+export const bridgeStart = outerAxis + 5;
+export const vestibuleStart = bridgeStart + 12;
+export const vestibuleEnd = vestibuleStart + 8;
+export const sealLine = vestibuleEnd - 1.44;
+export const houseGalleries = [
+  {
+    house: "grove",
+    rise: 0,
+    via: mainRooms[4],
+    bridge: "Липовая галерея",
+    foyer: "Зал лунных листьев",
+    seal: "Лист",
+  },
+  {
+    house: "star",
+    rise: 5,
+    via: mainRooms[2],
+    bridge: "Звёздная галерея",
+    foyer: "Зал созвездий",
+    seal: "Звезда",
+  },
+  {
+    house: "tide",
+    rise: 0,
+    via: mainRooms[1],
+    bridge: "Галерея приливов",
+    foyer: "Зал жемчужин",
+    seal: "Капля",
+  },
+] as const;
+
+export function galleryAt(p: Point) {
+  const x = Math.abs(p.x);
+  if (x <= bridgeStart || x > sealLine) {
+    return;
+  }
+  const halfWidth = x < vestibuleStart ? 2 : 4;
+  return houseGalleries.find(
+    ({ via }) => via.side * p.x > 0 && Math.abs(p.z - via.z) <= halfWidth,
+  );
+}
+
+export function galleryFloor(point: Point) {
+  const gallery = galleryAt(point);
+  if (!gallery) {
+    return;
+  }
+  const span =
+    (Math.abs(point.x) - bridgeStart) / (vestibuleStart - bridgeStart);
+  return gallery.via.y + gallery.rise * Math.min(1, span);
+}
+
 export function wingRoom(p: Point) {
   if (Math.abs(p.x) < 8 || p.z > annexZ + 3.2 || p.z < northBridge - 5) {
     return;
@@ -129,12 +183,10 @@ export function wingEntrance(side: Side) {
 export function wingAt(p: Point) {
   const x = Math.abs(p.x);
   const z = p.z;
-  if (
-    x < innerAxis - 2 ||
-    x > 38 ||
-    z > southThreshold ||
-    z < northBridge - 5
-  ) {
+  if (x > bridgeStart) {
+    return !!galleryAt(p);
+  }
+  if (x < innerAxis - 2 || z > southThreshold || z < northBridge - 5) {
     return false;
   }
   if (x >= 8 && x < 23 && Math.abs(z - annexZ) <= 3.2) {
@@ -171,6 +223,10 @@ export function wingFloor(z: number) {
 }
 
 export function wingLocation(p: Point) {
+  const gallery = galleryAt(p);
+  if (gallery) {
+    return Math.abs(p.x) < vestibuleStart ? gallery.bridge : gallery.foyer;
+  }
   const room = wingRoom(p);
   if (room) {
     return room.title;
@@ -189,6 +245,14 @@ export function wingOpen(p: Point, lens: boolean) {
   const { z } = p;
   const inset = lens ? 0.37 : 0.52;
   const gap = 1.9 - inset;
+  const gallery = galleryAt(p);
+  if (gallery) {
+    const across = Math.abs(z - gallery.via.z);
+    if (x < vestibuleStart + inset) {
+      return across < gap;
+    }
+    return across < (lens ? 3.64 : 2.45);
+  }
   if (z > -21 - inset && x >= 23) {
     return Math.abs(x - galleryGate) < (z > -17.5 ? gap - 0.18 : gap);
   }
@@ -211,6 +275,9 @@ export function wingOpen(p: Point, lens: boolean) {
             Math.abs(z - room.z) < room.depth / 2 - inset;
     }
     if (offset > room.width / 2 - inset) {
+      if (x > outerAxis && houseGalleries.some(({ via }) => via === room)) {
+        return Math.abs(z - room.z) < gap;
+      }
       if (room.index === 0 && x < 30) {
         return Math.abs(z - annexDoor) < gap;
       }
@@ -416,7 +483,14 @@ export function wingTrail(
   side: Side,
   from: Point,
   to: WingStop | "front" | "school",
-) {
+): (Point & { y: number })[] {
+  const gallery = galleryAt(from);
+  if (gallery) {
+    const room = gallery.via;
+    const aisle = { x: from.x, y: galleryFloor(from)!, z: room.z };
+    const exit = to === room ? [] : wingTrail(side, room.desk, to);
+    return [aisle, room.desk, ...exit];
+  }
   const route = alongWing(side, from, to);
   const room = wingRoom(from);
   if (!room || !route.length || clearSegment(from, route[0])) {

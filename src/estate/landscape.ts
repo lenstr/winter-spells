@@ -15,6 +15,7 @@ import type { Season } from "../calendar";
 import { plantGrove } from "../courtyardTrees";
 import { gridIndex, smoothNormals } from "../geometry";
 import { terrainStrip } from "./terrainStrip";
+import { bridgeStart, houseGalleries } from "../castle/wingPlan";
 import {
   border,
   crystals,
@@ -575,6 +576,18 @@ export function woodland(root: T.Group) {
     const batch = sectors.get(cell) ?? [];
     const deciduousLine = z > 118 ? 20 : 7;
     const winterOnly = base < deciduousLine && choose() < 0.19;
+    // Leave the canopy around the new bridges intact. Reserve just
+    // the space inside the buildings and behind their open arches.
+    if (
+      houseGalleries.some(({ via }) => {
+        const outward = via.side * x;
+        return (
+          outward > bridgeStart - 1 && outward < 81 && Math.abs(z - via.z) < 6.6
+        );
+      })
+    ) {
+      return;
+    }
     if (winterOnly) {
       plant(x, z, h, base - h * 0.1);
     }

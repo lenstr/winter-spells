@@ -4,6 +4,7 @@ import { northDoor } from "../src/academic/plan";
 import { createCastle } from "../src/castle";
 import { createWalks } from "../src/castle/walks";
 import { createWings } from "../src/castle/wings";
+import { secretDoors } from "../src/quarters";
 import {
   sides,
   wingEntrance,
@@ -69,6 +70,16 @@ function inspect() {
     for (const trail of [path, branch]) {
       for (let j = 1; j < trail.length; j++) {
         passage(trail[j - 1], trail[j]);
+      }
+    }
+    for (const { gallery, approach } of secretDoors) {
+      if (gallery && gallery.via.side === side) {
+        const { via, rise } = gallery;
+        const bridge = { x: 38 * side, y: via.y, z: via.z };
+        const foyer = { x: 50 * side, y: via.y + rise, z: via.z };
+        passage(via.desk, bridge);
+        passage(bridge, foyer);
+        passage(foyer, approach);
       }
     }
   }

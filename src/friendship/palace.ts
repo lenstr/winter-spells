@@ -2,6 +2,9 @@ import * as T from "three";
 import {
   throne,
   backZ,
+  frontLanding,
+  frontSteps,
+  frontTread,
   galleryX,
   gateZ,
   hallZ,
@@ -9,10 +12,20 @@ import {
   palaceHalfWidth,
   sides,
   pillars,
+  stepRadius,
   towerSites,
   type Obstacle,
 } from "./kingdomPlan";
 import { galleries } from "./galleries";
+import { palaceWings } from "./palaceWings";
+import {
+  archRadius,
+  cornerTowers,
+  loggiaPosts,
+  shoreWall,
+  wingAxis,
+  wingCrossings,
+} from "./wingPlan";
 import {
   bake,
   ball,
@@ -27,6 +40,7 @@ import {
   panel,
   radial,
   ring,
+  star,
   surface,
   turn,
   type Point,
@@ -50,6 +64,7 @@ const rose = lit(0xff98c3, 1.65);
 const roofs = [turquoise, violet, lapis];
 const towers = towerSites.map((site, index) => ({
   ...site,
+  peak: [4.57, 3.18, 4.12][index % roofs.length],
   roof: roofs[index % roofs.length],
 }));
 
@@ -99,51 +114,53 @@ function beacon(base: T.Group, x: number, y: number, z: number) {
 }
 
 function plinth(root: T.Group) {
-  const width = palaceHalfWidth * 2 + 1.65;
-  const depth = gateZ - backZ + 1.65;
+  const width = palaceHalfWidth * 2;
+  const depth = gateZ - backZ + 0.46;
   const centre = (gateZ + backZ) / 2;
   block(root, lapis, 0, -8.7, centre, width, 3.92, depth);
-  block(root, mint, 0, floor - 0.083, centre, width + 0.16, 0.18, depth + 0.16);
+  block(root, mint, 0, floor - 0.083, centre, width, 0.18, depth);
   for (const y of [-7.36, -6.97]) {
-    block(root, gold, 0, y, centre, width + 0.1, 0.09, depth + 0.1);
+    block(root, gold, 0, y, centre, width, 0.09, depth + 0.1);
   }
-  const base = group(root);
-  base.scale.z = 0.894;
-  lathe(
-    base,
-    lapis,
-    [
-      [11.5, -10.58],
-      [10.33, -9.48],
-      [10.26, -7.97],
-      [11.06, -7.38],
-      [11.06, floor],
-    ],
-    64,
+  // Keep the plinth flush with the walls. Only the landing and the fan
+  // of steps project out into the street where a visitor can walk.
+  const landingDepth = frontLanding - gateZ;
+  const landingCentre = (frontLanding + gateZ) / 2;
+  block(
+    root,
+    pearl,
+    0,
+    -8.67,
+    landingCentre,
+    2 * stepRadius(0),
+    3.92,
+    landingDepth,
   );
-  for (const y of [-7.36, -6.97]) {
-    ring(base, gold, 0, y, 0, 11.06, 0.065, true, 64);
-  }
-  cylinder(base, mint, 0, floor - 0.09, 0, 11.16, 11.16, 0.18, 64);
-  // Leave the carpet clear where the stair meets the circular terrace.
-  const rim = group(base);
-  for (const [radius, colour] of [
-    [10.77, gold],
-    [10.41, turquoise],
-  ] as const) {
-    for (const side of sides) {
-      const trim = new T.TorusGeometry(radius, 0.081, 6, 24, 1.62);
-      const arc = mesh(rim, trim, colour, 0, floor, 0);
-      arc.rotation.set(Math.PI / 2, 0, side > 0 ? -0.47 : Math.PI - 1.15);
-    }
-  }
-  // A fan of steps bridges the drop from the circular gallery to the sand.
-  for (let i = 0; i < 10; i++) {
-    const z = 10.06 + i * 0.378;
+  block(
+    root,
+    mint,
+    0,
+    floor - 0.09,
+    landingCentre,
+    2 * stepRadius(0),
+    0.18,
+    landingDepth,
+  );
+  for (let i = 0; i < frontSteps; i++) {
+    const z = frontLanding + i * frontTread;
     const y = floor + 0.005 - i * 0.39;
-    const width = 8.8 + i * 0.38;
+    const width = 2 * stepRadius(i);
     const depth = y + 10.67;
-    block(root, pearl, 0, y - depth / 2, z - 1.04, width, depth, 2.1);
+    block(
+      root,
+      pearl,
+      0,
+      y - depth / 2,
+      z - frontTread / 2,
+      width,
+      depth,
+      frontTread,
+    );
     const edging = width / 2 - 1.8;
     block(root, lapis, 0, y - 0.186, z - 0.184, 3.6, 0.4, 0.445);
     for (const side of sides) {
@@ -171,8 +188,12 @@ function plinth(root: T.Group) {
     bar(
       root,
       gold,
-      [side * 3.92, floor + 0.29, 9.94],
-      [side * 5.63, floor - 3.22, 13.342],
+      [side * (stepRadius(0) - 0.48), floor + 0.29, frontLanding - 0.12],
+      [
+        side * (stepRadius(frontSteps - 1) - 0.48),
+        floor + 0.29 - (frontSteps - 1) * 0.39,
+        frontLanding + (frontSteps - 1) * frontTread - 0.12,
+      ],
       0.084,
     );
     block(
@@ -246,6 +267,45 @@ function lightwell() {
   return new T.ShapeGeometry(arch, 5);
 }
 
+// Tall lanterns step up from the wing roofs to the central crown. An
+// illuminated drum keeps the silhouette readable through the blue haze.
+function lanternRoof(
+  root: T.Group,
+  glass: T.ShapeGeometry,
+  x: number,
+  z: number,
+  radius: number,
+  peak: number,
+  tile: T.Material,
+) {
+  const lantern = group(root, x, -0.96, z);
+  const drum = radius * 0.81;
+  const sides = 16;
+  cylinder(lantern, pearl, 0, 0.98, 0, drum, drum, 2.03, sides);
+  for (const y of [0.19, 1.91]) {
+    cylinder(lantern, lapis, 0, y, 0, drum + 0.17, drum + 0.17, 0.19, sides);
+    ring(lantern, gold, 0, y, 0, drum + 0.19, 0.06, true, sides);
+  }
+  for (let i = 0; i < sides; i++) {
+    const bay = group(lantern);
+    bay.rotation.y = (turn * (i + 0.5)) / sides;
+    const window = group(
+      bay,
+      0,
+      1.05,
+      drum * Math.cos(Math.PI / sides) + 0.012,
+    );
+    mesh(window, glass, lapis, 0, 0, 0).scale.set(1.46, 1.06, 1);
+    mesh(window, glass, gold, 0, 0, 0.01).scale.set(1.23, 0.97, 1);
+    mesh(window, glass, i % 2 ? blue : amber, 0, 0, 0.02).scale.y = 0.87;
+    block(window, gold, 0, -0.07, 0.033, 0.047, 1.02, 0.044);
+  }
+  const canopy = group(lantern, 0, 2);
+  dome(canopy, tile, radius, peak - 1.38, 12);
+  star(lantern, gold, 0, peak + 0.8, 0, 0.47);
+  ball(lantern, amber, 0, peak + 0.8, 0, 0.17);
+}
+
 function buildTurret(
   root: T.Group,
   tower: (typeof towers)[number],
@@ -274,7 +334,7 @@ function buildTurret(
   dome(cap, roof, 1.24 * r, 3.42, 8);
   cylinder(cap, roof, 0, -0.232, 0, 1.26 * r, 1.14 * r, 0.231, 24);
   ring(cap, gold, 0, -0.342, 0, r * 1.14, 0.04, true, 24);
-  const rows = ledge < -2 ? [-1.4] : [-1.44, -3.49];
+  const rows = ledge > -0.15 ? [-1.44, -3.49, -5.54] : [-1.44, -3.49];
   for (let i = 0; i < 8; i++) {
     const flute = group(turret);
     flute.rotation.y = (turn * (i + 0.5)) / 8;
@@ -377,7 +437,6 @@ function arcade(
 function rotunda(root: T.Group) {
   const hall = group(root, 0, 0, hallZ);
   const canopy = group(hall, 0, -0.937);
-  dome(canopy, lapis, 5.77, 3.91, 18);
   cylinder(canopy, turquoise, 0, -0.175, 0, 5.745, 5.51, 0.35, 36);
   ring(canopy, gold, 0, -0.35, 0, 5.51, 0.078, true);
   ring(canopy, gold, 0, -0.36, 0, 4.52, 0.048, true);
@@ -578,20 +637,49 @@ function nacre() {
   return stone;
 }
 
+function seasideWing(side: number, glass: T.ShapeGeometry, panel: T.Material) {
+  const wing = new T.Group();
+  palaceWings(wing, gold, floor, panel, side);
+  for (const tower of cornerTowers) {
+    buildTurret(wing, { ...tower, x: side * tower.x, roof: violet }, glass);
+  }
+  for (const [front, back] of [
+    [-0.75, 2.85],
+    [-13.1, -9.2],
+  ]) {
+    const x = side * palaceHalfWidth;
+    arcade(wing, { x, z: front }, { x, z: back }, "aisle");
+  }
+  for (const z of wingCrossings) {
+    arcade(
+      wing,
+      { x: side * (wingAxis - archRadius), z },
+      { x: side * (wingAxis + archRadius), z },
+      "aisle",
+    );
+  }
+  const x = side * shoreWall;
+  for (const [i, z] of loggiaPosts.slice(1).entries()) {
+    arcade(wing, { x, z }, { x, z: loggiaPosts[i] }, "aisle");
+  }
+  lanternRoof(wing, glass, side * wingAxis, 1.6, 3.92, 3.37, violet);
+  lanternRoof(wing, glass, side * wingAxis, -19.3, 3.87, 4.35, turquoise);
+  return wing;
+}
+
 export function pearlPalace() {
   const root = new T.Group();
   root.name = "Жемчужный дворец";
   plinth(root);
   rotunda(root);
   const glass = lightwell();
+  lanternRoof(root, glass, 0, hallZ, 5.77, 5.56, lapis);
   for (const tower of towers) {
     buildTurret(root, tower, glass);
   }
   arcade(root, towers[0], towers[3], "gate");
-  galleries(root, gold, floor);
-  const atrium = group(root, 0, -0.87, (gateZ + innerGateZ) / 2);
-  atrium.scale.z = 1.42;
-  dome(atrium, turquoise, 3.63, 2.64, 12);
+  const stainedGlass = galleries(root, gold, floor);
+  lanternRoof(root, glass, 0, (gateZ + innerGateZ) / 2, 4.5, 5.39, turquoise);
   for (const side of sides) {
     const x = side * galleryX;
     arcade(root, { x, z: -1.35 }, { x, z: 3.8 }, "aisle");
@@ -610,12 +698,20 @@ export function pearlPalace() {
   castShadows(root);
   const stone = nacre();
   const radiance = new T.MeshBasicMaterial({ vertexColors: true });
-  bake(root, undefined, (mat) => {
+  function finish(mat: T.MeshStandardMaterial) {
     if (mat === gold || mat.transparent || mat.map) {
       return { material: mat };
     }
     const material = mat instanceof T.MeshBasicMaterial ? radiance : stone;
     return { material, tint: mat.color };
-  });
+  }
+  // The wings can fall outside the view independently when exploring
+  // a room. Keep each in its own set of batches for frustum culling.
+  bake(root, undefined, finish);
+  for (const side of sides) {
+    const wing = seasideWing(side, glass, stainedGlass);
+    bake(wing, undefined, finish);
+    root.add(wing);
+  }
   return root;
 }

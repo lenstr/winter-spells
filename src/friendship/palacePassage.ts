@@ -6,15 +6,20 @@ import {
   gateZ,
   innerGateZ,
   palaceHalfWidth,
+  rearAxis,
+  rearRadius,
   sides,
   type Wall,
 } from "./kingdomPlan";
+import { wingInside } from "./wingPlan";
 
 export const floorLevel = -6.6;
 
-// The spell in each threshold settles the swimmer gently onto the tiles.
-// The two arches behind the throne release the spell in the other direction.
+// Frame the interior gradually as the visitor crosses the threshold.
 export function footing(point: Point) {
+  if (wingInside(point)) {
+    return 1;
+  }
   if (Math.abs(point.x) > palaceHalfWidth) {
     return 0;
   }
@@ -27,11 +32,15 @@ class Portal {
   private active = false;
   readonly leaves: Wall[];
 
-  constructor(readonly z: number) {
+  constructor(
+    readonly z: number,
+    readonly x = 0,
+    readonly radius = doorRadius,
+  ) {
     this.leaves = sides.map((side) => ({
-      x: (side * doorRadius) / 2,
+      x: x + (side * radius) / 2,
       z,
-      width: doorRadius,
+      width: radius,
       depth: 0.32,
     }));
   }
@@ -41,32 +50,36 @@ class Portal {
   }
 
   update(point: Point, dt: number) {
-    const span = Math.abs(point.x);
+    const span = Math.abs(point.x - this.x);
     const gap = Math.abs(this.z - point.z);
     // Keep an open doorway clear for the camera behind the player. A
     // narrower approach range prevents opening the doors from a side room.
-    if (span < 3.2 && gap < 4.65) {
+    if (span < this.radius + 1 && gap < 4.65) {
       this.active = true;
-    } else if (span > 4.6 || gap > 6.3) {
+    } else if (span > this.radius + 2.4 || gap > 6.3) {
       this.active = false;
     }
     const change = this.active ? dt / 0.68 : -dt / 1.08;
     this.progress = MathUtils.clamp(this.progress + change, 0, 1);
-    const center = doorRadius * 0.5 + this.amount * (doorRadius + 0.04);
-    this.leaves[0].x = -center;
-    this.leaves[1].x = center;
+    const center = this.radius * 0.5 + this.amount * (this.radius + 0.04);
+    this.leaves[0].x = this.x - center;
+    this.leaves[1].x = this.x + center;
   }
 }
 
 export function palacePassage() {
-  const entrance = new Portal(gateZ);
-  const inner = new Portal(innerGateZ);
+  const portals = [
+    new Portal(gateZ),
+    new Portal(innerGateZ),
+    ...sides.map((side) => new Portal(backZ, side * rearAxis, rearRadius)),
+  ];
   return {
-    portals: [entrance, inner],
-    doors: [...entrance.leaves, ...inner.leaves],
+    portals,
+    doors: portals.flatMap((portal) => portal.leaves),
     update(point: Point, dt: number) {
-      entrance.update(point, dt);
-      inner.update(point, dt);
+      for (const portal of portals) {
+        portal.update(point, dt);
+      }
     },
   };
 }

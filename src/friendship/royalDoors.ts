@@ -123,11 +123,13 @@ function doorLeaf(glass: T.Material, pearl: T.Material) {
 
 export function royalDoors(root: T.Group, passage: Passage) {
   const frames = group(root);
+  const tideEnamel = enamel(false);
+  const throneEnamel = enamel(true);
   const gates = passage.portals.map((portal, index) => {
     const pearl = lit(index ? 0xffc28e : 0x80fff8, 1.8);
-    const leaf = doorLeaf(enamel(index === 1), pearl);
+    const leaf = doorLeaf(index === 1 ? throneEnamel : tideEnamel, pearl);
     const pair = sides.map((side, i) => {
-      const x = side * (doorRadius + 0.16);
+      const x = portal.x + side * (portal.radius + 0.16);
       const post = group(frames, x, middle, portal.z);
       block(post, bronze, 0, 0, 0, 0.31, height, 0.68);
       for (const facing of sides) {
@@ -140,12 +142,21 @@ export function royalDoors(root: T.Group, passage: Passage) {
         }
       }
       const moving = i ? leaf : leaf.clone();
-      moving.scale.x = side;
+      moving.scale.x = (side * portal.radius) / doorRadius;
       moving.position.set(portal.leaves[i].x, middle, portal.z);
       root.add(moving);
       return moving;
     });
-    block(frames, gold, 0, -1.09, portal.z, 5.12, 0.23, 0.72);
+    block(
+      frames,
+      gold,
+      portal.x,
+      -1.09,
+      portal.z,
+      2 * portal.radius + 0.72,
+      0.23,
+      0.72,
+    );
     return (time: number) => {
       pearl.color.setScalar(
         1.6 + 0.3 * Math.sin(time * 2.6) + 2.3 * portal.amount,

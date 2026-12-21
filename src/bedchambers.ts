@@ -20,6 +20,7 @@ import {
   tintWindow,
 } from "./art";
 import type { House } from "./houses";
+import { carpetBorder, dormitoryDecor } from "./dormitoryDecor";
 import { createBroom } from "./broomArt";
 import { broomCabinet } from "./quarters";
 import { heroes } from "./rules";
@@ -86,7 +87,7 @@ function fabric(house: House, carpet = false) {
     ctx.strokeRect(29, 29, 454, 454);
     ctx.setLineDash([]);
     for (let i = 0; i < 10; i++) {
-      for (let j = 0; j < 10; j++) {
+      for (let j = carpet ? 2 : 0; j < (carpet ? 8 : 10); j++) {
         ctx.save();
         ctx.translate(58 + i * 44, 58 + j * 44);
         ctx.rotate(Math.PI / 4);
@@ -112,6 +113,7 @@ function fabric(house: House, carpet = false) {
       ctx.restore();
     }
     if (carpet) {
+      carpetBorder(ctx, house);
       for (const x of [83, 256, 429]) {
         stamp(x, x === 256 ? 4.93 : 2.9, x === 256 ? 1.99 : 1.16);
       }
@@ -516,6 +518,12 @@ function room(house: House) {
     aura.position.set(x, 0.893, z + 0.131);
     root.add(aura);
   }
+  dormitoryDecor(
+    set,
+    house,
+    { gold, cloth, linen, glow: starlight, crystal },
+    places,
+  );
   places.forEach(placeBed);
   broomCupboard(root, set, house, cloth);
   set.bake(root);

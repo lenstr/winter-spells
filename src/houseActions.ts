@@ -23,7 +23,7 @@ export function houseActions(
       if (quarters.door === book) {
         return "";
       }
-      return "Книга · " + book.house.name;
+      return (book.gallery?.seal ?? "Книга") + " · " + book.house.name;
     }
     if (quarters.nearBrooms(pos)) {
       return save.broom ? "К полю «Квиддич»" : "Взять метлу";
@@ -62,23 +62,26 @@ export function houseActions(
     };
     const nearby = nearBook(pos);
     if (nearby && nearby !== quarters.door) {
-      const cover = secretBookPosition(nearby.section);
       const { x: cx, y: cy, z: cz } = chambers.hall;
-      cover.add(new Vector3(cx, cy, cz));
-      if (!matches(cover, 0.7)) {
+      const cover =
+        nearby.section === undefined
+          ? new Vector3().copy(nearby.world(0, -2.72, 1.65))
+          : secretBookPosition(nearby.section).add(new Vector3(cx, cy, cz));
+      if (!matches(cover, nearby.gallery ? 1.31 : 0.7)) {
         return false;
       }
       music.play("pages", 0.86);
       world.enchant(cover);
       if (quarters.open(nearby)) {
         traveler.stop();
-        notify("Стеллаж открывается. Проходи в гостиную!", 2800);
+        const message = nearby.gallery ? "Герб ожил!" : "Стеллаж открывается.";
+        notify(message + " Проходи в гостиную!", 2800);
         music.play("lift", 0.74, -2);
       } else if (save.house) {
         notify(
           "Здесь живёт факультет «" +
             nearby.house.name +
-            "». Ищи книгу со своим гербом.",
+            "». Ищи свой герб на карте замка.",
         );
       } else {
         notify("Сначала выбери факультет в меню 1 сентября.", 3700);

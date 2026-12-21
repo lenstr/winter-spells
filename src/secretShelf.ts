@@ -26,7 +26,7 @@ export function secretBookPosition(section: number) {
   return vec(radius * Math.sin(angle), bookHeight, -radius * Math.cos(angle));
 }
 
-function embroideredCover(house: House) {
+export function embroideredCover(house: House) {
   const map = paint(256, (pen) => {
     const binding = pen.createLinearGradient(0, 0, 245, 80);
     binding.addColorStop(0, "#26142d");

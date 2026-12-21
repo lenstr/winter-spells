@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mist, randomSequence, tau, vec } from "../art";
 import { Parts, rings } from "../character/model";
+import { lakeFloor } from "./lakeFloor";
 
 // Thin, fan-shaped fins and a dark rim make each fish readable against
 // both the bright surface and the deep blue of the far wall.
@@ -134,11 +135,11 @@ function driftingBells(root: T.Group) {
   root.add(bells, tendrils);
   const dummy = new T.Object3D();
   const groups = [
-    [10, 17],
-    [-16, 22],
-    [22, -8],
-    [-14, -16],
-    [10, -28],
+    [8, 20],
+    [-15, 22],
+    [26, -10],
+    [-10, -31],
+    [10, -32],
   ];
   const schools = Array.from({ length: bells.count }, (_, i) => {
     const [x, z] = groups[Math.floor(i / 3)];
@@ -147,7 +148,7 @@ function driftingBells(root: T.Group) {
     tendrils.setColorAt(i, hue.clone().multiplyScalar(1.7));
     return {
       x: x + rand() * 5 - 2.5,
-      y: rand() * 4.8 - 4.8,
+      y: rand() * 4.8 - 7.1,
       z: z + rand() * 4,
       size: 0.45 + rand() * 0.85,
     };
@@ -202,9 +203,10 @@ function pearlTrail(root: T.Group) {
     const side = i % 2 === 0 ? 1 : -1;
     const pos = vec(
       side * (1.41 + 0.38 * Math.cos(step * 0.53)),
-      -5.22 - 0.35 * Math.cos(step * 0.41),
+      0,
       23 - step * 1.14,
     );
+    pos.y = lakeFloor(pos) + 0.56 + 0.17 * Math.cos(step * 0.41);
     pearls.setMatrixAt(i, new T.Matrix4().makeTranslation(pos));
     coords.push(pos);
   }
@@ -244,8 +246,11 @@ export function shoals(root: T.Group) {
     return {
       center: (group * tau) / 7,
       phase: rand() * 0.68,
-      radius: group === 0 ? 14 + rand() * 3 : 19 + rand() * 15,
-      height: -1.6 - 0.71 * group + rand() * 1.7,
+      radius: group < 2 ? 14 + rand() * 6 : 29 + rand() * 8,
+      height:
+        group < 2
+          ? 8 + group * 3 + rand() * 2
+          : -1.6 - 0.89 * group + rand() * 1.7,
       size: 0.31 + rand() * 0.52,
     };
   });
@@ -256,9 +261,7 @@ export function shoals(root: T.Group) {
     trail(t);
     for (const [i, seed] of swimmers.entries()) {
       const a = seed.center + seed.phase + t * 0.13;
-      const aroundPalace = T.MathUtils.smoothstep(-Math.cos(a), 0.38, 0.76);
-      const r =
-        Math.max(seed.radius, 21 * aroundPalace) + Math.sin(3 * a + seed.phase);
+      const r = seed.radius + Math.sin(3 * a + seed.phase);
       turn.position.set(
         Math.sin(a) * r,
         seed.height + 0.49 * Math.sin(5 * a + i),

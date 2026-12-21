@@ -383,6 +383,11 @@ export function onFloor(x: number, z: number) {
   if (ax > valleyHalfWidth(z) || z > flightLimit.south || z < -52) {
     return false;
   }
+  // The wall below the two south-facing dormitories reaches the
+  // last few metres of the grounds behind the castle.
+  if (ax > 57.65 && z < -49.3) {
+    return false;
+  }
   if (z > southMeadow) {
     if (atStationWall(x, z)) {
       return false;
@@ -503,6 +508,9 @@ export function clearance(x: number, z: number) {
         0.85,
     28 - 0.6 * Math.hypot(Math.max(0, Math.abs(x - 14) - 12), z - 97),
     44 - spires * 0.94,
+    // The outlying gables and pennants now reach both flight lanes.
+    31 - 0.8 * Math.max(0, Math.abs(z + 55) - 6, Math.abs(ax - 68) - 11),
+    36 - 0.8 * Math.max(0, Math.abs(z + 78) - 6, Math.abs(x + 68) - 11),
     // The ridge can now be crossed from behind the north gallery.
     14 + Math.min(30, Math.max(0, -z - 47) * 0.6),
     30 - facade * 0.85,

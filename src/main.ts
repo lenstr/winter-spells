@@ -497,6 +497,15 @@ async function start() {
     if (letter) {
       return letter;
     }
+    if (place === "hall") {
+      if (bedtime?.waiting) {
+        return "Отменить ожидание";
+      }
+      const offer = lodging.hint();
+      if (offer !== undefined) {
+        return offer;
+      }
+    }
     if (place === "hall" && inSchool(pos)) {
       const feature = wingAction(pos);
       if (feature) {
@@ -512,15 +521,6 @@ async function start() {
       return save.lessons.includes(course.index)
         ? "Повторить урок"
         : "Начать урок";
-    }
-    if (place === "hall") {
-      if (bedtime?.waiting) {
-        return "Отменить ожидание";
-      }
-      const offer = lodging.hint();
-      if (offer !== undefined) {
-        return offer;
-      }
     }
     const actor = world.nearby();
     if (actor) {
@@ -725,6 +725,9 @@ async function start() {
       cancelCast();
       return;
     }
+    if (place === "hall" && lodging.use()) {
+      return;
+    }
     if (place === "hall" && inSchool(pos)) {
       const feature = wingAction(pos);
       if (feature) {
@@ -733,9 +736,6 @@ async function start() {
         return;
       }
       beginLesson();
-      return;
-    }
-    if (place === "hall" && lodging.use()) {
       return;
     }
     const actor = world.nearby();

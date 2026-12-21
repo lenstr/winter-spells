@@ -10,7 +10,7 @@ import { nextMatchDay } from "./tournament/schedule";
 import { inPass, landingSite, flightName } from "./skyway/plan";
 import { houseById, crest } from "./houses";
 import { inMill } from "./mill";
-import { wingAt, wingRoom } from "./castle/wingPlan";
+import { galleryAt, wingAt, wingRoom } from "./castle/wingPlan";
 import {
   atlas,
   dialogue,
@@ -144,6 +144,9 @@ export function gameUI(
   const cast = el("magic");
   const jump = el("jump");
   const heroKey = second ? "U" : "Tab";
+  const swimHint = matchMedia("(pointer: coarse)").matches
+    ? "Сдвинь стик до края, чтобы плыть"
+    : "Плыть · удерживай " + (second ? "/" : split ? "левый Shift" : "Shift");
   const heightKey = second ? "правый Shift" : "Пробел";
   const castKey = second ? "⌫" : "C";
   if (second) {
@@ -361,7 +364,7 @@ export function gameUI(
       <nav class="chapters">
         ${hasAllAwards(save) ? chapter("finale", "Финал · Семь огней") : ""}
         ${!house && save.day === 0 ? chapter("school", "Выбрать факультет") : ""}
-        ${house ? chapter("book", "К книге факультета") : ""}
+        ${house ? chapter("book", "К своей гостиной") : ""}
         ${chapter("schedule", "Расписание · " + save.lessons.length + " из 4")}
         ${chapter("duo", split ? "Играть одному" : "Второй игрок")}
         ${chapter("map", "Карта долины")}
@@ -794,6 +797,16 @@ export function gameUI(
           stop?.index === 3
             ? "Выход под аркой"
             : (stop?.action ?? "Двор · Учебное крыло");
+        const gallery = galleryAt(pos);
+        if (gallery) {
+          title = houseById(gallery.house)!.name;
+          objective =
+            quarters.door?.gallery === gallery
+              ? "Проход открыт · Иди прямо"
+              : gallery.house === save.house
+                ? "Коснись герба в конце галереи"
+                : "Вход по гербу факультета";
+        }
       }
     }
     el("hud").classList.toggle("class-route", !!traveler.subject);
@@ -808,7 +821,7 @@ export function gameUI(
     if (route) {
       title =
         traveler.subject?.title ??
-        (traveler.seekingShelf ? "Книга факультета" : sites[route].title);
+        (traveler.seekingShelf ? "Тайный вход" : sites[route].title);
       objective = "В пути · Иди по стрелке";
       if (route === "meadow") {
         objective = flight.active
@@ -941,9 +954,7 @@ export function gameUI(
       title = "Подводное королевство";
       objective =
         traveler.water.nearby?.name ??
-        (location === "Жемчужная тропа"
-          ? "Плыви за жемчужинами"
-          : "Исследуй глубины озера");
+        (location === "Жемчужная тропа" ? swimHint : "Исследуй глубины озера");
       const mission = traveler.water.rescue;
       if (location === "Жемчужная галерея") {
         objective = "К трону прямо, в залы по бокам";
@@ -961,7 +972,13 @@ export function gameUI(
             mosaic === "harp" ? "Пробуди золотую арфу" : "Оживи коралловый сад";
         }
       } else if (location === "Ворота прилива" && !traveler.water.nearby) {
-        objective = "Подплыви к воротам";
+        objective = "Иди между стражами";
+      } else if (location === "Западная галерея") {
+        objective = "В конце галереи — обсерватория";
+      } else if (location === "Восточная галерея") {
+        objective = "В конце галереи — бальный зал";
+      } else {
+        objective = traveler.water.wingHint ?? objective;
       }
       if (!mission.stage && location === "Крабий грот") {
         objective = "О решётке знает король Нерей";

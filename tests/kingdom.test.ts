@@ -11,18 +11,30 @@ import {
   innerGateZ,
   nearbyMember,
   palaceBlocks,
-  palaceHalfWidth,
   pillars,
+  rearAxis,
   slideInBasin,
   swimObstacles,
   throne,
   towerSites,
   underwaterLocation,
 } from "../src/friendship/kingdomPlan";
-import { footing, palacePassage } from "../src/friendship/palacePassage";
+import {
+  floorLevel,
+  footing,
+  palacePassage,
+} from "../src/friendship/palacePassage";
+import {
+  lakeFloor,
+  sandLevel,
+  strokeBlend,
+  waterline,
+} from "../src/friendship/lakeFloor";
+import { villageBlocks } from "../src/friendship/cottagePlan";
+import { cornerTowers, shoreWall, wingAxis } from "../src/friendship/wingPlan";
 import { distance, type Point } from "../src/land";
 
-const obstacles = swimObstacles(palaceBlocks);
+const obstacles = swimObstacles([...palaceBlocks, ...villageBlocks]);
 
 // Apply each movement to the last corrected position, as when a direction
 // key stays down. Testing the destination alone would miss a blocked arch.
@@ -62,13 +74,21 @@ describe("Жемчужный дворец", () => {
   for (const name of ["Лира", "Янтарка", "Коралла"]) {
     test(`${name} доступна для беседы, сквозь неё нельзя проплыть`, () => {
       const mermaid = court.find((resident) => resident.name === name)!;
-      const end = swim(entrance, mermaid.position).at(-1)!;
+      const way = name === "Лира" ? entrance : { x: mermaid.position.x, z: 21 };
+      const approach =
+        way === entrance ? entrance : swim(entrance, way).at(-1)!;
+      expect(distance(approach, way)).toBeLessThan(0.001);
+      const end = swim(approach, mermaid.position).at(-1)!;
       expect(nearbyMember(end)).toBe(mermaid);
       expect(underwaterLocation(end)).toBe(mermaid.place);
       expect(distance(end, mermaid.position)).toBeGreaterThan(0.8);
-      expect(distance(swim(end, entrance).at(-1)!, entrance)).toBeLessThan(
-        0.001,
-      );
+      const back = swim(end, way).at(-1)!;
+      expect(distance(back, way)).toBeLessThan(0.001);
+      if (way !== entrance) {
+        expect(distance(swim(back, entrance).at(-1)!, entrance)).toBeLessThan(
+          0.001,
+        );
+      }
     });
   }
 
@@ -109,21 +129,83 @@ describe("Жемчужный дворец", () => {
     });
   }
 
-  test("башня останавливает пловца, а под углом можно скользить вокруг неё", () => {
+  test("башня у лестницы останавливает пловца, вокруг крыла можно обойти по дну", () => {
     const tower = towerSites.find(({ x, z }) => x > 0 && z === gateZ)!;
     const { x, z, radius } = tower;
-    const start = { x, z: z + 4 };
+    const start = { x: x - 1.15, z: z + 4 };
     const contact = swim(start, tower).at(-1)!;
-    expect(contact.x).toBeCloseTo(x);
-    expect(contact.z).toBeGreaterThan(z + radius);
-    const along = swim(contact, { x: palaceHalfWidth + 2.4, z: z - 3 });
-    expect(along.find((p) => Math.abs(p.x - 7) < 0.1)!.z).toBeGreaterThan(z);
-    const outside = { x: palaceHalfWidth + 2.4, z: backZ - 3 };
+    expect(distance(contact, tower)).toBeGreaterThan(radius);
+    expect(contact.z).toBeGreaterThan(z);
+    const along = swim(
+      { x: 7, z: gateZ + 1.05 },
+      { x: shoreWall + 2.1, z: gateZ + 1.05 },
+    );
+    const outside = { x: shoreWall + 2.1, z: backZ - 3 };
     const around = [...along, ...swim(along.at(-1)!, outside)];
     expect(around.every((point) => distance(point, tower) > radius)).toBe(true);
     expect(around.at(-1)!.z).toBeLessThan(z);
     expect(around.at(-1)!.x).toBeGreaterThan(x + radius);
     expect(distance(around.at(-1)!, outside)).toBeLessThan(0.001);
+  });
+
+  test("между шпилями и поверхностью остаётся большой слой воды", () => {
+    for (const tower of [...cornerTowers, ...towerSites]) {
+      expect(waterline - tower.peak).toBeGreaterThan(12);
+    }
+  });
+
+  test("подъём к дворцу и оба спуска непрерывны, у ворот нет скачка высоты", () => {
+    expect(lakeFloor(entrance)).toBe(sandLevel);
+    const hall = { x: 0, z: 1.2 };
+    for (const side of [-1, 1]) {
+      const x = side * rearAxis;
+      const path = [
+        ...swim(entrance, hall),
+        ...swim({ x, z: backZ + 2 }, { x, z: backZ - 7 }),
+      ];
+      let level = sandLevel;
+      for (const point of path) {
+        const height = lakeFloor(point);
+        expect(Math.abs(height - level)).toBeLessThan(0.12);
+        level = height;
+      }
+      expect(level).toBe(sandLevel);
+      const door = palacePassage();
+      const inside = { x, z: backZ + 2 };
+      const outside = { x, z: backZ - 2 };
+      expect(acrossWall(inside, outside, 0, door.doors)).toBeTrue();
+      door.update(inside, 1);
+      expect(acrossWall(inside, outside, 0, door.doors)).toBeFalse();
+      door.update(entrance, 2);
+      expect(acrossWall(inside, outside, 0, door.doors)).toBeTrue();
+      door.update(outside, 1);
+      expect(acrossWall(inside, outside, 0, door.doors)).toBeFalse();
+    }
+  });
+
+  test("новые крылья проходимы от арок до дальних залов и обратно к трону", () => {
+    for (const side of [-1, 1]) {
+      const x = side * wingAxis;
+      const entry = swim({ x: 0, z: 1.2 }, { x, z: 1.2 }).at(-1)!;
+      expect(entry.x).toBeCloseTo(x);
+      const path = swim(entry, { x, z: -21 });
+      expect(path.every((p) => lakeFloor(p) === floorLevel)).toBeTrue();
+      expect(underwaterLocation(path.at(-1)!)).toBe(
+        side < 0 ? "Звёздная обсерватория" : "Бальный зал",
+      );
+      const turn = swim(path.at(-1)!, { x, z: -11.65 }).at(-1)!;
+      const hall = swim(turn, { x: side * 6.4, z: turn.z }).at(-1)!;
+      expect(underwaterLocation(hall)).toBe("Тронный зал");
+    }
+  });
+
+  test("ускорение плавно поднимает героя, отпускание возвращает на дно", () => {
+    let lift = strokeBlend(0, true, 1 / 60);
+    expect(lift).toBeGreaterThan(0);
+    expect(lift).toBeLessThan(0.2);
+    lift = strokeBlend(lift, true, 1);
+    expect(lift).toBe(1);
+    expect(strokeBlend(lift, false, 1)).toBe(0);
   });
 
   test("створки открываются с обеих сторон и не выдают трон за закрытой дверью", () => {

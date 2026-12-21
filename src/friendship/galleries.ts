@@ -25,6 +25,7 @@ import {
   palaceHalfWidth,
   palaceWalls,
   sides,
+  type Wall,
 } from "./kingdomPlan";
 
 const pearl = surface(0xffefd7);
@@ -149,7 +150,7 @@ function moonGlass() {
   return new T.MeshBasicMaterial({ map, alphaTest: 0.45 });
 }
 
-function lancet(
+export function lancet(
   parent: T.Group,
   glass: T.Material,
   gold: T.Material,
@@ -230,9 +231,14 @@ function shellMedallion(
   panel(plaque, aura, 0, -0.31, 0.41, 1.55, 1.55);
 }
 
-function shell(root: T.Group, gold: T.Material, floor: number) {
+export function masonry(
+  root: T.Group,
+  gold: T.Material,
+  floor: number,
+  walls: Wall[],
+) {
   const height = -1 - floor;
-  for (const { x, z, width, depth } of palaceWalls) {
+  for (const { x, z, width, depth } of walls) {
     const wall = group(root, x, 0, z);
     if (depth > width) {
       wall.rotation.y = Math.PI / 2;
@@ -247,6 +253,10 @@ function shell(root: T.Group, gold: T.Material, floor: number) {
     }
     block(wall, light, 0, -1.375, 0, length, 0.034, thickness + 0.21);
   }
+}
+
+function shell(root: T.Group, gold: T.Material, floor: number) {
+  masonry(root, gold, floor, palaceWalls);
   const span = palaceHalfWidth * 2;
   const roof = group(root, 0, -1, (gateZ + backZ) / 2);
   const length = gateZ - backZ;
@@ -416,10 +426,10 @@ export function galleries(root: T.Group, gold: T.Material, floor: number) {
     wing(root, gold, side, floor);
     for (const face of sides) {
       const angle = (face * Math.PI) / 2;
-      for (const z of [-13.84, -8.28, -2.68, 6.45]) {
+      for (const z of [-8.04, -2.55, 6.45]) {
         lancet(root, glass, gold, side * palaceHalfWidth, z, angle);
       }
-      for (const z of [-11.06, -5.61, 0.56]) {
+      for (const z of [-14.23, -5.61]) {
         shellMedallion(root, gold, side * palaceHalfWidth, z, angle);
       }
       for (const z of [-2.84, 5.79]) {
@@ -434,4 +444,5 @@ export function galleries(root: T.Group, gold: T.Material, floor: number) {
   for (const angle of [0, Math.PI]) {
     lancet(root, glass, gold, 0, backZ, angle, 2.37);
   }
+  return glass;
 }

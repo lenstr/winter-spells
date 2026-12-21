@@ -1,7 +1,9 @@
 import * as T from "three";
 import { mist, plane, randomSequence, Scenery, tau } from "../art";
-import { villageBlocks } from "./village";
-import { backZ, palaceHalfWidth } from "./kingdomPlan";
+import { cottageSites } from "./cottagePlan";
+import type { Obstacle } from "./kingdomPlan";
+import { wingRear, shoreWall, wingFront } from "./wingPlan";
+import { seabed } from "./lakeFloor";
 import {
   kelp,
   limestone,
@@ -11,8 +13,6 @@ import {
   staghorn,
   strataMap,
 } from "./reefArt";
-
-const seabed = -10.5;
 
 export function reefFinish(time: T.IUniform<number>, flexible = false) {
   const drift = flexible
@@ -83,6 +83,7 @@ export function coralReef() {
     emissiveIntensity: 0.17,
   });
   const glints: number[] = [];
+  const rocks: Obstacle[] = [];
 
   function species(
     geometry: T.BufferGeometry,
@@ -155,6 +156,9 @@ export function coralReef() {
     yaw: number,
     index: number,
   ) {
+    // Only the stone core is solid. Leave the trailing kelp and the
+    // little pebbles at its edge passable on foot.
+    rocks.push({ x, z, radius: size * 0.62 });
     bed(x, z, size * 4.65);
     layout.frame.makeRotationY(yaw).setPosition(x, seabed, z);
     const palette = palettes[index % palettes.length];
@@ -193,6 +197,11 @@ export function coralReef() {
     yaw: number,
     colour: number,
   ) {
+    rocks.push({
+      x: x + Math.sin(yaw) * size * 0.4,
+      z: z + Math.cos(yaw) * size * 0.4,
+      radius: size * 0.71,
+    });
     const hinge = seabed + size * 0.39;
     layout.frame.makeRotationY(yaw).setPosition(x, 0, z);
     bed(0, size * 0.45, size * 3.24);
@@ -305,24 +314,31 @@ export function coralReef() {
 
   // Frame the first glimpse of the gates, keeping the central lane clear.
   for (const [index, [x, z, size, yaw]] of [
-    [-7.96, 18, 2.55, 0.51],
-    [8.26, 17.1, 2.48, -0.41],
-    [-7.58, 11.6, 1.64, 1.4],
-    [8.4, 12.4, 1.85, -0.7],
-    [-8, 24.9, 2.31, 0.78],
-    [8.3, 25.8, 2.51, -0.47],
+    [-6.6, 18, 2.25, 0.51],
+    [6.8, 17.6, 2.18, -0.41],
+    [-7.58, 11.6, 1.37, 1.4],
+    [7.6, 11.5, 1.34, -0.7],
+    [-8, 31.7, 2.31, 0.78],
+    [8.3, 31.4, 2.51, -0.47],
   ].entries()) {
     garden(x, z, size, yaw, index);
   }
-  oyster(-7.23, 21, 1.73, 0.51, 0xff9f85);
+  oyster(-4.83, 20.25, 1.32, 0.51, 0xff9f85);
   oyster(7.43, 13.8, 1.91, -0.52, 0xb69bff);
   starfish(5.74, 15.9, 0.68, 0xff7432);
-  starfish(-5.91, 13.4, 0.61, 0xff7a88);
+  starfish(-5.91, 14.4, 0.61, 0xff7a88);
+  starfish(-10.8, 23.94, 0.44, 0xff8561);
+  starfish(3.21, 21.21, 0.36, 0xffa43e);
+  starfish(-2.87, 16.8, 0.4, 0xff657e);
+  starfish(12.94, 23.39, 0.52, 0xfe5897);
   function clearWater(x: number, z: number) {
     return (
       (z < -25 && Math.abs(x) < 7) ||
-      (z >= backZ - 4.5 && Math.abs(x) < palaceHalfWidth + 3) ||
-      villageBlocks.some(
+      (z >= wingRear - 3.4 &&
+        z <= wingFront + 4 &&
+        Math.abs(x) < shoreWall + 3.5) ||
+      (z > 11 && z < 28 && Math.abs(x) < 19) ||
+      cottageSites.some(
         (site) => Math.hypot(site.x - x, site.z - z) < site.radius + 3.25,
       )
     );
@@ -372,5 +388,5 @@ export function coralReef() {
     time.value = t;
     gleam.opacity = 0.69 + 0.17 * Math.sin(t * 1.21);
   }
-  return { root, update };
+  return { root, rocks, update };
 }

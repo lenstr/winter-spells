@@ -1,4 +1,6 @@
 import { distance, type Point } from "../land";
+import { cottageAt, cottageWalls } from "./cottagePlan";
+import { wingBlocks, wingRoom, wingWalls } from "./wingPlan";
 
 export const basinRadius = 41;
 export const entrance = { x: 0, z: 25 };
@@ -11,6 +13,19 @@ export const hallZ = -10.5;
 export const gateZ = 7.8;
 export const innerGateZ = -4.3;
 export const backZ = -16.9;
+export const rearAxis = 5.45;
+export const rearRadius = 1.65;
+export const rearLanding = backZ - 1.35;
+export const rearRun = 4.2;
+export const rearWidth = 3.8;
+export const frontLanding = 10.06;
+export const frontTread = 0.378;
+export const frontSteps = 10;
+
+export function stepRadius(index: number) {
+  return 4.4 + index * 0.19;
+}
+
 export const palaceHalfWidth = 8.2;
 export const doorRadius = 2.2;
 export const galleryX = 3.6;
@@ -48,10 +63,36 @@ export const palaceWalls: Wall[] = [
   across(backZ, -palaceHalfWidth, -7.1),
   across(backZ, 7.1, palaceHalfWidth),
   ...sides.flatMap((side) => [
-    along(side * palaceHalfWidth, backZ, gateZ),
+    along(side * palaceHalfWidth, backZ, -13.1),
+    along(side * palaceHalfWidth, -9.2, -0.75),
+    along(side * palaceHalfWidth, 2.85, gateZ),
     along(side * galleryX, innerGateZ, -1.35),
     along(side * galleryX, 3.8, gateZ),
   ]),
+];
+
+// Keep the edges of the raised landings solid all the way down to the
+// sand. Their rails and the splayed steps get their own meshes.
+const stairEdges = sides.flatMap((side) => [
+  along(side * stepRadius(0), gateZ, frontLanding),
+  ...Array.from({ length: frontSteps - 1 }, (_, index) => {
+    const z = frontLanding + index * frontTread;
+    return along(side * stepRadius(index + 1), z, z + frontTread);
+  }),
+  ...sides.map((hand) =>
+    along(
+      side * rearAxis + (hand * rearWidth) / 2,
+      rearLanding - rearRun,
+      backZ,
+    ),
+  ),
+]);
+
+export const lakeWalls = [
+  ...palaceWalls,
+  ...wingWalls,
+  ...cottageWalls,
+  ...stairEdges,
 ];
 
 export const towerSites = sides.flatMap((side) => [
@@ -69,9 +110,9 @@ export const pillars = Array.from({ length: 6 }, (_, index) => {
   };
 });
 
-// Only structures crossing the swim plane need a collider. A chain of
-// small circles follows the shell behind the throne, leaving both aisles open.
+// Small circles follow the shell behind the throne, leaving both aisles open.
 export const palaceBlocks: Obstacle[] = [
+  ...wingBlocks,
   ...towerSites.map(({ x, z, radius }) => ({ x, z, radius })),
   ...pillars,
   ...sides.map((side) => ({
@@ -201,6 +242,10 @@ export function nearbyMember(
 }
 
 export function underwaterLocation(point: Point, members = court) {
+  const room = cottageAt(point) ?? wingRoom(point);
+  if (room) {
+    return room;
+  }
   if (
     Math.abs(point.x) < palaceHalfWidth &&
     point.z < gateZ &&
@@ -229,15 +274,17 @@ export function acrossWall(
   a: Point,
   b: Point,
   gap = 0,
-  walls: readonly Wall[] = palaceWalls,
+  walls: readonly Wall[] = lakeWalls,
 ) {
   const dx = (b.x - a.x) / 2;
   const dz = (b.z - a.z) / 2;
   for (const wall of walls) {
     const x = a.x + dx - wall.x;
     const z = a.z + dz - wall.z;
-    const w = wall.width / 2 + gap;
-    const d = wall.depth / 2 + gap;
+    // At the seam of off-centre gates, subtracting two world positions
+    // can otherwise leave a line of sight a few ulps wide.
+    const w = wall.width / 2 + gap + 1e-8;
+    const d = wall.depth / 2 + gap + 1e-8;
     if (Math.abs(x) > w + Math.abs(dx) || Math.abs(z) > d + Math.abs(dz)) {
       continue;
     }
@@ -284,6 +331,6 @@ export function slideInBasin(
       point.z = obstacle.z + (gap ? point.z - obstacle.z : 1) * scale;
     }
   }
-  slideAlong(point, palaceWalls);
+  slideAlong(point, lakeWalls);
   slideAlong(point, doors);
 }

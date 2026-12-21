@@ -17,10 +17,12 @@ import {
 import { distance, type Point } from "../src/land";
 import { loadSave, newYear } from "../src/rules";
 import { palacePassage } from "../src/friendship/palacePassage";
+import { openCottages, villageBlocks } from "../src/friendship/cottagePlan";
+import { wingAxis } from "../src/friendship/wingPlan";
 
 const crabs = { x: 0, z: -43.5 };
 const shark = { x: 0, z: -60 };
-const obstacles = swimObstacles(palaceBlocks);
+const obstacles = swimObstacles([...palaceBlocks, ...villageBlocks]);
 
 // Follow the actual route around the throne, correcting each step against
 // the rock walls. The next step always starts at the corrected position.
@@ -142,6 +144,21 @@ describe("Поручение Нерея", () => {
       expect(nearbyMember(king)?.position).toBe(throne);
       mission.reset("crabs");
       follow(mission, { x, z: -2.7 });
+      expect(mission.battle?.wave).toBe("crabs");
+    }
+  });
+
+  test("из домов и дальних залов можно вернуться к королю и найти грот", () => {
+    for (const start of [
+      ...openCottages,
+      { x: -wingAxis, z: -20 },
+      { x: wingAxis, z: -20 },
+    ]) {
+      const mission = new RescueMission();
+      mission.reset("return");
+      expect(nearbyMember(follow(mission, start))?.position).toBe(throne);
+      mission.reset("crabs");
+      follow(mission, start);
       expect(mission.battle?.wave).toBe("crabs");
     }
   });
