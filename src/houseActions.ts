@@ -7,6 +7,13 @@ import type { createWorld } from "./world";
 import type { Music } from "./music";
 import type { Save } from "./rules";
 
+const welcome = {
+  wing: "Стеллаж открывается.",
+  grove: "Цветок проснулся, ветви расступились!",
+  star: "Астролябия открыла звёздный путь!",
+  tide: "Жемчужина раздвинула волны!",
+};
+
 export function houseActions(
   world: Awaited<ReturnType<typeof createWorld>>,
   save: Save,
@@ -23,7 +30,14 @@ export function houseActions(
       if (quarters.door === book) {
         return "";
       }
-      return (book.gallery?.seal ?? "Книга") + " · " + book.house.name;
+      if (save.house !== book.house.id) {
+        return "Вход · " + book.house.name;
+      }
+      return quarters.gateAction(book) + " · " + book.house.name;
+    }
+    const attraction = quarters.activity(pos);
+    if (attraction) {
+      return quarters.spell > 0 ? "" : attraction.action;
     }
     if (quarters.nearBrooms(pos)) {
       return save.broom ? "К полю «Квиддич»" : "Взять метлу";
@@ -40,7 +54,7 @@ export function houseActions(
     }
   }
 
-  // A tap uses the projected cover or the footboard, so it remains
+  // A tap uses the projected lock or the footboard, so it remains
   // possible to aim at the flying books from beside a closed bookcase.
   function use(x?: number, y?: number) {
     const matches = (target: Vector3, radius: number) => {
@@ -63,35 +77,56 @@ export function houseActions(
     const nearby = nearBook(pos);
     if (nearby && nearby !== quarters.door) {
       const { x: cx, y: cy, z: cz } = chambers.hall;
-      const cover =
+      const lock =
         nearby.section === undefined
-          ? new Vector3().copy(nearby.world(0, -2.72, 1.65))
+          ? new Vector3().copy(nearby.world(0, -3.08, 2.27))
           : secretBookPosition(nearby.section).add(new Vector3(cx, cy, cz));
-      if (!matches(cover, nearby.gallery ? 1.31 : 0.7)) {
+      if (!matches(lock, nearby.gallery ? 1.31 : 0.7)) {
         return false;
       }
-      music.play("pages", 0.86);
-      world.enchant(cover);
-      if (quarters.open(nearby)) {
-        traveler.stop();
-        const message = nearby.gallery ? "Герб ожил!" : "Стеллаж открывается.";
-        notify(message + " Проходи в гостиную!", 2800);
-        music.play("lift", 0.74, -2);
-      } else if (save.house) {
+      const result = quarters.unlock(nearby, pos);
+      if (result === "locked") {
         notify(
-          "Здесь живёт факультет «" +
-            nearby.house.name +
-            "». Ищи свой герб на карте замка.",
+          save.house
+            ? "Здесь живёт факультет «" +
+                nearby.house.name +
+                "». Ищи свой герб на карте замка."
+            : "Сначала выбери факультет в меню 1 сентября.",
+          3700,
         );
-      } else {
-        notify("Сначала выбери факультет в меню 1 сентября.", 3700);
+        return true;
       }
+      if (result === "align") {
+        notify("Шагни к середине ковра, чтобы звёзды совпали.", 3200);
+        return true;
+      }
+      traveler.stop();
+      world.enchant(lock);
+      if (result === "pearl") {
+        music.play("star", 1.26);
+        notify("Коснись жемчужины, чтобы открыть проход.", 3200);
+        return true;
+      }
+      music.play(nearby.gallery ? "seal" : "pages", 0.86);
+      notify(welcome[nearby.house.id] + " Проходи в гостиную!", 2800);
+      music.play("lift", 0.74, -2);
       return true;
     }
     const { door } = quarters;
     const spot = quarters.inside(pos);
     if (!door || !spot) {
       return false;
+    }
+    const prop = quarters.activity(pos);
+    if (prop && quarters.spell === 0) {
+      const target = new Vector3().copy(door.world(prop.x, prop.depth, prop.y));
+      if (!matches(target, door.house.id === "wing" ? 2.32 : 1.36)) {
+        return false;
+      }
+      quarters.enchant();
+      world.enchant(target);
+      music.play("wand", door.house.id === "tide" ? 0.8 : 1.13);
+      return true;
     }
     const room = quarters.room(pos);
     if (room === "girls" || room === "boys") {

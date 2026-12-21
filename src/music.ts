@@ -1,4 +1,5 @@
 import { second, split } from "./duo";
+import { voice, type Instrument } from "./recital/voices";
 import type { House } from "./houses";
 import {
   channels,
@@ -444,6 +445,38 @@ export class Music {
     this.play("pages", [1, 1.1, 0.96, 1.05, 0.9][index]);
   }
 
+  private performing = false;
+
+  perform(active: boolean) {
+    this.performing = active;
+    for (const player of this.duet?.players ?? [this]) {
+      player.scoreLevel();
+    }
+  }
+
+  private scoreLevel() {
+    const playing = this.duet
+      ? [...this.duet.players].some((player) => player.performing)
+      : this.performing;
+    const db = playing ? -43 : this.place === "bells" ? -32 : -14;
+    this.ambience.get("theme")?.setTargetAtTime(gain(db), this.now, 0.22);
+  }
+
+  note(instrument: Instrument, semitone: number) {
+    if (!this.buses || this.muted || this.paused) {
+      return;
+    }
+    const centre = this.duet ? (second ? 0.29 : -0.29) : 0;
+    return voice(
+      this.buses.effects,
+      this.reflection,
+      this.now,
+      instrument,
+      semitone,
+      centre + (semitone - 6) * 0.036,
+    );
+  }
+
   roomSound(id: number) {
     if (id === 0 || id === 1) {
       this.play("pages", id === 0 ? 1.15 : 0.79);
@@ -453,10 +486,10 @@ export class Music {
       this.play("star", id === 3 ? 1.3 : 0.9, -4);
       return;
     }
-    const notes =
-      id === 2
-        ? [392, 493.88, 587.33, 783.99, 659.26, 587.33]
-        : [329.63, 246.94, 329.63];
+    if (id !== 5) {
+      return;
+    }
+    const notes = [329.63, 246.94, 329.63];
     const start = this.now;
     for (const [i, hz] of notes.entries()) {
       this.play(
@@ -464,7 +497,7 @@ export class Music {
         hz / bellFundamental,
         -5,
         Math.sin(i * 1.6) * 0.3,
-        start + i * (id === 2 ? 0.26 : 0.57),
+        start + i * 0.57,
       );
     }
   }
@@ -497,8 +530,7 @@ export class Music {
     if (setting !== this.place) {
       this.place = setting;
       const at = this.now;
-      const score = place === "bells" ? -32 : -14;
-      this.ambience.get("theme")?.setTargetAtTime(gain(score), at, 0.22);
+      this.scoreLevel();
       this.ambience
         .get("hearth")
         ?.setTargetAtTime(

@@ -17,8 +17,9 @@ import {
   type Member,
 } from "./kingdomPlan";
 import { moonPool, type Dive } from "./dive";
-import { wingInside, wingMosaicAt } from "./wingPlan";
+import { organ, wingInside, wingMosaicAt } from "./wingPlan";
 import { palacePassage, type Passage } from "./palacePassage";
+import { PalaceWatch } from "./palaceWatch";
 import {
   lakeFloor,
   sandLevel,
@@ -278,7 +279,8 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   let depths: ReturnType<typeof createDepths> | undefined;
   const mist = new T.Fog(0x086185, 7, 52);
   const surfaceFog = scene.fog;
-  const passage = palacePassage();
+  const watch = new PalaceWatch();
+  const passage = palacePassage(watch);
   const follow = swimCamera(camera, passage);
   const swimmer = vec(entrance.x, sandLevel, entrance.z);
   const rescue = new RescueMission();
@@ -299,6 +301,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
     depths?.realm.arena.reset();
     depths?.realm.mosaics.reset();
     swimmer.set(entrance.x, sandLevel + 1.85, entrance.z);
+    watch.arrive(!!rescue.stage);
     passage.update(swimmer, 2);
     rescue.reset(rescue.stage);
     bearing = undefined;
@@ -338,7 +341,13 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
         passage.doors,
       );
     }
-    const travel = Math.hypot(swimmer.x - last.x, swimmer.z - last.z);
+    const caught = watch.tick(swimmer, dt);
+    if (caught) {
+      velocity.setScalar(0);
+    }
+    const travel = caught
+      ? 0
+      : Math.hypot(swimmer.x - last.x, swimmer.z - last.z);
     afloat = strokeBlend(
       afloat,
       !!rescue.battle || (sprint && travel > 0.001),
@@ -475,8 +484,10 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
     seconds.value = t;
     depths.veil.visible = true;
     depths.depth.value = depth;
-    depths.crossing.value =
-      1 - T.MathUtils.smoothstep(Math.abs(depth - 0.5), 0.105, 0.44);
+    depths.crossing.value = Math.max(
+      watch.veil,
+      1 - T.MathUtils.smoothstep(Math.abs(depth - 0.5), 0.105, 0.44),
+    );
     depths.root.visible = depth >= 0.5;
     if (depths.root.visible) {
       surfaceMask ??= camera.layers.mask;
@@ -502,6 +513,21 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       return reefCameraBlocked(eye, passage.doors);
     },
     swim,
+    watch,
+    get watchHint() {
+      return watch.hint(swimmer);
+    },
+    get instrument() {
+      if (surfaceMask === undefined) {
+        return;
+      }
+      if (mosaicAt(swimmer) === "harp") {
+        return "harp" as const;
+      }
+      if (Math.hypot(swimmer.x - organ.x, swimmer.z - organ.z) < 2.78) {
+        return "organ" as const;
+      }
+    },
     rescue,
     route,
     shoot,

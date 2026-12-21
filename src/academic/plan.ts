@@ -1,4 +1,5 @@
 import type { Point } from "../land";
+import type { SecretDoors } from "../castle/secretPlan";
 import {
   galleryGate,
   galleryFloor,
@@ -209,7 +210,7 @@ function open(p: Point, lens = false) {
   );
 }
 
-export function schoolMove(pos: Point, next: Point) {
+export function schoolMove(pos: Point, next: Point, secrets?: SecretDoors) {
   const throughGallery =
     pos.z >= southThreshold &&
     pos.z < galleryZ + 0.9 &&
@@ -230,7 +231,7 @@ export function schoolMove(pos: Point, next: Point) {
   // Sample the short segment as well as its end, so a sprint at low
   // frame rates cannot skip the jamb of a doorway or a piece of furniture.
   const allowed = (point: Point) => {
-    if (!open(point)) {
+    if (!open(point) || secrets?.blocked(point)) {
       return false;
     }
     if (throughGallery || wingAt(pos) || wingAt(point)) {
@@ -238,9 +239,11 @@ export function schoolMove(pos: Point, next: Point) {
       const dz = point.z - pos.z;
       const steps = Math.ceil(Math.hypot(dx, dz) / 0.17);
       for (let i = 1; i < steps; i++) {
-        if (
-          !open({ x: pos.x + (dx * i) / steps, z: pos.z + (dz * i) / steps })
-        ) {
+        const sample = {
+          x: pos.x + (dx * i) / steps,
+          z: pos.z + (dz * i) / steps,
+        };
+        if (!open(sample) || secrets?.blocked(sample)) {
           return false;
         }
       }

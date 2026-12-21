@@ -1,3 +1,4 @@
+import { inBay } from "./castle/secretPlan";
 import { forestEdge, motherTree } from "./estate/forestPlan";
 import { onPitch } from "./pitchPlan";
 import { errand, title as chimeTitle } from "./chime/story";
@@ -127,7 +128,12 @@ export function gameUI(
   const { flight, pos } = traveler;
   const { renderer, camera } = world.view;
   const portraitSets = new Map<Season, string[]>();
+  let photographed = save.profile;
   function photos() {
+    if (photographed !== save.profile) {
+      portraitSets.clear();
+      photographed = save.profile;
+    }
     const season = schoolDate(save.day).season;
     let set = portraitSets.get(season);
     if (!set) {
@@ -292,6 +298,7 @@ export function gameUI(
     updateDate();
     el("audio").innerHTML = icon(save.muted ? "muted" : "sound");
     setCaption("name", heroes[save.hero]);
+    el("name").title = heroes[save.hero];
     const house = houseById(save.house);
     const insignia = el("insignia");
     insignia.hidden = !house;
@@ -369,6 +376,8 @@ export function gameUI(
         ${chapter("duo", split ? "Играть одному" : "Второй игрок")}
         ${chapter("map", "Карта долины")}
         ${chapter("journal", "Дневник заданий")}
+        ${chapter("inventory", "Инвентарь")}
+        ${chapter("creator", "Изменить героя")}
         ${chapter("calendar", `Календарь · ${schoolDate(save.day).label}`)}
         ${chapter("hero", `Сменить героя · ${next}`)}
         ${save.medals.includes("brew") ? chapter("sky", `Небо · ${save.aurora ? "Северное сияние" : "По сезону"}`) : ""}
@@ -387,7 +396,7 @@ export function gameUI(
       "restart",
       "Начать заново?",
       `
-      <p>Ты снова окажешься во дворе 1 сентября и сможешь выбрать факультет. Текущий прогресс, награды и рекорды сотрутся.</p>
+      <p>Ты создашь героя и снова выберешь факультет 1 сентября. Текущий прогресс, награды и рекорды сотрутся.</p>
       <button class="cta" data-action="menu">Отмена</button>
       <button class="cta secondary" data-action="confirm-restart">Да, начать заново</button>
     `,
@@ -429,6 +438,7 @@ export function gameUI(
       keymap("Меню", [
         [second ? "O" : "M", "Карта с маршрутами"],
         [second ? "Y" : "J", "Задания"],
+        [second ? "=" : split ? "−" : "I", "Инвентарь"],
         [second ? "I" : "K", "Календарь"],
         [second ? "Z" : "T", "Уроки и расписание"],
         [second ? "U" : "Tab", "Сменить героя"],
@@ -558,7 +568,7 @@ export function gameUI(
       `
       <div class="summary">Все семь наград собраны</div>
       <img class="newcomer" alt="${heroes[2]}" src="${photos()[2]}">
-      <p>Семь искр вспыхнули над башнями. На их свет из-за гор вернулась ${heroes[2]}, хранительница северного сияния. Теперь она может путешествовать вместе с ${second ? "Линой и Марком" : "Мирой и Львом"}.</p>
+      <p>Семь искр вспыхнули над башнями. На их свет из-за гор вернулась ${heroes[2]}, хранительница северного сияния. Теперь она может путешествовать вместе с тобой.</p>
       <button class="cta" data-action="iva">Играть за ${second ? "Селену" : "Иву"}</button>
       <button class="cta secondary" data-action="close">Продолжить игру</button>
       <div class="settings"><button data-action="finale">${icon("switch")}Посмотреть ещё раз</button></div>
@@ -793,10 +803,15 @@ export function gameUI(
       if (wingAt(pos)) {
         const stop = wingRoom(pos);
         title = stop?.teacher ?? "Галереи замка";
-        objective =
-          stop?.index === 3
-            ? "Выход под аркой"
-            : (stop?.action ?? "Двор · Учебное крыло");
+        objective = stop?.action ?? "Двор · Учебное крыло";
+        if (traveler.secrets.flag(pos)) {
+          objective = "На флажке мерцает звезда";
+        } else if (inBay(pos)) {
+          title = "Тайная комната";
+          objective = hint || "Подойди к пьедесталу";
+        } else if (stop?.index === 3 && hint) {
+          objective = hint;
+        }
         const gallery = galleryAt(pos);
         if (gallery) {
           title = houseById(gallery.house)!.name;
@@ -804,8 +819,8 @@ export function gameUI(
             quarters.door?.gallery === gallery
               ? "Проход открыт · Иди прямо"
               : gallery.house === save.house
-                ? "Коснись герба в конце галереи"
-                : "Вход по гербу факультета";
+                ? quarters.gateHint(gallery.house)
+                : "Только для своего факультета";
         }
       }
     }
@@ -947,7 +962,7 @@ export function gameUI(
         (save.friendship === "dive" && distance(pos, sites.lake) < 14))
     ) {
       title = "Браслет дружбы";
-      objective = nextErrand(save.friendship).title;
+      objective = nextErrand(save.friendship, save.rescue, save.reunited).title;
     }
     if (traveler.diving) {
       location = traveler.water.location;
@@ -980,6 +995,7 @@ export function gameUI(
       } else {
         objective = traveler.water.wingHint ?? objective;
       }
+      objective = traveler.water.watchHint ?? objective;
       if (!mission.stage && location === "Крабий грот") {
         objective = "О решётке знает король Нерей";
       } else if (mission.stage && mission.stage !== "pearl") {

@@ -36,6 +36,8 @@ import { palaceMosaics } from "./mosaics";
 import { pearlPalace } from "./palace";
 import { coralReef } from "./reef";
 import { shoals } from "./shoals";
+import { palacePatrol } from "./watchArt";
+import { sharedWall } from "./wingPlan";
 
 export const structures = [...palaceBlocks, ...villageBlocks];
 export const swimLevel = -4.5;
@@ -86,6 +88,7 @@ export function kingdom(root: T.Group, passage: Passage) {
   lightWater(root);
   const drift = shoals(root);
   const doors = royalDoors(root, passage);
+  const patrol = passage.watch && palacePatrol(root, passage.watch);
   const mosaics = palaceMosaics(root);
   const playWing = wingMagic(root);
   const feet = shadow(1.47, 1, 0.79);
@@ -123,6 +126,7 @@ export function kingdom(root: T.Group, passage: Passage) {
     reef.update(t);
     drift(t);
     doors(t);
+    patrol?.(t, swimmer);
     mosaics.update(dt);
     playWing(t, swimmer);
     const ground = lakeFloor(swimmer);
@@ -229,11 +233,22 @@ export function swimCamera(camera: T.PerspectiveCamera, passage: Passage) {
     // Bring the lens between the gallery walls before it has to swing
     // overhead. Both the instrument and the floor star should be in frame.
     const centered = Math.sign(swimmer.x) * mosaicX - swimmer.x;
-    const side = T.MathUtils.lerp(
+    const shoulder = T.MathUtils.lerp(
       T.MathUtils.lerp(0.82 + 0.78 * wide, 0.66, house) + 0.22 * hall,
       centered + 0.36 - arm * Math.sin(yaw),
       wing,
     );
+    // Keep the lens over the runner through the narrow shell doors. A
+    // full shoulder offset would catch the next pier and show only the hat.
+    const corridor =
+      interior *
+      T.MathUtils.smoothstep(
+        Math.abs(swimmer.x),
+        sharedWall - 0.58,
+        sharedWall + 0.74,
+      ) *
+      T.MathUtils.smoothstep(swimmer.z, -19, -16.5);
+    const side = T.MathUtils.lerp(shoulder, 0.27, corridor);
     pivot.copy(swimmer);
     pivot.y += T.MathUtils.lerp(1.55, 1.17, lift);
     target

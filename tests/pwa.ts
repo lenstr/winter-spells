@@ -50,6 +50,9 @@ try {
     page.locator('meta[name="winter-release"]').getAttribute("content");
   async function play() {
     await page.locator("#loading").waitFor({ state: "detached" });
+    if (await page.locator("#saveHero").isVisible()) {
+      await page.locator("#saveHero").click();
+    }
     if (await page.locator("#skipSorting").isVisible()) {
       await page.locator("#skipSorting").click();
     }

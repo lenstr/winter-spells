@@ -111,6 +111,9 @@ async function split() {
     await frame
       .locator("#loading")
       .waitFor({ state: "detached", timeout: 26000 });
+    if (await frame.locator("#saveHero").isVisible()) {
+      await frame.locator("#saveHero").click();
+    }
     await frame.evaluate(accelerateWalks);
   }
   console.log(

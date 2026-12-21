@@ -142,6 +142,7 @@ function walker(
     canGreet: boolean,
     speaking: boolean,
     showFriends: boolean,
+    reunited: boolean,
   ) {
     // Keep the walk and its greeting timer intact while a pupil is busy
     // with the story. These are the same two actors, even on the ice.
@@ -149,6 +150,7 @@ function walker(
       encounter.friend = showFriends ? meeting.id : undefined;
       if (showFriends) {
         meeting.prepare(season);
+        meeting.motion.sad = !reunited;
         gap = meeting.position.distanceTo(hero);
         actor.root.visible = gap <= 86;
         meeting.motion.attentive = speaking || (canGreet && gap < 4);
@@ -274,6 +276,7 @@ export function promenade(
     dialogueTime = 0,
     showFriends = false,
     fed = false,
+    reunited = false,
   ) {
     props(time, hero, season, showFriends, fed);
     visible.length = 0;
@@ -288,6 +291,7 @@ export function promenade(
         canGreet,
         speaking,
         showFriends,
+        reunited,
       );
       if (!person.ready && gap < nearest) {
         nearest = gap;

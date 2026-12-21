@@ -1,5 +1,6 @@
 import * as T from "three";
 import { commonRoom } from "../commonRoom";
+import { lightSprite, starMap } from "../art";
 import type { House } from "../houses";
 import {
   bake,
@@ -162,20 +163,101 @@ function clockworkFalcon(root: T.Group) {
   bake(body);
   const left = pinions(falcon, -1);
   const right = pinions(falcon, 1);
-  return (time: number) => {
-    const phase = time * 2.18;
+  const gust = flightCourt(root);
+  return (time: number, spell: number) => {
+    const bank = (1 - spell) * turn;
+    const wind = Math.sin(bank / 2);
+    const phase = time * 2.18 + bank * 4;
+    const sweep = Math.sin(bank);
     falcon.position.set(
-      -1.01 + 0.254 * Math.sin(time * 0.58),
-      3.49 + 0.134 * Math.cos(phase),
-      -5.73 + 0.56 * Math.cos(time * 0.58),
+      -1.01 + 0.254 * Math.sin(time * 0.58) + wind * 1.21 * sweep,
+      3.49 +
+        0.134 * Math.cos(phase) -
+        0.83 * wind +
+        0.25 * wind * Math.sin(2 * bank),
+      -5.73 + 0.56 * Math.cos(time * 0.58) + 1.24 * wind * Math.cos(bank),
     );
     falcon.rotation.set(
-      0.076 + 0.037 * Math.sin(phase),
-      0.27 * Math.cos(time * 0.58),
-      0.089 * Math.sin(time * 0.58),
+      0.076 + 0.037 * Math.sin(phase) - 0.27 * sweep,
+      0.27 * Math.cos(time * 0.58) + 0.47 * Math.cos(bank) * wind,
+      0.089 * Math.sin(time * 0.58) - 0.58 * sweep,
     );
+    gust(time, wind);
     left(phase);
     right(phase);
+  };
+}
+
+// Feather tips and ember trails rise from the inlaid launch circle.
+function flightCourt(root: T.Group) {
+  const court = group(root, -0.856, 0, -5.27);
+  const trim = group(court);
+  ring(trim, gold, 0, 0.023, 0, 2.964, 0.018, true, 72);
+  for (let i = 0; i < 16; i++) {
+    const mark = group(trim);
+    mark.rotation.y = (i * turn) / 16;
+    star(
+      mark,
+      gold,
+      0,
+      0.022,
+      2.974,
+      i % 4 === 0 ? 0.152 : 0.061,
+      4,
+    ).rotation.x = -Math.PI / 2;
+  }
+  bake(trim);
+  const vanes = new T.InstancedMesh(vane, gold, 36);
+  const flecks = new T.BufferGeometry();
+  const sparks = new T.Float32BufferAttribute(new Float32Array(3 * 144), 3);
+  flecks.setAttribute("position", sparks);
+  const blaze = new T.Points(
+    flecks,
+    new T.PointsMaterial({
+      color: 0xffbf4f,
+      map: starMap,
+      size: 0.14,
+      depthWrite: false,
+      transparent: true,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  const bounds = new T.Sphere(new T.Vector3(0, 2, 0), 5);
+  vanes.boundingSphere = bounds;
+  flecks.boundingSphere = bounds;
+  court.add(vanes, blaze);
+  const ringLight = lightSprite(0xff9a18, 3.8, 0.4);
+  ringLight.position.set(-0.2, 0.12, 0);
+  court.add(ringLight);
+  const pivot = new T.Object3D();
+  return (time: number, wind: number) => {
+    vanes.visible = wind > 0.001;
+    blaze.visible = vanes.visible;
+    ringLight.visible = vanes.visible;
+    if (!vanes.visible) {
+      return;
+    }
+    ringLight.material.opacity = wind * 0.68;
+    for (let i = 0; i < sparks.count; i++) {
+      const progress = (i * 0.371 + time * 0.38) % 1;
+      const angle = time * 1.65 + progress * 2.83 + i * 2.7;
+      const radius = 2.76 - 1.38 * progress;
+      const x = radius * Math.cos(angle);
+      const y = 0.11 + progress * 4.12 * wind;
+      const z = radius * Math.sin(angle);
+      sparks.setXYZ(i, x, y, z);
+      if (i < vanes.count) {
+        pivot.position.set(x, y, z);
+        pivot.rotation.set(time * 1.3 + i, -angle, 0.53 + progress, "YXZ");
+        const weight = wind * Math.sin(Math.PI * progress);
+        pivot.scale.set(0.5 * weight, 0.7 * weight, 0.53 * weight);
+        pivot.updateMatrix();
+        vanes.setMatrixAt(i, pivot.matrix);
+      }
+    }
+    vanes.instanceMatrix.needsUpdate = true;
+    sparks.needsUpdate = true;
+    blaze.material.opacity = wind;
   };
 }
 
@@ -312,9 +394,9 @@ export function wing(house: House) {
   trophies(display);
   bake(display);
   const fly = clockworkFalcon(root);
-  function update(time: number) {
+  function update(time: number, spell = 0) {
     fire(time);
-    fly(time);
+    fly(time, spell);
   }
   update(0);
   return { root, update };

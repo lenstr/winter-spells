@@ -65,15 +65,20 @@ import { elevation } from "./estate/layout";
 import { Jump } from "./jump";
 import { Dive } from "./friendship/dive";
 import { lakeView } from "./friendship/underwater";
-import { createWizard, createFox } from "./characters";
+import { createWizard, createFox, retireWizard } from "./characters";
+import type { Profile } from "./character/profile";
 import { portraitPose } from "./character/wardrobe";
+import { SecretDoors, bannerZ } from "./castle/secretPlan";
 
 export function travelers(
   scene: T.Scene,
   camera: T.PerspectiveCamera,
   quarters: Quarters,
+  profile?: Profile,
 ) {
-  const heroes = [0, 1, 2].map((variant) => createWizard(variant, second));
+  const heroes = [0, 1, 2].map((variant) =>
+    createWizard(variant, second, profile),
+  );
   const portraits = heroes.map((actor) => portraitPose(actor.root));
   const fox = second ? createKitten() : createFox();
   const print = printTrail();
@@ -89,6 +94,7 @@ export function travelers(
   const pos = vec();
   const jump = new Jump();
   const dive = new Dive();
+  const secrets = new SecretDoors();
   const water = lakeView(scene, camera);
   let swimYaw = 0;
   let swimTilt = 0;
@@ -135,6 +141,25 @@ export function travelers(
   function hero(id: number) {
     wizard = heroes[id];
     heroes.forEach((h, j) => (h.root.visible = j === id));
+  }
+  function dress(next: Profile | undefined, season: Season) {
+    for (const slot of [0, 1]) {
+      if (slot !== profile?.slot && slot !== next?.slot) {
+        continue;
+      }
+      const old = heroes[slot].root;
+      const model = createWizard(slot, second, next);
+      model.root.traverse((part) => {
+        part.layers.mask = old.layers.mask;
+      });
+      portraits[slot] = portraitPose(model.root);
+      model.setSeason(season);
+      retireWizard(old);
+      heroes[slot] = model;
+      wizardGroup.add(model.root);
+    }
+    profile = next;
+    hero(next?.slot ?? 0);
   }
   function face(target: T.Vector3) {
     castTarget.copy(target);
@@ -538,7 +563,7 @@ export function travelers(
     if (inWing !== undefined) {
       return inWing;
     }
-    const inClass = schoolCamera(point);
+    const inClass = secrets.blocked(point) || schoolCamera(point);
     if (inClass !== undefined) {
       return inClass;
     }
@@ -738,7 +763,14 @@ export function travelers(
         T.MathUtils.smoothstep(Math.abs(pos.x) - bridgeStart, 0, 1.45) *
         T.MathUtils.smoothstep(vestibuleStart - Math.abs(pos.x), 0, 1.45)
       : 0;
-    const shoulderLift = T.MathUtils.lerp(1.55, 0.49, acrossBridge);
+    // At a banner, keep the opening in view while the stone slab rises.
+    const throughBanner = secrets.wing(pos.x).open
+      ? (1 - T.MathUtils.smoothstep(Math.abs(pos.z - bannerZ), 0.7, 1.5)) *
+        (1 - T.MathUtils.smoothstep(Math.abs(Math.abs(pos.x) - 34), 1, 3.8)) *
+        T.MathUtils.smoothstep(-Math.sin(yaw) * Math.sign(pos.x), 0.68, 0.96)
+      : 0;
+    const openView = Math.max(acrossBridge, throughBanner);
+    const shoulderLift = T.MathUtils.lerp(1.55, 0.49, openView);
     view.y = Math.max(pos.y + 0.63, view.y) + shoulderLift * close;
     if (!jump.airborne) {
       view.y +=
@@ -818,11 +850,11 @@ export function travelers(
       lookDown,
       Math.max(close, interior * 0.62, journey.atStation ? 0.91 : 0),
     );
-    if (acrossBridge) {
+    if (openView) {
       camera.rotation.x = T.MathUtils.lerp(
         camera.rotation.x,
         tilt * 0.78 - 0.12,
-        acrossBridge,
+        openView,
       );
     }
     if (shop) {
@@ -1211,7 +1243,7 @@ export function travelers(
       if (
         !journey.move(pos, next) &&
         !quarters.move(pos, next) &&
-        !schoolMove(pos, next)
+        !schoolMove(pos, next, secrets)
       ) {
         paths.slide(next, pos);
       }
@@ -1381,8 +1413,10 @@ export function travelers(
     keys,
     stick,
     hero,
+    dress,
     portraits,
     heroes,
+    secrets,
     face,
     reset,
     orbit,

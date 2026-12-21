@@ -8,7 +8,14 @@ export const sharedWall = 8.2;
 export const wingAxis = 12.4;
 export const wingCrossings = [-3.9, -14.9];
 export const loggiaCentre = (wingCrossings[0] + wingCrossings[1]) / 2;
-export const archRadius = 1.95;
+// The inner strip of each arcade conceals a parallel passage.
+export const divider = 11.25;
+export const shellAxis = (sharedWall + divider) / 2;
+export const archAxis = 13.95;
+export const archRadius = 1.89;
+export const outerBaffle = -6.75;
+export const innerBaffle = -11.54;
+export const guardLane = (outerBaffle + innerBaffle) / 2;
 export const loggiaPosts = [wingCrossings[0], -7.55, -11.2, wingCrossings[1]];
 export const cornerTowers = [
   { x: 15.62, z: 6.61, radius: 1.12, peak: 3.76 },
@@ -74,9 +81,12 @@ for (const side of [-1, 1]) {
     wall(z, sharedWall, shoreWall);
   }
   for (const z of wingCrossings) {
-    wall(z, sharedWall, wingAxis - archRadius);
-    wall(z, wingAxis + archRadius, shoreWall);
+    wall(z, divider, archAxis - archRadius);
+    wall(z, archAxis + archRadius, shoreWall);
   }
+  lengthwise(divider, wingCrossings[1], wingCrossings[0]);
+  wall(outerBaffle, divider, 13.92);
+  wall(innerBaffle, 14.13, shoreWall);
   lengthwise(sharedWall, wingRear, -16.9);
   lengthwise(shoreWall, wingRear, wingCrossings[1]);
   lengthwise(shoreWall, wingCrossings[1], wingCrossings[0]);
@@ -136,6 +146,9 @@ export function wingRoom(point: Point) {
   }
   if (point.z < wingCrossings[1]) {
     return west ? "Звёздная обсерватория" : "Бальный зал";
+  }
+  if (Math.abs(point.x) < divider) {
+    return west ? "Тайный ход Кита" : "Тайный ход Жемчужины";
   }
   return west ? "Западная галерея" : "Восточная галерея";
 }

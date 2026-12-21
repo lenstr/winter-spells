@@ -24,6 +24,7 @@ try {
   async function restart() {
     await page.reload();
     await page.waitForSelector("#loading", { state: "detached" });
+    await page.locator("#saveHero").click();
     await page.locator("#skipSorting").click();
     await page.evaluate(accelerateWalks);
   }

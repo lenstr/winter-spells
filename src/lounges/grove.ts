@@ -466,6 +466,55 @@ function fireflies(root: T.Group) {
   };
 }
 
+// A pair of lobes shares a hinge, the two wings beat in opposition.
+function butterflies(root: T.Group) {
+  const wing = new T.Shape();
+  wing.moveTo(0, 0);
+  wing.bezierCurveTo(0.036, 0.113, 0.25, 0.22, 0.204, 0.076);
+  wing.quadraticCurveTo(0.183, 0.018, 0.102, 0.008);
+  wing.bezierCurveTo(0.212, -0.036, 0.134, -0.195, 0.044, -0.104);
+  wing.lineTo(0, 0);
+  const material = lit(0xffffff, 1.9);
+  material.side = T.DoubleSide;
+  const swarm = new T.InstancedMesh(new T.ShapeGeometry(wing, 7), material, 36);
+  const colours = [0xffd56c, 0x68ffd1, 0xff8ad1, 0xc0fd77];
+  for (let i = 0; i < swarm.count; i++) {
+    swarm.setColorAt(i, new T.Color(colours[(i >> 1) % colours.length]));
+  }
+  swarm.boundingSphere = new T.Sphere(new T.Vector3(1, 2, -5), 6);
+  root.add(swarm);
+  const pose = new T.Object3D();
+  return (time: number, spell: number) => {
+    swarm.visible = spell > 0;
+    if (!swarm.visible) {
+      return;
+    }
+    for (let i = 0; i < swarm.count / 2; i++) {
+      const t = T.MathUtils.clamp((1 - spell) * 1.48 - i * 0.025, 0, 1);
+      const wingbeat = Math.sin(time * 16.8 + i * 1.27);
+      const spread = Math.sin(t * Math.PI);
+      const angle = i * 2.58 + time * 1.89;
+      pose.position.set(
+        2.62 + spread * (2.25 * Math.cos(angle) - 1.48),
+        1.26 + spread * (1.71 + 0.93 * Math.sin(2.35 * angle)),
+        -2.77 + spread * (-2.54 + 2.42 * Math.sin(angle)),
+      );
+      pose.scale.setScalar(Math.min(1, spread * 4.35));
+      for (let j = 0; j < 2; j++) {
+        pose.rotation.set(
+          0.16,
+          Math.PI * j + (1 - 2 * j) * (0.47 + 0.85 * wingbeat),
+          0.44 * Math.cos(angle),
+          "ZXY",
+        );
+        pose.updateMatrix();
+        swarm.setMatrixAt(i * 2 + j, pose.matrix);
+      }
+    }
+    swarm.instanceMatrix.needsUpdate = true;
+  };
+}
+
 export function grove(house: House) {
   const root = new T.Group();
   root.name = "Оранжерея · " + house.name;
@@ -482,9 +531,11 @@ export function grove(house: House) {
   bake(room);
   const fire = addHearth(root, p, 1, -7.2);
   const swarm = fireflies(root);
-  function update(time: number) {
+  const flutter = butterflies(root);
+  function update(time: number, spell = 0) {
     fire(time);
     swarm(time);
+    flutter(time, spell);
   }
   update(0);
   return { root, update };

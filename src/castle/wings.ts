@@ -179,7 +179,13 @@ function roomLining(d: Details, room: WingStop) {
   }
 }
 
-function arcade(d: Details, carpet: Surface, length: number, rise: number) {
+function arcade(
+  d: Details,
+  carpet: Surface,
+  length: number,
+  rise: number,
+  hiddenSide?: Side,
+) {
   const { m, p } = d;
   const steps = rise ? 27 : 1;
   const step = length / steps;
@@ -198,6 +204,16 @@ function arcade(d: Details, carpet: Surface, length: number, rise: number) {
   for (const sign of sides) {
     const x = sign * 1.81;
     const rail = (h: number, material: Surface, thickness: number) => {
+      if (hiddenSide === sign && h < 4) {
+        m.beam(material, [x, h, 0], [x, h, -length / 2 + 1.67], thickness);
+        m.beam(
+          material,
+          [x, h, -length / 2 - 1.67],
+          [x, h, -length],
+          thickness,
+        );
+        return;
+      }
       m.beam(material, [x, h, 0], [x, h + rise, -length], thickness);
     };
     rail(0.39, p.dark, 0.53);
@@ -241,7 +257,9 @@ function indoors(paints: Paints, side: Side) {
     }
   }
   spans(side, (x, y, z, angle, length, rise) =>
-    m.local(x, y, z, angle, () => arcade(d, carpet, length, rise)),
+    m.local(x, y, z, angle, () =>
+      arcade(d, carpet, length, rise, z === -61 ? side : undefined),
+    ),
   );
   m.local(side * innerAxis, landing, northBridge, 0, () => {
     m.block(paints.pale, 0, -0.12, 0, 4, 0.24, 4);
@@ -373,7 +391,7 @@ export function createWings(paints: Paints) {
       exterior ||
       ((atSchool || !!quarters?.door?.gallery) && Math.abs(eye.x) > 24);
     if (galleries.root.visible) {
-      galleries.show(eye, quarters?.door, quarters?.amount);
+      galleries.show(eye, time, quarters);
     }
     for (const { side, walls, inside } of wings) {
       const alongGallery = eye.z < -3 && eye.z > -85 && eye.x * side > 4;

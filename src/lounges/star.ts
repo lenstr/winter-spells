@@ -1,5 +1,5 @@
 import * as T from "three";
-import { lightSprite } from "../art";
+import { lightSprite, starMap } from "../art";
 import type { House } from "../houses";
 import {
   addHearth,
@@ -431,6 +431,73 @@ function starFigures(root: T.Group, p: Decor) {
   return orbit;
 }
 
+function comet(root: T.Group) {
+  const meteor = group(root);
+  const core = group(meteor);
+  ball(core, moonlight, 0, 0, 0, 0.186);
+  const halo = lightSprite(0x887aff, 2.27, 0.94);
+  core.add(halo, lightSprite(0xfffed8, 0.962, 1, starMap));
+  const path = new T.CatmullRomCurve3(
+    [
+      new T.Vector3(-1.895, 1.556, -3.75),
+      new T.Vector3(-2.39, 2.97, -6.78),
+      new T.Vector3(0.11, 3.31, -8.51),
+      new T.Vector3(1.364, 2.58, -6.74),
+      new T.Vector3(-0.31, 1.825, -4.59),
+    ],
+    true,
+  );
+  const streak = new T.BufferGeometry();
+  const dust = new T.Float32BufferAttribute(new Float32Array(408 * 3), 3);
+  const tint = new T.Float32BufferAttribute(
+    new Float32Array(dust.count * 3),
+    3,
+  );
+  for (let i = 0; i < dust.count; i++) {
+    const distance = i / dust.count;
+    tint.setXYZ(i, 1 - distance * 0.62, 1 - distance, 1.48 - distance);
+  }
+  streak.setAttribute("position", dust);
+  streak.setAttribute("color", tint);
+  streak.boundingSphere = new T.Sphere(new T.Vector3(0, 3, -6), 5);
+  const sparks = new T.Points(
+    streak,
+    new T.PointsMaterial({
+      vertexColors: true,
+      size: 0.093,
+      map: starMap,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  meteor.add(sparks);
+  const point = new T.Vector3();
+  return (spell: number) => {
+    meteor.visible = spell > 0;
+    if (!meteor.visible) {
+      return;
+    }
+    const walk = 2 * (1 - spell);
+    const scale = Math.min(1, Math.sin(Math.PI * spell) * 4);
+    core.scale.setScalar(scale);
+    path.getPoint(walk % 1, core.position);
+    sparks.material.opacity = scale;
+    for (let i = 0; i < dust.count; i++) {
+      const lag = i / dust.count;
+      const spread = 0.03 + 0.36 * lag * lag;
+      path.getPoint(Math.max(0, walk - 0.37 * lag) % 1, point);
+      dust.setXYZ(
+        i,
+        point.x + Math.sin(17 * i) * spread,
+        point.y + Math.cos(1.3 * i) * spread,
+        point.z + Math.sin(8 * i) * spread,
+      );
+    }
+    dust.needsUpdate = true;
+  };
+}
+
 export function starLounge(house: House) {
   const root = new T.Group();
   root.name = "Гостиная · " + house.name;
@@ -445,7 +512,9 @@ export function starLounge(house: House) {
   bake(room);
   const fire = addHearth(root, p, -1, -8.66);
   const figures = starFigures(root, p);
-  function update(time: number) {
+  const flare = comet(root);
+  function update(time: number, spell = 0) {
+    flare(spell);
     dome.rotation.y = time * 0.016;
     figures.rotation.y = time * 0.131;
     figures.position.y = 3.814 + Math.sin(time * 0.644) * 0.141;

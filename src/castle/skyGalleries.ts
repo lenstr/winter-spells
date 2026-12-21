@@ -1,18 +1,9 @@
 import * as T from "three";
-import { bronze, gold, lit, standard, timber } from "../art";
-import type { Door } from "../quarters";
+import { bronze, gold, lit, standard } from "../art";
+import type { Door, Quarters } from "../quarters";
 import { secretDoors } from "../quarters";
-import { embroideredCover } from "../secretShelf";
-import {
-  bake,
-  ball,
-  block,
-  curve,
-  cylinder,
-  group,
-  panel,
-  ring,
-} from "../rooms/workshop";
+import { gateLocks } from "../lounges/locks";
+import { bake, ball, curve, cylinder, group, ring } from "../rooms/workshop";
 import { Details } from "./details";
 import type { Paints } from "./paints";
 import { cupola, pitched } from "./roofs";
@@ -205,19 +196,15 @@ function exhibits(room: T.Group, door: Door) {
   bake(room);
 }
 
-function hiddenGate(door: Door) {
+function hiddenGate(door: Door, id: keyof typeof gateLocks) {
   const mark = door.world(0, -2.04);
   const root = new T.Group();
   root.position.set(mark.x, mark.y, mark.z);
   root.rotation.y = -door.angle;
   const art = group(root);
   exhibits(art, door);
-  const gate = group(root);
-  block(gate, timber, 0, 1.6, 0.36, 2.43, 3.22, 0.52);
-  block(gate, gold, 0, 1.65, 0.64, 2.06, 2.69, 0.05);
-  panel(gate, embroideredCover(door.house), 0, 1.65, 0.68, 2, 2.6);
-  bake(gate);
-  return { root, gate, door };
+  const animate = gateLocks[id](root);
+  return { root, animate, door };
 }
 
 export function skyGalleries(
@@ -243,19 +230,20 @@ export function skyGalleries(
         antechamber(d, door, carpet),
       );
     });
-    return [hiddenGate(door)];
+    return [hiddenGate(door, gallery.house)];
   });
   const root = m.finish("Открытые галереи");
   for (const { root: room } of gates) {
     root.add(room);
   }
-  function show(eye: T.Vector3, active?: Door, amount = 0) {
-    for (const { root: room, gate, door } of gates) {
+  function show(eye: T.Vector3, time: number, quarters?: Quarters) {
+    for (const { root: room, animate, door } of gates) {
       room.visible =
         Math.abs(eye.x - room.position.x) < 29 &&
         Math.abs(eye.z - room.position.z) < 14;
-      gate.position.y = active === door ? amount * 3.32 : 0;
-      gate.visible = gate.position.y < 3.2;
+      if (room.visible) {
+        animate(time, quarters?.door === door ? quarters.amount : 0, quarters);
+      }
     }
   }
   return { root, show };

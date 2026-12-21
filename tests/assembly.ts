@@ -145,6 +145,7 @@ try {
   assert.deepEqual(await saved(), before);
   await menu.getByRole("button", { name: "Начать заново" }).tap();
   await menu.getByRole("button", { name: "Да, начать заново" }).tap();
+  await page.locator("#saveHero").tap();
   await welcome.waitFor();
   assert.equal(await page.locator("#insignia").isVisible(), false);
   assert.equal(await page.locator("#name").textContent(), "Мира");

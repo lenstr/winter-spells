@@ -351,7 +351,13 @@ export function annexLining(d: Details, room: WingStop) {
   }
 }
 
-function roofedPass(d: Details, length: number, base: number, rise: number) {
+function roofedPass(
+  d: Details,
+  length: number,
+  base: number,
+  rise: number,
+  hiddenSide?: Side,
+) {
   const { m, p } = d;
   const glass = stainedGlass(d, 0x8ab4ea);
   const height = corridorHeight;
@@ -380,6 +386,35 @@ function roofedPass(d: Details, length: number, base: number, rise: number) {
   for (const sign of sides) {
     const x = sign * 2;
     const edge = x + sign * 0.28;
+    if (sign === hiddenSide) {
+      const segment = (length - 3.24) / 2;
+      for (const end of sides) {
+        const centre = -length / 2 + (end * (segment + 3.24)) / 2;
+        m.block(p.wall, sign * 2.14, top / 2, centre, 0.28, top, segment);
+        m.local(x, 1.31, centre, -sign * quarterTurn, () =>
+          glass.lancet(1.11, 3.16, 1),
+        );
+        m.block(
+          p.gold,
+          sign * 1.93,
+          2.14,
+          -length / 2 + end * 1.65,
+          0.17,
+          4.28,
+          0.12,
+        );
+      }
+      m.block(
+        p.wall,
+        sign * 2.14,
+        (top + 4.25) / 2,
+        -length / 2,
+        0.28,
+        top - 4.25,
+        3.24,
+      );
+      continue;
+    }
     m.face(
       p.wall,
       [x, 0, 0],
@@ -489,7 +524,9 @@ export function outerWalls(paints: Paints, side: Side) {
     }
   }
   spans(side, (x, y, z, angle, length, rise) =>
-    m.local(x, y, z, angle, () => roofedPass(d, length, y, rise)),
+    m.local(x, y, z, angle, () =>
+      roofedPass(d, length, y, rise, z === -61 ? side : undefined),
+    ),
   );
   corner(d, side);
   return m.finish("Боковые корпуса");

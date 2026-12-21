@@ -44,7 +44,7 @@ export function friendshipQuest(
     ui.show(
       "dialogue",
       actor.name,
-      `<div id="friend-story" data-friend="${actor.friend}">${conversation(actor.friend, save.friendship)}</div>`,
+      `<div id="friend-story" data-friend="${actor.friend}">${conversation(actor.friend, save.friendship, save.rescue, save.reunited)}</div>`,
     );
     world.chat(actor.id);
   }
@@ -54,7 +54,7 @@ export function friendshipQuest(
     if (!stage) {
       return;
     }
-    const step = nextErrand(stage);
+    const step = nextErrand(stage, save.rescue, save.reunited);
     command(step.action);
     ui.notify(step.title + " · " + step.location, 3600);
   }
@@ -125,7 +125,18 @@ export function friendshipQuest(
     const emma = story.dataset.friend === "emma";
     const stage = save.friendship;
     if (emma) {
-      if (action === "friend-accept" && !stage) {
+      if (
+        action === "friend-show" &&
+        save.rescue === "pearl" &&
+        !save.reunited
+      ) {
+        save.reunited = true;
+        store();
+        story.innerHTML = `<p>Два колокольчика! Это наш браслет! Оставь его у себя на память. А мы с Соней сплетём ещё один, с тремя колокольчиками. Теперь нас трое!</p><button class="cta" data-action="inventory">Открыть инвентарь</button>`;
+        story.querySelector("button")?.focus();
+        music.play("seal");
+        world.answer();
+      } else if (action === "friend-accept" && !stage) {
         advance("sonya");
       } else if (action === "friend-dive" && stage === "amulet") {
         advance("dive");

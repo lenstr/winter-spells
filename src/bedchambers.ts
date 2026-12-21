@@ -556,8 +556,8 @@ function nameplate(house: House) {
   });
   panel.add(new T.Points(sparks, light));
 
-  let shown = -1;
-  function label(hero: number) {
+  let shown: string | undefined;
+  function label(name: string) {
     const pen = map.image.getContext("2d")!;
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.clearRect(0, 0, 384, 384);
@@ -571,7 +571,10 @@ function nameplate(house: House) {
     pen.fillStyle = "#fff2cb";
     pen.font = "700 74px Alegreya, Georgia, serif";
     pen.textAlign = "center";
-    pen.fillText(heroes[hero], 192, 86, 217);
+    const letters = Array.from(name);
+    const shortName =
+      letters.length > 12 ? letters.slice(0, 11).join("") + "…" : name;
+    pen.fillText(shortName, 192, 86, 217);
     for (const x of [51, 333]) {
       pen.beginPath();
       pen.moveTo(x, 43);
@@ -581,7 +584,7 @@ function nameplate(house: House) {
       pen.fill();
     }
     map.needsUpdate = true;
-    shown = hero;
+    shown = name;
   }
   function update(time: number, hero: number, bed?: number) {
     if (bed === undefined || places[bed] === undefined) {
@@ -589,8 +592,9 @@ function nameplate(house: House) {
       return;
     }
     panel.visible = true;
-    if (hero !== shown) {
-      label(hero);
+    const name = heroes[hero];
+    if (name !== shown) {
+      label(name);
     }
     const level = hero === 1 ? 4.2 : 0;
     panel.position.set(

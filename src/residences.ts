@@ -19,8 +19,14 @@ function furnish(door: Door) {
   root.rotation.y = -angle;
   rooms.root.position.z = -11;
   root.add(lounge.root, rooms.root);
-  function update(time: number, darkness: number, hero: number, bed?: number) {
-    lounge.update(time);
+  function update(
+    time: number,
+    darkness: number,
+    spell: number,
+    hero: number,
+    bed?: number,
+  ) {
+    lounge.update(time, spell);
     rooms.update(time, darkness, hero, bed);
   }
   return { root, update };
@@ -40,7 +46,7 @@ export function residences(scene: T.Scene, quarters: Quarters, save: Save) {
     for (const [entry, room] of wings) {
       room.root.visible = door === entry;
       if (room.root.visible) {
-        room.update(time, darkness, save.hero, quarters.bed);
+        room.update(time, darkness, quarters.spell, save.hero, quarters.bed);
       }
     }
   }

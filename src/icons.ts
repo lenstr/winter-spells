@@ -1,4 +1,10 @@
 const artwork: Record<string, string> = {
+  honey:
+    '<path d="M5 8h14l2 8q1 6-9 6T3 16Z" fill="currentColor" fill-opacity=".2"/><path d="M6 5h12v3H6Zm1 7v4a2 2 0 0 0 4 0v-3a2 2 0 0 1 4 0v1a2 2 0 0 0 4 0v-3M9 2h6"/>',
+  cinnamon:
+    '<path d="M3 16 15 3a3 3 0 0 1 4 4L8 20a3 3 0 0 1-5-4Zm0 0q4-3 5 4M9 14l8-9M13 18l7-9 2 3-7 9Z" fill="currentColor" fill-opacity=".22"/>',
+  cherry:
+    '<circle cx="7" cy="16" r="4.3" fill="currentColor" fill-opacity=".28"/><circle cx="17" cy="17" r="4.3" fill="currentColor" fill-opacity=".28"/><path d="M7 12q5-4 5-10 5 5 5 11M12 5Q7 0 3 4q2 5 9 1"/>',
   amulet:
     '<circle cx="12" cy="3.5" r="2" stroke="#ffde8a"/><path d="M12 5Q15 9 18 13A7 7 0 1 1 6 13Q9 9 12 5Z" fill="#1482cd" stroke="#ffcf65"/><path d="m12 6-2 9 2 6.5 4-6.5Z" fill="#8ffbff" stroke="none"/><path d="M6 14l4 1 2 6.5A7 7 0 0 1 6 14Z" fill="#21509a" stroke="none"/><path d="m9 10 .8 2.4 2.5.7-2.5.8L9 16.4l-.8-2.5-2.4-.8 2.4-.7Z" stroke="none" fill="white"/>',
   broom:

@@ -18,16 +18,21 @@ import { lancet, masonry } from "./galleries";
 import { sides } from "./kingdomPlan";
 import {
   armillary,
+  archAxis,
+  divider,
+  guardLane,
+  innerBaffle,
   loggiaCentre,
   loggiaPosts,
   organ,
+  outerBaffle,
   readingTables,
   sharedWall,
+  shellAxis,
   shelfBays,
   shoreWall,
   telescope,
   treasureCases,
-  wingAxis,
   wingCrossings,
   wingFront,
   wingMosaics,
@@ -69,7 +74,9 @@ function foundation(
   // The railing takes the place of one wall, including its collision
   // footprint. The other walls use the same cornice as the main building.
   const walls = wingWalls.filter(
-    (wall) => wall.x * side > 0 && wall.z !== loggiaCentre,
+    (wall) =>
+      wall.x * side > 0 &&
+      (wall.z !== loggiaCentre || Math.abs(wall.x) !== shoreWall),
   );
   masonry(root, gold, floor, walls);
 }
@@ -101,17 +108,58 @@ function loggia(root: T.Group, gold: T.Material, side: number) {
     }
   }
 
+  const runner = group(root);
+  runner.scale.x = side;
+  const lamp = side < 0 ? blue : blush;
+  block(runner, lapis, shellAxis, 0.019, loggiaCentre, 2.3, 0.023, length);
   for (const direction of sides) {
-    const border = side * wingAxis + direction * 1.35;
-    block(root, gold, border, 0.021, loggiaCentre, 0.065, 0.024, length);
+    block(
+      runner,
+      gold,
+      shellAxis + direction,
+      0.033,
+      loggiaCentre,
+      0.06,
+      0.022,
+      length,
+    );
   }
-  block(root, lapis, side * wingAxis, 0.014, loggiaCentre, 3, 0.012, length);
-  for (let i = -4; i <= 4; i++) {
-    const tile = group(root, side * wingAxis, 0.03, loggiaCentre + i * 1.2);
-    tile.rotation.y = Math.PI / 4;
-    block(tile, jade, 0, 0, 0, 0.79, 0.019, 0.79);
-    block(tile, gold, 0, 0.013, 0, 0.42, 0.012, 0.42);
-    block(tile, i % 2 ? lapis : blue, 0, 0.025, 0, 0.27, 0.013, 0.27);
+  for (let i = -3; i <= 3; i++) {
+    const z = loggiaCentre + i * 1.54;
+    ring(runner, gold, shellAxis, 0.039, z, 0.41, 0.044, true, 16);
+    star(runner, lamp, shellAxis, 0.051, z, 0.39, 4).rotation.x = -Math.PI / 2;
+  }
+  // Curving brass footsteps trace the turns through the guarded arcade.
+  const lane = [
+    [archAxis, wingCrossings[0]],
+    [15.48, -5.27],
+    [15.48, outerBaffle],
+    [15.16, guardLane + 0.61],
+    [12.77, guardLane - 0.66],
+    [12.55, innerBaffle],
+    [12.78, -13.58],
+    [archAxis, wingCrossings[1]],
+  ];
+  curve(
+    runner,
+    gold,
+    lane.map(([x, z]) => [x, 0.015, z]),
+    0.049,
+    44,
+  );
+  for (const [x, z] of lane) {
+    ring(runner, jade, x, 0.023, z, 0.42, 0.055, true, 16);
+    ball(runner, lamp, x, 0.051, z, 0.18, 0.034, 0.18);
+  }
+  for (const [x, z] of [
+    [13.91, outerBaffle],
+    [14.13, innerBaffle],
+  ]) {
+    cylinder(runner, jade, x, 2.83, z, 0.23, 0.24, 5.6);
+    for (const y of [0.35, 1.63, 3.52, 5.19]) {
+      ring(runner, gold, x, y, z, 0.28, 0.045, true, 16);
+      ball(runner, lamp, x, y, z, 0.26, 0.24, 0.26);
+    }
   }
 }
 
@@ -129,6 +177,9 @@ function windows(
       }
     }
     const lateral = (face * side * Math.PI) / 2;
+    for (const z of [-5.37, -8.22, -11.05, -13.58]) {
+      lancet(root, glass, gold, side * divider, z, lateral, 1.45);
+    }
     for (const z of [-19.69, -16.93, -2.05, 0.91, 3.9]) {
       const shelfBehind = side < 0 && face < 0 && z > wingCrossings[0];
       if (!shelfBehind) {
@@ -136,6 +187,11 @@ function windows(
       }
     }
     lancet(root, glass, gold, side * sharedWall, -20.3, lateral);
+  }
+  for (const z of [outerBaffle, innerBaffle]) {
+    const x = side * (z === outerBaffle ? 12.57 : 15.44);
+    lancet(root, glass, gold, x, z, 0, 1.66);
+    lancet(root, glass, gold, x, z, Math.PI, 1.66);
   }
 }
 

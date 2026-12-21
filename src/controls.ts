@@ -24,11 +24,16 @@ export function controls(
   const pages: Record<string, string> = {
     KeyM: "map",
     KeyJ: "journal",
+    KeyI: "inventory",
+    Minus: "inventory",
     KeyK: "calendar",
     KeyT: "schedule",
   };
   window.addEventListener("pointerdown", unlock, { capture: true });
   window.addEventListener("keydown", (event) => {
+    if (document.querySelector("#creator[open]")) {
+      return;
+    }
     if (event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }
@@ -96,6 +101,9 @@ export function controls(
     }
   });
   window.addEventListener("keyup", (event) => {
+    if (document.querySelector("#creator[open]")) {
+      return;
+    }
     keys.delete(event.code);
     if (event.code === "KeyC" && !player.flight.active) {
       release();

@@ -39,6 +39,7 @@ try {
   });
   await page.goto(url);
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
+  await page.locator("#saveHero").click();
   await page.locator("#skipSorting").click();
   const faces = await page.evaluate(async () => {
     const set = [...document.fonts];

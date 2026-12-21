@@ -18,6 +18,7 @@ import {
   cylinder,
   group,
   lathe,
+  lit,
   mesh,
   painting,
   panel,
@@ -475,9 +476,11 @@ function helm(room: T.Group, root: T.Group, p: Decor) {
   inset.rotation.z = -Math.PI * 0.05;
   ring(wheel, p.gold, 0, 0, 0.185, 0.234, 0.016);
   bake(wheel);
-  return (time: number) => {
+  return (time: number, spell: number) => {
     wheel.rotation.z =
-      0.218 * Math.sin(time * 0.729) + 0.054 * Math.sin(time * 1.41);
+      0.218 * Math.sin(time * 0.729) +
+      0.054 * Math.sin(time * 1.41) +
+      turn * Math.sin(Math.PI * spell) ** 2;
   };
 }
 
@@ -650,6 +653,115 @@ function hull(room: T.Group, p: Decor, plank: T.Material) {
   }
 }
 
+function voyage(root: T.Group, p: Decor) {
+  const sea = group(root);
+  const ship = group(sea);
+  const canvas = lit(0xffe6ac, 1.24);
+  canvas.side = T.DoubleSide;
+  const wake = lit(0x64edff, 1.68);
+  ball(ship, p.wood, 0, 0, 0, 1.06, 0.31, 0.402);
+  cylinder(ship, p.brass, 0, 0.179, 0, 1.08, 0.94, 0.087, 32).scale.z = 0.37;
+  cylinder(ship, p.wood, 0, 0.256, 0, 1.08, 1.08, 0.073, 32).scale.z = 0.37;
+  cylinder(ship, p.gold, 0, 0.308, 0, 1.1, 1.08, 0.036, 32).scale.z = 0.37;
+  bar(ship, p.brass, [0.81, 0.175, 0], [1.44, 0.49, 0], 0.026);
+  ball(ship, canvas, 1.44, 0.49, 0, 0.068);
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const x = (i - 2) * 0.322;
+      const z = sign * (0.392 - x * x * 0.19);
+      ball(ship, canvas, x, 0.016, z, 0.064);
+      ring(ship, p.gold, x, 0.016, z, 0.075, 0.023);
+    }
+  }
+  for (const [x, height] of [
+    [-0.46, 1.28],
+    [0.2, 1.68],
+  ]) {
+    bar(ship, p.wood, [x, 0.16, 0], [x, height, 0], 0.033);
+    ball(ship, p.gold, x, height, 0, 0.064);
+    const sail = group(ship, x, 0.314, 0);
+    sail.rotation.y = 0.92;
+    for (const [level, size] of [
+      [0.08, 0.59],
+      [0.646, 0.35],
+    ]) {
+      const h = size * (height - 0.56);
+      const y = level * (height - 0.56);
+      bar(
+        sail,
+        p.gold,
+        [-size * 0.64, y + h, 0],
+        [size * 0.64, y + h, 0],
+        0.029,
+      );
+      const cloth = new T.PlaneGeometry(size * 1.14, h, 7, 9);
+      const positions = cloth.getAttribute("position");
+      for (let i = 0; i < positions.count; i++) {
+        positions.setZ(
+          i,
+          0.2 * size * Math.cos((positions.getY(i) * Math.PI) / h),
+        );
+      }
+      mesh(sail, cloth, canvas, 0, y + h / 2, 0);
+      if (x > 0 && level < 0.6) {
+        star(sail, p.velvet, 0, y + h / 2, size * 0.21, 0.173, 4);
+      }
+    }
+    for (const sign of [-1, 1]) {
+      bar(
+        ship,
+        p.brass,
+        [x, height, 0],
+        [x - sign * 0.295, 0.292, sign * 0.19],
+        0.009,
+      );
+    }
+  }
+  bake(ship);
+  const bubbles = new T.InstancedMesh(
+    new T.TorusGeometry(1, 0.055, 4, 12),
+    wake,
+    72,
+  );
+  bubbles.boundingSphere = new T.Sphere(new T.Vector3(0, 2, -7), 6);
+  sea.add(bubbles);
+  const pose = new T.Object3D();
+  return (time: number, spell: number) => {
+    sea.visible = spell > 0;
+    if (!sea.visible) {
+      return;
+    }
+    const phase = turn * (1 - spell);
+    const height = Math.sin(phase * 0.5);
+    const size = Math.min(0.82, height * 2.7);
+    ship.position.set(
+      2.56 - 3.41 * height,
+      1.41 + 0.83 * height + 0.113 * Math.cos(2.4 * phase),
+      -7.55 - 1.92 * height + 0.59 * Math.sin(phase),
+    );
+    ship.rotation.set(
+      0.083 * Math.sin(phase * 4),
+      -0.43 * Math.sin(phase),
+      0.14 * Math.sin(phase * 3),
+    );
+    ship.scale.setScalar(size);
+    for (let i = 0; i < bubbles.count; i++) {
+      const t = (time * 0.58 + i * 0.61) % 1;
+      pose.position.set(
+        0.32 + Math.cos(i * 1.81) * 2.22,
+        0.12 + t * 2.74,
+        -7.55 + Math.sin(i * 2.1) * 1.58,
+      );
+      pose.scale.setScalar(
+        (0.037 + 0.038 * (i % 3)) * size * Math.sin(Math.PI * t),
+      );
+      pose.updateMatrix();
+      bubbles.setMatrixAt(i, pose.matrix);
+    }
+    bubbles.instanceMatrix.needsUpdate = true;
+  };
+}
+
 export function tide(house: House) {
   const root = new T.Group();
   root.name = "Капитанская каюта · " + house.name;
@@ -669,10 +781,12 @@ export function tide(house: House) {
   wayfinding(room, p, house, true, -1);
   bake(room);
   const burn = addHearth(root, p, 1, -2.14);
-  function update(time: number) {
+  const sail = voyage(root, p);
+  function update(time: number, spell = 0) {
     clock.value = time;
     swim(time);
-    steer(time);
+    steer(time, spell);
+    sail(time, spell);
     burn(time);
   }
   update(0);

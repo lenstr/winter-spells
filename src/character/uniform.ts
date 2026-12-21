@@ -6,6 +6,67 @@ import { mild, type Wardrobe } from "./wardrobe";
 const gold = 0xffc15a;
 const linen = 0xffedc9;
 
+// The same clasp and embroidered emblem carry over to the winter cloak.
+export function regalia(pattern: number) {
+  const rays = [8, 5, 4, 10, 6, 12][pattern];
+  return {
+    rays,
+    trim: pattern === 5 || pattern === 3 ? 0xbde9ff : gold,
+    fastener:
+      pattern === 1 || pattern === 4
+        ? "rose"
+        : pattern === 2 || pattern === 5
+          ? "gem"
+          : "star",
+  };
+}
+
+function brooch(suit: Parts, palette: Outfit) {
+  const { fastener, trim, rays } = regalia(palette.pattern);
+  if (fastener === "rose") {
+    for (let i = 0; i < 6; i++) {
+      const angle = (i * tau) / 6;
+      suit.oval(
+        [Math.sin(angle) * 0.043, 0.974 + Math.cos(angle) * 0.043, -0.216],
+        [0.021, 0.031, 0.016],
+        palette.coat,
+        "satin",
+        -angle,
+      );
+    }
+    suit.oval([0, 0.974, -0.225], [0.026, 0.027, 0.015], trim, "gold");
+  } else if (fastener === "gem") {
+    suit.oval([0, 0.965, -0.22], [0.044, 0.065, 0.015], trim, "gold");
+    suit.oval([0, 0.965, -0.23], [0.034, 0.052, 0.018], palette.coat, "satin");
+    suit.jewel([0, 0.968, -0.251], 0.022, Math.PI, 0, 4, 1.42);
+  } else {
+    suit.jewel([0, 0.974, -0.216], 0.048, Math.PI, 0, rays, 1.27);
+  }
+  if (palette.pattern !== 0) {
+    for (const sign of [-1, 1]) {
+      suit.cord(
+        [
+          [sign * 0.02, 0.928, -0.196],
+          [sign * 0.106, 0.87, -0.175],
+          [sign * 0.165, 0.895, -0.136],
+          [sign * 0.212, 0.965, -0.105],
+        ],
+        0.0058,
+        trim,
+        "gold",
+      );
+      suit.jewel(
+        [sign * 0.106, 0.846, -0.174],
+        0.019,
+        Math.PI - sign * 0.45,
+        0,
+        4,
+        1.52,
+      );
+    }
+  }
+}
+
 // A fitted shirt and a waistcoat stay with the torso. The pleated hem on
 // the old cloak pivot can move independently during jumps and in the wind.
 export function uniform(
@@ -89,8 +150,9 @@ export function uniform(
       "gold",
     );
   }
-  suit.jewel([0, 0.974, -0.216], 0.048, Math.PI, 0, 8, 1.27);
-  suit.jewel([0, 0.874, 0.19], 0.092, 0, 0, 8, 1.14);
+  const { rays, trim } = regalia(palette.pattern);
+  brooch(suit, palette);
+  suit.jewel([0, 0.874, 0.19], 0.092, 0, 0, rays, 1.14);
   for (let i = 0; i < 3; i++) {
     suit.oval(
       [0, 0.759 + i * 0.064, -0.182],
@@ -124,7 +186,7 @@ export function uniform(
   stripe([hem, hem + 0.03, hem + 0.08, 0.623, 0.687], palette.coat, 0);
   stripe([hem, hem + 0.049], palette.shade, 0.003);
   stripe([hem + 0.012, hem + 0.022], gold, 0.005);
-  stripe([hem + 0.048, hem + 0.053], gold, 0.005);
+  stripe([hem + 0.048, hem + 0.053], trim, 0.005);
   suit.add(
     rings(3, 96, (a, row) => {
       const [x, y, z] = point(a, hem);
@@ -145,8 +207,11 @@ export function uniform(
     function arc(a: number, t: number, raise = 0): Point {
       const rear = Math.max(0, Math.cos(a));
       const crest = rear ** 2;
-      const trail = autumn ? 0.47 : 0.235;
-      const y = 1.058 - t * (0.131 + trail * crest + 0.012 * Math.cos(8 * a));
+      const trail =
+        (autumn ? 0.47 : 0.235) + (palette.pattern === 3 ? 0.082 : 0);
+      const scallop = palette.pattern === 1 ? 0.031 : 0.012;
+      const y =
+        1.058 - t * (0.131 + trail * crest + scallop * Math.cos(rays * a));
       const radius =
         0.16 + 0.179 * Math.sin(t * 1.63) + raise + 0.017 * t * Math.cos(8 * a);
       const depth = 0.142 + t * (0.095 + 0.121 * crest) + raise;
@@ -164,13 +229,20 @@ export function uniform(
       suit.cord(
         thread,
         border === 0.992 ? 0.009 : 0.0044,
-        autumn ? gold : palette.coat,
+        autumn ? trim : palette.coat,
         autumn ? "gold" : "satin",
         5,
         108,
       );
     }
-    suit.jewel(arc(0, 0.592, 0.017), autumn ? 0.116 : 0.076, 0, -0.34, 8, 1.24);
+    suit.jewel(
+      arc(0, 0.592, 0.017),
+      autumn ? 0.116 : 0.076,
+      0,
+      -0.34,
+      rays,
+      1.24,
+    );
     for (const sign of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         const a = sign * (0.46 + i * 0.227);

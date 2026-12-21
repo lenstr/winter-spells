@@ -1,4 +1,8 @@
 import { chimeQuest } from "./chime/quest";
+import { creator } from "./character/creator";
+import { recital, towerHarp } from "./recital/recital";
+import { pastimes } from "./castle/pastimes";
+import { inventory } from "./inventory";
 import { rescueGame } from "./friendship/rescueGame";
 import { partner } from "./partner";
 import { forestChallenge } from "./estate/challenge";
@@ -61,6 +65,7 @@ import {
   hasAllAwards,
   nextHero,
   heroes,
+  nameHeroes,
   newYear,
   raceTime,
   type Place,
@@ -81,7 +86,14 @@ async function start() {
   decorate();
   const canvas = el("world") as HTMLCanvasElement;
   const save = readProgress();
+  nameHeroes(save.profile);
+  const tailor = creator();
   const music = new Music();
+  const concert = recital(
+    music,
+    () => command("sound"),
+    () => save.muted,
+  );
   const preparing = music.prepare().catch((error) => {
     console.warn("Не удалось загрузить звук", error);
   });
@@ -93,6 +105,7 @@ async function start() {
   const { flight, pos, journey, ride } = traveler;
   const { quests, welcome } = world;
   const ui = gameUI(world, save);
+  const crafts = pastimes(world, ui, save, music, store);
   const cup = tournament(world, ui, music, save, store);
   const friends = friendshipQuest(world, ui, save, music, store, command);
   traveler.setAmulet(save.friendship === "dive");
@@ -123,8 +136,33 @@ async function start() {
     save.seals.length ||
     save.medals.length;
   const missingHouse = !save.house && save.day === 0;
+  function designHero(editing: boolean) {
+    traveler.resetInputs();
+    tailor.open(
+      save.profile,
+      schoolDate(save.day).season,
+      editing,
+      (profile) => {
+        save.profile = profile;
+        save.hero = profile.slot;
+        nameHeroes(profile);
+        traveler.dress(profile, schoolDate(save.day).season);
+        store();
+        if (editing) {
+          ui.close();
+          world.celebrate();
+        } else {
+          sortingDay.begin();
+        }
+      },
+    );
+  }
   if (missingHouse && (split || (!save.attended && !hasProgress))) {
-    sortingDay.begin();
+    if (!save.profile && !save.attended && !hasProgress) {
+      designHero(false);
+    } else {
+      sortingDay.begin();
+    }
   }
   const title = el("epilogue");
   let wantsFinale = false;
@@ -159,7 +197,13 @@ async function start() {
     }
   }
   function paused() {
-    return contextLost || ui.isOpen() || studio.active;
+    return (
+      contextLost ||
+      ui.isOpen() ||
+      studio.active ||
+      tailor.active ||
+      concert.active
+    );
   }
   function travel(to: Site, star = -1, shelf?: Door, subject?: number) {
     if (traveler.diving) {
@@ -430,6 +474,11 @@ async function start() {
       if (traveler.diving && resident) {
         return "Поговорить · " + resident.name;
       }
+      if (traveler.diving && traveler.water.instrument) {
+        return traveler.water.instrument === "organ"
+          ? "Сыграть на органе"
+          : "Сыграть на арфе";
+      }
       if (traveler.diving && traveler.water.mosaic) {
         if (traveler.water.performance === traveler.water.mosaic) {
           return "";
@@ -507,6 +556,13 @@ async function start() {
       }
     }
     if (place === "hall" && inSchool(pos)) {
+      const pastime = crafts.hint();
+      if (pastime) {
+        return pastime;
+      }
+      if (towerHarp(pos)) {
+        return "Сыграть на арфе";
+      }
       const feature = wingAction(pos);
       if (feature) {
         return feature.action;
@@ -636,6 +692,37 @@ async function start() {
     music.play("pages", 1.14, -8);
   }
 
+  function perform(instrument: "harp" | "organ") {
+    traveler.rest();
+    cancelCast();
+    concert.open(instrument);
+  }
+
+  function useWorkshop() {
+    if (friends.bakery()) {
+      friends.bake();
+      return true;
+    }
+    if (crafts.use()) {
+      return true;
+    }
+    if (towerHarp(pos)) {
+      perform("harp");
+      return true;
+    }
+    const feature = wingAction(pos);
+    if (!feature) {
+      return false;
+    }
+    if (feature.id === 2) {
+      perform("organ");
+    } else {
+      world.animateRoom(feature);
+      music.roomSound(feature.id);
+    }
+    return true;
+  }
+
   function interact() {
     if (!context()) {
       return;
@@ -652,13 +739,12 @@ async function start() {
         greetResident(resident);
         return;
       }
-      const spell = traveler.diving && traveler.enchantMosaic();
-      if (spell) {
-        if (spell === "harp") {
-          music.roomSound(2);
-        } else {
-          music.play("star", 0.91, -4);
-        }
+      if (traveler.diving && traveler.water.instrument) {
+        perform(traveler.water.instrument);
+        return;
+      }
+      if (traveler.diving && traveler.enchantMosaic()) {
+        music.play("star", 0.91, -4);
         return;
       }
       traveler.toggleDive();
@@ -729,10 +815,7 @@ async function start() {
       return;
     }
     if (place === "hall" && inSchool(pos)) {
-      const feature = wingAction(pos);
-      if (feature) {
-        world.animateRoom(feature);
-        music.roomSound(feature.id);
+      if (useWorkshop()) {
         return;
       }
       beginLesson();
@@ -842,14 +925,18 @@ async function start() {
     // Quests and the interface share this record. Keep the references and
     // the user's sound and graphics preferences while starting a new story.
     Object.assign(save, newYear(save));
+    nameHeroes();
+    traveler.dress(undefined, schoolDate(save.day).season);
     traveler.water.rescue.reset();
+    traveler.water.watch.reset();
+    traveler.secrets.reset();
     traveler.setAmulet(false);
     view.lanterns.reset();
     daylight.morning();
     world.syncCalendar();
     world.pose("yard");
     world.tintWand();
-    sortingDay.begin();
+    designHero(false);
     store();
     music.play("pages");
     previous = performance.now();
@@ -1075,14 +1162,41 @@ async function start() {
       return;
     }
     if (
-      ["menu", "map", "close", "journal", "calendar", "schedule"].includes(
-        action,
-      )
+      [
+        "menu",
+        "map",
+        "close",
+        "journal",
+        "inventory",
+        "calendar",
+        "schedule",
+      ].includes(action)
     ) {
       traveler.resetInputs();
       cancelCast();
     }
     switch (action) {
+      case "inventory":
+        if (ui.mode() === "inventory") {
+          ui.close();
+        } else {
+          ui.show("inventory", "Инвентарь", inventory(save));
+        }
+        break;
+      case "creator":
+        if (ui.mode() === "menu") {
+          if (!world.quarters.canChange(pos) || cup.active) {
+            ui.close();
+            ui.notify(
+              cup.active
+                ? "Сначала закончи матч"
+                : "Спустись в гостиную, чтобы сменить героя",
+            );
+          } else {
+            designHero(true);
+          }
+        }
+        break;
       case "close":
         ui.close();
         break;
@@ -1379,10 +1493,7 @@ async function start() {
         playLight(clientX, clientY);
         return;
       }
-      const feature = wingAction(pos);
-      if (feature && !lamp) {
-        world.animateRoom(feature);
-        music.roomSound(feature.id);
+      if (!lamp && inSchool(pos) && useWorkshop()) {
         return;
       }
       if (inSchool(pos) && nearbyProfessor(pos)) {
@@ -1477,6 +1588,9 @@ async function start() {
   controls(canvas, traveler, {
     unlock: () => music.unlock(),
     specialKey: (event) => {
+      if (concert.key(event)) {
+        return true;
+      }
       if (challenge.key(event) || chime.key(event)) {
         return true;
       }
@@ -1556,7 +1670,15 @@ async function start() {
       playing && !challenge.active && !chime.active && !brewing.active,
     );
     bedtime?.update();
-    refreshPartner?.(dt, night.active || ceremony.active || studio.active);
+    refreshPartner?.(
+      dt,
+      night.active || ceremony.active || studio.active || tailor.active,
+    );
+    if (tailor.active) {
+      tailor.draw(now / 1000);
+      requestAnimationFrame(frame);
+      return;
+    }
     if (night.active) {
       const transition = night.update(dt);
       if (transition === "day") {

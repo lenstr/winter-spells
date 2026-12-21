@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { loadSave } from "../src/rules";
 import { firstDecember } from "../src/friendship/story";
 import { openGame } from "./browser";
+import { lightStars } from "./kingdomRoute";
 
 // The camera frames the combat differently on a phone. Click the observed
 // silhouettes at fixed times without exposing game internals to the test.
@@ -99,6 +100,7 @@ async function diveFromStart(resume: boolean) {
 
 async function meetKing() {
   await capture("village");
+  await lightStars(keys, advance, 0.08, capture);
   await hold("KeyW", () => context.filter({ hasText: "Нерей" }).isVisible());
   for (const accept of [false, true]) {
     await keys.press("KeyF");
@@ -249,6 +251,15 @@ async function fightShark() {
   await advance(12);
   await capture("journal");
   assert.match(await panel.innerText(), /Жемчужина Нерея/);
+  await keys.press("Escape");
+  await advance(5);
+  await keys.press("Escape");
+  await advance(5);
+  await choice("inventory");
+  await capture("inventory");
+  for (const name of ["Браслет Эммы", "Жемчужина Нерея", "Амулет воды"]) {
+    assert.ok((await panel.innerText()).includes(name));
+  }
 }
 try {
   await begin();

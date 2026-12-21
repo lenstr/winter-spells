@@ -11,6 +11,7 @@ import * as T from "three";
 import { vec, stoneReady } from "./art";
 import { createCastle } from "./castle";
 import { createWings } from "./castle/wings";
+import { secretStudios } from "./castle/secretStudios";
 import { bridgeStart, wingAt, type Workshop } from "./castle/wingPlan";
 import { winterPath } from "./frost";
 import { createFireworks } from "./fireworks";
@@ -78,7 +79,9 @@ export async function createWorld(
   yard.add(path.flakes, grounds, castle.root, snow.flakes, garden.root);
   const quarters = new Quarters(save);
   const lodging = residences(scene, quarters, save);
-  const traveler = travelers(scene, camera, quarters);
+  const traveler = travelers(scene, camera, quarters, save.profile);
+  const studios = secretStudios(castle.paints, traveler.secrets);
+  scene.add(studios.root);
   const effects = magic(scene);
   const post = owlPost(save);
   const walks = createWalks();
@@ -225,6 +228,7 @@ export async function createWorld(
     roofs.visible = nearCastle;
     walks.root.visible = nearCastle;
     wings.show(eye, time, nearCastle, upstairs, quarters);
+    studios.show(eye, time, nearCastle, upstairs, save.souvenirs);
   });
   let atKettle = false;
   const illuminate = paintWithLight(scene, view.mirrors, view.lanterns);
@@ -374,7 +378,13 @@ export async function createWorld(
         clientY,
         assist && !hit,
       );
-      if (light && light.delta < best * best) {
+      // When a star is in range, the 18 px touch margin around a distant
+      // lamp must not steal a cast from the keyboard or the wand button.
+      if (
+        light &&
+        light.delta < best * best &&
+        (!assist || !hit || light.delta < light.size ** 2)
+      ) {
         return light;
       }
     }
@@ -502,6 +512,7 @@ export async function createWorld(
       speaking - replyAt,
       visitingFriends(save),
       hasAmulet(save),
+      save.reunited,
     );
   }
 
@@ -636,6 +647,7 @@ export async function createWorld(
       camera.updateMatrixWorld();
     }
     quarters.update(dt, pos);
+    traveler.secrets.update(dt);
     const inResidence = quarters.inside(pos);
     const academic = !flight.active && inSchool(pos);
     const next = flight.active

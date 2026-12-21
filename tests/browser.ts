@@ -46,6 +46,7 @@ export async function openGame(
   hasTouch = false,
   engine = "chromium",
   watchWelcome = false,
+  watchCreator = false,
 ) {
   const errors: string[] = [];
   const settings = { viewport: { width, height }, offline: true, hasTouch };
@@ -82,6 +83,9 @@ export async function openGame(
   ).href;
   await page.goto(url);
   await page.waitForSelector("#loading", { state: "detached", timeout: 18000 });
+  if (!watchCreator && (await page.locator("#saveHero").isVisible())) {
+    await page.locator("#saveHero").click();
+  }
   if (!watchWelcome && (await page.locator("#skipSorting").isVisible())) {
     await page.locator("#skipSorting").click();
     await page.locator("#hud").waitFor();

@@ -5,7 +5,8 @@ import { inSchool } from "./academic/plan";
 import { shadow } from "./art";
 import { tiltOnHills } from "./imprints";
 import { schoolDate } from "./calendar";
-import { createFox, createWizard } from "./characters";
+import { createFox, createWizard, retireWizard } from "./characters";
+import type { Profile } from "./character/profile";
 import { createKitten } from "./kitten";
 import { inCottage, placeAt } from "./land";
 import { inMill } from "./mill";
@@ -27,6 +28,7 @@ function snapshot() {
     zone: 0,
     day: -1,
     hero: -1,
+    profile: undefined as Profile | undefined,
     gathering: false,
     avatar: new Float32Array(8),
     pet: new Float32Array(8),
@@ -119,6 +121,7 @@ function publish(
   } = world.traveler;
   out.time = world.elapsed;
   out.hero = save.hero;
+  out.profile = save.profile;
   out.day = save.day;
   out.zone = zone(world);
   out.gathering = world.welcome.active;
@@ -233,7 +236,10 @@ export function partner(world: World, save: Save, second: boolean) {
     if (!inFrame) {
       return;
     }
-    const label = names[remote.hero];
+    const label =
+      remote.profile?.slot === remote.hero
+        ? remote.profile.name
+        : names[remote.hero];
     if (badge.textContent !== label) {
       badge.textContent = label;
     }
@@ -249,12 +255,22 @@ export function partner(world: World, save: Save, second: boolean) {
   let livery = -1;
   let lastDay = -1;
   let lastHero = -1;
+  let lastProfile: Profile | undefined;
 
-  function dress(heroIndex: number, day: number) {
+  function dress(heroIndex: number, day: number, profile?: Profile) {
     hero?.root.removeFromParent();
+    if (profile !== lastProfile) {
+      for (const [slot, model] of variants) {
+        if (slot === profile?.slot || slot === lastProfile?.slot) {
+          retireWizard(model.root);
+          variants.delete(slot);
+        }
+      }
+      lastProfile = profile;
+    }
     let next = variants.get(heroIndex);
     if (!next) {
-      next = createWizard(heroIndex, !second);
+      next = createWizard(heroIndex, !second, profile);
       next.root.traverse((part) => part.layers.enable(underIce));
       variants.set(heroIndex, next);
     }
@@ -268,8 +284,13 @@ export function partner(world: World, save: Save, second: boolean) {
 
   function pose(remote: Snapshot) {
     const { day, hero: heroIndex, time, riding } = remote;
-    if (!hero || lastHero !== heroIndex || lastDay !== day) {
-      hero = dress(heroIndex, day);
+    if (
+      !hero ||
+      lastHero !== heroIndex ||
+      lastDay !== day ||
+      lastProfile !== remote.profile
+    ) {
+      hero = dress(heroIndex, day, remote.profile);
     }
     if (steed) {
       steed.root.visible = !!riding && !remote.broom;

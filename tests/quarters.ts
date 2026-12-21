@@ -3,7 +3,12 @@ import { openGame } from "./browser";
 import { loadSave } from "../src/rules";
 import { houses } from "../src/houses";
 import { secretDoors } from "../src/quarters";
-const { page, browser, errors } = await openGame(1280, 720, true);
+const portrait = process.env.MOBILE === "1";
+const { page, browser, errors } = await openGame(
+  portrait ? 390 : 1280,
+  portrait ? 844 : 720,
+  true,
+);
 const { clock, keyboard } = page;
 async function advance(count: number) {
   for (let i = 0; i < count; i++) {
@@ -22,7 +27,7 @@ async function image(label: string) {
     .allTextContents();
   console.log(label, values.join(" / "));
   await page.screenshot({
-    path: "test-results/rooms/" + label + ".jpg",
+    path: "test-results/rooms/" + (portrait ? "mobile-" : "") + label + ".jpg",
     quality: 94,
   });
 }
@@ -54,7 +59,7 @@ async function findEntrance(index: number) {
       .evaluate((button: HTMLElement) => button.click());
     await advance(6);
     assert.ok(
-      (await page.locator("#paper").innerText()).includes(gallery.bridge),
+      (await page.locator("#paper").textContent())?.includes(gallery.bridge),
     );
   }
   await image(house.id + "-map");
@@ -95,16 +100,47 @@ try {
     assert.ok(
       (await page.locator("#context").textContent())?.includes(house.name),
     );
-    if (index === 0) {
+    if (portrait) {
+      await page.locator("#context").tap();
+    } else if (index === 0) {
       await page.mouse.click(497, 412);
-    } else {
+    } else if (house.id === "star") {
       await keyboard.press("KeyF");
+    } else {
+      await page.touchscreen.tap(615, 345);
     }
-    await advance(20);
+    if (house.id === "tide") {
+      await advance(12);
+      await image("tide-pearl");
+      assert.match(
+        await page.locator("#context").innerText(),
+        /Вставить жемчужину/,
+      );
+      if (portrait) {
+        await page.locator("#context").tap();
+      } else {
+        await page.mouse.click(615, 346);
+      }
+    }
+    await advance(5);
+    await image(suffix + "-unlock");
+    await advance(15);
     await image(suffix + "-open");
     await walk("KeyW", 20);
     await image(suffix + "-lounge");
     assert.match(await page.locator("#place").innerText(), /Гостиная/);
+    const steps = { wing: 10, grove: 5, star: 6, tide: 17 }[house.id];
+    await walk("KeyW", steps);
+    await image(suffix + "-spell");
+    assert.match(
+      await page.locator("#context").innerText(),
+      /сокола|бабочек|комету|штурвал/,
+    );
+    await keyboard.press("KeyF");
+    await advance(17);
+    await image(suffix + "-magic");
+    assert.ok(await page.locator("#context").isHidden());
+    await walk("KeyS", steps);
     if (hero === 1) {
       await walk("KeyA", 10);
       await walk("KeyW", 15);

@@ -184,7 +184,7 @@ export function lancet(
   panel(frame, aura, 0, 0.32, 0.325, width + 0.5, 3.3);
 }
 
-function shellMedallion(
+export function shellMedallion(
   root: T.Group,
   gold: T.Material,
   x: number,

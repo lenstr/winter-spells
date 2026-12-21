@@ -1,4 +1,5 @@
 import { readChime, type Chime } from "./chime/story";
+import { readProfile, type Profile } from "./character/profile";
 import { readRescue, type Rescue } from "./friendship/rescue";
 import { firstNames, second, secondNames } from "./duo";
 import { houseById, type House } from "./houses";
@@ -6,6 +7,7 @@ import { readDay } from "./calendar";
 import { matchDays } from "./tournament/schedule";
 import { readFriendship, type Friendship } from "./friendship/story";
 import { rivals } from "./estate/rivals";
+import { readSouvenirs } from "./castle/gifts";
 
 export const places = ["yard", "hall", "stars", "bells"] as const;
 export type Place = (typeof places)[number];
@@ -59,7 +61,14 @@ export const awards = [
   "letter",
   "brew",
 ];
-export const heroes = second ? secondNames : firstNames;
+const defaults = second ? secondNames : firstNames;
+export const heroes = [...defaults];
+
+export function nameHeroes(profile?: Profile) {
+  for (const [index, name] of defaults.entries()) {
+    heroes[index] = index === profile?.slot ? profile.name : name;
+  }
+}
 
 export function hasAllAwards(save: Pick<Save, "medals">) {
   return awards.every((id) => save.medals.includes(id));
@@ -87,12 +96,15 @@ export function loadLevels(input?: unknown): Levels {
 }
 
 export interface Save {
+  profile?: Profile;
   house?: House["id"];
   attended?: boolean;
   beds?: Record<number, number>;
   broom?: boolean;
   cupWins?: number[];
   friendship?: Friendship;
+  reunited?: boolean;
+  souvenirs?: number[];
   chime?: Chime;
   rescue?: Rescue;
   day: number;
@@ -116,12 +128,15 @@ export interface Save {
 export function newYear(save: Save): Save {
   return {
     ...loadSave(null),
+    profile: undefined,
     house: undefined,
     attended: undefined,
     beds: undefined,
     broom: undefined,
     cupWins: undefined,
     friendship: undefined,
+    reunited: undefined,
+    souvenirs: undefined,
     chime: undefined,
     rescue: undefined,
     muted: save.muted,
@@ -187,6 +202,7 @@ export function loadSave(stored: string | null): Save {
       medals.push("stars");
     }
     return {
+      profile: readProfile(data.profile),
       house: houseById(data.house)?.id,
       attended: data.attended === true || undefined,
       beds: houseById(data.house) ? savedBeds(data.beds) : undefined,
@@ -196,6 +212,12 @@ export function loadSave(stored: string | null): Save {
         : undefined,
       day: readDay(data.day),
       friendship: readFriendship(data.friendship),
+      reunited:
+        (data.friendship === "dive" &&
+          data.rescue === "pearl" &&
+          data.reunited === true) ||
+        undefined,
+      souvenirs: readSouvenirs(data.souvenirs),
       chime: readChime(data.chime),
       rescue: data.friendship === "dive" ? readRescue(data.rescue) : undefined,
       lessons: [0, 1, 2, 3].filter(

@@ -2,7 +2,7 @@ import { Group } from "three";
 import { bone, lathe, Parts, rings, tau, type Point } from "./model";
 import type { Wardrobe } from "./wardrobe";
 import { mild } from "./wardrobe";
-import { schoolSleeves, uniform } from "./uniform";
+import { regalia, schoolSleeves, uniform } from "./uniform";
 import type { Outfit } from "./portrait";
 
 const leather = 0x74341f;
@@ -22,7 +22,8 @@ function hem(angle: number, height: number, offset = 0): Point {
   ];
 }
 
-function embroidery(parts: Parts) {
+function embroidery(parts: Parts, palette: Outfit) {
+  const { rays, trim } = regalia(palette.pattern);
   function stitch(angle: number, height: number) {
     return hem(angle, height, 0.005);
   }
@@ -71,7 +72,29 @@ function embroidery(parts: Parts) {
       );
     }
   }
-  parts.jewel(hem(0, 0.735, 0.022), 0.168, 0, -0.374, 8, 1.108);
+  parts.jewel(hem(0, 0.735, 0.022), 0.168, 0, -0.374, rays, 1.108);
+  if (palette.pattern) {
+    for (const sign of [-1, 1]) {
+      parts.cord(
+        [
+          stitch(Math.PI + sign * 0.05, 0.94),
+          stitch(Math.PI + sign * 0.51, 0.84),
+          stitch(Math.PI + sign * 1.04, 0.916),
+        ],
+        0.008,
+        trim,
+        "gold",
+      );
+      parts.jewel(
+        hem(Math.PI + sign * 0.51, 0.798, 0.015),
+        0.032,
+        Math.PI + sign * 0.51,
+        -0.32,
+        rays,
+        1.17,
+      );
+    }
+  }
   for (const s of [-1, 1]) {
     const leaves: Point[] = [];
     for (let i = 0; i < 15; i++) {
@@ -180,7 +203,7 @@ export function cloak(
     variant === 1 ? palette.shade : fleece,
     "wool",
   );
-  embroidery(parts);
+  embroidery(parts, palette);
   parts.attach(cape);
   return pivot;
 }

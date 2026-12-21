@@ -31,7 +31,14 @@ import {
   waterline,
 } from "../src/friendship/lakeFloor";
 import { villageBlocks } from "../src/friendship/cottagePlan";
-import { cornerTowers, shoreWall, wingAxis } from "../src/friendship/wingPlan";
+import {
+  cornerTowers,
+  shoreWall,
+  wingAxis,
+  shellAxis,
+  guardLane,
+} from "../src/friendship/wingPlan";
+import { PalaceWatch } from "../src/friendship/palaceWatch";
 import { distance, type Point } from "../src/land";
 
 const obstacles = swimObstacles([...palaceBlocks, ...villageBlocks]);
@@ -52,7 +59,56 @@ function swim(start: Point, target: Point) {
 }
 
 describe("Жемчужный дворец", () => {
-  test("по прямой от входа можно поговорить с Лирой и доплыть до короля", () => {
+  test("дозор преследует гостя без разговора, но в тайном ходе его не видит", () => {
+    const watch = new PalaceWatch();
+    const post = watch.guards[1];
+    const guest = { x: shellAxis, z: guardLane };
+    for (let i = 0; i < 80; i++) {
+      watch.tick(guest, 0.05);
+      expect(post.alert).toBeFalse();
+    }
+    watch.tick({ x: -wingAxis, z: -19.19 }, 0.05);
+    guest.x = post.position.x + 0.1;
+    watch.tick(guest, 0.05);
+    expect(post.alert).toBeTrue();
+    for (let i = 0; i < 24; i++) {
+      watch.tick(guest, 0.05);
+    }
+    expect(guest).toEqual({ x: wingAxis, z: 1.2 });
+    expect(watch.isLit(-1)).toBeTrue();
+    expect(watch.granted).toBeFalse();
+  });
+
+  test("обе звезды отпирают трон и задние ворота только для своего игрока", () => {
+    const watch = new PalaceWatch();
+    const door = palacePassage(watch);
+    const second = new PalaceWatch();
+    const before = { x: 0, z: innerGateZ + 1.5 };
+    door.update(before, 1);
+    expect(acrossWall(before, throne, 0, door.doors)).toBeTrue();
+    for (const side of [-1, 1]) {
+      const rear = { x: rearAxis * side, z: backZ - 1 };
+      door.update(rear, 1);
+      expect(
+        acrossWall(rear, { ...rear, z: backZ + 1 }, 0, door.doors),
+      ).toBeTrue();
+      const flank = { x: side * shellAxis, z: -11.15 };
+      door.update(flank, 1);
+      expect(
+        acrossWall(flank, { ...flank, x: side * 7 }, 0, door.doors),
+      ).toBeTrue();
+      watch.tick({ x: side * wingAxis, z: -19.19 }, 0.05);
+    }
+    expect(watch.granted).toBeTrue();
+    expect(second.granted).toBeFalse();
+    door.update(before, 1);
+    expect(acrossWall(before, throne, 0, door.doors)).toBeFalse();
+    watch.reset();
+    expect(watch.granted).toBeFalse();
+    watch.arrive(true);
+    expect(watch.granted).toBeTrue();
+  });
+  test("после открытия ворот путь от Лиры к королю идёт по прямой", () => {
     const route = swim(entrance, throne);
     const speakers = new Set(route.map((point) => nearbyMember(point)?.name));
     speakers.delete(undefined);
@@ -185,10 +241,10 @@ describe("Жемчужный дворец", () => {
 
   test("новые крылья проходимы от арок до дальних залов и обратно к трону", () => {
     for (const side of [-1, 1]) {
-      const x = side * wingAxis;
+      const x = side * shellAxis;
       const entry = swim({ x: 0, z: 1.2 }, { x, z: 1.2 }).at(-1)!;
       expect(entry.x).toBeCloseTo(x);
-      const path = swim(entry, { x, z: -21 });
+      const path = swim(entry, { x, z: -18.9 });
       expect(path.every((p) => lakeFloor(p) === floorLevel)).toBeTrue();
       expect(underwaterLocation(path.at(-1)!)).toBe(
         side < 0 ? "Звёздная обсерватория" : "Бальный зал",

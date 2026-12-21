@@ -12,6 +12,41 @@ async function choose(action: string) {
     .evaluate((el: HTMLElement) => el.click());
 }
 
+async function playTowerInstruments() {
+  const { keyboard } = page;
+  const instrument = page.locator("#recital[open]");
+  await instrument.waitFor();
+  assert.equal(await instrument.getAttribute("data-instrument"), "organ");
+  await keyboard.down("Digit1");
+  await keyboard.down("Digit3");
+  assert.equal(await instrument.locator("button.sounding").count(), 2);
+  await page.screenshot({ path: "test-results/wings/organ.jpg" });
+  await keyboard.up("Digit1");
+  await keyboard.up("Digit3");
+  await keyboard.press("Escape");
+  await instrument.waitFor({ state: "detached" });
+
+  await keyboard.down("KeyA");
+  await keyboard.down("KeyS");
+  try {
+    await page
+      .getByText("Сыграть на арфе", { exact: false })
+      .first()
+      .waitFor({ timeout: 4000 });
+  } finally {
+    await keyboard.up("KeyA");
+    await keyboard.up("KeyS");
+  }
+  await keyboard.press("KeyF");
+  await instrument.waitFor();
+  assert.equal(await instrument.getAttribute("data-instrument"), "harp");
+  await instrument.locator(".recital-listen").click();
+  await instrument.locator(".harp-string.sounding").first().waitFor();
+  await page.screenshot({ path: "test-results/wings/harp.jpg" });
+  await instrument.locator(".recital-exit").click();
+  await instrument.waitFor({ state: "detached" });
+}
+
 try {
   const probe = await browser.newPage();
   probe.on("pageerror", (error) => console.error(error.message));
@@ -63,6 +98,9 @@ try {
       );
       await page.keyboard.press("KeyF");
       await page.waitForTimeout(180);
+      if (id === 2) {
+        await playTowerInstruments();
+      }
     }
   }
   await page.locator("#map").evaluate((el: HTMLElement) => el.click());

@@ -1,6 +1,7 @@
 import * as T from "three";
 import { block as rounded, lightSprite, starMap } from "./art";
 import type { House } from "./houses";
+import { doorTrim } from "./lounges/arches";
 import { lantern, candle } from "./rooms/decor";
 import { palette, type Palette } from "./rooms/materials";
 import {
@@ -241,6 +242,7 @@ export function wayfinding(
   upstairs: boolean,
   side = upstairs ? 1 : -1,
 ) {
+  doorTrim(room, p, house, upstairs);
   const panelMap = painting(768, 208, (ctx) => {
     ctx.fillStyle = house.velvet;
     ctx.fillRect(0, 0, 768, 208);
@@ -682,13 +684,14 @@ export function commonRoom(house: House) {
   stairs(room, p);
   wayfinding(room, p, house, false);
   wayfinding(room, p, house, true);
+  // Keep the flight court clear. The reading seats tuck into the corners.
   books(room, p, -1.89);
   books(room, p, -8.836);
-  const rug = mesh(room, round, p.carpet, -0.976, 0.014, -5.27);
-  rug.scale.setScalar(2.777);
+  const rug = mesh(room, round, p.carpet, -0.856, 0.014, -5.27);
+  rug.scale.setScalar(2.91);
   rug.rotation.x = -Math.PI / 2;
-  armchair(room, p, -3.1, -2.523);
-  armchair(room, p, -7.5, -0.618);
+  armchair(room, p, -2.25, 2.37, -3.61);
+  armchair(room, p, -8.44, 0.78, -3.61);
   for (const z of [-3.563, -7.026]) {
     for (const s of [-1, 1]) {
       const y = s === -1 ? 3.05 : z === -3.563 ? 3.71 : 5.97;

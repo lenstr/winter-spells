@@ -212,7 +212,9 @@ export function panelKey(event: KeyboardEvent) {
   }
   if (
     page &&
-    ["calendar", "bakery", "cup", "dialogue"].includes(page.dataset.view ?? "")
+    ["calendar", "bakery", "pastime", "cup", "dialogue"].includes(
+      page.dataset.view ?? "",
+    )
   ) {
     navigateGrid(page, key);
     return true;

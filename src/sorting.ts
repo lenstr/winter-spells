@@ -121,12 +121,18 @@ export function sorting(
     selected = 0;
     const rows = cards.querySelectorAll<HTMLButtonElement>("[data-house]");
     rows.forEach((button, index) => {
-      button.onfocus = button.onpointerenter = () => {
+      function preview() {
         selected = index;
         rows.forEach((card, i) =>
           card.classList.toggle("selected", split && i === index),
         );
         welcome.preview(houses[index]);
+      }
+      button.onfocus = preview;
+      button.onpointermove = () => {
+        if (selected !== index) {
+          preview();
+        }
       };
       button.onclick = () => choose(houses[index]);
     });

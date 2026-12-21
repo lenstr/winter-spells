@@ -1,7 +1,14 @@
 import { MathUtils } from "three";
 import { distance, type Point } from "../land";
 import { cottageFront, openCottages } from "./cottagePlan";
-import { shoreWall, wingAxis, wingRear } from "./wingPlan";
+import {
+  archAxis,
+  guardLane,
+  shellAxis,
+  shoreWall,
+  wingAxis,
+  wingRear,
+} from "./wingPlan";
 import {
   acrossWall,
   backZ,
@@ -25,7 +32,7 @@ export const rescueTitles: Record<Rescue, string> = {
   crabs: "Найди пещеру за дворцом",
   shark: "Проплыви за решётку",
   return: "Вернись к Нерею",
-  pearl: "Жемчужина Нерея",
+  pearl: "Браслет Эммы и Жемчужина Нерея",
 };
 export function readRescue(value: unknown) {
   return tasks.find((stage) => stage === value);
@@ -346,7 +353,16 @@ function pathTo(from: Point, goal: Point, obstacles: readonly Obstacle[]) {
       { x: side * rearAxis, z: backZ + 1.3 },
       { x: side * rearAxis, z: rearLanding - rearRun - 1.35 },
       { x: side * wingAxis, z: 1.2 },
-      { x: side * wingAxis, z: -11.65 },
+      { x: side * shellAxis, z: 1.2 },
+      { x: side * shellAxis, z: -11.65 },
+      { x: side * shellAxis, z: -17.5 },
+      { x: side * archAxis, z: -4.95 },
+      { x: side * 15.26, z: -4.95 },
+      { x: side * 15.26, z: guardLane },
+      { x: side * wingAxis, z: guardLane },
+      { x: side * wingAxis, z: -13.1 },
+      { x: side * archAxis, z: -13.1 },
+      { x: side * archAxis, z: -17.5 },
       { x: side * wingAxis, z: -19.5 },
       { x: side * 8, z: gateZ + 1.1 },
       { x: side * 8, z: 19 },

@@ -1,6 +1,7 @@
 import { Color, Group } from "three";
 import { bone, Parts, rings, type Point } from "./model";
 import { blossom, brushedHair } from "./hairstyle";
+import { locks, robes, type Profile } from "./profile";
 import { mild, type Wardrobe } from "./wardrobe";
 
 const outfits = [
@@ -71,9 +72,25 @@ const otherColours = [
     iris: 0x179ba8,
   },
 ];
-export function outfit(variant: number, second = false) {
+export function outfit(variant: number, second = false, profile?: Profile) {
   const base = outfits[variant] ?? outfits[0]!;
-  return second ? { ...base, ...otherColours[variant] } : base;
+  const normal = second ? { ...base, ...otherColours[variant] } : base;
+  if (!profile || profile.slot !== variant) {
+    return { ...normal, pattern: 0 };
+  }
+  const [, coat, shade, scarf, scarfShade] = robes[profile.robe];
+  const [, hair, highlight] = locks[profile.colour];
+  return {
+    ...normal,
+    coat,
+    shade,
+    scarf,
+    scarfShade,
+    hair,
+    highlight,
+    pattern: profile.robe,
+    curls: outfits[profile.style].curls,
+  };
 }
 
 export type Outfit = ReturnType<typeof outfit>;
@@ -583,15 +600,17 @@ export function portrait(
   variant: number,
   wardrobe: Wardrobe,
   second = false,
+  profile?: Profile,
 ) {
   const head = bone(parent, [0, 1.393, -0.018]);
-  const palette = outfit(variant, second);
+  const palette = outfit(variant, second, profile);
+  const style = profile?.slot === variant ? profile.style : variant;
   const parts = new Parts();
   const eyes = face(parts, head, palette);
-  hair(parts, palette, variant);
+  hair(parts, palette, style);
   parts.attach(head);
   hat(parts, palette, variant);
   parts.attach(wardrobe.layer(head, ["winter"]));
-  hairJewels(head, palette, variant, wardrobe);
+  hairJewels(head, palette, style, wardrobe);
   return { head, eyes };
 }

@@ -20,9 +20,11 @@ import { galleries } from "./galleries";
 import { palaceWings } from "./palaceWings";
 import {
   archRadius,
+  archAxis,
   cornerTowers,
   loggiaPosts,
   shoreWall,
+  shellAxis,
   wingAxis,
   wingCrossings,
 } from "./wingPlan";
@@ -360,6 +362,56 @@ function buildTurret(
   ring(turret, gold, 0, foot + 0.118, 0, r * 1.044, 0.036, true, 24);
 }
 
+// Slender sea-lanterns grow in pairs above the broad onion domes.
+// The front row sits on the cornice and doesn't narrow the street below.
+function tideSpire(
+  root: T.Group,
+  glass: T.ShapeGeometry,
+  x: number,
+  z: number,
+  height: number,
+  radius: number,
+  roof: T.Material,
+) {
+  const tower = group(root, x, -0.79, z);
+  const ledge = height - 2.92;
+  const neck = radius * 0.71;
+  lathe(
+    tower,
+    pearl,
+    [
+      [1.12 * radius, 0],
+      [1.12 * radius, 0.43],
+      [neck, 0.81],
+      [neck, ledge - 1.91],
+      [radius, ledge - 1.64],
+      [radius, ledge - 0.18],
+      [1.17 * radius, ledge],
+    ],
+    16,
+  );
+  const cap = group(tower, 0, ledge);
+  for (const y of [-1.59, -0.07]) {
+    cylinder(cap, roof, 0, y, 0, radius * 1.16, radius * 1.13, 0.14);
+    ring(cap, gold, 0, y + 0.07, 0, radius * 1.16, 0.034, true, 16);
+  }
+  for (let i = 0; i < 8; i++) {
+    const bay = group(cap);
+    bay.rotation.y = (i * turn) / 8;
+    mesh(bay, glass, lapis, 0, -0.82, radius).scale.set(0.94, 0.99, 1);
+    mesh(bay, glass, i % 2 ? blue : amber, 0, -0.82, radius + 0.014).scale.set(
+      0.68,
+      0.79,
+      1,
+    );
+    bar(bay, gold, [0, 0.16 - ledge, neck], [0, -1.74, neck], 0.032);
+    ball(bay, amber, 0, -1.84, neck + 0.041, 0.07);
+  }
+  dome(cap, roof, radius * 1.2, 2.77, 8);
+  ring(cap, gold, 0, 2.87, 0, 0.23, 0.04);
+  star(cap, amber, 0, 2.88, 0, 0.18, 4);
+}
+
 // An arch and both rows of beading follow the same spring line. The narrow
 // ends disappear into the piers, keeping the galleries open to swimmers.
 function arcade(
@@ -643,6 +695,10 @@ function seasideWing(side: number, glass: T.ShapeGeometry, panel: T.Material) {
   for (const tower of cornerTowers) {
     buildTurret(wing, { ...tower, x: side * tower.x, roof: violet }, glass);
   }
+  tideSpire(wing, glass, side * 10.48, 6.81, 5.43, 0.65, lapis);
+  for (const z of wingCrossings) {
+    tideSpire(wing, glass, side * 16.1, z, 6.47, 0.72, turquoise);
+  }
   for (const [front, back] of [
     [-0.75, 2.85],
     [-13.1, -9.2],
@@ -653,8 +709,14 @@ function seasideWing(side: number, glass: T.ShapeGeometry, panel: T.Material) {
   for (const z of wingCrossings) {
     arcade(
       wing,
-      { x: side * (wingAxis - archRadius), z },
-      { x: side * (wingAxis + archRadius), z },
+      { x: side * (archAxis - archRadius), z },
+      { x: side * (archAxis + archRadius), z },
+      "aisle",
+    );
+    arcade(
+      wing,
+      { x: side * (shellAxis - 1.52), z },
+      { x: side * (shellAxis + 1.52), z },
       "aisle",
     );
   }
@@ -682,6 +744,8 @@ export function pearlPalace() {
   lanternRoof(root, glass, 0, (gateZ + innerGateZ) / 2, 4.5, 5.39, turquoise);
   for (const side of sides) {
     const x = side * galleryX;
+    tideSpire(root, glass, side * 7.26, 7.23, 7.03, 0.83, violet);
+    tideSpire(root, glass, side * 5.77, -4.62, 7.28, 0.81, turquoise);
     arcade(root, { x, z: -1.35 }, { x, z: 3.8 }, "aisle");
     arcade(
       root,

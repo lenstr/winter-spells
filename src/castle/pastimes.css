@@ -1,0 +1,258 @@
+#paper[data-view="pastime"] {
+  width: min(94vw, 560px);
+  text-align: center;
+}
+#pastime {
+  --tile: linear-gradient(145deg, #334873, #1b203e);
+  --selected: linear-gradient(145deg, #256072, #163a52);
+  --shine: drop-shadow(0 0 5px #ffb638ab);
+}
+#pastime p {
+  margin: 0.68em 0;
+  line-height: 1.35;
+}
+#pastime .feedback {
+  color: var(--aurora);
+  min-height: 1.5em;
+}
+#pastime .order-slip {
+  padding: 0.4em;
+  color: #452417;
+  margin: 0.9em auto 1.1em;
+  background: linear-gradient(110deg, #fcbf7c, #ffedae 42%, #eda766);
+  box-shadow:
+    0 3px 6px #0005,
+    inset 0 0 0 2px #45241736;
+  transform: rotate(-1.5deg);
+  border-radius: 0.3em;
+  width: fit-content;
+  min-width: 64%;
+  font: 700 1.25em var(--display);
+}
+#pastime .order-slip svg {
+  vertical-align: middle;
+}
+#pastime :where(.trays > div, .mail-grid, .branches) {
+  display: grid;
+  gap: 0.6em;
+  margin: 0.6em 0;
+  grid-template-columns: repeat(3, 1fr);
+}
+#pastime :is(.mail-grid, .trays, .branches) button {
+  position: relative;
+  border-radius: 13px;
+  padding: 0.6em 0.1em;
+  color: var(--thread-strong);
+  background: var(--grain), var(--tile);
+  border: 1px solid var(--thread-soft);
+  box-shadow:
+    inset 0 0 0 3px #0e132b38,
+    0 3px 6px #0002;
+}
+#pastime .trays button svg {
+  display: block;
+  margin: 0 auto 0.32em;
+  width: 1.7em;
+  height: 1.7em;
+}
+#pastime :is(.trays, .branches) button[aria-pressed="true"],
+#pastime .mail-grid button.stamp {
+  background: var(--selected);
+  color: #fff6ce;
+  border-color: var(--aurora);
+  box-shadow: inset 0 0 12px #63ffff20;
+}
+#pastime button:not(.cta):enabled:hover {
+  border-color: var(--thread-strong);
+  filter: brightness(1.16);
+}
+#pastime .cta:disabled {
+  background: var(--thread-ghost);
+  color: var(--thread);
+  cursor: default;
+}
+#pastime .trays .kiln {
+  display: block;
+  position: relative;
+  width: 94%;
+  height: 2em;
+  margin: 2em auto;
+  border-radius: 9px;
+  border: 2px solid #d39259;
+  background: linear-gradient(#852b29, #bd513c 80%, #fe7631);
+  box-shadow:
+    inset 0 1px 5px #29182b,
+    0 4px 19px #fe622138;
+}
+.kiln i {
+  position: absolute;
+  width: auto;
+  height: auto;
+  inset: 0 23% 0 48%;
+  background: linear-gradient(#eaa23e, #fffc99, #ffa800);
+  border-inline: 2px solid #ffebac;
+  box-shadow: 0 0 14px #ffae00;
+}
+.kiln b {
+  position: absolute;
+  top: -27%;
+  bottom: -27%;
+  width: 0.4em;
+  border-radius: 9px;
+  background: white;
+  box-shadow: 0 1px 5px #271928;
+  animation: baking 1.85s linear infinite alternate;
+}
+@keyframes baking {
+  from {
+    left: 0;
+  }
+  to {
+    left: 98%;
+  }
+}
+#pastime .mail-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+#pastime .mail-grid button {
+  aspect-ratio: 0.85;
+  background: radial-gradient(ellipse, #894254, #4d203e);
+  border-radius: 0.45em;
+}
+.mail-grid button svg {
+  width: 52%;
+  height: auto;
+}
+#pastime .mail-grid button:disabled {
+  color: var(--aurora);
+  opacity: 0.56;
+  cursor: default;
+}
+.ice-lace {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  padding: 1em 0;
+}
+.ice-lace i {
+  color: #bfedff;
+  width: 48%;
+  height: auto;
+  aspect-ratio: 1;
+  background: radial-gradient(#224a75, #0e162a);
+  border: 1px solid var(--thread);
+  outline: 1px dashed var(--thread-soft);
+  outline-offset: -6px;
+  border-radius: 50%;
+}
+.ice-lace i:first-child {
+  color: #ffd27c;
+}
+#pastime .ice-lace svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px #50cceacc);
+}
+#pastime .branches {
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0 auto;
+}
+#pastime .light-box {
+  position: relative;
+  width: min(78%, 41vh);
+  margin: 1.4em auto 0.9em;
+  display: grid;
+  aspect-ratio: 1;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  border-radius: 1.5em;
+  background: radial-gradient(#473251, #101733);
+  box-shadow: inset 0 0 0 1px var(--thread-soft);
+}
+#pastime .light-box .beam {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: #fffcb6;
+  stroke-width: 4;
+  filter: var(--shine);
+}
+.light-box button {
+  position: relative;
+  background: #848fff23;
+  border: 1px solid var(--thread-faint);
+  border-radius: 50%;
+  margin: 13%;
+}
+.light-box button::before {
+  content: "";
+  position: absolute;
+  inset: 42% 2%;
+  background: linear-gradient(#fdf1ae, #c1faff, #529cda);
+  border-radius: 1em;
+  border: 1px solid #fffba1;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.light-box button[aria-pressed="true"]::before {
+  transform: rotate(-45deg);
+}
+.light-box span,
+.light-box i,
+.found-gift {
+  display: grid;
+  place-items: center;
+  color: #ffd16c;
+}
+.light-box span {
+  position: absolute;
+  left: -15%;
+  bottom: 9%;
+  width: 15%;
+  filter: var(--shine);
+}
+#pastime .light-box i svg {
+  width: 50%;
+  height: auto;
+}
+#pastime .light-box i {
+  width: 100%;
+  height: 100%;
+}
+#pastime .light-box span svg {
+  width: 100%;
+  height: auto;
+}
+.found-gift {
+  background: radial-gradient(#84547a, #172245);
+  margin: 1.4em auto;
+  width: 6em;
+  height: 6em;
+  border: 2px solid var(--thread-strong);
+  outline: 1px solid var(--thread-faint);
+  outline-offset: 5px;
+  border-radius: 50%;
+  box-shadow: 0 4px 18px #ffcc661a;
+}
+#pastime .found-gift svg {
+  width: 62%;
+  height: auto;
+  filter: var(--shine);
+}
+@media (max-width: 520px), (max-height: 550px) {
+  #paper[data-view="pastime"] {
+    padding: 1.2em 1em;
+  }
+  #pastime .trays button {
+    font-size: 0.92em;
+  }
+  #pastime :is(.trays > div, .mail-grid, .branches) {
+    gap: 0.35em;
+  }
+  #pastime .light-box {
+    min-width: 192px;
+  }
+}

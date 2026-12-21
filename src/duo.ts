@@ -32,6 +32,7 @@ const secondKeys: Record<string, string> = {
   KeyU: "Tab",
   KeyO: "KeyM",
   KeyI: "KeyK",
+  Equal: "KeyI",
   KeyH: "Escape",
   KeyY: "KeyJ",
   KeyZ: "KeyT",
@@ -136,10 +137,20 @@ export function twoScreens() {
   });
   document.body.classList.add("two-screens");
   const route = (event: KeyboardEvent) => {
+    // Keystrokes in one name field must never steer the other wizard.
+    const target = event.target as Element | null;
+    const editing = target?.closest?.("#creator");
+    if (editing && event.type === "keydown") {
+      return;
+    }
     if (!event.isTrusted || event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }
-    event.preventDefault();
+    // The other wizard may still have a movement key held down when
+    // focus enters the name field. Always deliver the release.
+    if (!editing) {
+      event.preventDefault();
+    }
     event.stopImmediatePropagation();
     const mapped = secondKeys[event.code];
     const player = frames[mapped ? 1 : 0].contentWindow;

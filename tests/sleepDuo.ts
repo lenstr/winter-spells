@@ -44,10 +44,13 @@ async function joinWing() {
   await clock.install({ time });
   await page.locator("#joinGame").press("Enter");
   for (const view of screens) {
-    await view.locator("#skipSorting").waitFor({ timeout: 26000 });
     await view
       .locator("#loading")
       .waitFor({ state: "detached", timeout: 26000 });
+    if (await view.locator("#saveHero").isVisible()) {
+      await view.locator("#saveHero").click();
+    }
+    await view.locator("#skipSorting").waitFor({ timeout: 26000 });
   }
   await clock.pauseAt(new Date(time.getTime() + 28000));
   await both("Escape", "KeyH");

@@ -31,8 +31,8 @@ const layouts: Record<House["id"], Layout> = {
     stairs: 1,
     hearth: 5.25,
     furniture: [
-      [-2.38, 3.1, 0.79],
-      [-2.38, 7.5, 0.79],
+      [-3.61, 2.25, 0.79],
+      [-3.61, 8.44, 0.79],
     ],
     lantern: [1.55, 4.2, -4.55, 27],
     colour: 0xffcb83,
@@ -114,6 +114,17 @@ export const secretDoors = houses.map((house) => {
 export type Door = (typeof secretDoors)[number];
 export type Position = Point & { y: number };
 type Spot = { x: number; depth: number };
+
+// Each spell starts at the magical furnishing. Its range extends into
+// the central aisle, so either dormitory can reach it from the door.
+const activities = {
+  wing: { x: -0.95, depth: 5.73, y: 3.49, action: "Позвать сокола" },
+  grove: { x: 2.62, depth: 2.77, y: 1.26, action: "Пробудить бабочек" },
+  star: { x: -1.9, depth: 3.75, y: 1.56, action: "Вызвать комету" },
+  tide: { x: 2.76, depth: 7.55, y: 1.41, action: "Взяться за штурвал" },
+};
+
+const alignment = 0.92;
 export const bedCentres = [-3, 0, 3];
 const cabinetOffset = 1.7;
 export const broomCabinet = {
@@ -192,6 +203,10 @@ export function nearBook(point: Point) {
 export class Quarters {
   door?: Door;
   amount = 0;
+  spell = 0;
+  pearl = 0;
+  private shellOpen = false;
+  private starOffset = 1;
   private closing = false;
   constructor(private save: Save) {}
   get base() {
@@ -200,8 +215,82 @@ export class Quarters {
   reset() {
     this.door = undefined;
     this.amount = 0;
+    this.spell = 0;
+    this.pearl = 0;
+    this.shellOpen = false;
+    this.starOffset = 1;
     this.closing = false;
   }
+
+  gateHint(id: House["id"]) {
+    if (id === "tide" && this.shellOpen) {
+      return "Вставь жемчужину в замок";
+    }
+    if (id === "star" && this.starOffset === 0) {
+      return "Звёзды совпали! Поверни диск";
+    }
+    return (
+      houseGalleries.find((entry) => entry.house === id)?.hint ??
+      "Найди книгу с крыльями"
+    );
+  }
+
+  gateAction(door: Door) {
+    switch (door.house.id) {
+      case "wing":
+        return "Книга";
+      case "grove":
+        return "Разбудить цветок";
+      case "tide":
+        return this.shellOpen ? "Вставить жемчужину" : "Раскрыть раковину";
+      case "star":
+        return this.starOffset === 0 ? "Повернуть диск" : "Настроить диск";
+    }
+  }
+
+  get dial() {
+    return this.starOffset;
+  }
+
+  // The disc follows the wizard as they take a step left or right.
+  private aim(door: Door, pos: Point) {
+    const across = door.local(pos).x;
+    if (Math.abs(across) <= alignment) {
+      return 0;
+    }
+    return Math.sign(across) * Math.min(1, Math.abs(across) - alignment + 0.2);
+  }
+
+  unlock(door: Door, pos: Point) {
+    if (door.house.id !== this.save.house) {
+      return "locked";
+    }
+    if (door.house.id === "star" && this.aim(door, pos) !== 0) {
+      return "align";
+    }
+    if (door.house.id === "tide" && !this.shellOpen) {
+      this.shellOpen = true;
+      return "pearl";
+    }
+    this.open(door);
+    return "opened";
+  }
+
+  activity(pos: Position) {
+    if (!this.door || this.room(pos) !== "lounge") {
+      return;
+    }
+    const { x, depth } = this.door.local(pos);
+    const prop = activities[this.door.house.id];
+    if (Math.hypot(prop.x - x, prop.depth - depth) <= 3.35) {
+      return prop;
+    }
+  }
+
+  enchant() {
+    this.spell = 1;
+  }
+
   open(door: Door) {
     if (door.house.id !== this.save.house) {
       return false;
@@ -211,6 +300,19 @@ export class Quarters {
     return true;
   }
   update(dt: number, pos: Point) {
+    this.spell = Math.max(0, this.spell - dt / 6);
+    if (this.shellOpen && !this.door && nearBook(pos)?.house.id !== "tide") {
+      this.shellOpen = false;
+    }
+    this.pearl = Math.max(
+      0,
+      Math.min(1, this.pearl + (this.shellOpen ? dt : -dt) / 0.65),
+    );
+    if (!this.door && this.save.house === "star") {
+      const entrance = nearBook(pos);
+      this.starOffset =
+        entrance?.house.id === "star" ? this.aim(entrance, pos) : 1;
+    }
     const door = this.door;
     if (!door) {
       return;

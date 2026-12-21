@@ -3,7 +3,8 @@ import type { FrameLocator } from "playwright-core";
 import { firstDecember } from "../src/friendship/story";
 import { sandLevel } from "../src/friendship/lakeFloor";
 import { openCottages } from "../src/friendship/cottagePlan";
-import { wingAxis } from "../src/friendship/wingPlan";
+import { wingAxis, shellAxis, guardLane } from "../src/friendship/wingPlan";
+import { lightStars } from "./kingdomRoute";
 import { loadSave } from "../src/rules";
 import { openGame } from "./browser";
 
@@ -114,6 +115,29 @@ async function visitCottages() {
   await moveBoth("x", [0, 0]);
 }
 
+async function challengePatrol() {
+  await moveBoth("x", [-13.19, 13.19]);
+  await moveBoth("z", [-5.21, -5.21]);
+  await moveBoth("x", [-15.36, 15.36]);
+  await capture("guard-post");
+  await keyboard.down("KeyW");
+  await keyboard.down("ArrowUp");
+  await advance(12);
+  await keyboard.up("KeyW");
+  await keyboard.up("ArrowUp");
+  const [a, b] = await poses();
+  for (const hero of [a, b]) {
+    assert.ok(Math.abs(hero.z - guardLane) < 0.95);
+  }
+  await capture("patrol");
+  await advance(44);
+  for (const hero of await poses()) {
+    assert.ok(Math.abs(hero.z - 1.2) < 0.1);
+    assert.ok(Math.abs(Math.abs(hero.x) - wingAxis) < 0.1);
+  }
+  await capture("caught");
+}
+
 async function visitGalleries() {
   await moveBoth("z", [1.2, 1.2]);
   await moveBoth("x", [-wingAxis, wingAxis]);
@@ -124,17 +148,26 @@ async function visitGalleries() {
     "Дождь самоцветов",
   );
   await capture("library-vault");
+  await challengePatrol();
+  await moveBoth("x", [-shellAxis, shellAxis]);
   await moveBoth("z", [-10, -10]);
   await capture("galleries");
   await moveBoth("z", [-18.6, -18.6]);
+  await moveBoth("x", [-wingAxis, wingAxis]);
   await advance(18);
   assert.equal(
     await left.locator("#place").textContent(),
     "Звёздная обсерватория",
   );
   assert.equal(await right.locator("#place").textContent(), "Бальный зал");
-  assert.equal(await left.locator("#objective").innerText(), "Созвездие Кита");
-  assert.equal(await right.locator("#objective").innerText(), "Вальс огоньков");
+  assert.match(
+    await left.locator("#objective").innerText(),
+    /Созвездие Кита · 1\/2/,
+  );
+  assert.match(
+    await right.locator("#objective").innerText(),
+    /Вальс огоньков · 1\/2/,
+  );
   await capture("observatory-ballroom");
   await keyboard.press("KeyF");
   await keyboard.press("Enter");
@@ -240,6 +273,7 @@ async function secondPlayerRescue() {
   const [waiting] = await poses();
   await keyboard.press("Enter");
   await advance(21);
+  await lightStars(keyboard, advance, 0.08, capture, true);
   await approach(right, "Нерей");
   await keyboard.press("Enter");
   await advance(10);

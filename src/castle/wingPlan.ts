@@ -1,4 +1,5 @@
 import { fittings } from "./furnishPlan";
+import { inBay, bayClearance, secretName, exitBay } from "./secretPlan";
 import { annexFittings } from "./annexFittings";
 import type { Point } from "../land";
 
@@ -95,7 +96,7 @@ export const annexes = sides.map((side, i) => {
     height: 7.35,
     title: side < 0 ? "Почтовый архив" : "Пекарня",
     icon: side < 0 ? "letter" : "star8",
-    action: side < 0 ? "Из совиной почты" : "Из чайной",
+    action: side < 0 ? "Разобрать письма" : "Испечь печенье",
     teacher: side < 0 ? "Западное крыло" : "Восточное крыло",
     side,
     index: 3,
@@ -122,7 +123,7 @@ export const houseGalleries = [
     via: mainRooms[4],
     bridge: "Липовая галерея",
     foyer: "Зал лунных листьев",
-    seal: "Лист",
+    hint: "Разбуди лунный цветок",
   },
   {
     house: "star",
@@ -130,7 +131,7 @@ export const houseGalleries = [
     via: mainRooms[2],
     bridge: "Звёздная галерея",
     foyer: "Зал созвездий",
-    seal: "Звезда",
+    hint: "Встань по центру ковра",
   },
   {
     house: "tide",
@@ -138,7 +139,7 @@ export const houseGalleries = [
     via: mainRooms[1],
     bridge: "Галерея приливов",
     foyer: "Зал жемчужин",
-    seal: "Капля",
+    hint: "Раскрой раковину у входа",
   },
 ] as const;
 
@@ -181,6 +182,9 @@ export function wingEntrance(side: Side) {
 // The walls, the collision surfaces and the guided path share these axes.
 // A small overlap at each threshold keeps diagonal steps on the same floor.
 export function wingAt(p: Point) {
+  if (inBay(p)) {
+    return true;
+  }
   const x = Math.abs(p.x);
   const z = p.z;
   if (x > bridgeStart) {
@@ -223,6 +227,9 @@ export function wingFloor(z: number) {
 }
 
 export function wingLocation(p: Point) {
+  if (inBay(p)) {
+    return secretName(p.x);
+  }
   const gallery = galleryAt(p);
   if (gallery) {
     return Math.abs(p.x) < vestibuleStart ? gallery.bridge : gallery.foyer;
@@ -241,6 +248,10 @@ export function wingLocation(p: Point) {
 }
 
 export function wingOpen(p: Point, lens: boolean) {
+  const passage = bayClearance(p, lens);
+  if (passage !== undefined) {
+    return passage;
+  }
   const x = Math.abs(p.x);
   const { z } = p;
   const inset = lens ? 0.37 : 0.52;
@@ -484,6 +495,10 @@ export function wingTrail(
   from: Point,
   to: WingStop | "front" | "school",
 ): (Point & { y: number })[] {
+  if (inBay(from)) {
+    const path = exitBay(side, from);
+    return [...path, ...wingTrail(side, path.at(-1)!, to)];
+  }
   const gallery = galleryAt(from);
   if (gallery) {
     const room = gallery.via;

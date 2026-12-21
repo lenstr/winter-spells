@@ -137,7 +137,7 @@ export function rescueGame(
     if (action === "reef-track") {
       ui.close();
       if (quest.stage === "pearl") {
-        ui.notify("Жемчужина Нерея · За спасение королевства", 3200);
+        ui.notify("Браслет Эммы и Жемчужина Нерея · В инвентаре", 3200);
       } else if (!traveler.diving) {
         backToLake();
       } else {
@@ -171,7 +171,7 @@ export function rescueGame(
       ui.close();
       quest.reset("pearl");
       checkpoint("pearl");
-      ui.notify("Награда · Жемчужина Нерея", 4400);
+      ui.notify("В инвентаре · Браслет Эммы и Жемчужина Нерея", 4400);
     }
   }
 

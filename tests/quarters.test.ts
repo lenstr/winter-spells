@@ -22,7 +22,7 @@ function enter(door: Door, hero: number) {
 
 describe("Тайные комнаты", () => {
   for (const door of secretDoors) {
-    test(door.house.name + " · вход только по своей книге", () => {
+    test(door.house.name + " · вход только для своего факультета", () => {
       const save = loadSave(null);
       const quarters = new Quarters(save);
       expect(nearBook(door.approach)).toBe(door);
@@ -77,6 +77,60 @@ describe("Тайные комнаты", () => {
       expect(go(0, -4.5)).toBeUndefined();
     });
   }
+  test("Мореглас · раковина и жемчужина открывают дверь по очереди", () => {
+    const door = secretDoors.find((entry) => entry.house.id === "tide")!;
+    const save = loadSave(null);
+    const quarters = new Quarters(save);
+    const pos = door.approach;
+    expect(quarters.unlock(door, pos)).toBe("locked");
+    save.house = "tide";
+    expect(quarters.unlock(door, pos)).toBe("pearl");
+    quarters.update(1, pos);
+    expect(quarters.pearl).toBe(1);
+    expect(quarters.door).toBeUndefined();
+    quarters.update(1, door.world(0, -12));
+    expect(quarters.pearl).toBe(0);
+    expect(quarters.unlock(door, pos)).toBe("pearl");
+    expect(quarters.unlock(door, pos)).toBe("opened");
+    expect(quarters.door).toBe(door);
+  });
+
+  test("Звездочёт · звёзды совмещаются, если встать в центре", () => {
+    const door = secretDoors.find((entry) => entry.house.id === "star")!;
+    const quarters = new Quarters({ ...loadSave(null), house: "star" });
+    for (const x of [-1.6, 1.6]) {
+      const pos = door.world(x, -5.43);
+      expect(quarters.unlock(door, pos)).toBe("align");
+      quarters.update(1, pos);
+      expect(Math.sign(quarters.dial)).toBe(Math.sign(x));
+    }
+    quarters.update(1, door.approach);
+    expect(quarters.dial).toBe(0);
+    expect(quarters.unlock(door, door.approach)).toBe("opened");
+  });
+
+  test("Особые чары каждой гостиной доступны от входа и не мешают спальням", () => {
+    const actions = new Set<string>();
+    for (const door of secretDoors) {
+      const { quarters, position, go } = enter(door, 0);
+      for (let depth = 1; depth < 10; depth++) {
+        go(0, depth);
+        const prop = quarters.activity(position);
+        if (prop) {
+          actions.add(prop.action);
+          quarters.enchant();
+          quarters.update(1, position);
+          expect(quarters.spell).toBeGreaterThan(0);
+          break;
+        }
+      }
+      go(0, 13);
+      expect(quarters.activity(position)).toBeUndefined();
+      quarters.update(8, position);
+      expect(quarters.spell).toBe(0);
+    }
+    expect(actions.size).toBe(4);
+  });
   test("Кровать хранится для каждого героя до начала новой игры", () => {
     const { quarters, save } = enter(secretDoors[0], 0);
     for (let i = 0; i < 3; i++) {

@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { loadSave } from "../src/rules";
 import { firstDecember } from "../src/friendship/story";
 import { openGame, accelerateWalks } from "./browser";
+import { lightStars } from "./kingdomRoute";
 
 const width = Number(process.env.WIDTH ?? 1280);
 const height = Number(process.env.HEIGHT ?? 720);
@@ -66,13 +67,19 @@ async function visitWing(key: string, label: string, id: string) {
   }
   await advance(4);
   await keyboard.press("KeyF");
+  if (id === "harp") {
+    const recital = page.locator("#recital[data-instrument=harp]");
+    await recital.waitFor();
+    await recital.locator('[data-note="0"]').first().click();
+    await capture(id);
+    await keyboard.press("Escape");
+    await recital.waitFor({ state: "hidden" });
+    return;
+  }
   await advance(15);
   await capture(id);
   assert.ok(await context.isHidden());
-  assert.equal(
-    await page.locator("#objective").innerText(),
-    id === "harp" ? "Мелодия прилива" : "Танец рыбок",
-  );
+  assert.equal(await page.locator("#objective").innerText(), "Танец рыбок");
 }
 
 async function talk(label: string, id: string) {
@@ -162,6 +169,17 @@ try {
     await keyboard.up("KeyA");
   }
   await advance(5);
+  const now = new Date();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 3000));
+  async function step(frames: number) {
+    for (let i = 0; i < frames; i++) {
+      await page.clock.fastForward(85);
+    }
+  }
+  await lightStars(keyboard, step, 0.085, capture);
+  await page.clock.resume();
+  await page.evaluate(accelerateWalks);
   await forwardTo("Король");
   await advance(5);
   await capture("throne");

@@ -57,6 +57,10 @@ const [page, css, script] = await Promise.all([
       "tournament/cup",
       "friendship/story",
       "chime/chime",
+      "recital/recital",
+      "character/creator",
+      "castle/pastimes",
+      "inventory",
     ].map((style) => Bun.file(`src/${style}.css`).text()),
   ).then((sheets) => sheets.join("\n")),
   bundleGame("src/start.ts"),
@@ -64,7 +68,8 @@ const [page, css, script] = await Promise.all([
 let postcards = "";
 for (const season of seasons) {
   const view = await dataURL(`assets/calendar/${season}.webp`, "image/webp");
-  postcards += `.season[data-season=${season}]{--view:url("${view}")}`;
+  const backdrop = season === "autumn" ? ",#creator" : "";
+  postcards += `.season[data-season=${season}]${backdrop}{--view:url("${view}")}`;
 }
 const html = page
   .replace("/* styles */", () => fonts + css + postcards)

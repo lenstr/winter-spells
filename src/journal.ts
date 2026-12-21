@@ -153,15 +153,17 @@ export function journal(save: Save) {
     <small>${pearl ? "Выполнено · " : ""}${rescueTitles[save.rescue]}${pearl ? "" : " · Подводное королевство"}</small></span>
     ${icon(pearl ? "done" : "right")}</button>`
     : "";
-  const chapter = save.friendship && nextErrand(save.friendship);
+  const chapter =
+    save.friendship && nextErrand(save.friendship, save.rescue, save.reunited);
   const bracelet = chapter
-    ? `<button class="row friendship" data-action="friend-guide">
+    ? `<button class="row friendship${save.reunited ? " complete" : ""}" data-action="friend-guide">
     <i class="medal">${icon(hasAmulet(save) ? "amulet" : "heart")}</i>
     <span><strong>Браслет дружбы</strong><small>${chapter.title} · ${chapter.location}</small></span>
     ${icon("right")}</button>`
     : "";
   return `<div class="summary"><span class="pips" aria-hidden="true">${pips}</span>Награды · ${save.medals.length} / ${list.length}</div>
     ${hasAllAwards(save) ? `<button class="cta" data-action="finale">${icon("star8")} Семь огней · Посмотреть финал</button>` : ""}${rescue}${bracelet}${cards.join("")}
+    <button class="cta secondary" data-action="inventory">${icon("quality")} Инвентарь</button>
     <button class="cta secondary" data-action="map">${icon("map")}Карта и маршруты</button>`;
 }
 

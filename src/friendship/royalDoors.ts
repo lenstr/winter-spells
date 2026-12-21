@@ -13,6 +13,8 @@ import {
   surface,
 } from "../rooms/workshop";
 import { doorRadius, sides } from "./kingdomPlan";
+import { masonry, shellMedallion } from "./galleries";
+import { floorLevel } from "./palacePassage";
 import type { Passage } from "./palacePassage";
 
 const gold = surface(0xffbf5f, 0.46, 0.29);
@@ -121,7 +123,77 @@ function doorLeaf(glass: T.Material, pearl: T.Material) {
   return leaf;
 }
 
+function secretPanels(root: T.Group, passage: Passage) {
+  const shell = new T.Group();
+  const hatch = passage.hatches.find((entry) => !entry.royal)!;
+  masonry(shell, gold, -6.68, [{ ...hatch.wall, x: 0, z: 0 }]);
+  for (const angle of [0, Math.PI]) {
+    shellMedallion(shell, gold, 0, 0, angle);
+  }
+  bake(shell);
+  const grille = new T.Group();
+  for (let i = -4; i <= 4; i++) {
+    const x = i * 0.428;
+    block(grille, gold, x, -3.85, 0, 0.082, height, 0.077);
+    for (const y of [-5.64, -2.14]) {
+      block(grille, bronze, x, y, 0, 0.32, 0.32, 0.09).rotation.z = Math.PI / 4;
+      ball(grille, nacre, x, y, 0, 0.113);
+    }
+  }
+  for (const y of [-5.64, -2.14]) {
+    block(grille, gold, 0, y, 0, 3.98, 0.085, 0.083);
+  }
+  bake(grille);
+  const stars = sides.map((side) => lit(side < 0 ? 0x65fff8 : 0xff9bc3, 1));
+  const seals = new T.Group();
+  block(seals, navy, 0, 0, 0, 2.38, 1.14, 0.17);
+  for (const [index, side] of sides.entries()) {
+    for (const face of sides) {
+      ring(seals, gold, side * 0.59, 0, face * 0.11, 0.46, 0.044);
+      star(seals, stars[index], side * 0.59, 0, face * 0.14, 0.406);
+    }
+  }
+  bake(seals);
+  const models = passage.hatches.map(({ royal, wall }) => {
+    const mesh = royal ? grille.clone() : shell.clone();
+    mesh.position.set(wall.x, 0, wall.z);
+    if (royal) {
+      mesh.rotation.y = Math.PI / 2;
+      const locks = seals.clone();
+      locks.position.y = -3.76;
+      mesh.add(locks);
+    }
+    root.add(mesh);
+    return mesh;
+  });
+  const mainSeal = seals.clone();
+  mainSeal.position.set(0, -3.76, passage.portals[1].z + 0.38);
+  root.add(mainSeal);
+  const warm = new T.Color(0xffc96a);
+  const dark = new T.Color(0x655785);
+  const colours = [new T.Color(0x65fff8), new T.Color(0xff9bc3)];
+  return (time: number) => {
+    for (const [index, hatch] of passage.hatches.entries()) {
+      const mesh = models[index];
+      mesh.visible = hatch.amount < 0.98;
+      mesh.position.y = -(Math.abs(floorLevel) - 0.75) * hatch.amount;
+    }
+    mainSeal.visible = !passage.watch?.granted;
+    for (const [index, side] of sides.entries()) {
+      const lit = passage.watch?.isLit(side);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 2.7 + index);
+      stars[index].color
+        .copy(lit ? colours[index] : dark)
+        .lerp(warm, lit ? 0 : pulse * 0.26);
+      if (lit) {
+        stars[index].color.multiplyScalar(1.7 + pulse);
+      }
+    }
+  };
+}
+
 export function royalDoors(root: T.Group, passage: Passage) {
+  const drawHatches = secretPanels(root, passage);
   const frames = group(root);
   const tideEnamel = enamel(false);
   const throneEnamel = enamel(true);
@@ -172,6 +244,7 @@ export function royalDoors(root: T.Group, passage: Passage) {
   const amber = new T.Color(0xffc28e);
   bake(frames);
   return (time: number) => {
+    drawHatches(time);
     for (const gate of gates) {
       gate(time);
     }

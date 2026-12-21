@@ -27,6 +27,12 @@ export function bakeryReady(save: Save, pos: Point) {
 }
 
 export function friendTarget(save: Save): Friend | undefined {
+  if (save.reunited) {
+    return;
+  }
+  if (save.rescue === "pearl") {
+    return "emma";
+  }
   switch (save.friendship) {
     case "sonya":
     case "rolls":
@@ -39,7 +45,20 @@ export function friendTarget(save: Save): Friend | undefined {
   }
 }
 
-export function nextErrand(stage: Friendship) {
+export function nextErrand(
+  stage: Friendship,
+  rescue?: Save["rescue"],
+  reunited?: boolean,
+) {
+  if (rescue === "pearl") {
+    return {
+      title: reunited
+        ? "Выполнено · Подруги помирились"
+        : "Покажи Эмме браслет",
+      action: reunited ? "inventory" : "lake",
+      location: "Лунное озеро",
+    };
+  }
   switch (stage) {
     case "sonya":
       return {
@@ -82,9 +101,27 @@ function say(line: string, choices = option("close", "До встречи!")) {
   return `<div class="summary">Браслет дружбы</div><p aria-live="polite">${line}</p><div class="choices">${choices}</div>`;
 }
 
-export function conversation(friend: Friend, stage?: Friendship) {
+export function conversation(
+  friend: Friend,
+  stage?: Friendship,
+  rescue?: Save["rescue"],
+  reunited?: boolean,
+) {
   const bye = option("close", "Пока");
+  if (reunited) {
+    return say(
+      friend === "emma"
+        ? "Слышишь? У моего браслета и у того, что остался у Сони, одинаковый звон. Теперь у нас есть третий друг!"
+        : "Как же я рада, что поверила Эмме! Мы опять вместе.",
+    );
+  }
   if (friend === "emma") {
+    if (rescue === "pearl") {
+      return say(
+        "Я узнаю эти два колокольчика! Это и правда мой браслет?",
+        option("friend-show", "Показать браслет Эммы") + bye,
+      );
+    }
     if (!stage) {
       return say(
         "Я уронила в озеро наш браслет дружбы. Соня, моя лучшая подруга, на меня обиделась… Попросишь у неё амулет воды? С ним можно нырнуть и достать браслет.",
