@@ -141,6 +141,12 @@ function blendTail(mesh: T.SkinnedMesh, bones: ReturnType<typeof tail>) {
   }
 }
 
+interface SwimMotion {
+  pace: number;
+  bank: number;
+  wave: number;
+}
+
 export function merfolk(index: number) {
   const look = colours[index];
   const king = index === 3;
@@ -163,13 +169,20 @@ export function merfolk(index: number) {
   root.add(mesh);
   let previous = 0;
   let greeting = 0;
-  function update(time: number, speaking: boolean) {
+  let kick = 0;
+  function update(time: number, speaking: boolean, motion?: SwimMotion) {
     const t = time + index * 2.1;
     const dt = T.MathUtils.clamp(time - previous, 0, 0.1);
     previous = time;
     greeting = T.MathUtils.damp(greeting, speaking ? 1 : 0, 6, dt);
     const breath = Math.sin(t * 1.8);
-    const stroke = t * (king ? 1.61 : 2.16);
+    const pace = motion?.pace ?? 0;
+    const bank = motion?.bank ?? 0;
+    // Speed changes the frequency, never the phase of a stroke in progress.
+    kick += dt * pace * 1.66;
+    const stroke = t * (king ? 1.61 : 2.16) + kick;
+    const lean = pace * (0.73 + 0.066 * Math.sin(stroke + 0.81));
+    hips.rotation.set(-lean, 0, bank);
     hips.position.y = (king ? 0.012 : 0.041) * breath;
     chest.rotation.set(
       0.023 * breath,
@@ -177,7 +190,7 @@ export function merfolk(index: number) {
       0.025 * Math.cos(t * 1.81),
     );
     head.rotation.set(
-      0.025 * breath + 0.038 * greeting * Math.sin(t * 4.4),
+      0.71 * lean + 0.025 * breath + 0.038 * greeting * Math.sin(t * 4.4),
       0.064 * Math.sin(t * 1.51),
       0.048 * Math.sin(t * 1.33),
     );
@@ -186,7 +199,7 @@ export function merfolk(index: number) {
       0.025 +
       greeting * (0.46 + 0.42 * Math.sin(time * 16.1 + Math.sin(time * 6)));
     for (let i = 0; i < hair.length; i++) {
-      hair[i].rotation.x = 0.134 * Math.sin(stroke - 0.72 * i);
+      hair[i].rotation.x = 0.134 * Math.sin(stroke - 0.72 * i) - 0.23 * pace;
       hair[i].rotation.z = 0.103 * Math.sin(t * 1.77 + 0.34 * i);
     }
     if (king) {
@@ -199,29 +212,38 @@ export function merfolk(index: number) {
         0.025 * breath,
       );
     } else {
+      // The kick travels down the tail, broadening towards the fins.
       body.bend.rotation.set(
-        -0.141 * Math.sin(stroke),
+        -(0.141 + 0.13 * pace) * Math.sin(stroke),
         0,
         0.154 * Math.sin(stroke + 0.69),
       );
       body.ankle.rotation.set(
-        -0.219 * Math.sin(stroke - 0.66),
+        -(0.219 + 0.16 * pace) * Math.sin(stroke - 0.66),
         0,
         0.237 * Math.sin(stroke - 0.37),
       );
       body.fluke.rotation.set(
-        -0.329 * Math.sin(stroke - 1.42),
+        -(0.329 + 0.15 * pace) * Math.sin(stroke - 1.42),
         0.24 * breath,
         0.161 * Math.sin(stroke - 0.95),
       );
     }
     for (const { side, shoulder, elbow, hand, holding } of arms) {
-      const lift = side === 1 ? greeting : 0;
+      const lift = side === 1 ? Math.max(greeting, motion?.wave ?? 0) : 0;
       const wave = Math.sin(stroke + side * 1.72);
-      shoulder.rotation.x = 0.19 + 0.158 * wave + 0.49 * lift;
+      const pull = 0.5 + 0.5 * Math.cos(stroke);
+      shoulder.rotation.x =
+        0.19 + 0.158 * wave + 0.49 * lift + pace * (0.68 * pull - 0.34);
       shoulder.rotation.z =
-        side * ((holding ? 0.865 : 0.562) + 0.122 * wave + 0.498 * lift);
-      elbow.rotation.x = holding ? 1.03 : 0.335 + 1.62 * lift;
+        side *
+        ((holding ? 0.865 : 0.562) +
+          0.122 * wave +
+          0.498 * lift +
+          pace * (0.33 + 0.29 * Math.sin(stroke)));
+      elbow.rotation.x = holding
+        ? 1.03
+        : 0.335 + 1.62 * lift + pace * 0.41 * pull;
       elbow.rotation.z = -lift * 0.33 * Math.sin(t * 8.15);
       if (holding) {
         hand.quaternion

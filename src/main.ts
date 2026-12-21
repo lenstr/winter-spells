@@ -430,6 +430,14 @@ async function start() {
       if (traveler.diving && resident) {
         return "Поговорить · " + resident.name;
       }
+      if (traveler.diving && traveler.water.mosaic) {
+        if (traveler.water.performance === traveler.water.mosaic) {
+          return "";
+        }
+        return traveler.water.mosaic === "harp"
+          ? "Сыграть на арфе"
+          : "Позвать рыбок";
+      }
       return traveler.diving ? "Всплыть" : "Нырнуть";
     }
     if (flight.active) {
@@ -642,6 +650,15 @@ async function start() {
       const resident = traveler.water.nearby;
       if (traveler.diving && resident) {
         greetResident(resident);
+        return;
+      }
+      const spell = traveler.diving && traveler.enchantMosaic();
+      if (spell) {
+        if (spell === "harp") {
+          music.roomSound(2);
+        } else {
+          music.play("star", 0.91, -4);
+        }
         return;
       }
       traveler.toggleDive();

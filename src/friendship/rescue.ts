@@ -1,6 +1,17 @@
 import { MathUtils } from "three";
 import { distance, type Point } from "../land";
-import { basinRadius, slideInBasin, type Obstacle } from "./kingdomPlan";
+import {
+  acrossWall,
+  backZ,
+  basinRadius,
+  gateZ,
+  innerGateZ,
+  sides,
+  slideInBasin,
+  throne,
+  type Obstacle,
+  type Wall,
+} from "./kingdomPlan";
 
 const tasks = ["crabs", "shark", "return", "pearl"] as const;
 export type Rescue = (typeof tasks)[number];
@@ -19,7 +30,7 @@ export const gate = -55;
 const rooms = {
   crabs: { x: 0, z: -43.5 },
   shark: { x: 0, z: -60 },
-  return: { x: 0, z: 0.24 },
+  return: { x: 0, z: throne.z + 2.7 },
 };
 export const sharkLife = 6;
 export const crabLife = 2;
@@ -47,6 +58,7 @@ export function swimLimit(
   previous: Point,
   obstacles: readonly Obstacle[],
   gateOpen: boolean,
+  doors?: readonly Wall[],
 ) {
   const opening = Math.abs(point.x) < 3.9 && point.z < -40;
   if (opening || previous.z < -basinRadius) {
@@ -55,7 +67,7 @@ export function swimLimit(
     point.x = MathUtils.clamp(point.x, -width, width);
     return;
   }
-  slideInBasin(point, obstacles);
+  slideInBasin(point, obstacles, doors);
 }
 
 export type Foe = {
@@ -291,6 +303,11 @@ function pathTo(from: Point, goal: Point, obstacles: readonly Obstacle[]) {
     return [...points, goal];
   }
   function clear(a: Point, b: Point) {
+    // Doors open on approach. Plan through the opening, but never through
+    // the masonry, even when starting within a wing or behind the throne.
+    if (acrossWall(a, b, 0.45)) {
+      return false;
+    }
     const x = b.x - a.x;
     const z = b.z - a.z;
     const length = x * x + z * z;
@@ -310,6 +327,18 @@ function pathTo(from: Point, goal: Point, obstacles: readonly Obstacle[]) {
     return [goal];
   }
   const points = [from, goal];
+  for (const z of [gateZ, innerGateZ]) {
+    points.push({ x: 0, z: z - 1.2 }, { x: 0, z: z + 1.2 });
+  }
+  for (const side of sides) {
+    points.push(
+      { x: side * 5.5, z: 1.2 },
+      { x: side * 2.2, z: 1.2 },
+      { x: side * 5.35, z: backZ + 1.3 },
+      { x: side * 5.35, z: backZ - 1.3 },
+      { x: side * 9.5, z: gateZ + 1.3 },
+    );
+  }
   for (const block of obstacles) {
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;

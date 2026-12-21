@@ -3,7 +3,7 @@ import { paint, randomSequence, tau, vec } from "../art";
 import type { Point } from "../land";
 import { gate, RescueMission, swimLimit } from "./rescue";
 import {
-  structures,
+  reefCameraBlocked,
   kingdom,
   swimCamera,
   underIce,
@@ -11,12 +11,18 @@ import {
 } from "./kingdom";
 import {
   entrance,
+  mosaicAt,
   nearbyMember,
-  swimObstacles,
   underwaterLocation,
   type Member,
 } from "./kingdomPlan";
 import { moonPool, type Dive } from "./dive";
+import {
+  palacePassage,
+  footing,
+  floorLevel,
+  type Passage,
+} from "./palacePassage";
 
 const surfaceVertex = `
   varying vec3 world;
@@ -155,7 +161,7 @@ function createBubbles() {
       // horizontal position as the swimmer moves away.
       const close = i < 12;
       const cycle = (source.y + t * (close ? 0.47 : 0.17)) % 1;
-      const y = close ? swimLevel + 1.16 + cycle * 7.9 : -10.3 + cycle * 15;
+      const y = close ? swimmer.y + 1.16 + cycle * 7.9 : -10.3 + cycle * 15;
       if (close && (positions.getY(i) > y || !positions.getY(i))) {
         source.x = swimmer.x + 0.25 * Math.cos(i * 5.38);
         source.z = swimmer.z + 0.25 * Math.sin(i * 5.38);
@@ -174,7 +180,7 @@ function createBubbles() {
 
 // An enclosed volume sits physically below the surface. The ripple field
 // stays in world space so turning around does not turn the light shafts.
-function createDepths(seconds: T.IUniform<number>) {
+function createDepths(seconds: T.IUniform<number>, passage: Passage) {
   const root = new T.Group();
   root.name = "Под водой";
   const volume = new T.Mesh(
@@ -249,7 +255,7 @@ function createDepths(seconds: T.IUniform<number>) {
   veil.frustumCulled = false;
   veil.renderOrder = 99;
   root.add(volume, bubbles.points);
-  const realm = kingdom(root);
+  const realm = kingdom(root, passage);
   root.traverse((part) => part.layers.set(underIce));
   veil.layers.enable(underIce);
   return { root, realm, veil, bubbles, crossing, depth };
@@ -263,9 +269,9 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   let depths: ReturnType<typeof createDepths> | undefined;
   const mist = new T.Fog(0x086185, 7, 52);
   const surfaceFog = scene.fog;
-  const follow = swimCamera(camera);
+  const passage = palacePassage();
+  const follow = swimCamera(camera, passage);
   const swimmer = vec(entrance.x, swimLevel, entrance.z);
-  const obstacles = swimObstacles(structures);
   const rescue = new RescueMission();
   const last = vec();
   const heading = vec();
@@ -280,13 +286,15 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   function enter() {
     combatDepth = 0;
     depths?.realm.arena.reset();
+    depths?.realm.mosaics.reset();
     swimmer.set(entrance.x, swimLevel, entrance.z);
+    passage.update(swimmer, 2);
     rescue.reset(rescue.stage);
     bearing = undefined;
   }
 
   function route(yaw: number) {
-    const guide = rescue.guide(swimmer, obstacles);
+    const guide = depths && rescue.guide(swimmer, depths.realm.obstacles);
     if (!guide) {
       bearing = undefined;
       return;
@@ -298,7 +306,11 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
   }
 
   function swim(velocity: T.Vector3, dt: number) {
+    if (!depths) {
+      return 0;
+    }
     last.copy(swimmer);
+    passage.update(swimmer, dt);
     rescue.tick(dt, swimmer);
     if (rescue.battle) {
       const station = rescue.battle.station;
@@ -307,7 +319,13 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       velocity.setScalar(0);
     } else {
       swimmer.addScaledVector(velocity, dt);
-      swimLimit(swimmer, last, obstacles, rescue.open);
+      swimLimit(
+        swimmer,
+        last,
+        depths.realm.obstacles,
+        rescue.open,
+        passage.doors,
+      );
     }
     return swimmer.distanceTo(last);
   }
@@ -351,7 +369,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
     if (depths.realm.cave.root.visible) {
       depths.realm.cave.update(t, rescue.opening);
     }
-    depths.bubbles.update(t, swimmer);
+    depths.bubbles.update(t, hero?.position ?? swimmer);
   }
 
   function converse(t: number, dt: number) {
@@ -359,6 +377,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       return;
     }
     speaking += dt;
+    passage.update(swimmer, dt);
     animate(t);
     const mix = T.MathUtils.smootherstep(speaking, 0, 0.42);
     depths.realm.portrait(camera, talking, speaking);
@@ -423,7 +442,7 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       return;
     }
     if (!depths) {
-      depths = createDepths(seconds);
+      depths = createDepths(seconds, passage);
       hero = avatar;
       avatar.traverse((part) => part.layers.enable(underIce));
       scene.add(depths.root, depths.veil);
@@ -446,7 +465,11 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
         10,
         dt,
       );
-      avatar.position.y += 0.038 * Math.sin(t * 3) - combatDepth;
+      avatar.position.y = T.MathUtils.lerp(
+        swimLevel + 0.038 * Math.sin(t * 3) - combatDepth,
+        floorLevel,
+        footing(swimmer),
+      );
       if (!rescue.battle) {
         follow(dt, swimmer, yaw, tilt, range);
       }
@@ -461,6 +484,9 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
 
   return {
     enter,
+    cameraBlocked(eye: T.Vector3) {
+      return reefCameraBlocked(eye, passage.doors);
+    },
     swim,
     rescue,
     route,
@@ -484,11 +510,33 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
     get submerged() {
       return surfaceMask !== undefined;
     },
+    get walking() {
+      return surfaceMask !== undefined ? footing(swimmer) : 0;
+    },
+    get mosaic() {
+      if (surfaceMask !== undefined) {
+        return mosaicAt(swimmer);
+      }
+    },
+    get performance() {
+      return depths?.realm.mosaics.active;
+    },
+    enchant() {
+      const spell = mosaicAt(swimmer);
+      if (depths && spell && depths.realm.mosaics.active !== spell) {
+        depths.realm.mosaics.play(spell);
+        return spell;
+      }
+    },
     get nearby() {
-      return surfaceMask !== undefined ? nearbyMember(swimmer) : undefined;
+      return surfaceMask !== undefined
+        ? nearbyMember(swimmer, 3.35, depths?.realm.members, passage.doors)
+        : undefined;
     },
     get speaker() {
-      return surfaceMask !== undefined ? nearbyMember(swimmer, 8) : undefined;
+      return surfaceMask !== undefined
+        ? nearbyMember(swimmer, 8, depths?.realm.members, passage.doors)
+        : undefined;
     },
     get talking() {
       return talking;
@@ -497,7 +545,9 @@ export function lakeView(scene: T.Scene, camera: T.PerspectiveCamera) {
       if (swimmer.z < gate) {
         return "Логово акулы";
       }
-      return swimmer.z < -38 ? "Крабий грот" : underwaterLocation(swimmer);
+      return swimmer.z < -38
+        ? "Крабий грот"
+        : underwaterLocation(swimmer, depths?.realm.members);
     },
   };
 }

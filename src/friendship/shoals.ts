@@ -4,7 +4,7 @@ import { Parts, rings } from "../character/model";
 
 // Thin, fan-shaped fins and a dark rim make each fish readable against
 // both the bright surface and the deep blue of the far wall.
-function butterflyFish() {
+export function butterflyFish() {
   const parts = new Parts();
   const stripes = [
     0x243257, 0xffd25c, 0xff8a30, 0xfff0ce, 0x263855, 0xffcd46, 0xffecd4,
@@ -256,7 +256,9 @@ export function shoals(root: T.Group) {
     trail(t);
     for (const [i, seed] of swimmers.entries()) {
       const a = seed.center + seed.phase + t * 0.13;
-      const r = seed.radius + Math.sin(3 * a + seed.phase);
+      const aroundPalace = T.MathUtils.smoothstep(-Math.cos(a), 0.38, 0.76);
+      const r =
+        Math.max(seed.radius, 21 * aroundPalace) + Math.sin(3 * a + seed.phase);
       turn.position.set(
         Math.sin(a) * r,
         seed.height + 0.49 * Math.sin(5 * a + i),

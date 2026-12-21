@@ -1,13 +1,18 @@
 import * as T from "three";
 import {
   throne,
+  backZ,
+  galleryX,
   gateZ,
   hallZ,
+  innerGateZ,
+  palaceHalfWidth,
   sides,
   pillars,
   towerSites,
   type Obstacle,
 } from "./kingdomPlan";
+import { galleries } from "./galleries";
 import {
   bake,
   ball,
@@ -94,6 +99,14 @@ function beacon(base: T.Group, x: number, y: number, z: number) {
 }
 
 function plinth(root: T.Group) {
+  const width = palaceHalfWidth * 2 + 1.65;
+  const depth = gateZ - backZ + 1.65;
+  const centre = (gateZ + backZ) / 2;
+  block(root, lapis, 0, -8.7, centre, width, 3.92, depth);
+  block(root, mint, 0, floor - 0.083, centre, width + 0.16, 0.18, depth + 0.16);
+  for (const y of [-7.36, -6.97]) {
+    block(root, gold, 0, y, centre, width + 0.1, 0.09, depth + 0.1);
+  }
   const base = group(root);
   base.scale.z = 0.894;
   lathe(
@@ -114,13 +127,15 @@ function plinth(root: T.Group) {
   cylinder(base, mint, 0, floor - 0.09, 0, 11.16, 11.16, 0.18, 64);
   // Leave the carpet clear where the stair meets the circular terrace.
   const rim = group(base);
-  rim.rotation.y = 0.417 - Math.PI / 2;
   for (const [radius, colour] of [
     [10.77, gold],
     [10.41, turquoise],
   ] as const) {
-    const trim = new T.TorusGeometry(radius, 0.081, 6, 56, turn - 0.834);
-    mesh(rim, trim, colour, 0, floor, 0).rotation.x = -Math.PI / 2;
+    for (const side of sides) {
+      const trim = new T.TorusGeometry(radius, 0.081, 6, 24, 1.62);
+      const arc = mesh(rim, trim, colour, 0, floor, 0);
+      arc.rotation.set(Math.PI / 2, 0, side > 0 ? -0.47 : Math.PI - 1.15);
+    }
   }
   // A fan of steps bridges the drop from the circular gallery to the sand.
   for (let i = 0; i < 10; i++) {
@@ -148,7 +163,10 @@ function plinth(root: T.Group) {
       block(root, gold, side * 1.61, y - 0.173, z - 0.18, 0.09, 0.397, 0.445);
     }
   }
-  block(root, lapis, 0, floor, 5.73, 3.6, 0.024, 8.19);
+  const carpetStart = hallZ + 4.5;
+  const carpetCentre = (9.825 + carpetStart) / 2;
+  const carpetLength = 9.825 - carpetStart;
+  block(root, lapis, 0, floor, carpetCentre, 3.6, 0.024, carpetLength);
   for (const side of sides) {
     bar(
       root,
@@ -157,10 +175,19 @@ function plinth(root: T.Group) {
       [side * 5.63, floor - 3.22, 13.342],
       0.084,
     );
-    block(root, gold, side * 1.61, floor + 0.017, 5.73, 0.09, 0.025, 8.19);
+    block(
+      root,
+      gold,
+      side * 1.61,
+      floor + 0.017,
+      carpetCentre,
+      0.09,
+      0.025,
+      carpetLength,
+    );
   }
-  for (let i = 0; i < 7; i++) {
-    const tile = group(root, 0, floor + 0.028, 3.13 + i);
+  for (let i = 0; i < 15; i++) {
+    const tile = group(root, 0, floor + 0.028, -4.87 + i);
     tile.rotation.y = Math.PI / 4;
     block(tile, turquoise, 0, 0, 0, 0.64, 0.016, 0.64);
     block(tile, i % 2 ? gold : blue, 0, 0.012, 0, 0.29, 0.018, 0.29);
@@ -275,17 +302,23 @@ function buildTurret(
 
 // An arch and both rows of beading follow the same spring line. The narrow
 // ends disappear into the piers, keeping the galleries open to swimmers.
-function arcade(root: T.Group, a: Obstacle, b: Obstacle, gate = false) {
+function arcade(
+  root: T.Group,
+  a: Pick<Obstacle, "x" | "z">,
+  b: Pick<Obstacle, "x" | "z">,
+  kind: "hall" | "gate" | "aisle" = "hall",
+) {
+  const gate = kind === "gate";
   const centre = group(root, (a.x + b.x) / 2, 0, (a.z + b.z) / 2);
   centre.rotation.y = Math.atan2(a.z - b.z, b.x - a.x);
   const reach = 0.5 * Math.hypot(a.x - b.x, a.z - b.z);
   const thickness = gate ? 0.79 : 0.497;
-  const outer = !gate && Math.max(Math.abs(a.x), Math.abs(b.x)) > 6;
-  const eaves = gate ? -1.41 : outer ? -2.15 : -1.34;
-  const ridge = gate ? 0.04 : outer ? -1.41 : eaves;
+  const outer = kind === "aisle";
+  const eaves = gate ? -1.41 : outer ? -1 : -1.34;
+  const ridge = gate ? 0.04 : eaves;
   const top = gate ? -0.75 : ridge - 0.5;
   // Leave clearance for a pointed hat even just beside a column.
-  const spring = gate ? -3.7 : outer ? -3.05 : -2.75;
+  const spring = gate ? -3.7 : outer ? -2.5 : -2.75;
   const profile = new T.Shape();
   const path: Point[] = [];
   for (let i = -16; i <= 16; i++) {
@@ -514,7 +547,7 @@ function royalSeat(root: T.Group) {
 function nacre() {
   const stone = new T.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.39,
+    roughness: 0.5,
     metalness: 0.13,
   });
   // Project pearly veins continuously across the joined masonry. Keep the
@@ -554,10 +587,20 @@ export function pearlPalace() {
   for (const tower of towers) {
     buildTurret(root, tower, glass);
   }
-  arcade(root, towers[0], towers[3], true);
-  for (const i of [0, 3]) {
-    arcade(root, towers[i], towers[i + 1]);
-    arcade(root, towers[i + 1], towers[i + 2]);
+  arcade(root, towers[0], towers[3], "gate");
+  galleries(root, gold, floor);
+  const atrium = group(root, 0, -0.87, (gateZ + innerGateZ) / 2);
+  atrium.scale.z = 1.42;
+  dome(atrium, turquoise, 3.63, 2.64, 12);
+  for (const side of sides) {
+    const x = side * galleryX;
+    arcade(root, { x, z: -1.35 }, { x, z: 3.8 }, "aisle");
+    arcade(
+      root,
+      { x: 3.8 * side, z: backZ },
+      { x: 7.1 * side, z: backZ },
+      "aisle",
+    );
   }
   const crest = group(root, 0, -0.86, gateZ + 0.51);
   crest.scale.setScalar(0.372);
@@ -568,7 +611,7 @@ export function pearlPalace() {
   const stone = nacre();
   const radiance = new T.MeshBasicMaterial({ vertexColors: true });
   bake(root, undefined, (mat) => {
-    if (mat === gold || mat.transparent) {
+    if (mat === gold || mat.transparent || mat.map) {
       return { material: mat };
     }
     const material = mat instanceof T.MeshBasicMaterial ? radiance : stone;

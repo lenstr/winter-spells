@@ -223,7 +223,11 @@ export function gameUI(
         reefSign.title = resident.name;
         reefSign.setAttribute("aria-label", "Поговорить · " + resident.name);
       }
-      positionSign(reefSign, reefPosition.set(x, swimLevel, z), 2.27);
+      const y =
+        resident.position instanceof T.Vector3
+          ? resident.position.y
+          : swimLevel;
+      positionSign(reefSign, reefPosition.set(x, y, z), 2.27);
     } else {
       reefSign.hidden = true;
     }
@@ -941,6 +945,24 @@ export function gameUI(
           ? "Плыви за жемчужинами"
           : "Исследуй глубины озера");
       const mission = traveler.water.rescue;
+      if (location === "Жемчужная галерея") {
+        objective = "К трону прямо, в залы по бокам";
+      } else if (
+        location === "Зал золотой арфы" ||
+        location === "Коралловый сад"
+      ) {
+        const mosaic = traveler.water.mosaic;
+        if (!mosaic) {
+          objective = "Встань на звезду в центре зала";
+        } else if (mosaic === traveler.water.performance) {
+          objective = mosaic === "harp" ? "Мелодия прилива" : "Танец рыбок";
+        } else {
+          objective =
+            mosaic === "harp" ? "Пробуди золотую арфу" : "Оживи коралловый сад";
+        }
+      } else if (location === "Ворота прилива" && !traveler.water.nearby) {
+        objective = "Подплыви к воротам";
+      }
       if (!mission.stage && location === "Крабий грот") {
         objective = "О решётке знает король Нерей";
       } else if (mission.stage && mission.stage !== "pearl") {
@@ -1033,7 +1055,12 @@ export function gameUI(
       context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${emblem} ${hint}`;
     }
     el("hints").hidden =
-      passenger || !!hint || casting || !!quests.mode || flight.active;
+      traveler.diving ||
+      passenger ||
+      !!hint ||
+      casting ||
+      !!quests.mode ||
+      flight.active;
     meter.hidden = !casting && !quests.mode;
     const gauge = quests.mode || (casting ? trial.place : "");
     if (meter.dataset.mode !== gauge) {

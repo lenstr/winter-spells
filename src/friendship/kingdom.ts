@@ -1,5 +1,5 @@
 import * as T from "three";
-import { vec } from "../art";
+import { shadow, vec } from "../art";
 import { distance } from "../land";
 import { moonCavern } from "./cavern";
 import { pearlVillage, villageBlocks } from "./village";
@@ -7,12 +7,23 @@ import { beasts } from "./battle";
 import { passageWidth } from "./rescue";
 import {
   basinRadius,
-  court,
+  acrossWall,
+  mosaicX,
+  mosaicZ,
+  royalFamily,
+  sentries,
   palaceBlocks,
+  swimObstacles,
   throne,
   type Member,
+  type Wall,
 } from "./kingdomPlan";
 import { merfolk } from "./merfolk";
+import { mermaidSwim } from "./mermaidSwim";
+import { pearlGuard } from "./pearlGuards";
+import { floorLevel, footing, type Passage } from "./palacePassage";
+import { royalDoors } from "./royalDoors";
+import { palaceMosaics } from "./mosaics";
 import { pearlPalace } from "./palace";
 import { coralReef } from "./reef";
 import { shoals } from "./shoals";
@@ -21,7 +32,7 @@ export const structures = [...palaceBlocks, ...villageBlocks];
 export const swimLevel = -4.5;
 export const underIce = 3;
 
-export function reefCameraBlocked(eye: T.Vector3) {
+export function reefCameraBlocked(eye: T.Vector3, doors: readonly Wall[]) {
   if (eye.z < -39.5 && Math.abs(eye.x) < 12) {
     return (
       eye.y < -5.9 ||
@@ -37,7 +48,11 @@ export function reefCameraBlocked(eye: T.Vector3) {
   ) {
     return true;
   }
-  return structures.some((block) => distance(block, eye) < block.radius + 0.22);
+  return (
+    acrossWall(eye, eye, 0.22) ||
+    acrossWall(eye, eye, 0.22, doors) ||
+    structures.some((block) => distance(block, eye) < block.radius + 0.22)
+  );
 }
 
 function lightWater(root: T.Group) {
@@ -47,45 +62,71 @@ function lightWater(root: T.Group) {
   const rim = new T.DirectionalLight(0x5bddff, 2.2);
   rim.position.set(-6, 4, -9);
   const throneLight = new T.PointLight(0xffcb93, 18, 9);
-  throneLight.position.set(0, -2.1, 0.2);
-  root.add(sky, shafts, rim, throneLight);
+  throneLight.position.set(0, -2.1, throne.z + 2.65);
+  const lantern = new T.PointLight(0xffcc98, 9, 8);
+  lantern.position.set(0, -2.7, 1.2);
+  root.add(sky, shafts, rim, throneLight, lantern);
 }
 
-export function kingdom(root: T.Group) {
+export function kingdom(root: T.Group, passage: Passage) {
   const reef = coralReef();
   const cave = moonCavern();
   const arena = beasts(root);
   root.add(reef.root, pearlPalace(), pearlVillage(), cave.root);
   lightWater(root);
   const drift = shoals(root);
-  const residents = court.map((member, index) => {
+  const doors = royalDoors(root, passage);
+  const mosaics = palaceMosaics(root);
+  const feet = shadow(1.47, 1, 0.79);
+  root.add(feet);
+  const residents = royalFamily.map((member, index) => {
     const puppet = merfolk(index);
     const { x, z } = member.position;
     puppet.root.position.set(x, swimLevel, z);
     puppet.root.name = member.name;
-    const rest = member.position === throne ? Math.PI : Math.atan2(x, z - 25);
-    puppet.root.rotation.y = rest;
+    const king = member.position === throne;
+    puppet.root.rotation.y = king ? Math.PI : Math.atan2(x, z - 25);
     root.add(puppet.root);
-    return { member, puppet, rest };
+    const swim = king ? undefined : mermaidSwim(index, member.position, puppet);
+    return {
+      member: king ? member : { ...member, position: puppet.root.position },
+      puppet,
+      swim,
+    };
   });
+  const guards = sentries.map((member) => {
+    const { x, z } = member.position;
+    const puppet = pearlGuard(Math.sign(x));
+    puppet.root.name = member.name;
+    puppet.root.position.set(x, swimLevel, z);
+    root.add(puppet.root);
+    return { member, puppet };
+  });
+  const cast = [...residents, ...guards];
+  const members = cast.map(({ member }) => member);
+  const obstacles = swimObstacles(structures, members);
   let lastTime = 0;
   function animate(t: number, swimmer: T.Vector3, talking?: Member) {
     const dt = T.MathUtils.clamp(t - lastTime, 0, 0.1);
     lastTime = t;
     reef.update(t);
     drift(t);
-    for (const { member, puppet, rest } of residents) {
-      const { position, rotation } = puppet.root;
-      const greeting = talking === member;
-      const turn =
-        distance(position, swimmer) < 6.2 && member.position !== throne;
-      const target = turn
-        ? Math.atan2(position.x - swimmer.x, position.z - swimmer.z)
-        : rest;
-      const angle = target - rotation.y;
-      rotation.y +=
-        Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-7 * dt));
-      puppet.update(t, greeting);
+    doors(t);
+    mosaics.update(dt);
+    feet.visible = !talking && footing(swimmer) > 0;
+    if (feet.visible) {
+      feet.position.set(swimmer.x, floorLevel + 0.015, swimmer.z);
+      feet.material.opacity = 0.79 * footing(swimmer);
+    }
+    for (const { member, puppet, swim } of residents) {
+      if (swim) {
+        swim(t, dt, swimmer, talking === member);
+      } else {
+        puppet.update(t, talking === member);
+      }
+    }
+    for (const { member, puppet } of guards) {
+      puppet.update(t, passage.portals[0].amount, talking === member);
     }
   }
 
@@ -94,10 +135,13 @@ export function kingdom(root: T.Group) {
     member: Member,
     seconds: number,
   ) {
-    const { puppet } = residents.find((entry) => entry.member === member)!;
+    const { puppet } = cast.find((entry) => entry.member === member)!;
     const { rotation, position } = puppet.root;
     const height = member.position === throne ? 1.0 : 0.91;
-    const yaw = rotation.y + 0.12 * Math.cos(0.55 * seconds);
+    const facing = sentries.includes(member)
+      ? Math.PI - Math.sign(position.x) * 0.4
+      : rotation.y;
+    const yaw = facing + 0.12 * Math.cos(0.55 * seconds);
     const narrow = camera.aspect < 0.92;
     const frameHeight = narrow ? 3.05 : 2.55;
     const radius =
@@ -114,10 +158,10 @@ export function kingdom(root: T.Group) {
       position.z,
     );
   }
-  return { animate, portrait, cave, arena };
+  return { animate, portrait, cave, arena, members, obstacles, mosaics };
 }
 
-export function swimCamera(camera: T.PerspectiveCamera) {
+export function swimCamera(camera: T.PerspectiveCamera, passage: Passage) {
   const pivot = vec();
   const target = vec();
   const sample = vec();
@@ -130,6 +174,7 @@ export function swimCamera(camera: T.PerspectiveCamera) {
     range: number,
   ) => {
     const hall = 1 - T.MathUtils.smoothstep(distance(swimmer, throne), 3.5, 9);
+    const walking = footing(swimmer);
     const pitch = T.MathUtils.clamp(tilt * 0.75 - 0.057, -0.56, 0.36);
     const forward = T.MathUtils.smoothstep(Math.cos(yaw), 0.74, 0.98);
     const audience =
@@ -138,13 +183,29 @@ export function swimCamera(camera: T.PerspectiveCamera) {
       (1 - T.MathUtils.smoothstep(Math.abs(swimmer.x), 0.3, 1.8));
     const arm = T.MathUtils.lerp(range, 2.77, audience) * Math.cos(pitch);
     const wide = T.MathUtils.smoothstep(camera.aspect, 0.56, 1.3);
-    const side = T.MathUtils.lerp(0.82, 1.6, wide) + 0.22 * hall;
+    const wing =
+      forward *
+      walking *
+      (1 -
+        T.MathUtils.smoothstep(
+          Math.hypot(Math.abs(swimmer.x) - mosaicX, swimmer.z - mosaicZ),
+          1.8,
+          3.75,
+        ));
+    // Bring the lens between the gallery walls before it has to swing
+    // overhead. Both the instrument and the floor star should be in frame.
+    const centered = Math.sign(swimmer.x) * mosaicX - swimmer.x;
+    const side = T.MathUtils.lerp(
+      T.MathUtils.lerp(0.82, 1.6, wide) + 0.22 * hall,
+      centered + 0.36 - arm * Math.sin(yaw),
+      wing,
+    );
     pivot.copy(swimmer);
-    pivot.y += 1.17;
+    pivot.y = T.MathUtils.lerp(swimmer.y + 1.17, floorLevel + 1.55, walking);
     target
       .set(
         arm * Math.sin(yaw) + side * Math.cos(yaw),
-        0.61 + hall * 0.79 - range * Math.sin(pitch),
+        0.61 + hall * 0.79 + walking * 0.58 - range * Math.sin(pitch),
         arm * Math.cos(yaw) - side * Math.sin(yaw),
       )
       .add(pivot);
@@ -155,7 +216,7 @@ export function swimCamera(camera: T.PerspectiveCamera) {
     let allowed = 1;
     for (let i = 1; i <= 32; i++) {
       sample.lerpVectors(pivot, target, i / 32);
-      if (reefCameraBlocked(sample)) {
+      if (reefCameraBlocked(sample, passage.doors)) {
         allowed = (i - 1) / 32;
         break;
       }
@@ -165,10 +226,19 @@ export function swimCamera(camera: T.PerspectiveCamera) {
     // Close to a column, look down over the hat instead of through it.
     const near = 1 - T.MathUtils.smoothstep(reach * range, 0, 3.39);
     camera.position.y = T.MathUtils.lerp(camera.position.y, ceiling, near);
-    const look = T.MathUtils.lerp(pitch - 0.09 * audience, -1.32, near);
+    const look = T.MathUtils.lerp(
+      pitch - 0.09 * audience - 0.11 * walking,
+      -1.32,
+      near,
+    );
     camera.rotation.set(
       look,
-      yaw + side * (0.039 + hall * 0.058 + audience * 0.121),
+      yaw +
+        T.MathUtils.lerp(
+          side * (0.039 + hall * 0.058 + audience * 0.121),
+          0.037,
+          wing,
+        ),
       0,
       "YXZ",
     );

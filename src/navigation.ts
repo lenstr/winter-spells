@@ -90,6 +90,7 @@ export function travelers(
   let swimYaw = 0;
   let swimTilt = 0;
   let swimHeading = 0;
+  let watchingMosaic = false;
   const journey = new Journey(second);
   const ride = new Excursion();
   const indoorTrail: T.Vector3[] = [];
@@ -177,6 +178,7 @@ export function travelers(
       if (water.rescue.battle) {
         return;
       }
+      watchingMosaic = false;
       swimYaw -= x * 0.0056;
       swimTilt = clamp(swimTilt - y * 0.0047, -0.82, 0.44);
       return;
@@ -898,9 +900,19 @@ export function travelers(
   // below it. A route picked on the map begins once the ascent finishes.
   function swimFrame(t: number, dt: number, move: T.Vector3, running: boolean) {
     const immersion = dive.update(dt, pos);
-    swimming = T.MathUtils.damp(swimming, immersion, 12, dt);
     const depth = dive.amount;
     if (dive.diving && depth > 0.95) {
+      if (
+        watchingMosaic &&
+        (!water.performance || move.lengthSq() > 0.01 || keys.has("KeyG"))
+      ) {
+        watchingMosaic = false;
+      }
+      if (watchingMosaic) {
+        const angle = Math.atan2(Math.sin(swimYaw), Math.cos(swimYaw));
+        swimYaw -= angle * (1 - Math.exp(-7 * dt));
+        swimTilt = T.MathUtils.damp(swimTilt, 0, 9, dt);
+      }
       const path = water.route(swimYaw);
       if (path && keys.has("KeyG") && move.lengthSq() < 0.01) {
         const atCourt =
@@ -942,6 +954,9 @@ export function travelers(
         swimHeading = Math.atan2(-velocity.x, -velocity.z);
       }
     }
+    const afloat = 1 - water.walking;
+    swimming =
+      depth < 0.5 ? T.MathUtils.damp(swimming, immersion, 12, dt) : afloat;
     if (depth < 0.5) {
       wizardGroup.position.copy(pos);
       wizardGroup.position.y -= swimming * 0.79 + depth * 3.24;
@@ -955,7 +970,7 @@ export function travelers(
       wizardGroup.rotation.y +=
         Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 12));
     }
-    wizardGroup.rotation.x = -(0.13 + walk * 0.74) * depth;
+    wizardGroup.rotation.x = -(0.13 + walk * 0.74) * depth * afloat;
     aim = Math.max(0, aim - dt);
     wandPose = T.MathUtils.damp(wandPose, aim > 0 ? 1 : 0, 22, dt);
     wizard.update(t, walk, wandPose, false, 0, 0, 0, 0, 0, swimming);
@@ -1064,6 +1079,9 @@ export function travelers(
     }
     const running = !!held("ShiftLeft", "ShiftRight") || stick.length() > 0.91;
     if (dive.diving || dive.amount > 0) {
+      if (turn) {
+        watchingMosaic = false;
+      }
       swimYaw += dt * 1.97 * turn;
       swimFrame(t, dt, move, running);
       return false;
@@ -1396,6 +1414,17 @@ export function travelers(
     },
     toggleDive,
     water,
+    enchantMosaic() {
+      const spell = water.enchant();
+      if (spell) {
+        stop();
+        resetInputs();
+        velocity.setScalar(0);
+        swimHeading = 0;
+        watchingMosaic = true;
+      }
+      return spell;
+    },
     underwaterSpell(x: number, y: number) {
       const target = water.shoot(x, y, wizard.tip);
       if (!target) {

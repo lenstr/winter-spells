@@ -34,7 +34,14 @@ async function advance(count: number) {
 async function forwardTo(label: string) {
   await keyboard.down("KeyW");
   try {
-    await context.filter({ hasText: label }).waitFor({ timeout: 18000 });
+    await page.waitForFunction(
+      (label) =>
+        document
+          .querySelector("#context:not([hidden])")
+          ?.textContent?.includes(label),
+      label,
+      { timeout: 18000 },
+    );
   } finally {
     await keyboard.up("KeyW");
   }
@@ -42,6 +49,30 @@ async function forwardTo(label: string) {
 
 async function choice(action: string) {
   await paper.locator(`.reef-talk [data-action="${action}"]`).click();
+}
+
+async function visitWing(key: string, label: string, id: string) {
+  await keyboard.down(key);
+  try {
+    await page.waitForFunction(
+      (label) =>
+        document.getElementById("context")?.textContent?.includes(label),
+      label,
+      { timeout: 4500 },
+    );
+    await advance(2);
+  } finally {
+    await keyboard.up(key);
+  }
+  await advance(4);
+  await keyboard.press("KeyF");
+  await advance(15);
+  await capture(id);
+  assert.ok(await context.isHidden());
+  assert.equal(
+    await page.locator("#objective").innerText(),
+    id === "harp" ? "Мелодия прилива" : "Танец рыбок",
+  );
 }
 
 async function talk(label: string, id: string) {
@@ -82,7 +113,16 @@ try {
   await forwardTo("Нырнуть");
   await dive();
   await capture("palace");
-  await page.locator(".sign.reef").click();
+  const marker = page.locator(".sign.reef");
+  assert.equal(await marker.getAttribute("title"), "Лира");
+  const initial = await marker.boundingBox();
+  await advance(12);
+  const here = await marker.boundingBox();
+  assert.ok(initial && here);
+  assert.ok(Math.hypot(initial.x - here.x, initial.y - here.y) > 0.5);
+  // The target follows Lyra continuously. Click it at its current position
+  // without waiting for the animation to become stationary.
+  await page.mouse.click(here.x + here.width / 2, here.y + here.height / 2);
   await paper.locator(".reef-talk").waitFor();
   assert.equal(await paper.locator("h2").innerText(), "Лира");
   await choice("close");
@@ -91,6 +131,37 @@ try {
   await talk("Лира", "guide");
   await choice("close");
   await advance(4);
+  await forwardTo("Страж");
+  await advance(15);
+  await capture("sentinels");
+  await talk("Страж Риф", "guard");
+  await choice("close");
+  await keyboard.down("KeyW");
+  try {
+    await page.waitForFunction(
+      () =>
+        document.getElementById("place")?.textContent === "Жемчужная галерея",
+    );
+    await advance(16);
+  } finally {
+    await keyboard.up("KeyW");
+  }
+  await advance(8);
+  assert.notEqual(await marker.getAttribute("title"), "Король Нерей");
+  await capture("passage");
+  await visitWing("KeyA", "Сыграть на арфе", "harp");
+  await visitWing("KeyD", "Позвать рыбок", "coral");
+  await keyboard.down("KeyA");
+  try {
+    await page.waitForFunction(
+      () =>
+        document.getElementById("place")?.textContent === "Жемчужная галерея",
+    );
+    await advance(8);
+  } finally {
+    await keyboard.up("KeyA");
+  }
+  await advance(5);
   await forwardTo("Король");
   await advance(5);
   await capture("throne");

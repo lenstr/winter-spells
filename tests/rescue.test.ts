@@ -16,6 +16,7 @@ import {
 } from "../src/friendship/rescue";
 import { distance, type Point } from "../src/land";
 import { loadSave, newYear } from "../src/rules";
+import { palacePassage } from "../src/friendship/palacePassage";
 
 const crabs = { x: 0, z: -43.5 };
 const shark = { x: 0, z: -60 };
@@ -25,6 +26,7 @@ const obstacles = swimObstacles(palaceBlocks);
 // the rock walls. The next step always starts at the corrected position.
 function follow(mission: RescueMission, start: Point) {
   const pos = { ...start };
+  const passage = palacePassage();
   for (let step = 0; step < 500; step++) {
     const target = mission.guide(pos, obstacles);
     mission.tick(0.05, pos);
@@ -32,10 +34,11 @@ function follow(mission: RescueMission, start: Point) {
       return pos;
     }
     const before = { ...pos };
+    passage.update(pos, 0.05);
     const amount = Math.min(1, (6.7 * 0.05) / distance(pos, target));
     pos.x += (target.x - pos.x) * amount;
     pos.z += (target.z - pos.z) * amount;
-    swimLimit(pos, before, obstacles, mission.open);
+    swimLimit(pos, before, obstacles, mission.open, passage.doors);
   }
   throw new Error("Маршрут застрял в точке " + JSON.stringify(pos));
 }
@@ -131,10 +134,22 @@ describe("Поручение Нерея", () => {
     expect(pos.z).toBeGreaterThan(gate);
   });
 
+  test("оба крыла дворца связаны с троном и пещерой", () => {
+    for (const x of [-5.9, 5.9]) {
+      const mission = new RescueMission();
+      mission.reset("return");
+      const king = follow(mission, { x, z: 5.1 });
+      expect(nearbyMember(king)?.position).toBe(throne);
+      mission.reset("crabs");
+      follow(mission, { x, z: -2.7 });
+      expect(mission.battle?.wave).toBe("crabs");
+    }
+  });
+
   test("стрелка ведёт через два боя и обратно к королю, решётка открывается постепенно", () => {
     const mission = new RescueMission();
     mission.reset("crabs");
-    const start = follow(mission, { x: 0, z: 0.55 });
+    const start = follow(mission, { x: 0, z: throne.z + 2.7 });
     const guards = mission.battle!;
     expect(guards.wave).toBe("crabs");
     for (let i = 0; i < guards.targets.length; i++) {

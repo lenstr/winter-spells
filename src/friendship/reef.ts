@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mist, plane, randomSequence, Scenery, tau } from "../art";
 import { villageBlocks } from "./village";
+import { backZ, palaceHalfWidth } from "./kingdomPlan";
 import {
   kelp,
   limestone,
@@ -320,6 +321,7 @@ export function coralReef() {
   function clearWater(x: number, z: number) {
     return (
       (z < -25 && Math.abs(x) < 7) ||
+      (z >= backZ - 4.5 && Math.abs(x) < palaceHalfWidth + 3) ||
       villageBlocks.some(
         (site) => Math.hypot(site.x - x, site.z - z) < site.radius + 3.25,
       )

@@ -2,19 +2,62 @@ import { distance, type Point } from "../land";
 
 export const basinRadius = 41;
 export const entrance = { x: 0, z: 25 };
-export const throne = { x: 0, z: -2.45 };
+export const throne = { x: 0, z: -11.45 };
 export interface Obstacle extends Point {
   radius: number;
 }
 
-export const hallZ = -1.5;
+export const hallZ = -10.5;
 export const gateZ = 7.8;
+export const innerGateZ = -4.3;
+export const backZ = -16.9;
+export const palaceHalfWidth = 8.2;
+export const doorRadius = 2.2;
+export const galleryX = 3.6;
+export const mosaicX = (galleryX + palaceHalfWidth) / 2;
+export const mosaicZ = 1.23;
 export const sides = [-1, 1];
+
+export function mosaicAt(point: Point) {
+  if (Math.hypot(Math.abs(point.x) - mosaicX, point.z - mosaicZ) <= 1.75) {
+    return point.x < 0 ? "harp" : "coral";
+  }
+}
+
+export interface Wall extends Point {
+  width: number;
+  depth: number;
+}
+
+function across(z: number, left: number, right: number): Wall {
+  return { x: (left + right) / 2, z, width: right - left, depth: 0.46 };
+}
+
+function along(x: number, north: number, south: number): Wall {
+  return { x, z: (north + south) / 2, width: 0.46, depth: south - north };
+}
+
+// The same wall segments define the stonework, the camera stops and
+// swimming clearance. The rear passages lead towards the crab grotto.
+export const palaceWalls: Wall[] = [
+  ...[gateZ, innerGateZ].flatMap((z) => [
+    across(z, -palaceHalfWidth, -doorRadius),
+    across(z, doorRadius, palaceHalfWidth),
+  ]),
+  across(backZ, -3.8, 3.8),
+  across(backZ, -palaceHalfWidth, -7.1),
+  across(backZ, 7.1, palaceHalfWidth),
+  ...sides.flatMap((side) => [
+    along(side * palaceHalfWidth, backZ, gateZ),
+    along(side * galleryX, innerGateZ, -1.35),
+    along(side * galleryX, 3.8, gateZ),
+  ]),
+];
 
 export const towerSites = sides.flatMap((side) => [
   { x: side * 4.5, z: gateZ, radius: 1.21, peak: 2.18 },
-  { x: side * 9, z: 4, radius: 1.17, peak: 0.71 },
-  { x: side * 6.5, z: -5.4, radius: 1.41, peak: 2.86 },
+  { x: side * palaceHalfWidth, z: 4, radius: 1.17, peak: 0.71 },
+  { x: side * palaceHalfWidth, z: backZ, radius: 1.41, peak: 2.86 },
 ]);
 
 export const pillars = Array.from({ length: 6 }, (_, index) => {
@@ -43,13 +86,13 @@ export const palaceBlocks: Obstacle[] = [
   })),
 ];
 
-export const court = [
+export const royalFamily = [
   {
     name: "Лира",
     place: "Жемчужная тропа",
     position: { x: 1.85, z: 18.7 },
     greeting:
-      "Я Лира. Смотри, как жемчужины загораются одна за другой! Плыви за ними через большую арку и попадёшь к королю.",
+      "Я Лира. Видишь, как вспыхивают жемчужины? Они ведут к дворцовым воротам. Стражи узнают твой амулет и откроют их!",
     question: "А как вернуться?",
     reply:
       "Амулет помнит, где начался твой путь. Нажми «Всплыть», и течение отнесёт тебя туда.",
@@ -72,7 +115,7 @@ export const court = [
       "Добро пожаловать в мой сад! Видишь, как кружатся рыбки? Я называю этот танец «Морской вальс».",
     question: "Что за башни вдали?",
     reply:
-      "Это Жемчужный дворец. Его окна светятся даже ночью. Попробуй проплыть между башнями и заглянуть в тронный зал!",
+      "Это Жемчужный дворец. Ночью я считаю его светящиеся окна. Каждый раз выходит на одно больше!",
   },
   {
     name: "Король Нерей",
@@ -85,28 +128,93 @@ export const court = [
       "У двух дальних арок живут сёстры Янтарка и Коралла. Загляни к ним в гости. У каждой свой волшебный сад.",
   },
 ];
+
+export const sentries = [
+  {
+    name: "Страж Риф",
+    place: "Ворота прилива",
+    position: { x: -2.7, z: 10.05 },
+    greeting:
+      "Стой! Это же амулет воды… Отдать честь! Ворота, расступитесь перед гостем озера!",
+    question: "Как найти короля?",
+    reply:
+      "Иди прямо по галерее до вторых ворот. Подойди поближе, и они тоже узнают твой амулет. За ними тебя ждёт Нерей.",
+  },
+  {
+    name: "Страж Бриз",
+    place: "Ворота прилива",
+    position: { x: 2.7, z: 10.05 },
+    greeting:
+      "Добро пожаловать! Слышишь шёпот моря под сводами? Это волны рассказывают нам новости с берега.",
+    question: "Что внутри дворца?",
+    reply:
+      "Пройди под боковыми арками и встань на золотую звезду. Слева запоёт арфа, справа к тебе приплывут рыбки!",
+  },
+];
+export const court = [...royalFamily, ...sentries];
 export type Member = (typeof court)[number];
 
-export function swimObstacles(palaceBlocks: readonly Obstacle[]) {
+export function swimObstacles(
+  structures: readonly Obstacle[],
+  members = court,
+) {
   return [
-    ...palaceBlocks,
-    ...court.map(({ position }) => ({
-      ...position,
-      radius: position === throne ? 1.96 : 0.46,
-    })),
+    ...structures,
+    ...members.map(({ position }) => {
+      // The three swimmers change position even while the player is still.
+      return {
+        get x() {
+          return position.x;
+        },
+        get z() {
+          return position.z;
+        },
+        radius: position === throne ? 1.96 : 0.46,
+      };
+    }),
   ];
 }
 
-export function nearbyMember(point: Point, reach = 3.35) {
-  return court.find(
-    ({ position }) =>
-      distance(position, point) < reach &&
-      (position !== throne || point.z > throne.z),
-  );
+export function nearbyMember(
+  point: Point,
+  reach = 3.35,
+  members = court,
+  doors: readonly Wall[] = [],
+) {
+  let nearest: Member | undefined;
+  for (const member of members) {
+    const target = member.position;
+    const gap = distance(target, point);
+    if (
+      gap >= reach ||
+      (target === throne && (point.z <= throne.z || point.z >= innerGateZ))
+    ) {
+      continue;
+    }
+    if (acrossWall(point, target) || acrossWall(point, target, 0, doors)) {
+      continue;
+    }
+    nearest = member;
+    reach = gap;
+  }
+  return nearest;
 }
 
-export function underwaterLocation(point: Point) {
-  const close = court.find(({ position }) => distance(position, point) < 8);
+export function underwaterLocation(point: Point, members = court) {
+  if (
+    Math.abs(point.x) < palaceHalfWidth &&
+    point.z < gateZ &&
+    point.z > backZ
+  ) {
+    if (point.z < innerGateZ) {
+      return "Тронный зал";
+    }
+    if (Math.abs(point.x) > galleryX) {
+      return point.x < 0 ? "Зал золотой арфы" : "Коралловый сад";
+    }
+    return "Жемчужная галерея";
+  }
+  const close = nearbyMember(point, 8, members);
   if (close) {
     return close.place;
   }
@@ -115,7 +223,53 @@ export function underwaterLocation(point: Point) {
     : "Лунное озеро";
 }
 
-export function slideInBasin(point: Point, obstacles: readonly Obstacle[]) {
+// Separating axes for a line segment and an axis-aligned wall. Used for
+// both conversation sightlines and paths with clearance for the swimmer.
+export function acrossWall(
+  a: Point,
+  b: Point,
+  gap = 0,
+  walls: readonly Wall[] = palaceWalls,
+) {
+  const dx = (b.x - a.x) / 2;
+  const dz = (b.z - a.z) / 2;
+  for (const wall of walls) {
+    const x = a.x + dx - wall.x;
+    const z = a.z + dz - wall.z;
+    const w = wall.width / 2 + gap;
+    const d = wall.depth / 2 + gap;
+    if (Math.abs(x) > w + Math.abs(dx) || Math.abs(z) > d + Math.abs(dz)) {
+      continue;
+    }
+    if (Math.abs(x * dz - z * dx) <= w * Math.abs(dz) + d * Math.abs(dx)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function slideAlong(point: Point, walls: readonly Wall[]) {
+  for (const wall of walls) {
+    const x = point.x - wall.x;
+    const z = point.z - wall.z;
+    const dx = wall.width / 2 + 0.46 - Math.abs(x);
+    const dz = wall.depth / 2 + 0.46 - Math.abs(z);
+    if (dx <= 0 || dz <= 0) {
+      continue;
+    }
+    if (dx < dz) {
+      point.x += x < 0 ? -dx : dx;
+    } else {
+      point.z += z < 0 ? -dz : dz;
+    }
+  }
+}
+
+export function slideInBasin(
+  point: Point,
+  obstacles: readonly Obstacle[],
+  doors: readonly Wall[] = [],
+) {
   const radius = Math.hypot(point.x, point.z);
   if (radius > basinRadius) {
     point.x *= basinRadius / radius;
@@ -130,4 +284,6 @@ export function slideInBasin(point: Point, obstacles: readonly Obstacle[]) {
       point.z = obstacle.z + (gap ? point.z - obstacle.z : 1) * scale;
     }
   }
+  slideAlong(point, palaceWalls);
+  slideAlong(point, doors);
 }

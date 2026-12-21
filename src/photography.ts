@@ -1,4 +1,3 @@
-import { reefCameraBlocked } from "./friendship/kingdom";
 import { second } from "./duo";
 import * as T from "three";
 import { vec } from "./art";
@@ -95,7 +94,7 @@ export function photoMode(world: Awaited<ReturnType<typeof createWorld>>) {
         obstacle.lerpVectors(target, point, i / samples);
         if (
           traveler.water.submerged
-            ? reefCameraBlocked(obstacle)
+            ? traveler.water.cameraBlocked(obstacle)
             : traveler.cameraBlocked(obstacle)
         ) {
           point.lerpVectors(target, point, (i - 1) / samples);
