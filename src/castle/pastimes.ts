@@ -5,7 +5,7 @@ import type { Save } from "../rules";
 import { icon } from "../icons";
 import { Vector3 } from "three";
 import { gifts } from "./gifts";
-import { inBay, plinth, bannerZ, secretName } from "./secretPlan";
+import { inBay, plinth, bannerZ, secretName, flagApproach } from "./secretPlan";
 import { wingRoom } from "./wingPlan";
 
 type Game = {
@@ -323,13 +323,7 @@ export function pastimes(
   }
   function use() {
     if (secrets.flag(pos)) {
-      const side = Math.sign(pos.x);
-      traveler.relocate({
-        x: side * 33,
-        y: 9,
-        z: bannerZ,
-        angle: (-side * Math.PI) / 2,
-      });
+      traveler.relocate(flagApproach(pos.x < 0 ? -1 : 1));
       secrets.wing(pos.x).open = true;
       world.enchant(new Vector3(34.85 * Math.sign(pos.x), 11.38, bannerZ));
       music.play("lift", 0.83);

@@ -5,7 +5,13 @@ import type { Passer } from "./people/promenade";
 import { schoolDate } from "./calendar";
 import { castlePlan, mapPosition, pins, railPlan, relief } from "./cartography";
 import { subjects, inSchool } from "./academic/plan";
-import { houseGalleries, wingStops, wingRoom } from "./castle/wingPlan";
+import {
+  galleryHalls,
+  houseGalleries,
+  wingDestinations,
+  wingRoom,
+} from "./castle/wingPlan";
+import { inBay } from "./castle/secretPlan";
 import { houseById, crest } from "./houses";
 import { airChart } from "./skyway/chart";
 import { townMap } from "./rail/townMap";
@@ -324,9 +330,16 @@ function mapTabs(active: AtlasSection, save: Save, inTown: boolean) {
     </div>`;
 }
 
-function mapStop(action: string, symbol: string, title: string, hint: string) {
-  return `<button type="button" data-action="${action}" class="atlas-stop">
-    <i>${symbol}</i><span><b>${title}</b><small>${hint}</small></span>
+function mapStop(
+  action: string,
+  symbol: string,
+  title: string,
+  hint: string,
+  current = false,
+) {
+  const marker = current ? ' aria-current="location"' : "";
+  return `<button type="button" data-action="${action}" class="atlas-stop"${marker}>
+    <i>${symbol}</i><span><b>${title}</b><small>${current ? "Вы здесь" : hint}</small></span>
   </button>`;
 }
 
@@ -375,26 +388,30 @@ function castleMap(save: Save) {
 }
 
 function wingMap(pos: Point, save: Save) {
-  const here = wingRoom(pos);
+  const here = inBay(pos)
+    ? galleryHalls.find((hall) => hall.side * pos.x > 0)
+    : wingRoom(pos);
   const stop = (id: number) => {
-    const room = wingStops[id];
+    const room = wingDestinations[id];
     const gallery = houseGalleries.find((entry) => entry.via === room);
     return mapStop(
       "wing-" + id,
       icon(room.icon),
       room.title,
-      here === room ? "Вы здесь" : (gallery?.bridge ?? room.action),
+      gallery?.bridge ?? room.action,
+      here === room,
     );
   };
   const rows = [
     [2, 5],
+    galleryHalls.map((hall) => hall.id),
     [1, 4],
     [0, 3],
     [6, 7],
   ]
     .map(
-      ([left, right], i) => `<div class="floor-row">
-     ${stop(left)}<strong>${i < 2 ? "II" : "I"}<small>этаж</small></strong>${stop(right)}
+      ([left, right]) => `<div class="floor-row">
+     ${stop(left)}<strong>${wingDestinations[left].floor === 2 ? "II" : "I"}<small>этаж</small></strong>${stop(right)}
     </div>`,
     )
     .join("");

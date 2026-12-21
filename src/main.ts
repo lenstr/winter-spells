@@ -38,7 +38,7 @@ import {
   firstWingIndex,
 } from "./academic/plan";
 import { lesson, schedule } from "./academic/lessons";
-import { wingAction, wingStops } from "./castle/wingPlan";
+import { wingAction, wingDestinations } from "./castle/wingPlan";
 import { nextDay, schoolDate } from "./calendar";
 import { dream } from "./dream";
 import { schoolTime } from "./daylight";
@@ -1105,7 +1105,7 @@ async function start() {
       return;
     }
     if (/^wing-\d+$/.test(action)) {
-      const room = wingStops[Number(action.slice(5))];
+      const room = wingDestinations[Number(action.slice(5))];
       if (room) {
         travel("hall", -1, undefined, firstWingIndex + room.id);
       }

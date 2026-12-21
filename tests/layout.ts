@@ -195,6 +195,10 @@ for (const touch of [false, true]) {
       await page.locator("[data-action=atlas-castle]").click();
       await page.waitForTimeout(335);
       await capture("castle", "#paper");
+      await page.locator("[data-action=atlas-wings]").click();
+      await page.waitForTimeout(335);
+      await capture("wings", "#paper");
+      await page.locator(".castle-legend [data-action=atlas-castle]").click();
       await page.locator("#paper .school-link").click();
       await page.waitForTimeout(335);
       await capture("schedule", "#paper");

@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import type { Locator } from "playwright-core";
 import { accelerateWalks, openGame } from "./browser";
 import { gifts } from "../src/castle/gifts";
 
@@ -11,39 +12,63 @@ const { page, browser, errors, followRoute } = await openGame(
 const { keyboard } = page;
 const board = page.locator("#pastime");
 const context = page.locator("#context");
+const wingMap = page.locator(".atlas-wings");
+const mapButton = page.locator("#map");
+
 async function capture(name: string) {
   await page.screenshot({
     path: "test-results/workshop/" + (phone ? "phone-" : "") + name + ".jpg",
     quality: 91,
   });
 }
-async function choose(action: string) {
-  await page
-    .locator(`#paper [data-action="${action}"]`)
-    .first()
-    .evaluate((element: HTMLElement) => element.click());
+async function press(button: Locator) {
+  if (phone) {
+    await button.tap();
+  } else {
+    await button.click();
+  }
 }
-async function walk(id: number, flag = false) {
-  await page
-    .locator("#map")
-    .evaluate((element: HTMLElement) => element.click());
-  if (id === 7) {
-    await choose("atlas-castle");
-    await choose("atlas-wings");
+
+function stop(id: number) {
+  return wingMap.locator(`button.atlas-stop[data-action="wing-${id}"]`);
+}
+
+async function checkMap() {
+  await press(mapButton);
+  await press(page.locator('#paper [data-action="atlas-castle"]'));
+  await press(page.locator('#paper [data-action="atlas-wings"]'));
+  await wingMap.waitFor();
+  assert.equal(await stop(8).locator("b").textContent(), "Лазурный зал");
+  assert.equal(await stop(9).locator("b").textContent(), "Алый зал");
+  assert.equal(
+    await stop(8).locator("small").textContent(),
+    "Западная галерея",
+  );
+  assert.equal(
+    await stop(9).locator("small").textContent(),
+    "Восточная галерея",
+  );
+  assert.doesNotMatch(
+    (await wingMap.textContent()) ?? "",
+    /тайн|секрет|флаж|флаг|скрыт/iu,
+  );
+  await page.waitForTimeout(350);
+  await capture("hall-map");
+}
+
+async function walk(id: number) {
+  if (!(await wingMap.isVisible())) {
+    await press(mapButton);
   }
-  await choose("wing-" + id);
-  if (!flag) {
-    await followRoute();
-    return;
-  }
-  await keyboard.down("KeyG");
-  try {
-    await context.filter({ hasText: "флажка" }).waitFor({ timeout: 10000 });
-  } finally {
-    await keyboard.up("KeyG");
-  }
+  await press(stop(id));
+  await followRoute();
+}
+
+async function enterStudio(id: 8 | 9) {
+  await walk(id);
+  await context.filter({ hasText: "флажка" }).waitFor();
   await capture("flag-" + id);
-  await context.click();
+  await press(context);
   await page.waitForTimeout(580);
   await capture("door-" + id);
   await keyboard.down("KeyW");
@@ -55,6 +80,13 @@ async function walk(id: number, flag = false) {
     await keyboard.up("KeyW");
   }
   await capture("vault-" + id);
+  await press(mapButton);
+  assert.equal(await stop(id).getAttribute("aria-current"), "location");
+  assert.ok(await stop(id).locator("small").isVisible());
+  assert.equal(await stop(id).locator("small").textContent(), "Вы здесь");
+  await page.waitForTimeout(350);
+  await capture("here-" + id);
+  await keyboard.press("Escape");
 }
 async function open(label: string, file: string) {
   await context.filter({ hasText: label }).waitFor();
@@ -122,8 +154,7 @@ async function mail() {
   await close(1);
 }
 async function frost() {
-  await walk(1);
-  await walk(2, true);
+  await enterStudio(8);
   await open("снежинку", "snow");
   const snow = await board.locator(".ice-lace svg").first().boundingBox();
   assert.ok(
@@ -149,8 +180,7 @@ async function frost() {
   await close(2);
 }
 async function dawn() {
-  await walk(4);
-  await walk(5, true);
+  await enterStudio(9);
   await open("зеркала", "sun");
   const star = await board.locator(".light-box i svg").boundingBox();
   assert.ok(star && star.width > 25);
@@ -159,12 +189,16 @@ async function dawn() {
   }
   await close(3);
   await walk(4);
+  await walk(9);
+  await context.filter({ hasText: "зеркала" }).waitFor();
+  await capture("return-9");
 }
 try {
   await page.evaluate(accelerateWalks);
   await page.locator("#inventory").click();
   await page.locator("#pinInventory").check();
   await keyboard.press("Escape");
+  await checkMap();
   await bakery();
   await mail();
   await frost();

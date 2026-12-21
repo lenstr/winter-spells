@@ -13,7 +13,7 @@ import {
   wingFloor,
   wingLocation,
   wingOpen,
-  wingStops,
+  wingDestinations,
   wingTrail,
 } from "../castle/wingPlan";
 
@@ -49,7 +49,7 @@ export const playIndex = 4;
 export const firstWingIndex = playIndex + 1;
 export function schoolStop(index: number) {
   if (index >= firstWingIndex) {
-    return wingStops[index - firstWingIndex];
+    return wingDestinations[index - firstWingIndex];
   }
   return index === playIndex ? playRoom : subjects[index];
 }
@@ -291,23 +291,30 @@ export function schoolCamera(p: Point & { y: number }) {
 export function schoolRoute(
   from: Point,
   index?: number,
+  secrets?: SecretDoors,
 ): (Point & { y: number })[] {
   const wing =
-    index === undefined ? undefined : wingStops[index - firstWingIndex];
+    index === undefined ? undefined : wingDestinations[index - firstWingIndex];
   if (wingAt(from)) {
     const side = from.x < 0 ? -1 : 1;
     if (wing?.side === side) {
-      return wingTrail(side, from, wing);
+      return wingTrail(side, from, wing, secrets);
     }
     const toLanding = wingTrail(side, from, "school");
     const landing = toLanding.at(-1);
-    return landing ? [...toLanding, ...schoolRoute(landing, index)] : [];
+    return landing
+      ? [...toLanding, ...schoolRoute(landing, index, secrets)]
+      : [];
   }
   if (wing) {
     const junction = { x: innerAxis * wing.side, y: 9, z: upperJunction };
     const approach = schoolRoute(from, wing.side < 0 ? 0 : 1);
     approach.pop();
-    return [...approach, junction, ...wingTrail(wing.side, junction, wing)];
+    return [
+      ...approach,
+      junction,
+      ...wingTrail(wing.side, junction, wing, secrets),
+    ];
   }
   const destination =
     index === playIndex

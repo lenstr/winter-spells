@@ -13,6 +13,7 @@ import {
   playRoom,
 } from "../src/academic/plan";
 import {
+  galleryHalls,
   wingAction,
   wingAt,
   wingEntrance,
@@ -21,6 +22,7 @@ import {
   sides,
   mainRooms,
 } from "../src/castle/wingPlan";
+import { inBay, SecretDoors } from "../src/castle/secretPlan";
 import { onFloor, floorHeight, type Point } from "../src/land";
 import { nearBook, secretDoors } from "../src/quarters";
 
@@ -30,7 +32,7 @@ function height(point: Point) {
 
 // Check each stride with the manual controller. The compass can take a
 // shortcut through a solid wall if its waypoints don't match the arches.
-function walk(from: Point, route: Point[]) {
+function walk(from: Point, route: Point[], secrets?: SecretDoors) {
   let pos = from;
   for (const goal of route) {
     const start = pos;
@@ -41,7 +43,7 @@ function walk(from: Point, route: Point[]) {
         z: start.z + ((goal.z - start.z) * i) / steps,
       };
       const next = { ...target };
-      const controlled = schoolMove(pos, next);
+      const controlled = schoolMove(pos, next, secrets);
       if (!controlled && !onFloor(next.x, next.z)) {
         throw Error("Нет пола у " + JSON.stringify(target));
       }
@@ -59,6 +61,40 @@ function walk(from: Point, route: Point[]) {
 }
 
 describe("Галереи замка", () => {
+  for (const hall of galleryHalls) {
+    test(hall.title + " · карта ведёт до флажка, затем внутрь", () => {
+      const doors = new SecretDoors();
+      const index = firstWingIndex + hall.id;
+      const gate = wingEntrance(hall.side);
+      const flag = walk(gate, wingTrail(hall.side, gate, hall, doors), doors);
+      expect(doors.flag(flag)).toBe(true);
+      expect(inBay(flag)).toBe(false);
+
+      const starts = [entrance, ...wingStops.map((room) => room.desk)];
+      const visit = (from: Point) =>
+        walk(from, schoolRoute(from, index, doors), doors);
+      for (const from of starts) {
+        expect(visit(from)).toEqual(flag);
+      }
+      doors.wing(hall.side).open = true;
+      doors.update(1);
+      for (const from of [...starts, flag]) {
+        expect(visit(from)).toEqual({ x: hall.interior.x, z: hall.interior.z });
+      }
+      const doorway = { ...flag, x: hall.side * 34.8 };
+      expect(schoolRoute(doorway, index, doors)).toEqual([hall.interior]);
+      const corner = { x: hall.side * 43.9, z: hall.interior.z + 2.4 };
+      expect(schoolRoute(corner, index, doors).every(inBay)).toBe(true);
+      expect(inBay(visit(corner))).toBe(true);
+      const other = galleryHalls.find((room) => room.side !== hall.side)!;
+      const across = schoolRoute(
+        hall.interior,
+        firstWingIndex + other.id,
+        doors,
+      );
+      expect(doors.flag(walk(hall.interior, across, doors))).toBe(true);
+    });
+  }
   for (const door of secretDoors) {
     const gallery = door.gallery;
     if (!gallery) {

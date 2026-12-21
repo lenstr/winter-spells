@@ -810,7 +810,7 @@ export function gameUI(
         title = stop?.teacher ?? "Галереи замка";
         objective = stop?.action ?? "Двор · Учебное крыло";
         if (traveler.secrets.flag(pos)) {
-          objective = "На флажке мерцает звезда";
+          objective = "Звезда на флажке";
         } else if (inBay(pos)) {
           title = "Тайная комната";
           objective = hint || "Подойди к пьедесталу";

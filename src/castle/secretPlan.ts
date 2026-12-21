@@ -9,6 +9,10 @@ export const doorWidth = 3.24;
 export const secretName = (side: number) =>
   side < 0 ? "Снежная мастерская" : "Зал солнечных зеркал";
 
+export function flagApproach(side: Side) {
+  return { x: 33 * side, y: 9, z: bannerZ, angle: (-side * Math.PI) / 2 };
+}
+
 export function inBay(p: Point) {
   const x = Math.abs(p.x);
   return x >= 35 && x < 44.6 && Math.abs(p.z - bannerZ) < 4.5;
@@ -80,7 +84,7 @@ export function exitBay(side: Side, from: Point) {
   }
   path.push(
     { x: Math.min(bayCentre, Math.abs(from.x)) * side, y: 9, z: bannerZ },
-    { x: 33 * side, y: 9, z: bannerZ },
+    flagApproach(side),
   );
   return path;
 }

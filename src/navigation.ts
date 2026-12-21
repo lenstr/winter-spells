@@ -18,7 +18,7 @@ import {
   vestibuleStart,
   wingAt,
   wingEntrance,
-  wingStops,
+  wingDestinations,
   wingTrail,
 } from "./castle/wingPlan";
 import { second, split } from "./duo";
@@ -247,7 +247,10 @@ export function travelers(
       return journey.target;
     }
     if (lesson !== undefined) {
-      return schoolStop(lesson).desk;
+      const stop = schoolStop(lesson);
+      return "interior" in stop && secrets.wing(stop.side).open
+        ? stop.interior
+        : stop.desk;
     }
     return (
       shelf?.approach ??
@@ -291,20 +294,24 @@ export function travelers(
     const wing =
       stopIndex === undefined
         ? undefined
-        : wingStops[stopIndex - firstWingIndex];
+        : wingDestinations[stopIndex - firstWingIndex];
     const bridge = shelf && gallery ? [shelf.approach] : [];
     if (wing && !inside && start.z > -22) {
       const gate = wingEntrance(wing.side);
       route = [
         ...passage,
         ...paths.route(start, gate),
-        ...wingTrail(wing.side, gate, wing),
+        ...wingTrail(wing.side, gate, wing, secrets),
         ...bridge,
       ];
       return;
     }
     if (stopIndex !== undefined && inside) {
-      route = [...passage, ...schoolRoute(start, stopIndex), ...bridge];
+      route = [
+        ...passage,
+        ...schoolRoute(start, stopIndex, secrets),
+        ...bridge,
+      ];
       return;
     }
     const directExit =
@@ -324,7 +331,7 @@ export function travelers(
         ...passage,
         ...wayOut,
         ...paths.route(origin, entrance),
-        ...schoolRoute(entrance, stopIndex),
+        ...schoolRoute(entrance, stopIndex, secrets),
         ...bridge,
       ];
       return;

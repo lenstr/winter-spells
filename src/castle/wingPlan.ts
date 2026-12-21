@@ -1,5 +1,14 @@
 import { fittings } from "./furnishPlan";
-import { inBay, bayClearance, secretName, exitBay } from "./secretPlan";
+import {
+  bannerZ,
+  bayCentre,
+  bayClearance,
+  exitBay,
+  flagApproach,
+  inBay,
+  secretName,
+  type SecretDoors,
+} from "./secretPlan";
 import { annexFittings } from "./annexFittings";
 import type { Point } from "../land";
 
@@ -109,6 +118,25 @@ export const annexes = sides.map((side, i) => {
 export const wingStops = [...mainRooms, ...annexes];
 export type Workshop = (typeof mainRooms)[number];
 export type WingStop = (typeof wingStops)[number];
+
+// Keep the atlas names even after a visit. Only the destination changes
+// when a player opens the passage in their own wing.
+export const galleryHalls = sides.map((side, i) => {
+  const desk = flagApproach(side);
+  return {
+    id: wingStops.length + i,
+    side,
+    floor: 2,
+    title: side < 0 ? "Лазурный зал" : "Алый зал",
+    icon: "hall",
+    teacher: side < 0 ? "Западное крыло" : "Восточное крыло",
+    action: side < 0 ? "Западная галерея" : "Восточная галерея",
+    desk,
+    interior: { ...desk, x: bayCentre * side },
+  } as const;
+});
+export const wingDestinations = [...wingStops, ...galleryHalls];
+type WingDestination = (typeof wingDestinations)[number];
 
 // Each upper passage starts at a workshop's outer wall. The gallery
 // widens into a public antechamber before the hidden entrance.
@@ -337,6 +365,7 @@ function itinerary(side: Side) {
     [outerAxis, stairStart],
     [outerAxis, stairEnd],
     [outerAxis, -55],
+    [outerAxis, bannerZ],
     [outerAxis, northBridge],
     [innerAxis, northBridge],
     [innerAxis, upperJunction],
@@ -349,10 +378,10 @@ const east = itinerary(1);
 function alongWing(
   side: Side,
   from: Point,
-  to: WingStop | "front" | "school",
+  to: WingDestination | "front" | "school",
 ): (Point & { y: number })[] {
   const inAnnex = wingRoom(from)?.index === 3;
-  const toAnnex = typeof to === "object" && to.index === 3;
+  const toAnnex = typeof to === "object" && "index" in to && to.index === 3;
   const branch = [
     { x: side * galleryGate, y: 4, z: annexDoor },
     { x: side * 21.6, y: 4, z: annexDoor },
@@ -379,7 +408,7 @@ function alongWing(
       ? 0
       : to === "school"
         ? path.length - 1
-        : [2, 6, 7][to.index];
+        : path.findIndex(({ x, z }) => x === to.desk.x && z === to.desk.z);
   let nearest = Infinity;
   let start = 0;
   for (let i = 0; i < path.length - 1; i++) {
@@ -493,8 +522,20 @@ function reachAisle(from: Point, room: WingStop) {
 export function wingTrail(
   side: Side,
   from: Point,
-  to: WingStop | "front" | "school",
+  to: WingDestination | "front" | "school",
+  secrets?: SecretDoors,
 ): (Point & { y: number })[] {
+  if (typeof to === "object" && "interior" in to && secrets?.wing(side).open) {
+    // Replanning midway through the doorway must not point back at the flag.
+    if (Math.abs(from.x) >= outerAxis && clearSegment(from, to.interior)) {
+      return [to.interior];
+    }
+    if (inBay(from)) {
+      // Reuse the detour around the plinth, but stay inside this hall.
+      return [...exitBay(side, from).slice(0, -1), to.interior];
+    }
+    return [...wingTrail(side, from, to), to.interior];
+  }
   if (inBay(from)) {
     const path = exitBay(side, from);
     return [...path, ...wingTrail(side, path.at(-1)!, to)];
