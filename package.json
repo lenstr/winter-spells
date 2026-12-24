@@ -11,7 +11,7 @@
     "assembly": "bun run build && bun run tests/assembly.ts",
     "sleep-duo": "bun run build && bun run tests/sleepDuo.ts",
     "night": "bun run build && bun run tests/night.ts && bun run tests/sleepDuo.ts",
-    "duo": "bun run build && bun run tests/duo.ts",
+    "duo": "bun run build && bun run tests/duo.ts && bun run tests/gamepads.ts",
     "academy": "bun run build && bun run tests/academy.ts && bun run tests/passages.ts",
     "wings": "bun run build && bun run tests/wings.ts",
     "creator": "bun run build && bun run tests/creator.ts && bun run tests/creatorDuo.ts",

@@ -411,6 +411,21 @@ export function gameUI(
     show("mix", "Звук и музыка", body);
   }
   function help() {
+    const gamepad = keymap("Геймпад · Xbox / PlayStation", [
+      ["L / R", "Левый стик — ходьба, правый — обзор"],
+      ["A / ×", "Прыжок, подъём, выбор в меню"],
+      ["X / □", "Разговор и действие"],
+      ["B / ○", "Метла или назад в меню"],
+      ["Y / △", "Грифон"],
+      ["RT / R2", "Заклинание или снижение"],
+      ["LT / L2", "Бег и ускорение"],
+      ["LB / L1", "Идти по стрелке"],
+      ["RB / R1", "Инвентарь"],
+      ["↑ ← →", "Колокола 1, 2 и 3"],
+      ["↓", "Дневник"],
+      ["View", "Карта · Create на PlayStation"],
+      ["Start", "Пауза · Options на PlayStation"],
+    ]);
     const sections = [
       keymap("Прогулка", [
         [second ? "← ↑ ↓ →" : "W A S D", "Ходьба"],
@@ -452,6 +467,11 @@ export function gameUI(
         [second ? "H" : "Esc", "Пауза"],
       ]),
     ];
+    if (document.body.dataset.controller) {
+      sections.unshift(gamepad);
+    } else {
+      sections.push(gamepad);
+    }
     const touch = keymap(
       "Сенсорный экран",
       [
@@ -472,6 +492,7 @@ export function gameUI(
       "help",
       "Управление",
       `
+      <p class="note">Нажмите кнопку на каждом геймпаде. Вдвоём один геймпад управляет правым героем, два — каждый своим. В меню выбирайте стиком или крестовиной.</p>
       <div class="keymaps">${sections.join("")}</div>
       <p class="note">На карте и в дневнике выберите цель ${split && !second ? "клавишами WASD и нажмите F" : "стрелками и нажмите Enter"}. Чтобы осмотреться, ведите мышью с зажатой кнопкой.</p>
       <button class="cta" data-action="menu">Назад</button>
@@ -648,9 +669,22 @@ export function gameUI(
       traveler.stop();
     }
   });
+  const keyboardHints = el("hints").innerHTML;
+  let usingPad = false;
   let previousHint = "";
   let mounted = false;
   function update(place: Place, trial: Trial | null, hint: string) {
+    const pad = !!document.body.dataset.controller;
+    const guideKey = pad ? "LB / L1" : second ? "L" : "G";
+    const flightKey = pad ? "Y / △" : second ? "N" : "B";
+    const changedInput = pad !== usingPad;
+    if (changedInput) {
+      usingPad = pad;
+      el("hints").innerHTML = pad
+        ? `<span><kbd>L</kbd> Ходьба</span><span><kbd>R</kbd> Обзор</span>
+           <span><kbd>LT</kbd> Бег</span><span><kbd>Start</kbd> Меню</span>`
+        : keyboardHints;
+    }
     if (showingNight !== world.clock.night) {
       updateDate();
     }
@@ -845,13 +879,13 @@ export function gameUI(
       objective = "В пути · Иди по стрелке";
       if (route === "meadow") {
         objective = flight.active
-          ? "За поезд · " + (second ? "N" : "B") + " для посадки"
+          ? "За поезд · " + flightKey + " для посадки"
           : "Иди за виадук по стрелке";
       }
       if (route === "pitch") {
         objective = flight.active
-          ? "Сядь на поле · " + (second ? "N" : "B")
-          : "За виадук · " + (second ? "L" : "G") + " по стрелке";
+          ? "Сядь на поле · " + flightKey
+          : "За виадук · " + guideKey + " по стрелке";
       }
       if (traveler.subject) {
         if ("action" in traveler.subject) {
@@ -903,7 +937,7 @@ export function gameUI(
       if (route) {
         if (traveler.journey.zone === "village") {
           title = traveler.journey.townTarget.title;
-          objective = "Иди за искрами · " + (second ? "L" : "G");
+          objective = "Иди за искрами · " + guideKey;
         } else if (traveler.journey.atStation) {
           objective = traveler.journey.ascending
             ? "Вверх по лестнице"
@@ -924,12 +958,10 @@ export function gameUI(
         traveler.hiking === "home" && route
           ? sites[route].title
           : landingSite(traveler.hiking).title;
-      objective = "Иди по стрелке · " + (second ? "L" : "G");
+      objective = "Иди по стрелке · " + guideKey;
     }
     if (route && flight.broom.active) {
-      objective = flight.landing
-        ? "Приземление"
-        : "К цели · " + (second ? "L" : "G");
+      objective = flight.landing ? "Приземление" : "К цели · " + guideKey;
     }
     if (flight.active && inPass(pos)) {
       location = flightName(pos);
@@ -1005,13 +1037,12 @@ export function gameUI(
         objective = "О решётке знает король Нерей";
       } else if (mission.stage && mission.stage !== "pearl") {
         title = "Просьба Нерея";
-        const guide = second ? "L" : "G";
         objective =
           mission.stage === "return" &&
           traveler.water.nearby?.position === throne
             ? "Поговори с Нереем"
             : rescueTitles[mission.stage] +
-              (mission.tracking ? " · " + guide : "");
+              (mission.tracking ? " · " + guideKey : "");
       }
     }
     setCaption("place", location);
@@ -1032,26 +1063,24 @@ export function gameUI(
                 ? "Пленение"
                 : "Сияние",
     );
-    if (mounted !== flight.active) {
+    if (mounted !== flight.active || changedInput) {
       mounted = flight.active;
       cast.innerHTML = icon(mounted ? "ascend" : "wand");
       cast.title = mounted
-        ? "Набрать высоту · " + heightKey
-        : "Заклинание · " + castKey;
+        ? "Набрать высоту · " + (pad ? "A / ×" : heightKey)
+        : "Заклинание · " + (pad ? "RT / R2" : castKey);
       cast.setAttribute(
         "aria-keyshortcuts",
         second ? (mounted ? "Shift" : "Backspace") : mounted ? "Space" : "C",
       );
-      setCaption(
-        "castKey",
-        second ? (mounted ? "⇧" : "⌫") : mounted ? "Пробел" : "C",
-      );
+      const jumpLabel = pad ? "A / ×" : second ? "⇧" : "Пробел";
+      setCaption("castKey", mounted ? jumpLabel : pad ? "RT" : castKey);
       cast.setAttribute("aria-label", mounted ? "Подняться" : "Заклинание");
       cast.classList.toggle("rise", mounted);
       el("lower").hidden = !mounted;
 
       el("wings").title =
-        (mounted ? "Приземлиться · " : steed + " · ") + (second ? "N" : "B");
+        (mounted ? "Приземлиться · " : steed + " · ") + flightKey;
     }
     const passenger = traveler.ride.active || traveler.journey.sitting;
     jump.hidden = mounted || passenger || traveler.diving;
@@ -1074,12 +1103,12 @@ export function gameUI(
         ? "Выйти из матча"
         : "Приземлиться"
       : "Взлететь на метле";
-    if (broom.getAttribute("aria-label") !== action) {
+    if (broom.getAttribute("aria-label") !== action || changedInput) {
       broom.setAttribute("aria-label", action);
-      broom.title = action + (second ? " · 0" : " · X");
+      broom.title = action + (pad ? " · B / ○" : second ? " · 0" : " · X");
     }
     broom.classList.toggle("mounted", riding);
-    if (previousHint !== hint) {
+    if (previousHint !== hint || changedInput) {
       previousHint = hint;
       context.hidden = !hint;
       const emblem =
@@ -1090,7 +1119,7 @@ export function gameUI(
             : hint.includes("метл") || flight.broom.active
               ? icon("broom")
               : "";
-      context.innerHTML = `<kbd>${second ? "Enter" : "F"}</kbd> ${emblem} ${hint}`;
+      context.innerHTML = `<kbd>${pad ? "X / □" : second ? "Enter" : "F"}</kbd> ${emblem} ${hint}`;
     }
     el("hints").hidden =
       traveler.diving ||

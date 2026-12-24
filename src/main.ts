@@ -1587,7 +1587,7 @@ async function start() {
       resolve(trial.strike(index));
     }
   }
-  controls(canvas, traveler, {
+  const pollGamepad = controls(canvas, traveler, {
     unlock: () => music.unlock(),
     specialKey: (event) => {
       if (concert.key(event)) {
@@ -1648,6 +1648,7 @@ async function start() {
   function frame(now: number) {
     const dt = Math.max(0.001, Math.min(0.094, (now - previous) / 1000));
     previous = now;
+    pollGamepad(dt, now);
     muteForOverlay();
     if (
       paused() ||

@@ -1240,6 +1240,39 @@ body:has(#epilogue:not([hidden])) #shade {
   width: min(94vw, 1000px);
   padding-bottom: 2em;
 }
+body[data-controller] #wings::after {
+  content: "Y / △";
+}
+body[data-controller] #broom::after {
+  content: "B / ○";
+}
+body[data-controller] #jump::after {
+  content: "A / ×";
+}
+body[data-controller] #lower::after {
+  content: "RT";
+}
+.pad-status {
+  position: fixed;
+  z-index: 1000;
+  top: 12%;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 95%;
+  padding: 0.55em 1em;
+  border: 1px solid var(--thread-soft);
+  border-radius: 2em;
+  background: var(--grain), var(--night-900);
+  color: var(--thread-strong);
+  font: 600 0.95rem var(--text);
+  box-shadow: var(--lift);
+  pointer-events: none;
+}
+body[data-controller] button:focus {
+  outline: 2px dashed var(--thread-strong);
+  outline-offset: 3px;
+}
 .keymaps {
   columns: 3 15em;
   column-gap: 2.6em;

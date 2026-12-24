@@ -59,7 +59,11 @@ const secondKeys: Record<string, string> = {
   NumpadAdd: "ShiftRight",
 };
 
-function deliver(child: Window, event: KeyboardEvent, code: string) {
+export function deliver(
+  child: Window,
+  event: Pick<KeyboardEvent, "type" | "repeat">,
+  code: string,
+) {
   const page = child.document;
   const choice = page.querySelector(
     '#sorting:not([hidden])[data-stage="choice"]',

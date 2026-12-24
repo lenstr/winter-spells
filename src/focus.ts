@@ -192,7 +192,7 @@ export function panelKey(event: KeyboardEvent) {
     "#modal:not([hidden]) #paper",
   );
   if (
-    split &&
+    (split || !event.isTrusted) &&
     page &&
     document.activeElement instanceof HTMLInputElement &&
     document.activeElement.type === "range" &&
@@ -229,7 +229,7 @@ export function panelKey(event: KeyboardEvent) {
       page?.dataset.view === "lesson" ||
       page?.dataset.view === "train" ||
       page?.dataset.view === "park" ||
-      (split && page)) &&
+      ((split || !event.isTrusted) && page)) &&
     (key === "ArrowUp" || key === "ArrowDown")
   ) {
     return moveFocus(key === "ArrowUp");

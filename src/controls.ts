@@ -1,3 +1,4 @@
+import { gamepadInput } from "./gamepad";
 import { split } from "./duo";
 import { panelKey } from "./focus";
 import { el } from "./interface";
@@ -299,4 +300,5 @@ export function controls(
       command("menu");
     }
   });
+  return gamepadInput(player, paused);
 }

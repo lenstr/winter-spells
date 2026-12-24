@@ -136,7 +136,8 @@ export function travelers(
     castTarget = vec(),
     view = vec();
   const keys = new Set<string>();
-  const stick = new T.Vector2();
+  const touchStick = new T.Vector2();
+  const padStick = new T.Vector2();
   const clamp = T.MathUtils.clamp;
   function hero(id: number) {
     wizard = heroes[id];
@@ -222,7 +223,8 @@ export function travelers(
   }
   function resetInputs() {
     keys.clear();
-    stick.set(0, 0);
+    touchStick.set(0, 0);
+    padStick.set(0, 0);
   }
   function stop(keepStar = false) {
     if (!keepStar) {
@@ -1068,6 +1070,7 @@ export function travelers(
     channel: boolean,
     ringGoal?: T.Vector3,
   ) {
+    const stick = touchStick.lengthSq() ? touchStick : padStick;
     const riding = journey.to !== undefined;
     journey.update(dt, pos);
     if (riding && journey.arrived) {
@@ -1418,7 +1421,8 @@ export function travelers(
     },
     relocate,
     keys,
-    stick,
+    stick: touchStick,
+    padStick,
     hero,
     dress,
     portraits,
