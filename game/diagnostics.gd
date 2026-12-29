@@ -1,6 +1,8 @@
 extends SchoolProbe
 
 const SCENARIOS: Dictionary[String, String] = {
+	"--north": "north",
+	"--grove": "grove",
 	"--practical": "practical",
 	"--lanes": "lanes",
 	"--circuit": "circuit",

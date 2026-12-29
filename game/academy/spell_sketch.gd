@@ -34,6 +34,8 @@ static func draw(page: SpellPage, task: SpellTask, age: float, spark: float) -> 
 			_soar(page, task, age)
 		SpellTask.Kind.DODGE:
 			_dodge(page, task, age)
+		SpellTask.Kind.SWIM:
+			_swim(page, task, age)
 		SpellTask.Kind.WARD:
 			_ward(page, task, age)
 		SpellTask.Kind.SCRY:
@@ -106,6 +108,40 @@ static func beast(
 	_oval(page, head + Vector2(muzzle.x * way, muzzle.y) * size, Vector2(3.8, 2.6) * size, pale)
 	page.draw_circle(head + Vector2((muzzle.x + 3) * way, 1) * size, 1.3 * size, Color("2a1a28"))
 	page.draw_circle(head + Vector2(1.8 * way, -1.2) * size, 1.2 * size, Color("20142a"))
+
+
+static func _swim(page: SpellPage, task: SpellTask, age: float) -> void:
+	page.frame(Rect2(1, 1, 298, 128), Color("123a59"), Color.TRANSPARENT, 11)
+	var turquoise: Color = Color("55e4d7")
+	for lane: int in range(3):
+		var y: float = 30 + 35 * lane
+		var active: bool = lane == task.pearl
+		var glow: Color = Color("ffe7a76b") if active else Color("84e5ef35")
+		for i: int in range(14):
+			var x: float = 10 + i * 19 + fposmod(-age * 26, 19)
+			page.draw_line(Vector2(x, y), Vector2(x + 8, y), glow, 1.8, true)
+		if active:
+			var pearl: Vector2 = Vector2(90 + task.approach * 185, y)
+			_oval(page, pearl, Vector2.ONE * (16 + sin(age * 5)), Color("ffcb4245"))
+			page.draw_circle(pearl, 10, page.GOLD)
+			page.draw_circle(pearl, 7.8, Color("fff3dc"))
+			page.draw_circle(pearl + Vector2(-2, -3), 3, Color.WHITE)
+	for i: int in range(12):
+		var at: Vector2 = Vector2(12 + i * 25, 117 - fposmod(age * 14 + i * 31, 108))
+		page.draw_arc(at, 2.4 + (i % 3), 0, TAU, 15, Color("c3fbff63"), 1.1, true)
+	var fish: Vector2 = Vector2(69, 30 + 35 * task.swim_depth)
+	var fin: Vector2 = fish + Vector2(-18, 2.3 * sin(age * 9))
+	for side: int in [-1, 1]:
+		var tip: Vector2 = fin + Vector2(-11, 12 * side)
+		page.draw_colored_polygon(
+			PackedVector2Array([fin + Vector2.RIGHT * 4, tip, fin + Vector2.LEFT * 7]),
+			page.GOLD
+		)
+	_oval(page, fish, Vector2(20, 12), turquoise)
+	_oval(page, fish + Vector2(-4, 4), Vector2(9, 4), Color("237ea6"), -0.5)
+	page.draw_circle(fish + Vector2(11, -2), 3.6, NIGHT)
+	page.draw_circle(fish + Vector2(12, -3), 1.4, Color.WHITE)
+	SchoolActivity.badge(page, fish + Vector2(2, 0), 4, page.GOLD)
 
 
 static func _bush(page: SpellPage, at: Vector2, tint: Color) -> void:

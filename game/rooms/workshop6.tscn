@@ -75,7 +75,7 @@ radius = 0.57
 [node name="Walls" type="Node3D" parent="."]
 script = ExtResource("1")
 archive = "res://assets/art/halls.wsp"
-model = "annex6"
+model = "annex7"
 
 [node name="Body" type="StaticBody3D" parent="Walls"]
 collision_layer = 3
@@ -90,7 +90,7 @@ position = Vector3(0, 2.9, 3.15)
 shape = SubResource("Shape_3")
 
 [node name="Bounds3" type="CollisionShape3D" parent="Walls/Body"]
-position = Vector3(7.46, 2.9, 0)
+position = Vector3(-7.46, 2.9, 0)
 shape = SubResource("Shape_6")
 
 [node name="Interior" type="Node3D" parent="."]
@@ -102,7 +102,7 @@ warm_distance = 8
 [node name="Lining" type="Node3D" parent="Interior"]
 script = ExtResource("1")
 archive = "res://assets/art/halls.wsp"
-model = "lining6"
+model = "lining7"
 
 [node name="RoomFloor" type="Area3D" parent="Interior"]
 script = ExtResource("3")
@@ -121,12 +121,12 @@ position = Vector3(0, 0, 0)
 shape = SubResource("Shape_9")
 
 [node name="Bounds2" type="CollisionShape3D" parent="Interior/RoomFloor"]
-position = Vector3(-7.35, 0, -0.9)
+position = Vector3(7.35, 0, -0.9)
 shape = SubResource("Shape_12")
 
 [node name="Arrival" type="Marker3D" parent="Interior"]
 position = Vector3(0, 0, 0)
-rotation = Vector3(0, -1.5707963267948966, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
 script = ExtResource("4")
 kind = 6
 key = "class11"
@@ -290,7 +290,7 @@ key = "workshop6"
 kind = 2
 where = "в Почтовом архиве"
 whither = "в Почтовый архив"
-doors = PackedVector3Array(-7.1, 0, -0.9)
+doors = PackedVector3Array(7.1, 0, -0.9)
 lines = PackedStringArray("Ищем письмо, которое шло сто лет. Вдруг оно как раз тебе?", "Здесь хранятся открытки со всего Лунного королевства. Эта пахнет морем.", "Тише! Старые письма дремлют. Самое верхнее даже посапывает.", "Раскладываю марки по настроению. Эта грустит, посадим её рядом с весёлой.")
 chatter = PackedStringArray("Тут подпись «Твой дракон».|А почерк мамин!", "Нашлось?|Нашлось. Но другое.", "Сколько тут писем?|Столько же, сколько историй.")
 

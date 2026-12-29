@@ -123,18 +123,20 @@ export async function pathsToSchool() {
         floor,
       }),
     ),
-    ...wingDestinations.map(
-      ({ id, title, teacher, side, index, floor, icon, action }) => ({
+    ...wingDestinations.map(({ id, title, side, index, floor, icon, action }) => {
+      // These workshops traded wings when the northern courts opened.
+      const wing = [2, 5, 6, 7].includes(id) ? -side : side;
+      return {
         id,
         title,
-        teacher,
-        side,
+        teacher: wing < 0 ? "Западное крыло" : "Восточное крыло",
+        side: wing,
         index,
         floor,
         icon,
         action,
-      }),
-    ),
+      };
+    }),
     ...halls,
   ];
   await saveData("campus.json", JSON.stringify({ places }, null, 2) + "\n");

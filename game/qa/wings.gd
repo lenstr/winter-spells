@@ -5,6 +5,9 @@ func exercise() -> void:
 	var player: PlayerScreen = pupil()
 	var stage: Stage = player.world
 	var walker: Traveller = stage.traveller
+	if "--workshop-tour" in OS.get_cmdline_user_args():
+		await _tour(player)
+		return
 	for id: int in [5, 11, 6, 13, 7, 10, 14, 9, 8, 12]:
 		var place: String = "class%d" % id
 		var reached: bool = journey(player, "school/%d" % id)
@@ -29,6 +32,29 @@ func exercise() -> void:
 		await _capture("gate_" + key)
 
 
+func _tour(player: PlayerScreen) -> void:
+	var stage: Stage = player.world
+	var walker: Traveller = stage.traveller
+	for id: int in range(8):
+		var sector: SchoolSector = stage.wings.sector("workshop%d" % id)
+		var arrival: WorldAnchor = sector.get_node("Arrival")
+		walker.place(SchoolPaths.flat(arrival.global_position), arrival.global_rotation.y)
+		walker.tilt = -0.035
+		simulate(player, 0.75)
+		_expect(sector.is_visible_in_tree(), "enter " + arrival.caption)
+		await _capture("studio_%d" % id)
+		walker.yaw = 0 if id != 3 else 0.42
+		walker.tilt = -0.24
+		simulate(player, 0.52)
+		await _capture("studio_%d_north" % id)
+	for key: String in ["west4", "east2"]:
+		var hall: SchoolSector = stage.wings.sector(key)
+		walker.place(SchoolPaths.flat(hall.to_global(Vector3.FORWARD)), hall.global_rotation.y)
+		walker.tilt = -0.33 if key == "east2" else -0.14
+		simulate(player, 0.75)
+		await _capture("studio_" + key)
+
+
 func _activate(player: PlayerScreen, index: int) -> void:
 	var studios: Workshops = player.world.studios
 	_expect(studios.exhibit and studios.exhibit.focus.index == index, "correct workshop")
@@ -40,7 +66,7 @@ func _activate(player: PlayerScreen, index: int) -> void:
 		player.press(&"use", true)
 	if index == 2:
 		await _concert(player, false)
-		var harp: WorldPiece = player.world.wings.get_node("West/Music/Interior/Harp")
+		var harp: WorldPiece = player.world.wings.get_node("East/Music/Interior/Harp")
 		var marker: WorldAnchor = harp.get_node("HarpStrings")
 		_expect(studios.approach(player, marker) and follow(player), "walk to the harp")
 		player.press(&"use", true)

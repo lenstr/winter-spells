@@ -157,6 +157,8 @@ func _wake() -> void:
 	for i: int in range(2 if ledger.duo else 1):
 		var player: Progress = ledger.players[i]
 		player.change_day(player.day + 1)
+		if player.river_letter == "waiting":
+			player.river_letter = "arrived"
 	ready_for_bed.fill(false)
 	clock = 0
 	ledger.elapsed = 0

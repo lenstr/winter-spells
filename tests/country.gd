@@ -48,6 +48,9 @@ func _staging() -> void:
 func _school_end() -> void:
 	_expect(paths.spawn_yaw == school.spawn_yaw, "retain home orientation")
 	_expect(paths.site("yard") == school.site("yard"), "courtyard from intercity grid")
+	for hall: NorthPlan.Room in NorthPlan.rooms():
+		_expect(paths.road.region(hall.at) == 0, "campus boundary " + hall.title)
+		_expect(paths.zone(hall.at) == hall.zone(), "intercity map " + hall.title)
 	for index: int in range(4):
 		var id: String = School.HOUSES[index]
 		var inside: String = id + "_inside"
@@ -122,11 +125,20 @@ func _check_roads() -> void:
 			if soil < paths.terrain.river_height(at) - 0.25:
 				wet += 1
 				if paths.can_step(at):
-					_expect(false, "walking underwater " + str(at))
-					return
+					var level: float = paths.terrain.river_height(at)
+					_expect(paths.height(at) >= level, "stay at the surface " + str(at))
+					if paths.immersion(at) > 0:
+						_expect(paths.flags(at) & SchoolPaths.LAKE != 0, "swim in the river")
+						_expect(not paths.takeoff(at), "no takeoff from the water")
 			elif paths.can_step(at):
 				grassy += 1
 	_expect(wet > 300 and grassy > 1200, "water and passable banks")
+	var landing: Marker3D = campus.get_node("Выход из реки")
+	var bank: Vector2 = SchoolPaths.flat(landing.global_position)
+	var pool: Vector2 = bank + Vector2.UP * 5
+	_expect(paths.immersion(bank) == 0 and paths.immersion(pool) > 0.9, "a dry bank and deep water")
+	_expect(paths.clear_segment(bank, pool), "wade into the current")
+	_expect(paths.clear_segment(pool, bank), "climb out again")
 	print("Open fields ", grassy, ", river ", wet, ", bridges ", bridges)
 
 

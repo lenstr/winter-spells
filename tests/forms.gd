@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Rigs, transformations and gaits of the five animal forms, without a GPU.
+## Rigs, transformations and gaits of the six animal forms, without a GPU.
 var failures: int = 0
 
 
@@ -25,11 +25,14 @@ func _run() -> void:
 		_expect(id in HeroForm.TITLES and id in HeroForm.SIZE, "described " + id)
 		_transform(hero, id)
 		_measure(hero, id)
-		_gait(hero, id)
+		if id == "fish":
+			_swim(hero)
+		else:
+			_gait(hero, id)
 		_finite(hero, id)
 	_changes(hero)
 	hero.free()
-	print("Five forms, gaits, reversals and joints, failures ", failures)
+	print("Six forms, gaits, reversals and joints, failures ", failures)
 	quit(1 if failures else 0)
 
 
@@ -105,6 +108,30 @@ func _gait(hero: SchoolActor, id: String) -> void:
 	_pass(hero, 0.1)
 	hero.landing = 0
 	_pass(hero, 6)
+
+
+func _swim(hero: SchoolActor) -> void:
+	var form: HeroForm = hero.guise
+	_expect(form.gait.legs.is_empty(), "fish has no feet")
+	_pass(hero, 1)
+	_expect(form.gait.lift > 0.18, "fish hovers off the ground")
+	hero.swimming = 1
+	_pass(hero, 1.0, 3.9)
+	var low: float = INF
+	var high: float = -INF
+	for frame: int in range(90):
+		_pass(hero, 1.0 / 60, 3.9)
+		var x: float = form._at(&"veil", Vector3.BACK * 0.18).x
+		low = minf(low, x)
+		high = maxf(high, x)
+		_expect(form.strike == -1, "no footsteps or tracks")
+	_expect(high - low > 0.18, "the fish beats its tail")
+	_expect(form.gait.lift < 0.02, "follow the waterline")
+	form.submerged = true
+	_pass(hero, 1.0, 4)
+	_expect(form.gait.lift > 0.5, "underwater camera height")
+	form.submerged = false
+	hero.swimming = 0
 
 
 func _finite(hero: SchoolActor, id: String) -> void:

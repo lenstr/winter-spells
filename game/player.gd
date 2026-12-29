@@ -450,6 +450,14 @@ func hint() -> String:
 		):
 			return world.flight.hint()
 		return travel_hint
+	if world.depths.river.messenger.near():
+		return "Весточка от Нимфадоры"
+	var thorns: String = world.grove.hint()
+	if thorns:
+		return thorns
+	var light: String = world.north.hint()
+	if light:
+		return light
 	var invitation: String = world.friends.hint()
 	if invitation:
 		return invitation
@@ -498,6 +506,11 @@ func hint() -> String:
 
 
 func _spell(cursor: Vector2, assist: bool) -> void:
+	if not assist and world.depths.river.messenger.pick(self, cursor):
+		return
+	if not assist and world.can_aim():
+		if world.grove.tap(self, cursor) or world.north.tap(self, cursor):
+			return
 	if not assist and world.depths.captive and not world.depths.staged and not world.traveller.form:
 		world.depths.captivity.inspect(self, cursor)
 		return
@@ -559,6 +572,11 @@ func _interact() -> void:
 	if world.rail.place != RailJourney.Place.GROUNDS:
 		if world.rail.place in [RailJourney.Place.ROAD, RailJourney.Place.TOWN]:
 			world.flight.use()
+		return
+	if world.depths.river.messenger.near():
+		world.depths.river.messenger.open(self)
+		return
+	if world.grove.use(self) or world.north.use(self):
 		return
 	if world.friends.use(self):
 		return
@@ -699,8 +717,11 @@ func _pause() -> void:
 		menu.add("sound", "Включить звук" if save.muted else "Выключить звук", "sound")
 		return
 	if world.depths.away:
-		if save.river_step == "brewed":
-			menu.add("reef-exit", "Всплыть", "waves", "Зелье сварится без тебя")
+		if save.river_step in ["brewed", "surfaced"]:
+			var note: String = (
+				"К берегу у ферм" if save.river_step == "surfaced" else "Зелье сварится без тебя"
+			)
+			menu.add("reef-exit", "Всплыть", "waves", note)
 		else:
 			menu.add("reef-postpone", "Отложить историю", "waves", "Вернуться к озеру")
 	elif world.depths.below:
@@ -1103,6 +1124,12 @@ func _handle_context_action(key: String, action: String, value: String) -> bool:
 		world.locals.again(self)
 		return true
 	if world.pupils.talk.command(self, action):
+		return true
+	if action == "north-answer":
+		NorthRiddles.answer(self, key)
+		return true
+	if action == "north-go" and menu.has_action(key):
+		world.north.guide(self, value.to_int())
 		return true
 	if action.begins_with("friend-"):
 		world.friends.command(self, action)

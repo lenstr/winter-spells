@@ -25,12 +25,14 @@ func _test() -> void:
 	var course: RiverCourse = scene.course
 	var from: float = scene.distance_of(scene.spots["arrival"])
 	var to: float = scene.distance_of(scene.spots["nymphadora"])
-	_expect(absf(to - from - 1000) < 3, "a kilometre between the dungeon and the aunt")
-	_lane(paths, course, from, to)
+	_expect(absf(to - from - 150) < 0.1, "150 metres between the dungeon and the aunt")
+	var upstream: float = scene.distance_of(scene.spots["headwaters"])
+	_lane(paths, course, upstream, to)
 	_banks(paths, course)
-	_routes(paths, scene, from, to)
-	_people(paths, scene, from, to)
+	_routes(paths, scene, upstream, to)
+	_people(paths, scene, upstream, to)
 	_saves()
+	_checkpoints(upstream, from)
 	scene.free()
 	print("River failures ", failures)
 	quit(1 if failures else 0)
@@ -116,3 +118,32 @@ func _saves() -> void:
 		_expect(RiverJourney.waiting(save), "resume at " + step)
 	save.river_step = "surfaced"
 	_expect(not RiverJourney.waiting(save), "the chapter is over")
+	for state: String in ["waiting", "arrived", "read"]:
+		save.river_letter = state
+		var copy: Progress = Progress.decode(save.encode(), 0)
+		_expect(copy.river_letter == state, "keep letter " + state)
+	var legacy: Dictionary = save.encode()
+	legacy.erase("riverLetter")
+	var migrated: Progress = Progress.decode(legacy, 0)
+	_expect(migrated.river_letter == "waiting", "the old ending receives a letter too")
+
+
+func _checkpoints(origin: float, arrival: float) -> void:
+	var save: Progress = Progress.new(0)
+	save.friendship = "dive"
+	save.rescue = "prison"
+	for step: String in ["current", "aunt"]:
+		save.river_step = step
+		save.river_distance = arrival - origin - 80.0
+		var legacy: Dictionary = save.encode()
+		legacy.erase("riverCheckpoint")
+		var old: Progress = Progress.decode(legacy, 0)
+		_expect(RiverJourney.entry_station(old, origin, arrival) == arrival, "shortcut for old " + step)
+		save.river_checkpoint = true
+		for distance: float in [0.0, arrival - origin - 80.0]:
+			save.river_distance = distance
+			var copy: Progress = Progress.decode(save.encode(), 0)
+			var station: float = RiverJourney.entry_station(copy, origin, arrival)
+			_expect(is_equal_approx(station, origin + distance), "upstream stop for " + step)
+	save.river_step = "surfaced"
+	_expect(RiverJourney.entry_station(save, origin, arrival) == arrival, "dive from the farms")

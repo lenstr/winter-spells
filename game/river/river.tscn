@@ -1401,35 +1401,11 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 1.2)
 shape = SubResource("BoxShape3D_5wiw7")
 
-[node name="Выход из темницы" type="Marker3D" parent="Тихая заводь" unique_id=952640776]
-transform = Transform3D(0.93781984, 0, 0.34712237, 0, 1, 0, -0.34712237, 0, 0.93781984, -2.494, -0.032, -21.126)
+[node name="Начало отсчёта" type="Marker3D" parent="Тихая заводь"]
+position = Vector3(-2.494, -0.032, -21.126)
 script = ExtResource("6_1awc0")
 kind = 6
-key = "arrival"
-caption = "Тихая заводь"
-
-[node name="У Аглаи" type="Marker3D" parent="Тихая заводь" unique_id=2131510457]
-transform = Transform3D(0.42656773, 0, 0.9044556, 0, 1, 0, -0.9044556, 0, 0.42656773, -6.728, 0.111, -27.804)
-script = ExtResource("6_1awc0")
-kind = 6
-key = "aglaya"
-caption = "Русалка Аглая"
-
-[node name="Аглая" type="Path3D" parent="Тихая заводь" unique_id=2119080950]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.291, 1.685, -29.296)
-curve = SubResource("Curve3D_obwa2")
-script = ExtResource("7_82bvo")
-storyteller = true
-topics = PackedStringArray()
-replies = PackedStringArray()
-dwell = 6.0
-call_name = "Аглая"
-place = "Тихая заводь"
-greeting = "Тс-с! Не бойся, я своя."
-question = "Как сюда попасть?"
-answer = "По стрелкам, по стрелкам!"
-reach = 4.2
-clearance = 0.6
+key = "headwaters"
 
 [node name="Дом Аглаи" type="Node3D" parent="Тихая заводь" unique_id=2096921717]
 transform = Transform3D(-0.97644156, 0, 0.2157821, 0, 1, 0, -0.2157821, 0, -0.97644156, -21.949, 0.067, -30.17)
@@ -4247,6 +4223,36 @@ ambience = Color(0.82, 0.8, 1, 1)
 daylight = Color(0.7, 0.68, 1, 1)
 sand = Color(0.33, 0.29, 0.34, 1)
 shore = Color(0.19, 0.26, 0.36, 1)
+
+[node name="Выход из темницы" type="Marker3D" parent="Омут Нимфадоры" unique_id=952640776]
+transform = Transform3D(0.483, 0, 0.876, 0, 1, 0, -0.876, 0, 0.483, -9.839, -0.177, -714.551)
+script = ExtResource("6_1awc0")
+kind = 6
+key = "arrival"
+caption = "Омут Нимфадоры"
+
+[node name="У Аглаи" type="Marker3D" parent="Омут Нимфадоры" unique_id=2131510457]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -9.38, -0.178, -716.018)
+script = ExtResource("6_1awc0")
+kind = 6
+key = "aglaya"
+caption = "Русалка Аглая"
+
+[node name="Аглая" type="Path3D" parent="Омут Нимфадоры" unique_id=2119080950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.19, 1.4, -719.34)
+curve = SubResource("Curve3D_obwa2")
+script = ExtResource("7_82bvo")
+storyteller = true
+topics = PackedStringArray()
+replies = PackedStringArray()
+dwell = 6.0
+call_name = "Аглая"
+place = "Омут Нимфадоры"
+greeting = "Тс-с! Не бойся, я своя."
+question = "Как сюда попасть?"
+answer = "По стрелкам, по стрелкам!"
+reach = 4.2
+clearance = 0.6
 
 [node name="Валун1" type="Node3D" parent="Омут Нимфадоры" unique_id=657622427]
 transform = Transform3D(-0.9948439, 0, 0.101418026, 0, 1, 0, -0.101418026, 0, -0.9948439, -9.929, -0.432, -707.245)

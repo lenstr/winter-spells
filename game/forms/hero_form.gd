@@ -4,9 +4,10 @@ extends Node3D
 ## The animal a wizard has turned into. It hangs on the hero's actor and
 ## borrows its position, so doors, cameras and quests keep one address for
 ## the hero. The human puppet stays posed underneath and is only hidden.
-const IDS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox"]
+const IDS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "fish"]
 const TITLES: Dictionary[String,String] = {
-	"mouse": "Мышка", "cat": "Кошка", "dog": "Собака", "eagle": "Орёл", "fox": "Лиса"
+	"mouse": "Мышка", "cat": "Кошка", "dog": "Собака", "eagle": "Орёл", "fox": "Лиса",
+	"fish": "Рыба"
 }
 ## Width, height and length of the resting body in metres, whiskers aside.
 const SIZE: Dictionary[String,Vector3] = {
@@ -14,7 +15,8 @@ const SIZE: Dictionary[String,Vector3] = {
 	"cat": Vector3(0.27, 0.7, 0.78),
 	"dog": Vector3(0.39, 0.97, 1.07),
 	"eagle": Vector3(0.36, 0.73, 0.62),
-	"fox": Vector3(0.3, 0.82, 1.2)
+	"fox": Vector3(0.3, 0.82, 1.2),
+	"fish": Vector3(0.55, 0.55, 1.0)
 }
 const MORPH: float = 0.76
 const HALF: float = 0.36
@@ -82,7 +84,8 @@ static func habit(key: String) -> Habit:
 			"cat": Habit.new([1.06, 1.16, 0.74, 0.68, 0.29, 0.62, 0.0]),
 			"dog": Habit.new([1.14, 1.05, 0.52, 0.8, 0.47, 0.88, 0.42]),
 			"eagle": Habit.new([1.2, 1.1, 0.6, 0.78, 0.0, 0.62, 0.0]),
-			"fox": Habit.new([1.12, 1.12, 0.64, 0.74, 0.37, 0.7, 0.24])
+			"fox": Habit.new([1.12, 1.12, 0.64, 0.74, 0.37, 0.7, 0.24]),
+			"fish": Habit.new([0.75, 0.82, 1.18, 0.65, 0.25, 0.58, 0.0])
 		}
 	return _habits[key]
 
@@ -149,6 +152,8 @@ func joint(key: StringName, relative: Vector3) -> Vector3:
 		return _at(&"muzzle", Vector3(0, 0, -0.03))
 	if key == &"head" or key == &"eyes":
 		return _at(&"head", relative * SIZE[shown].y)
+	if shown == "fish" and (key.begins_with("arm") or key.begins_with("leg")):
+		return _at("fin_%d" % paw, Vector3.ZERO)
 	if key.begins_with("arm"):
 		return _at("wing_%d_hand" % paw if shown == "eagle" else "leg_%d_foot" % paw, Vector3.ZERO)
 	if key.begins_with("leg"):
@@ -220,7 +225,13 @@ func _swap() -> void:
 		if part is GeometryInstance3D:
 			(part as GeometryInstance3D).extra_cull_margin = 1.6
 	_paint()
-	gait = BirdGait.new() if shown == "eagle" else BeastGait.new()
+	match shown:
+		"eagle":
+			gait = BirdGait.new()
+		"fish":
+			gait = FishGait.new()
+		_:
+			gait = BeastGait.new()
 	gait.bind(rig, shown)
 	gait.advance(_actor, 0, submerged)
 

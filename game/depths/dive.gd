@@ -76,6 +76,7 @@ var _breath: AirBubbles
 var _veil: ColorRect
 var _overlay: ShaderMaterial
 var _surface: Vector2
+var _from_farms: bool = false
 var _heading: Vector3
 var _mask: int
 var _afloat: float
@@ -212,7 +213,10 @@ func can_enter() -> bool:
 		not active
 		and _save.friendship == "dive"
 		and not _stage.flight.active
-		and _stage.rail.place == RailJourney.Place.GROUNDS
+		and (
+			_stage.rail.place == RailJourney.Place.GROUNDS
+			or (_walker.highroad and _save.river_step == "surfaced")
+		)
 		and not _stage.errands.lake.active
 		and _walker.air_time == 0
 		and _walker.immersion(_walker.point) >= 0.56
@@ -230,6 +234,7 @@ func enter(story: bool = false) -> void:
 	)
 	if _save.captive:
 		_stage.context.ledger.store()
+	_from_farms = _walker.highroad
 	_surface = _walker.point
 	_heading = Vector3(_walker.tilt, _walker.yaw, _walker.heading)
 	_mask = _walker.secret_mask
@@ -262,6 +267,7 @@ func resume() -> void:
 	if active or not _save.captive:
 		return
 	prepare()
+	_from_farms = false
 	_surface = SchoolPaths.flat(_stage.friends.pool.global_position)
 	_heading = Vector3(_walker.tilt, -1.86, -1.86)
 	_mask = _walker.secret_mask
@@ -276,8 +282,11 @@ func resume() -> void:
 func leave() -> void:
 	if staged:
 		return
-	if rafting:
-		river.checkpoint("surfaced" if _save.river_step == "brewed" else "")
+	if rafting and _save.river_step == "brewed":
+		_save.river_letter = "waiting"
+		river.checkpoint("surfaced")
+	elif rafting and not _from_farms:
+		river.checkpoint()
 	if away:
 		_save.captive = false
 		_stage.context.ledger.store()
@@ -307,8 +316,10 @@ func settle() -> void:
 
 func _cross() -> void:
 	below = not below
-	# Water washes every shape away. The cell itself never does.
-	_walker.restore()
+	# Only the fish keeps its shape across the surface. The story still
+	# needs a human visitor when it resumes in the cell.
+	if _walker.form != "fish" or _save.captive:
+		_walker.restore()
 	_walker.hero.disguise().submerged = below
 	if PhoneGraphics.detailed:
 		var view: Viewport = _stage.camera.get_viewport()
@@ -325,7 +336,9 @@ func _cross() -> void:
 	_stage.reachable.clear()
 	_stage.target = -1
 	_stage.reflections.invalidate()
-	if below and _save.captive and RiverJourney.waiting(_save):
+	if below and _from_farms:
+		river.enter()
+	elif below and _save.captive and RiverJourney.waiting(_save):
 		river.enter()
 	elif below and _save.captive:
 		captivity.enter()
@@ -354,7 +367,9 @@ func _cross() -> void:
 		var afar: bool = river.inside and _save.river_step == "surfaced"
 		river.leave()
 		village.rest()
-		if afar:
+		if _from_farms:
+			_return_to_opening()
+		elif afar:
 			_come_ashore()
 		else:
 			_return_to_opening()
@@ -362,13 +377,16 @@ func _cross() -> void:
 
 
 func _return_to_opening() -> void:
-	_walker.paths = _stage.context.paths
+	if _from_farms:
+		_stage.skyway.take_paths()
+	else:
+		_walker.paths = _stage.context.paths
 	_walker.secret_mask = _mask
 	_walker.place(_surface, _heading.y)
 	_walker.tilt = _heading.x
 	_walker.heading = _heading.z
 	_walker.swimming = _walker.immersion(_surface)
-	_stage.notice.emit("Лунное озеро")
+	_stage.notice.emit("Река у ферм" if _from_farms else "Лунное озеро")
 
 
 ## Where the pupil comes up once the potion is on the fire.
@@ -589,7 +607,7 @@ func _walk(delta: float) -> void:
 		guided = _walker.guidance(delta)
 		if not guided:
 			var wish: Vector2 = input.movement().rotated(-_walker.yaw)
-			var speed: float = (6.7 if fast else 4.15) * _walker.habit().speed
+			var speed: float = (6.7 if fast else 4.15) * _walker.form_speed(1.0)
 			_walker.velocity = _walker.velocity.lerp(wish * speed, 1 - exp(-delta * 11))
 	var next: Vector2
 	if captive:
@@ -610,7 +628,7 @@ func _walk(delta: float) -> void:
 	var stroke: bool = battling or ((fast or guided) and travel.length() > 0.001)
 	mission.combat = 1.0 if battling else move_toward(mission.combat, 0, delta * 1.52)
 	# A mouse scurries along the bottom, low enough for a crack in the wall.
-	var floating: bool = stroke and _walker.form != "mouse"
+	var floating: bool = _walker.form == "fish" or (stroke and _walker.form != "mouse")
 	_afloat = lerpf(_afloat, 1 if floating else 0, 1 - exp(-delta * 7.5))
 	if absf(_afloat - roundf(_afloat)) < 0.002:
 		_afloat = roundf(_afloat)
@@ -681,7 +699,7 @@ func _people(delta: float) -> void:
 
 func hint() -> String:
 	if can_enter():
-		return "Нырнуть"
+		return "Нырнуть к Нимфадоре" if _walker.highroad else "Нырнуть"
 	if captive and not staged:
 		return captivity.hint()
 	if not below or depth < 1 or staged or captive or ride.active or battling or trial.caught > 0:
@@ -944,12 +962,19 @@ func end_talk() -> void:
 func command(player: PlayerScreen, key: String) -> void:
 	if key == "reef-track":
 		player.command("close")
-		if rafting:
+		if _save.river_letter == "arrived":
+			river.messenger.open(player)
+		elif rafting:
 			river.track()
 		elif captive:
 			captivity.explain()
 		elif _save.river_step == "surfaced":
-			player.ui.toast("Нимфадора варит зелье. Пока можно вернуться к урокам", 5)
+			if below:
+				player.ui.toast("Всплыви, чтобы вернуться к реке у ферм")
+			elif _walker.highroad and can_enter():
+				player.ui.toast("Нажми «Нырнуть», чтобы попасть к Нимфадоре")
+			elif not _stage.skyway.river_route():
+				player.ui.toast("Подойди к воде у фермы и нырни")
 		elif _save.rescue == "pearl":
 			player.command("inventory")
 		elif not below:
@@ -1025,7 +1050,7 @@ func _river_command(player: PlayerScreen, key: String) -> void:
 			leave()
 		"reef-exit":
 			player.command("close")
-			if _save.river_step == "brewed" and not river.brew.active:
+			if _save.river_step in ["brewed", "surfaced"] and not river.brew.active:
 				leave()
 		"reef-person":
 			var i: int = key.get_slice("/", 1).to_int()

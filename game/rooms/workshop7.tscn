@@ -84,7 +84,7 @@ radius = 0.51
 [node name="Walls" type="Node3D" parent="."]
 script = ExtResource("1")
 archive = "res://assets/art/halls.wsp"
-model = "annex7"
+model = "annex6"
 
 [node name="Body" type="StaticBody3D" parent="Walls"]
 collision_layer = 3
@@ -99,7 +99,7 @@ position = Vector3(0, 2.9, 3.15)
 shape = SubResource("Shape_3")
 
 [node name="Bounds3" type="CollisionShape3D" parent="Walls/Body"]
-position = Vector3(-7.46, 2.9, 0)
+position = Vector3(7.46, 2.9, 0)
 shape = SubResource("Shape_6")
 
 [node name="Interior" type="Node3D" parent="."]
@@ -111,7 +111,7 @@ warm_distance = 8
 [node name="Lining" type="Node3D" parent="Interior"]
 script = ExtResource("1")
 archive = "res://assets/art/halls.wsp"
-model = "lining7"
+model = "lining6"
 
 [node name="RoomFloor" type="Area3D" parent="Interior"]
 script = ExtResource("3")
@@ -130,12 +130,12 @@ position = Vector3(0, 0, 0)
 shape = SubResource("Shape_9")
 
 [node name="Bounds2" type="CollisionShape3D" parent="Interior/RoomFloor"]
-position = Vector3(7.35, 0, -0.9)
+position = Vector3(-7.35, 0, -0.9)
 shape = SubResource("Shape_12")
 
 [node name="Arrival" type="Marker3D" parent="Interior"]
 position = Vector3(0, 0, 0)
-rotation = Vector3(0, 1.5707963267948966, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
 script = ExtResource("4")
 kind = 6
 key = "class12"
@@ -309,7 +309,7 @@ key = "workshop7"
 kind = 2
 where = "в пекарне"
 whither = "в пекарню"
-doors = PackedVector3Array(7.1, 0, -0.9)
+doors = PackedVector3Array(-7.1, 0, -0.9)
 lines = PackedStringArray("Печенье выходит через три минуты. Одно уже вышло. Само!", "Замешиваю тесто на смешных историях. Так оно лучше поднимается.", "Хлебная полка тёплая, как кошка. Потрогай!", "Эти булочки для гостиной. Ну хорошо, почти все.")
 chatter = PackedStringArray("Пахнет готовым!|Пахнет почти готовым.", "Кто насыпал звёзд?|Это сахар! Наверное.", "Попробуешь?|Я уже дважды.")
 

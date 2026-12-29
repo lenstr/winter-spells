@@ -7,7 +7,7 @@ extends SchoolDoor
 @export_group("Печать")
 ## Persistent identity independent of the label or the position in the tree.
 @export_enum("temporary", "paintings", "burrow", "nest", "shadows") var room_key: String = "temporary"
-@export_enum("mouse", "cat", "dog", "eagle", "fox", "shield", "vision") var spell: String = "shield":
+@export_enum("mouse", "cat", "dog", "eagle", "fox", "fish", "shield", "vision") var spell: String = "shield":
 	set(value):
 		spell = value
 		_dress()
@@ -25,6 +25,7 @@ extends SchoolDoor
 var opened: bool = false
 var _paint: ShaderMaterial
 var _inside: bool = false
+var _crossed: bool = false
 
 
 func _ready() -> void:
@@ -78,6 +79,7 @@ func open() -> void:
 
 func reset() -> void:
 	opened = false
+	_crossed = false
 	amount = 0
 	_pose(0)
 
@@ -88,7 +90,14 @@ func approach(_point: Vector3) -> void:
 
 
 func advance(point: Vector3, delta: float, _velocity: Vector2 = Vector2.ZERO) -> void:
-	_inside = _touches(to_local(point))
+	var local: Vector3 = to_local(point)
+	_inside = _touches(local)
+	if opened:
+		if local.z < -0.45 and absf(local.x) < opening and absf(local.y) < height:
+			_crossed = true
+		elif (_crossed and local.z > 0.65) or local.length() > 10:
+			opened = false
+			_crossed = false
 	var target: float = 1.0 if opened else 0.0
 	if amount != target:
 		amount = move_toward(amount, target, delta / swing_seconds)

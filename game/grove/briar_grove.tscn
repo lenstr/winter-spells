@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="patch"]
+
+[sub_resource type="CylinderShape3D" id="heartwood"]
+height = 6.0
+radius = 1.41
+
+[sub_resource type="CylinderShape3D" id="post"]
+height = 2.45
+radius = 0.26
+
+[node name="BriarGrove" type="Node3D"]
+
+[node name="Moonlamp" type="StaticBody3D" parent="."]
+position = Vector3(-9.8, 0, 14.45)
+rotation = Vector3(0, 1.57079633, 0)
+collision_layer = 3
+collision_mask = 0
+
+[node name="Foot" type="CollisionShape3D" parent="Moonlamp"]
+position = Vector3(0, 1.17, 0)
+shape = SubResource("post")
+
+[node name="Light" type="Marker3D" parent="Moonlamp"]
+script = ExtResource("patch")
+tone = 1
+radii = Vector2(1.7, 1.7)
+
+[node name="Choir" type="Node3D" parent="."]
+position = Vector3(-7.3, 0, 32.5)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="High" type="StaticBody3D" parent="Choir"]
+position = Vector3(-1.29, 0, 0)
+collision_layer = 3
+collision_mask = 0
+
+[node name="Foot" type="CollisionShape3D" parent="Choir/High"]
+position = Vector3(0, 1.17, 0)
+shape = SubResource("post")
+
+[node name="Low" type="StaticBody3D" parent="Choir"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Foot" type="CollisionShape3D" parent="Choir/Low"]
+position = Vector3(0, 1.17, 0)
+shape = SubResource("post")
+
+[node name="Middle" type="StaticBody3D" parent="Choir"]
+position = Vector3(1.29, 0, 0)
+collision_layer = 3
+collision_mask = 0
+
+[node name="Foot" type="CollisionShape3D" parent="Choir/Middle"]
+position = Vector3(0, 1.17, 0)
+shape = SubResource("post")
+
+[node name="Tree" type="StaticBody3D" parent="."]
+position = Vector3(-16.5, 0, 29.5)
+rotation = Vector3(0, 1.57079633, 0)
+collision_layer = 3
+collision_mask = 0
+
+[node name="Trunk" type="CollisionShape3D" parent="Tree"]
+position = Vector3(0, 3, 0)
+shape = SubResource("heartwood")
+
+[node name="Shade" type="Marker3D" parent="Tree"]
+script = ExtResource("patch")
+tone = 2
+radii = Vector2(6.7, 6.7)
+strength = 0.96
+
+[node name="Snag" type="Marker3D" parent="Tree"]
+position = Vector3(-1.54, 0, 2.43)

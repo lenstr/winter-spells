@@ -1,7 +1,7 @@
 extends SchoolProbe
 
 ## Every animal form of the hero on land, on the lake and in the dungeon.
-## One chapter runs with --part=land, sky, lake, cell, pair or scenes.
+## One chapter runs with --part=land, sky, lake, fish, cell, pair or scenes.
 
 
 func exercise() -> void:
@@ -20,6 +20,8 @@ func exercise() -> void:
 		await _sky(player)
 	if part in ["", "lake"]:
 		await _lake(player)
+	if part in ["", "fish"]:
+		await _fish_dive(player)
 	if part in ["", "scenes"]:
 		await _scenes(player)
 	if game.players.size() > 1 and part in ["", "pair"]:
@@ -79,7 +81,7 @@ func _land(player: PlayerScreen) -> void:
 			steps += 1 if walker.hero.guise.strike >= 0 else 0
 		await _capture("forms_%s_run" % id)
 		await _beside(player, "forms_%s_gallop" % id, 1.7)
-		_expect(id == "eagle" or steps > 1, "%s paws touch the ground %d" % [id, steps])
+		_expect(id in ["eagle", "fish"] or steps > 1, "%s paws touch the ground %d" % [id, steps])
 		player.press(&"jump", true)
 		simulate(player, 0.2)
 		await _beside(player, "forms_%s_leap" % id, 1.7)
@@ -182,10 +184,38 @@ func _lake(player: PlayerScreen) -> void:
 		simulate(player, 1.4)
 		player.controls.keys.clear()
 		_expect(walker.swimming > 0.7, "%s swims %.2f" % [id, walker.swimming])
+		if id == "fish":
+			_expect(walker.velocity.length() > 3.4, "fish outswims the wizard")
 		await _capture("forms_%s_lake" % id)
 		await _beside(player, "forms_%s_swim" % id, 1.2)
 	walker.change_form("")
 	simulate(player, 0.9)
+
+
+func _fish_dive(player: PlayerScreen) -> void:
+	var walker: Traveller = player.world.traveller
+	var dive: LakeDive = player.world.depths
+	player.command("travel_day/21")
+	player.save.friendship = "dive"
+	player.save.rescue = "return"
+	player.world.friends.refresh()
+	walker.place(SchoolPaths.flat(player.world.friends.pool.global_position), -1.86)
+	player.save.learn("fish")
+	player.command("form/fish")
+	simulate(player, 1)
+	_expect(walker.form == "fish" and dive.can_enter(), "reach the opening as a fish")
+	player.press(&"use", true)
+	simulate(player, 2.1)
+	_expect(dive.below and walker.hero.guise.submerged, "fish dives to the reef")
+	_expect(walker.form == "fish" and walker.swimming > 0.9, "fish floats even at rest")
+	await _capture("forms_reef_fish")
+	player.command("reef-exit")
+	simulate(player, 2.1)
+	_expect(not dive.active and not walker.hero.guise.submerged, "fish surfaces")
+	_expect(walker.form == "fish", "keep the form at the waterline")
+	player.command("spell/form")
+	simulate(player, 1)
+	_expect(not walker.form and walker.hero.rig.visible, "return to human on the lake")
 
 
 ## Scenes that need the wizard's hands take the form off, others keep it.
@@ -322,6 +352,16 @@ func _pair(player: PlayerScreen, other: PlayerScreen) -> void:
 	_expect(seen.guise.shown == "fox", "partner follows the next form")
 	_expect(player.world.partner.guise.shown == "cat", "forms are independent")
 	await _capture("forms_pair_two")
+	walker.change_form("fish")
+	for step: int in range(60):
+		player.tick(1.0 / 60)
+	other.world.refresh_partner(player.world)
+	_expect(seen.guise.shown == "fish", "partner sees fish")
+	var tail: int = seen.guise.rig.find_bone("veil")
+	_expect(
+		seen.guise.rig.get_bone_pose(tail).is_equal_approx(walker.hero.guise.rig.get_bone_pose(tail)),
+		"partner sees the same tail stroke"
+	)
 	walker.change_form("")
 	other.world.traveller.change_form("")
 	for step: int in range(90):

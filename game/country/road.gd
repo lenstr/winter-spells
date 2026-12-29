@@ -95,6 +95,9 @@ func at(x: float) -> Vector3:
 func region(point: Vector2) -> int:
 	if point.x < gates[0].x or (point.x < 78 and absf(point.y - gates[0].y) > 9):
 		return 0
+	# The eastern end of the north court reaches beyond the old valley edge.
+	if point.y <= NorthPlan.ENTRANCE + NorthPlan.DEPTH * 0.5 and point.x < 112:
+		return 0
 	if point.y > 100 and point.x <= half_width(point.y):
 		return 0
 	if point.x < gates[1].x:

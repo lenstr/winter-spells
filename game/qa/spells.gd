@@ -4,7 +4,7 @@ extends SchoolProbe
 ## Keyboard, touch and gamepad actions go through the same entry points
 ## as the real devices.
 const ALL: Array[String] = [
-	"broom", "griffin", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox"
+	"broom", "griffin", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox", "fish"
 ]
 var touch: bool = false
 
@@ -121,6 +121,11 @@ func _dock(player: PlayerScreen) -> void:
 	_expect(player.world.traveller.hero.spell <= 0, "no wand in paws")
 	await _tap(player, "spell/form")
 	_expect(player.world.traveller.form.is_empty(), "human again with one press")
+	await _tap(player, "spell/form")
+	await _tap(player, "form/fish")
+	simulate(player, 1.1)
+	_expect(player.world.traveller.hero.guise.shown == "fish", "choose the sixth form")
+	await _tap(player, "spell/form")
 	player.press(&"3", true)
 	player.press(&"2", true)
 	_expect(player.world.traveller.form == "cat", "digit picks an animal")

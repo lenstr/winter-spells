@@ -26,6 +26,7 @@ var touch_origin: Vector2 = Vector2.ZERO
 var touch_active: bool = false
 var aim_label: String = "Сияние"
 var guide_area: Rect2
+var route_hud: RouteHud = RouteHud.new()
 var reef_info: Rect2
 var reef_alarm: Rect2
 var compact: bool = false
@@ -93,6 +94,7 @@ func tick(delta: float) -> void:
 		and not stage.clock.current
 		and not stage.flight.active
 		and not stage.depths.active
+		and stage.traveller.destination.is_empty()
 	):
 		_paint_time += delta
 		if (
@@ -113,6 +115,7 @@ func _draw() -> void:
 	reef_info = Rect2()
 	reef_alarm = Rect2()
 	guide_area = Rect2()
+	route_hud.clear()
 	pop_area = Rect2()
 	reserved.clear()
 	if not stage or dream.visible or stage.assembly or stage.in_dialogue() or stage.depths.battling:
@@ -171,6 +174,10 @@ func popup() -> Rect2:
 		maxf(210, TEXT.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 30)
 	)
 	var y: float = size.y * 0.17 if size.y > 580 else size.y * 0.24
+	# Keep the quest toast beside the compass on a landscape phone.
+	if stage.traveller.destination and size.y <= 420 and size.x >= 500 and not stage.depths.active:
+		width = minf(width, size.x - 258)
+		return Rect2(14, 76, width, maxf(41, _message_height(width) + 15))
 	if stage.depths.below:
 		y = 146 if size.y > 520 else size.y - 150
 		if stage.traveller.destination and size.x < 816:
@@ -235,7 +242,7 @@ func _toolbar() -> void:
 		symbols.assign(["satchel", "journal", "muted" if save.muted else "sound", "waves", "pause"])
 		words_list.assign(["", "", "", "", ""])
 		narrow = true
-	if stage.depths.captive or (stage.depths.rafting and save.river_step != "brewed"):
+	if stage.depths.captive or (stage.depths.rafting and save.river_step not in ["brewed", "surfaced"]):
 		options.erase("reef-exit")
 		symbols.erase("waves")
 	if stage.cup.playing or stage.cup.stands.seated:
@@ -470,6 +477,7 @@ func _game() -> void:
 	spells.paint(self)
 	if not stage.depths.active:
 		_markers()
+	route_hud.paint(self)
 
 
 func _spectator() -> void:
@@ -546,6 +554,8 @@ func _interact(mobile: bool) -> void:
 		label = label.trim_prefix("Поговорить · ")
 	var padding: float = 28.0 if finger else 68.0
 	var desired: float = BOLD.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + padding
+	if right - left < 48:
+		return
 	var span: float = minf(right - left, maxf(166, desired))
 	var x: float = clampf((size.x - span) * 0.5, left, right - span)
 	if stage.depths.below and size.y < 500:

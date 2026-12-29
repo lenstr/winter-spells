@@ -54,6 +54,9 @@ func _play(task: SpellTask) -> SpellTask.Event:
 		SpellTask.Kind.DODGE:
 			if task.lane != task.danger:
 				task.act(task.danger)
+		SpellTask.Kind.SWIM:
+			if task.depth != task.pearl:
+				task.act(1 if task.pearl > task.depth else 0)
 		SpellTask.Kind.WARD:
 			if not task.friendly and task.guard <= 0 and task.approach < SpellTask.REACH:
 				task.act(task.danger)
@@ -149,10 +152,10 @@ func _vision() -> void:
 func _order() -> void:
 	var save: Progress = Progress.new(0)
 	var forms: Array[String] = SpellCourse.spells(0)
-	_expect(forms == ["mouse", "cat", "dog", "eagle", "fox"], "order of the forms")
+	_expect(forms == ["mouse", "cat", "dog", "eagle", "fox", "fish"], "order of the forms")
 	for i: int in range(forms.size()):
 		_expect(SpellCourse.next(save, 0) == forms[i], "next is " + forms[i])
-		_expect(SpellCourse.missing(save, "fox") == forms[i], "first step to the fox")
+		_expect(SpellCourse.missing(save, "fish") == forms[i], "first step to the fish")
 		for later: int in range(forms.size()):
 			var ready: bool = SpellCourse.available(save, forms[later])
 			_expect(ready == (later <= i), "one after another")
@@ -160,10 +163,12 @@ func _order() -> void:
 		_expect(SpellCourse.learned(save, 0) == i + 1, "count of forms")
 	_expect(SpellCourse.complete(save, 0) and SpellCourse.next(save, 0).is_empty(), "all forms")
 	_expect(not save.knows("shield") and SpellCourse.available(save, "shield"), "own subject")
-	_expect(SpellCourse.total(save) == 5, "count of spells")
+	_expect(SpellCourse.total(save) == 6, "count of spells")
 	save.lessons = [0, 4]
 	save.change_day(1)
 	_expect(save.knows("mouse") and save.lessons.is_empty(), "a spell outlives the day")
+	var restored: Progress = Progress.decode(save.encode(), 0)
+	_expect(restored.knows("fish") and SpellCourse.complete(restored, 0), "fish survives reload")
 
 
 func _places() -> void:
@@ -196,6 +201,17 @@ func _seal() -> void:
 		for i: int in range(90):
 			seal.advance(front, TICK)
 		_expect(not seal.blocks(Vector3.ZERO), "open " + id)
+		seal.advance(Vector3.FORWARD, TICK)
+		_expect(seal.opened, "door stays open inside " + id)
+		seal.advance(Vector3.ZERO, TICK)
+		_expect(not seal.blocks(Vector3.ZERO), "cross the threshold safely " + id)
+		for i: int in range(90):
+			seal.advance(front, TICK)
+		_expect(not seal.opened and seal.blocks(Vector3.ZERO), "closed after walking out " + id)
+		seal.open()
+		for i: int in range(90):
+			seal.advance(front, TICK)
+		_expect(not seal.blocks(Vector3.ZERO), "second opening " + id)
 		seal.reset()
 		seal.advance(front, TICK)
 		_expect(seal.blocks(Vector3.ZERO), "closed again " + id)

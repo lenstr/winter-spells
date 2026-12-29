@@ -19,6 +19,7 @@ class SecretChamber:
 	var start: float
 	var lift: float = 0.0
 	var unlocked: bool = false
+	var entered: bool = false
 	var _stage: Stage
 
 	func _init(marker: SchoolTrigger) -> void:
@@ -41,6 +42,12 @@ class SecretChamber:
 			if riddle.inside():
 				riddle.greet(delta)
 			return
+		var local: Vector3 = gate.to_local(stage.traveller.hero.position)
+		if local.z < -0.5 and absf(local.x) < 3.9:
+			entered = true
+		elif (entered and local.z > 0.85) or local.z > 7.5:
+			_close()
+			return
 		if lift < 1.0:
 			lift = minf(1, lift + delta * 0.95)
 			if lift >= 0.9:
@@ -56,13 +63,14 @@ class SecretChamber:
 		trigger.enabled = false
 		_stage.traveller.cancel()
 
-	## Far from the wing the lock falls asleep again, ready for a new round.
+	## Relock only after the visitor has cleared the moving panels.
 	func _close() -> void:
 		if riddle.state != SecretRiddle.State.IDLE:
 			riddle.reset()
 		if not unlocked:
 			return
 		unlocked = false
+		entered = false
 		lift = 0
 		trigger.enabled = true
 		jewel.hide()

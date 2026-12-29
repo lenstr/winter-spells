@@ -5,7 +5,7 @@ extends RefCounted
 ## always lights lanterns, collects and opens things without a lesson.
 const SUMMONS: Array[String] = ["broom", "griffin"]
 const CHARMS: Array[String] = ["shield", "vision"]
-const FORMS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox"]
+const FORMS: Array[String] = HeroForm.IDS
 const TITLES: Dictionary[String, String] = {
 	"broom": "Метла",
 	"griffin": "Грифон",
@@ -17,6 +17,7 @@ const TITLES: Dictionary[String, String] = {
 	"dog": "Собака",
 	"eagle": "Орёл",
 	"fox": "Лиса",
+	"fish": "Рыба",
 	"book": "Книга",
 }
 const NOTES: Dictionary[String, String] = {
@@ -29,6 +30,7 @@ const NOTES: Dictionary[String, String] = {
 	"dog": "Собачий облик",
 	"eagle": "Взлетает на открытом месте по кнопке прыжка",
 	"fox": "Лисий облик",
+	"fish": "Быстро плавает в озере и в реке",
 }
 const SYMBOLS: Dictionary[String, String] = {
 	"broom": "broom",
@@ -56,6 +58,7 @@ const LESSONS: Dictionary[String, String] = {
 	"dog": "school/18",
 	"eagle": "school/18",
 	"fox": "school/18",
+	"fish": "school/18",
 }
 const SHIELD_TIME: float = 8.0
 const VISION_TIME: float = 7.0

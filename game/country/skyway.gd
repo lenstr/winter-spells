@@ -93,13 +93,19 @@ func take_paths() -> void:
 	_world.flight.paths = paths
 
 
-## The river is too deep to walk on. Land just above the waterline,
-## with the farmhouse and the way back to school in sight.
+## First surfacing after the escape. Leave the pupil beside the swim entry.
 func come_ashore() -> void:
 	take_paths()
 	var landing: Marker3D = landscape.get_node("Выход из реки")
 	_walker.place(SchoolPaths.flat(landing.global_position), landing.global_rotation.y)
 	advance(0.0)
+
+
+func river_route() -> bool:
+	prepare()
+	var bank: Marker3D = landscape.get_node("Выход из реки")
+	var at: Vector3 = bank.global_position + Vector3.FORWARD * 4
+	return hike(START, "river_bank", "Река у ферм", {"x": at.x, "z": at.z, "angle": 0.0})
 
 
 func destination(stop: int) -> Vector2:
@@ -242,6 +248,15 @@ func advance(delta: float) -> void:
 			return
 		prepare()
 	var part: int = paths.road.region(point)
+	# After a trip to the farms the scenery is already primed. Entering
+	# the eastern galleries must not load it again through the walls.
+	if part == 0 and not _world.flight.active and _walker.area & SchoolPaths.INSIDE:
+		if _visible:
+			_stream(_walker.hero.position, false)
+		if not _walker.destination:
+			_walker.paths = _world.context.paths
+			_world.flight.paths = _world.context.paths
+		return
 	if part != 0 or point.x > 43 or _walker.paths == paths:
 		_shift(part)
 	if part == 0 and point.x < 38 and not _walker.destination and not _world.flight.active:

@@ -3,7 +3,7 @@ extends IllustratedBook
 
 ## A map is a view of the current player's Stage. Stopping in a compartment
 ## or leaving a guided tour is handled by the corresponding travel system.
-const WING_ROOMS: Array[int] = [7, 10, 13, 14, 6, 9, 5, 8, 11, 12]
+const WING_ROOMS: Array[int] = [10, 7, 13, 14, 6, 9, 5, 8, 12, 11]
 const WING_HINTS: Array[String] = [
 	"Отправить письма",
 	"Галерея приливов",
@@ -29,7 +29,11 @@ const ACTIONS: Dictionary[String,String] = {
 	"sky": "sky-map",
 	"walk": "walk-map",
 	"wings": "atlas/wings",
-	"upper": "atlas/upper"
+	"upper": "atlas/upper",
+	"north0": "atlas/north0",
+	"north1": "atlas/north1",
+	"north2": "atlas/north2",
+	"north3": "atlas/north3"
 }
 const DIRECTIONS: Dictionary[StringName,Vector2] = {
 	&"up": Vector2.UP, &"down": Vector2.DOWN, &"left": Vector2.LEFT, &"right": Vector2.RIGHT
@@ -83,6 +87,11 @@ func _local() -> String:
 		)
 	):
 		return "wings"
+	if not stage.flight.active and zone.begins_with("north"):
+		if zone == "north_walk":
+			return "north0" if walker.point.x < 0 else "north2"
+		var room: int = zone.substr(5).to_int()
+		return "north%d" % ((2 if room >= 20 else 0) + (1 if room % 4 >= 2 else 0))
 	if not stage.flight.active and zone in UPPER_ZONES:
 		return "upper"
 	if not stage.flight.active and zone.begins_with("keep"):
@@ -100,7 +109,7 @@ func _visit(id: String, turned: bool = true) -> void:
 	var name: String = section
 	if section == "town":
 		name = "harbour" if rail.town else "flowers"
-	elif section in ["wings", "upper"]:
+	elif section in ["wings", "upper"] or section.begins_with("north"):
 		name = "castle"
 	paper_art = art(name)
 	page.title = "Карта мира"
@@ -120,7 +129,7 @@ func _visit(id: String, turned: bool = true) -> void:
 	_tab("rail", "Поезд", "express")
 	if player.world.skyway.available():
 		_tab("walk" if section == "walk" else "sky", "Полёт", "wing")
-	selected = ACTIONS["castle" if section in ["wings", "upper"] else section]
+	selected = ACTIONS["castle" if name == "castle" else section]
 	match section:
 		"valley":
 			_valley()
@@ -130,6 +139,8 @@ func _visit(id: String, turned: bool = true) -> void:
 			_castle()
 		"wings":
 			_wings()
+		"north0", "north1", "north2", "north3":
+			_north(section.right(1).to_int())
 		"upper":
 			_upper()
 		"rail":
@@ -197,6 +208,7 @@ func _valley() -> void:
 	hint = "Иди по стрелке или удерживай " + _guide() + ". Крестик отменяет путь."
 	if rail.in_station():
 		hint = "Указатель ведёт на перрон. К замку спустись по лестнице."
+	_link("grove-guide", "Чащобник", "forest")
 	if player.save.house:
 		_link("residence", "В гостиную", "house-" + player.save.house)
 	if player.world.skyway.available():
@@ -259,9 +271,35 @@ func _wings() -> void:
 			if gap < closest:
 				here = key
 				closest = gap
-	_link("atlas/castle", "Классы и Большой зал", "academy")
+	_link("atlas/castle", "Классы", "academy")
+	_link("atlas/north0", "Огни Севера", "star8")
 	if player.save.house:
 		_link("residence", "К своей гостиной", "house-" + player.save.house)
+
+
+func _north(index: int) -> void:
+	var walker: Traveller = player.world.traveller
+	var zone: String = walker.paths.zone(walker.point, walker.secret_mask)
+	var west_side: bool = index < 2
+	var base: int = (0 if west_side else 20) + (index % 2) * 2
+	player.menu.title = "Огни Севера · %d / 40" % player.save.north_lights.size()
+	for row: int in range(4, -1, -1):
+		for col: int in range(2):
+			var id: int = base + row * 4 + (1 - col if west_side else col)
+			var key: String = "north-go/%d" % id
+			var slot: int = NorthPlan.LOCKS.find(id)
+			var note: String = ""
+			var icon: String = NorthPlan.ICONS[NorthPlan.THEMES[id]]
+			if slot >= 0:
+				icon = "keys"
+				note = "Ключ · " + NorthPlan.NAMES[NorthPlan.KEYS[slot]]
+			_stop(key, NorthPlan.NAMES[id], icon, note, id in player.save.north_lights)
+			if zone == "north%d" % id:
+				here = key
+	_link("atlas/wings", "Крылья", "wing")
+	for i: int in range(4):
+		if i != index:
+			_link("atlas/north%d" % i, ("Запад" if i < 2 else "Восток") + (" I" if i % 2 == 0 else " II"), "star8")
 
 
 func _upper() -> void:
@@ -347,6 +385,9 @@ func _long_distance() -> void:
 func choose(owner: PlayerScreen, key: String) -> bool:
 	if not owner.menu.has_action(key):
 		return false
+	if key == "grove-guide":
+		owner.world.grove.guide(owner)
+		return true
 	for id: String in ACTIONS:
 		if key == ACTIONS[id]:
 			_visit(id)
@@ -455,7 +496,7 @@ func paint(page: SchoolMenu) -> void:
 	match section:
 		"valley":
 			AtlasInk.valley(page, self)
-		"castle", "wings":
+		"castle", "wings", "north0", "north1", "north2", "north3":
 			AtlasInk.castle(page, self)
 		"upper":
 			AtlasInk.upper(page, self)

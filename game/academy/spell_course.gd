@@ -3,7 +3,7 @@ extends RefCounted
 
 ## The lasting abilities of the school. Lessons of one subject are taken in
 ## the order of this list. Progress remembers only the learned keys.
-const KEYS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "shield", "vision"]
+const KEYS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "fish", "shield", "vision"]
 const PLACES: Array[int] = [18, 19, 20]
 const TUTORS: Array[int] = [19, 20, 21]
 ## Practical potions are a daily lesson, not a lasting ability.
@@ -14,7 +14,7 @@ const POTIONS_TUTOR: int = 22
 const DAILY: Array[int] = [4, 5, 6]
 const POTIONS_DAILY: int = 7
 const SPELLS: Array[Array] = [
-	["mouse", "cat", "dog", "eagle", "fox"], ["shield"], ["vision"]
+	HeroForm.IDS, ["shield"], ["vision"]
 ]
 const TITLES: Dictionary[String, String] = {
 	"mouse": "Облик мыши",
@@ -22,6 +22,7 @@ const TITLES: Dictionary[String, String] = {
 	"dog": "Облик собаки",
 	"eagle": "Облик орла",
 	"fox": "Облик лисы",
+	"fish": "Облик рыбы",
 	"shield": "Щит света",
 	"vision": "Ясный взгляд",
 	"potion": "Котёл по рецепту"
@@ -34,6 +35,7 @@ const TASKS: Dictionary[String, String] = {
 	"Найди спрятанную вещь по запаху. Чем ближе лапы, тем ярче горит нос. Не броди слишком долго, след остывает.",
 	"eagle": "Удерживай кнопку, чтобы набирать высоту. Отпусти, чтобы снизиться. Пролетай сквозь кольца.",
 	"fox": "Лучи фонарей освещают два укрытия из трёх. Перебеги в тёмный куст до вспышки.",
+	"fish": "Плыви за жемчужинами. Поднимайся и ныряй, чтобы оказаться с жемчужиной на одной глубине.",
 	"shield":
 	"Подними щит навстречу тени, когда она войдёт в кольцо. Золотые искры дружеские, их пропускай.",
 	"vision":
@@ -46,7 +48,8 @@ const REWARDS: Dictionary[String, String] = {
 	"cat": "Мягкий прыжок, точный шаг. Теперь тебе знаком облик кошки.",
 	"dog": "Ни один след не потеряется. Теперь тебе знаком облик собаки.",
 	"eagle": "Ветер держит крылья. Теперь тебе знаком облик орла.",
-	"fox": "Хитрость сильнее спешки. Теперь тебе знаком облик лисы. Все пять обликов освоены!",
+	"fox": "Хитрость сильнее спешки. Теперь тебе знаком облик лисы.",
+	"fish": "Жемчужины собраны! Теперь ты можешь стать рыбой и быстро плавать даже против течения.",
 	"shield": "Тени отступают перед светом. Теперь ты умеешь поднимать щит.",
 	"vision": "Туман больше не обманет. Теперь ты видишь скрытое.",
 	"potion": "Зелье получилось прозрачным и ароматным. Урок на сегодня пройден."
@@ -57,6 +60,7 @@ const USES: Dictionary[String, String] = {
 	"dog": "Пригодится, когда дорогу подскажет только запах.",
 	"eagle": "Пригодится там, где путь лежит по воздуху.",
 	"fox": "Пригодится там, где надо перехитрить стражу.",
+	"fish": "В воде ты плывёшь быстрее, а над сушей скользишь на волшебных плавниках.",
 	"shield": "Развеивает теневые завесы, которые закрывают проходы. Подойди к завесе и примени щит.",
 	"vision": "Находит проходы за туманом. Подойди к туманной стене и всмотрись."
 }
@@ -66,6 +70,7 @@ const COLORS: Dictionary[String, Color] = {
 	"dog": Color("e8b06a"),
 	"eagle": Color("9fd8ff"),
 	"fox": Color("ff8d57"),
+	"fish": Color("54dfd8"),
 	"shield": Color("8d6bff"),
 	"vision": Color("9ff3ee"),
 	"potion": Color("8be08c")

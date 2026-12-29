@@ -14,8 +14,6 @@ func _init(stage: Stage) -> void:
 		if door is SpellSeal:
 			var seal: SpellSeal = door as SpellSeal
 			seals.append(seal)
-			if seal.room_key in stage.save.open_rooms and stage.save.knows(seal.spell):
-				seal.open()
 
 
 func advance() -> void:
@@ -36,6 +34,8 @@ func advance() -> void:
 func hint() -> String:
 	if not nearby:
 		return ""
+	if nearby.room_key in _stage.save.open_rooms and _stage.save.knows(nearby.spell):
+		return "Открыть снова · " + nearby.caption
 	if _stage.save.knows(nearby.spell):
 		return "Применить · " + SpellCourse.TITLES[nearby.spell]
 	return "Осмотреть · " + nearby.caption
@@ -53,7 +53,10 @@ func use(player: PlayerScreen) -> bool:
 func answer(player: PlayerScreen, id: String) -> bool:
 	if not nearby or nearby.spell != id or not _stage.save.knows(id):
 		return false
-	SpellPractice.new(player, id, SpellPractice.Mode.TRIAL, _open.bind(nearby))
+	if nearby.room_key in _stage.save.open_rooms:
+		_open(nearby)
+	else:
+		SpellPractice.new(player, id, SpellPractice.Mode.TRIAL, _open.bind(nearby))
 	return true
 
 

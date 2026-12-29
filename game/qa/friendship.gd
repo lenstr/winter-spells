@@ -466,6 +466,10 @@ func _trail() -> bool:
 	_expect(story.trail.done("paw2"), "to the stairs")
 	_saved("bakery", "paw2")
 	_expect(player.world.traveller.destination == "school/12", "guide to the bakery")
+	simulate(player, 0.2)
+	await _capture("friend_bakery_route")
+	var trail: RouteHud = player.ui.route_hud
+	_expect(not trail.marks.is_empty() or trail.edge.is_finite(), "visible way to the bakery")
 	return true
 
 

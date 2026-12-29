@@ -5,6 +5,9 @@ func exercise() -> void:
 	var player: PlayerScreen = pupil()
 	var other: PlayerScreen = pupil(1) if game.players.size() > 1 else null
 	var page: SchoolMenu = player.menu
+	if "--bakery-route" in OS.get_cmdline_user_args():
+		await _bakery_route(player, other)
+		return
 	if other:
 		other.press(&"map", true)
 		other.command("atlas/castle")
@@ -70,6 +73,65 @@ func exercise() -> void:
 	await _visit(player, 1, "harbour", 7)
 
 
+## The same command as the last paw print and the quest notebook.
+func _bakery_route(player: PlayerScreen, other: PlayerScreen) -> void:
+	var walker: Traveller = player.world.traveller
+	var trail: RouteHud = player.ui.route_hud
+	player.ui.touch_mode = PhoneGraphics.enabled
+	player.save.friendship = "bakery"
+	player.world.friends.refresh()
+	player.command("friend-guide")
+	simulate(player, 0.25)
+	_expect(walker.destination == "school/12" and not walker.route.is_empty(), "Sonya's route")
+	if walker.route.is_empty():
+		return
+	var initial: Vector2 = walker.point
+	var turn: Vector2 = walker.route[0] - walker.point
+	var yaw: float = atan2(-turn.x, -turn.y)
+	walker.yaw = yaw + PI
+	walker.follow(0)
+	player.ui.queue_redraw()
+	await _capture("bakery_turn")
+	_expect(trail.edge.is_finite(), "turn around when the route starts behind the camera")
+	walker.yaw = yaw
+	walker.follow(0)
+	player.ui.queue_redraw()
+	await _capture("bakery_footsteps")
+	_expect(not trail.marks.is_empty(), "floor arrows before holding guide")
+	_expect(player.ui.hits.has("guide") and player.ui.hits.has("cancel_route"), "compass buttons")
+	_expect(walker.point.is_equal_approx(initial), "the trail never moves the pupil")
+	if other:
+		var second: RouteHud = other.ui.route_hud
+		_expect(second.marks.is_empty() and not second.edge.is_finite(), "separate routes")
+	player.controls.keys[&"up"] = true
+	simulate(player, 0.23)
+	player.controls.keys.clear()
+	await _capture("bakery_walk")
+	_expect(not trail.marks.is_empty() or trail.edge.is_finite(), "manual directions")
+	player.controls.keys[&"guide"] = true
+	var climbing: bool = false
+	var seen: int = 0
+	for step: int in range(1400):
+		simulate(player, 0.1)
+		if not walker.destination:
+			break
+		var tile: SceneLayout.Shape = walker.paths.surface(walker.point, walker.secret_mask)
+		if not climbing and tile and tile.treads:
+			climbing = true
+			await _capture("bakery_steps")
+		elif step % 8 == 0:
+			await _frames(1)
+		else:
+			continue
+		seen += 1
+		_expect(not trail.marks.is_empty() or trail.edge.is_finite(), "route at " + str(walker.point))
+	player.controls.keys.clear()
+	simulate(player, 0.6)
+	await _capture("bakery_finish")
+	_expect(seen > 1 and player.world.friends.bakery.inside(), "reach the baker")
+	_expect(trail.marks.is_empty() and not trail.edge.is_finite(), "arriving clears arrows")
+
+
 func _guidance(player: PlayerScreen) -> void:
 	var walker: Traveller = player.world.traveller
 	var initial: Vector2 = walker.point
@@ -94,6 +156,9 @@ func _guidance(player: PlayerScreen) -> void:
 		player.pointer_down(11, close, true)
 		player.pointer_up(11, close)
 	_expect(not walker.destination and walker.route.is_empty(), "cancel at arrow")
+	simulate(player, 0.2)
+	await _frames(2)
+	_expect(player.ui.route_hud.marks.is_empty() and not player.ui.route_hud.edge.is_finite(), "no arrows after cancellation")
 
 
 func _campus(player: PlayerScreen) -> void:

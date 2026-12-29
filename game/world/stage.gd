@@ -62,6 +62,8 @@ var _minute: Node3D
 var lake: MoonLake
 var errands: ValleyErrands
 var forest: ForbiddenForest
+var grove: BriarGrove
+var north: NorthCourt = NorthCourt.new()
 var friends: FriendshipStory
 var depths: LakeDive
 var chime: ChimeStory
@@ -221,6 +223,7 @@ func _setup_activities() -> void:
 	errands = ValleyErrands.new(self)
 	buildings = ValleyBuildings.new(self)
 	forest = ForbiddenForest.new(self)
+	grove = BriarGrove.new(self)
 	LoadTrace.mark("interiors")
 	chime = ChimeStory.new(self)
 	flight = Pilot.new(self)
@@ -249,6 +252,14 @@ func _setup_season() -> void:
 	LoadTrace.mark("country")
 	ShaderWarmup.prepare(camera)
 	LoadTrace.mark("season")
+	var heritage: HeritageDecor = HeritageDecor.new()
+	add_child(heritage)
+	heritage.setup(self)
+	add_child(north)
+	north.setup(self)
+	var workshop_art: WorkshopDecor = WorkshopDecor.new()
+	add_child(workshop_art)
+	workshop_art.setup(self)
 	_disperse()
 	_update_stars()
 	LoadTrace.mark("stage")
@@ -295,6 +306,7 @@ func _art(parent: Node3D, pack: ArtPack, component: String) -> Node3D:
 
 func morning() -> void:
 	sync_season()
+	depths.river.messenger.advance(0.0)
 	_weather(0)
 	_light()
 
@@ -1163,6 +1175,7 @@ func advance(delta: float) -> void:
 		friends.advance(delta)
 		lodging.advance(delta)
 		keep.advance(delta)
+		north.advance()
 		_stream_school(delta)
 		for sector: Campus in zones:
 			sector.animate(time)
@@ -1177,6 +1190,8 @@ func advance(delta: float) -> void:
 		buildings.update(delta)
 		wildlife.advance(time, delta, traveller.hero.position, _season)
 		forest.advance(delta)
+		grove.advance(delta)
+		depths.river.messenger.advance(delta)
 		chime.walk()
 	airschool.advance(delta)
 	locals.update(delta)

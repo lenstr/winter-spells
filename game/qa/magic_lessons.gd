@@ -110,6 +110,9 @@ func _play(player: PlayerScreen, page: SpellPractice, stages: int) -> void:
 			SpellTask.Kind.DODGE:
 				if task.lane != task.danger:
 					player.press(&"right" if task.danger > task.lane else &"left", true)
+			SpellTask.Kind.SWIM:
+				if task.depth != task.pearl:
+					player.press(&"down" if task.pearl > task.depth else &"up", true)
 			SpellTask.Kind.WARD:
 				if not task.friendly and task.guard <= 0 and task.approach < SpellTask.REACH:
 					var sides: Array[StringName] = [&"left", &"up", &"right"]
@@ -211,3 +214,39 @@ func _passage(player: PlayerScreen) -> void:
 		var restored: Progress = Progress.decode(player.save.encode(), 0)
 		_expect(seal.room_key in restored.open_rooms, "passage saved " + id)
 		_expect(restored.reset().open_rooms.is_empty(), "new pupil starts outside")
+		_cross(player, seal)
+		_expect(player.hint().begins_with("Открыть снова"), "repeat visit offered " + id)
+		await _capture("magic_closed_" + id)
+		player.press(&"use", true)
+		player.press(&"use", false)
+		simulate(player, seal.swing_seconds + 0.1)
+		_expect(seal.opened and not player.menu.visible, "open with use after solving " + id)
+		_expect(not seal.blocks(seal.global_position), "second visit allowed " + id)
+		_cross(player, seal)
+		_expect(player.save.open_rooms.count(seal.room_key) == 1, "one reward per room " + id)
+
+
+## Cross the threshold with the same movement input as a pupil, then walk
+## out backwards. The seal must never trap the player in the doorway.
+func _cross(player: PlayerScreen, seal: SpellSeal) -> void:
+	var walker: Traveller = player.world.traveller
+	for entering: bool in [true, false]:
+		var key: StringName = &"up" if entering else &"down"
+		player.controls.keys[key] = true
+		for i: int in range(90):
+			player.tick(1.0 / 60)
+			var z: float = seal.to_local(walker.hero.global_position).z
+			if (entering and z < -1.1) or (not entering and z > 1.7):
+				break
+		player.controls.keys.clear()
+		simulate(player, 0.32)
+		var spot: Vector3 = seal.to_local(walker.hero.global_position)
+		if entering:
+			_expect(spot.z < -1 and seal.opened, "enter " + seal.room_key + " " + str(spot))
+		else:
+			_expect(spot.z > 1, "leave " + seal.room_key + " " + str(spot))
+	simulate(player, seal.swing_seconds + 0.1)
+	_expect(not seal.opened and seal.blocks(seal.global_position), "closed on exit " + seal.room_key)
+	var veil: MeshInstance3D = seal.get_node("Veil")
+	var sign: Sprite3D = seal.get_node("Sign")
+	_expect(veil.visible and sign.visible, "seal visible again " + seal.room_key)

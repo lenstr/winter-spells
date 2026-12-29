@@ -1,6 +1,8 @@
 extends "res://game/qa/kingdom.gd"
 
-## From the drain of the dungeon to the surface, a kilometre downstream. The
+const Homes = preload("res://game/qa/homes.gd")
+
+## From the drain of the dungeon to the surface, 150 metres downstream. The
 ## whole chapter is played with the input of a pupil. --part=views only
 ## takes pictures, --part=lane watches the lens along the whole way.
 var _dive: LakeDive
@@ -16,6 +18,13 @@ func exercise() -> void:
 		_player.ui.touch_mode = true
 	_player.save.friendship = "dive"
 	_player.save.rescue = "prison"
+	if _part() == "post":
+		_hero = _player.world.traveller
+		_river = _player.world.depths.river
+		_player.save.river_step = "surfaced"
+		_player.save.river_letter = "waiting"
+		await _post()
+		return
 	_enter(_player, true)
 	_player.command("reef-story")
 	simulate(_player, 1.75)
@@ -41,6 +50,8 @@ func exercise() -> void:
 			_cost()
 		_:
 			await _story()
+			await _revisit()
+			await _post()
 
 
 func continue_swim(player: PlayerScreen) -> void:
@@ -63,7 +74,9 @@ func _length() -> float:
 
 
 func _story() -> void:
-	_expect(absf(_length() - 1000) < 3, "one kilometre to the aunt")
+	_expect(absf(_length() - 150) < 0.1, "150 metres to the aunt")
+	_expect(absf(_river.station - _river._start()) < 1, "first escape at the new entrance")
+	_upstream(12.0)
 	_expect(_hero.destination == "river_aglaya", "compass to the mermaid")
 	_expect(follow(_player, 8), "swim to the mermaid")
 	_expect(_dive.nearest and _dive.nearest.call_name == "Аглая", "old mermaid")
@@ -81,12 +94,14 @@ func _story() -> void:
 	_player.command("reef-w/go")
 	simulate(_player, 0.5)
 	_expect(_player.save.river_step == "aunt" and _hero.destination == "river_nymphadora", "go")
-	_expect(_hero.remaining() > 960, "a long way, %.0f m" % _hero.remaining())
+	_expect(roundi(_hero.remaining()) == 150, "compass shows %.2f m" % _hero.remaining())
 	_player.command("reef-exit")
 	simulate(_player, 0.2)
 	_expect(_dive.rafting and _dive.sinking, "no surfacing before the potion")
-	_expect(follow(_player, 270), "swim a kilometre")
-	_expect(_player.save.river_distance > 900, "distance is saved")
+	_upstream(80.0)
+	_expect(_hero.destination == "river_nymphadora", "resume the route to the aunt")
+	_expect(follow(_player, 65), "swim downstream to the cottage")
+	_expect(_player.save.river_distance > 900, "cottage position in the original survey")
 	_expect(_hero.location == "Избушка Нимфадоры", "inside the cottage")
 	await _capture("river_hut")
 	_expect(_dive.nearest and _dive.nearest.call_name == "Нимфадора", "the aunt is at home")
@@ -98,7 +113,7 @@ func _story() -> void:
 	_player.command("reef-w/hunt")
 	simulate(_player, 0.6)
 	_expect(_player.save.river_step == "crabs", "hunting")
-	await _reload()
+	_reload()
 	for i: int in range(3):
 		await _hunt(i)
 	_expect(_player.save.river_crabs.size() == 3, "three different crabs")
@@ -114,23 +129,34 @@ func _press_use() -> void:
 	_expect(_player.menu.visible, "conversation")
 
 
-## Leave the story in the middle of the river and come back to the place.
+## Visit the older reaches, postpone the story, then follow the compass again.
+func _upstream(metres: float) -> void:
+	var course: RiverCourse = _river.paths.course
+	var target: float = _river._start() - metres
+	var goal: Vector2 = course.spot(target)
+	_expect(_hero.guide("test", "Вверх по течению", goal, course.heading(target)), "upstream route")
+	_expect(follow(_player), "swim %.0f metres upstream" % metres)
+	_expect(absf(_river.station - target) < 1.0, "reach the upstream stop")
+	_reload()
+
+
 func _reload() -> void:
-	var before: float = _player.save.river_distance
+	var before: float = _river.station
+	var step: String = _player.save.river_step
 	_player.command("pause")
 	_expect(_player.menu.has_action("reef-postpone"), "postpone the story")
 	_expect(not _player.menu.has_action("reef-exit"), "no early surfacing")
 	_player.command("reef-postpone")
 	simulate(_player, 1.6)
 	_expect(not _dive.active and not _player.save.captive, "back at the lake")
-	_expect(_player.save.river_step == "crabs", "the step stays")
+	_expect(_player.save.river_step == step, "the step stays at " + step)
 	_player.press(&"use", true)
 	_player.command("reef-story")
 	simulate(_player, 1.7)
 	_expect(_dive.rafting and _dive.depth == 1, "continue in the river")
-	_expect(absf(_player.save.river_distance - before) < 60, "near the same place")
+	_expect(absf(_river.station - before) < 1.0, "same stop at " + step)
 	var copy: Progress = Progress.decode(_player.save.encode(), 0)
-	_expect(copy.river_step == "crabs" and copy.captive, "saved")
+	_expect(copy.river_step == step and copy.captive and copy.river_checkpoint, "saved " + step)
 	simulate(_player, 0.4)
 
 
@@ -201,6 +227,111 @@ func _brew() -> void:
 	_player.command("close")
 
 
+func _revisit() -> void:
+	var land: CountryPaths = _player.world.skyway.paths
+	_expect(_player.save.river_letter == "waiting", "the letter waits until sleep")
+	_expect(not _river.messenger.deer, "no early messenger")
+	for visit: int in range(2):
+		if visit == 0:
+			_hero.yaw = 0
+			_player.controls.keys[&"up"] = true
+			simulate(_player, 1.65)
+			_player.controls.keys.clear()
+			simulate(_player, 0.35)
+		_expect(_hero.swimming > 0.9 and _dive.can_enter(), "swim from the bank")
+		_expect(not land.takeoff(_hero.point), "no takeoff on the river")
+		var here: Vector2 = _hero.point
+		_player.press(&"use", true)
+		simulate(_player, 1.8)
+		_expect(_dive.rafting and not _player.save.captive, "return to river without prison")
+		if not _dive.rafting:
+			return
+		_expect(absf(_river.station - _river._start()) < 1.0, "revisit at the new entrance")
+		_expect(_hero.destination == "river_nymphadora", "returning route to the cottage")
+		if visit == 0:
+			_expect(follow(_player, 45), "return to the cottage")
+			_expect(_hero.location == "Избушка Нимфадоры", "cottage still open")
+			_press_use()
+			_expect(not _player.menu.has_action("reef-w/brew"), "no more brewing")
+			_player.command("close")
+		_player.command("reef-exit")
+		simulate(_player, 1.8)
+		_expect(_hero.paths == land and _hero.point.distance_to(here) < 0.15, "same river surface")
+		_expect(_player.save.river_letter == "waiting", "repeat dive preserves message")
+	await _capture("river_swim")
+	_player.controls.keys[&"down"] = true
+	simulate(_player, 1.75)
+	_player.controls.keys.clear()
+	simulate(_player, 0.5)
+	_expect(_hero.swimming < 0.1 and _hero.highroad, "walk out of the river")
+
+
+func _post() -> void:
+	# Keep the country paths until Skyway has restored the school region.
+	_hero.home()
+	simulate(_player, 0.5)
+	var lodging: Homes = Homes.new()
+	lodging.game = game
+	await _wake_at_home(lodging)
+	failures += lodging.failures
+	lodging.free()
+
+
+func _wake_at_home(lodging: Homes) -> void:
+	var arrived: bool = await lodging._arrive(_player, "wing", 0)
+	_expect(arrived, "arrive at the common room")
+	if not arrived:
+		return
+	var settled: bool = await lodging._choose(_player, "wing", 0)
+	if not settled:
+		return
+	var session: SchoolSession = game.session
+	session.clock = School.DAY
+	var day: int = _player.save.day
+	_player.press(&"use", true)
+	_expect(session.slumber() > 0, "fall asleep")
+	session.tick(0.9)
+	_expect(not _river.messenger.deer, "no letter before dawn")
+	session.tick(3)
+	simulate(_player, 1.8)
+	var post: RiverMessenger = _river.messenger
+	_expect(_player.save.day == day + 1, "the date advances at sunrise")
+	_expect(_player.save.river_letter == "arrived", "the letter arrives at sunrise")
+	_expect(post.near(), "the deer arrives next morning")
+	if not post.near():
+		return
+	await _capture("river_deer")
+	if _part() == "post":
+		_player.command("journal")
+		_expect(_player.menu.has_action("reef-track"), "the journal offers the unread letter")
+		_player.command("reef-track")
+		_expect(_player.menu.page == "river-letter", "read the letter from the journal")
+	else:
+		_tap_deer(post)
+	_expect("доделала зелье" in _player.menu.description, "letter from Nymphadora")
+	_expect(_player.save.river_letter == "read", "the letter was read")
+	await _capture("river_letter")
+	_player.command("reef-track")
+	_expect(_hero.destination == "river_bank", "the letter offers a path to the farms")
+	if _part() == "post":
+		_expect(follow(_player, 245), "the compass leads from bed to the river")
+		_expect(_hero.highroad and _player.world.depths.can_enter(), "the guide arrives in swimmable water")
+	_player.command("cancel_route")
+	session.sleep(0)
+	session.tick(4)
+	simulate(_player, 0.5)
+	_expect(not post.near() and _player.save.river_letter == "read", "no second messenger")
+
+
+func _tap_deer(post: RiverMessenger) -> void:
+	var lens: Camera3D = _player.world.camera
+	var screen: Vector2 = lens.unproject_position(post.deer.position + Vector3.UP)
+	var tap: Vector2 = screen * _player.size / Vector2(_player.viewport.size)
+	_player.pointer_down(45, tap, false)
+	_player.pointer_up(45, tap)
+	_expect(_player.menu.page == "river-letter", "click the deer")
+
+
 # ------------------------------------------------------------------ pictures
 
 
@@ -259,10 +390,10 @@ func _lane(quarter: String) -> void:
 	var course: RiverCourse = _river.paths.course
 	if quarter:
 		# Four stretches can run side by side, --part=lane0 to --part=lane3.
-		var from: float = _river._start() + quarter.to_int() * 250.0
+		var from: float = _river._start() + quarter.to_int() * _length() / 4
 		_hero.place(course.spot(from), course.heading(from))
 	if quarter and quarter != "3":
-		var to: float = _river._start() + (quarter.to_int() + 1) * 250.0
+		var to: float = _river._start() + (quarter.to_int() + 1) * _length() / 4
 		_hero.guide("test", "Дальше", course.spot(to), course.heading(to))
 	else:
 		_river.track()

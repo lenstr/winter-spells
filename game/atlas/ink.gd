@@ -199,6 +199,8 @@ static func _stop(
 	var w: float = rect.size.x
 	var h: float = rect.size.y
 	var show_note: bool = not stop.note.is_empty() and h >= 42 and w >= 139
+	if book.section.begins_with("north") and w < 230:
+		show_note = false
 	var symbol: float = minf(minf(31, h * 0.59), w * 0.21)
 	var margin: float = clampf(w * 0.052, 5, 16)
 	var sign: Vector2 = Vector2(rect.position.x + margin + symbol * 0.5, rect.get_center().y)
@@ -250,7 +252,8 @@ static func _stop(
 
 
 static func castle(page: SchoolMenu, book: WorldAtlas) -> void:
-	var wings: bool = book.section == "wings"
+	var north: bool = book.section.begins_with("north")
+	var wings: bool = book.section == "wings" or north
 	var area: Rect2 = book.surface
 	var w: float = area.size.x
 	var h: float = area.size.y
@@ -271,10 +274,15 @@ static func castle(page: SchoolMenu, book: WorldAtlas) -> void:
 				x - width * 0.5, area.position.y + (start - band) * 0.67, width, band
 			)
 			page.frame(title, Color("111934ec"), Color("eac56c93"), 12)
+			var caption: String = "Западное крыло" if i == 0 else "Восточное крыло"
+			if north:
+				var number: int = book.section.right(1).to_int()
+				var lane: int = number % 2 * 2 + (1 - i if number < 2 else i) + 1
+				caption = ("Запад" if number < 2 else "Восток") + " · " + str(lane)
 			_caption(
 				page,
 				title.grow(-3),
-				"Западное крыло" if i == 0 else "Восточное крыло",
+				caption,
 				roundi(minf(21, band * 0.67)),
 				page.GOLD,
 				page.DISPLAY
@@ -287,7 +295,8 @@ static func castle(page: SchoolMenu, book: WorldAtlas) -> void:
 		var point: Vector2 = Vector2(
 			area.get_center().x, area.position.y + start + spacing * (i + 0.5)
 		)
-		_badge(page, point, minf(minf(26, gap * 0.41), height * 0.46), decks[i])
+		var radius: float = minf(minf(26, gap * 0.41), height * 0.46)
+		_badge(page, point, radius, str(5 - i) if north else decks[i], north)
 
 
 ## The tower stands over the two classes, the cellar lies below them.
@@ -315,13 +324,17 @@ static func upper(page: SchoolMenu, book: WorldAtlas) -> void:
 		_badge(page, row - Vector2(left, 0), radius, UPPER[i])
 
 
-static func _badge(page: SchoolMenu, point: Vector2, radius: float, deck: String) -> void:
+static func _badge(
+	page: SchoolMenu, point: Vector2, radius: float, deck: String, north: bool = false
+) -> void:
 	page.draw_circle(point, radius, Color("16132cee"), true, -1, true)
 	page.draw_arc(point, radius, 0, TAU, 36, page.GOLD, 1, true)
 	var cap: Rect2 = Rect2(point - Vector2.ONE * radius, Vector2.ONE * radius * 2)
 	if radius >= 20:
 		cap.size.y = radius * 1.35
 		var word: String = "подвал" if deck == "П" else "этаж"
+		if north:
+			word = "ряд"
 		page.words(Rect2(point.x - radius, point.y + 2, radius * 2, 15), word, 11, page.PAPER)
 	page.words(cap, deck, clampf(radius * 0.86, 11, 19), page.GOLD, page.DISPLAY)
 

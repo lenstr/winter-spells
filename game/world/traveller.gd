@@ -134,6 +134,14 @@ func habit() -> HeroForm.Habit:
 	return HeroForm.habit(form)
 
 
+## The fish glides slowly on land but can outrun a swimmer even in the shallows.
+func form_speed(depth: float) -> float:
+	var speed: float = habit().speed
+	if form == "fish":
+		return lerpf(speed, 1.65, smoothstep(0.0, 0.8, depth))
+	return speed
+
+
 func _dye_scarf() -> void:
 	if save.house:
 		var house: Dictionary = School.house(save.house)
@@ -419,7 +427,7 @@ func _jump_frame(delta: float) -> void:
 
 
 func immersion(at: Vector2) -> float:
-	if season == "winter":
+	if season == "winter" and not highroad:
 		if not opening:
 			return 0
 		return minf(opening.depth(at), paths.immersion(at))
@@ -438,7 +446,7 @@ func walk(delta: float) -> void:
 		var step: Vector2 = controls.movement().rotated(-yaw)
 		var sprint: float = 10.2 if highroad else 7.35
 		var speed: float = (sprint if run else 4.12) * (1.0 - 0.42 * swimming)
-		speed *= habit().speed
+		speed *= form_speed(swimming)
 		var traction: float = 3.4 if air_time > 0 else 14.0 - 10.43 * skating
 		velocity = velocity.lerp(step * speed, 1.0 - exp(-traction * delta))
 	var floor_piece: SceneLayout.Shape = paths.surface(point, secret_mask)
@@ -461,7 +469,7 @@ func walk(delta: float) -> void:
 	_jump_frame(delta)
 	var lake: bool = (area & SchoolPaths.LAKE) != 0
 	var depth: float = immersion(point) if lake and air_time == 0 else 0
-	var ice: bool = season == "winter" and lake and depth <= 0.1
+	var ice: bool = season == "winter" and not highroad and lake and depth <= 0.1
 	swimming = lerpf(swimming, depth, 1 - exp(-delta * 12))
 	var pace: float = minf(1, old.distance_to(point) / maxf(0.0001, delta * 5.4))
 	var glide: float = pace if ice and (run or guided) else 0

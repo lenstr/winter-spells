@@ -3,17 +3,18 @@ extends RefCounted
 
 ## Rules of one magical exercise, without any drawing. Each ability asks for
 ## a different skill. A mistake explains itself and never ends the lesson.
-enum Kind { SNEAK, LEAP, TRACK, SOAR, DODGE, WARD, SCRY, BREW }
+enum Kind { SNEAK, LEAP, TRACK, SOAR, DODGE, SWIM, WARD, SCRY, BREW }
 enum Event { NONE, GOOD, BAD, WON }
 enum Owl { ASLEEP, STIRS, AWAKE }
-const GOALS: Array[int] = [3, 4, 3, 5, 5, 6, 3, 6]
-const TRIALS: Array[int] = [2, 3, 2, 3, 3, 4, 2, 4]
+const GOALS: Array[int] = [3, 4, 3, 5, 5, 5, 6, 3, 6]
+const TRIALS: Array[int] = [2, 3, 2, 3, 3, 3, 4, 2, 4]
 const LABELS: Array[Array] = [
 	["Бежать"],
 	["Прыжок"],
 	["Влево", "Вверх", "Вниз", "Вправо"],
 	["Вверх"],
 	["Слева", "В центре", "Справа"],
+	["Всплыть", "Нырнуть"],
 	["Слева", "Сверху", "Справа"],
 	["Первый", "Второй", "Третий"],
 	["Мята", "Мёд", "Вишня", "Помешать"]
@@ -58,6 +59,10 @@ var altitude: float = 0.5
 var climb: float = 0
 var ring: float = 0.5
 var approach: float = 1
+## Fish, depths from the surface to the river bed.
+var depth: int = 1
+var pearl: int = 1
+var swim_depth: float = 1
 ## Fox and shield
 var lane: int = 1
 var danger: int = 0
@@ -151,6 +156,8 @@ func act(choice: int, down: bool = true) -> Event:
 			return _leap()
 		Kind.TRACK:
 			return _track(choice)
+		Kind.SWIM:
+			depth = clampi(depth + (1 if choice else -1), 0, 2)
 		Kind.DODGE:
 			lane = choice
 		Kind.WARD:
@@ -180,6 +187,14 @@ func advance(delta: float) -> Event:
 			needle = pingpong(time / maxf(0.95, 1.5 - 0.09 * level()), 1.0)
 		Kind.SOAR:
 			return _soar(delta, step)
+		Kind.SWIM:
+			swim_depth = move_toward(swim_depth, depth, delta * 6.5)
+			approach -= step / maxf(1.45, 2.6 - 0.19 * level())
+			if approach <= 0:
+				if absf(swim_depth - pearl) < 0.45:
+					return _good("Есть жемчужина! Меняй глубину, за ней плывёт следующая.")
+				approach = 1
+				return _bad("Жемчужина проплыла мимо. Плыви по её дорожке до самой встречи.")
 		Kind.DODGE:
 			approach -= step / maxf(1.15, 1.95 - 0.12 * level())
 			if approach <= 0:
@@ -212,6 +227,9 @@ func _prepare() -> void:
 			var before: float = ring
 			while absf(ring - before) < 0.2:
 				ring = _random.randf_range(0.16, 0.84)
+			approach = 1
+		Kind.SWIM:
+			pearl = (depth + _random.randi_range(1, 2)) % 3
 			approach = 1
 		Kind.DODGE:
 			# Never repeat the safe place, the fox has to move every time.

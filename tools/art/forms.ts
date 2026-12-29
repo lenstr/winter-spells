@@ -1,4 +1,4 @@
-// Five shapes a young wizard can take. Each animal is modelled for this
+// Six shapes a young wizard can take. Each animal is modelled for this
 // project around the same knitted scarf and star clasp, so the player still
 // recognises the hero. Animals look along -Z and stand on the ground.
 import {
@@ -27,6 +27,7 @@ import {
 } from "./flesh";
 import { type Eye, type Wrap, eyes, scarf } from "./regalia";
 import { eagle } from "./eagle";
+import { fish } from "./fish";
 
 const pack = new Archive();
 type Limb = [Vec, Vec, Vec, Vec];
@@ -1265,4 +1266,5 @@ function brush(
 }
 
 await eagle(pack);
+fish(pack);
 await pack.write("forms");

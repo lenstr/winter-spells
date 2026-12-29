@@ -58,8 +58,8 @@
     {
       "id": 2,
       "title": "Музыкальная башня",
-      "teacher": "Западное крыло",
-      "side": -1,
+      "teacher": "Восточное крыло",
+      "side": 1,
       "index": 2,
       "floor": 2,
       "icon": "bells",
@@ -88,8 +88,8 @@
     {
       "id": 5,
       "title": "Мастерская часов",
-      "teacher": "Восточное крыло",
-      "side": 1,
+      "teacher": "Западное крыло",
+      "side": -1,
       "index": 2,
       "floor": 2,
       "icon": "star8",
@@ -98,8 +98,8 @@
     {
       "id": 6,
       "title": "Почтовый архив",
-      "teacher": "Западное крыло",
-      "side": -1,
+      "teacher": "Восточное крыло",
+      "side": 1,
       "index": 3,
       "floor": 1,
       "icon": "letter",
@@ -108,8 +108,8 @@
     {
       "id": 7,
       "title": "Пекарня",
-      "teacher": "Восточное крыло",
-      "side": 1,
+      "teacher": "Западное крыло",
+      "side": -1,
       "index": 3,
       "floor": 1,
       "icon": "star8",

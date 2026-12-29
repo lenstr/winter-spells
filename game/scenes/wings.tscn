@@ -66,8 +66,8 @@ position = Vector3(-30, 4, -26)
 [node name="Atlas" instance=ExtResource("3") parent="West"]
 position = Vector3(-33, 9, -55)
 
-[node name="Music" instance=ExtResource("4") parent="West"]
-position = Vector3(-33, 9, -77.96)
+[node name="Music" instance=ExtResource("4") parent="East"]
+position = Vector3(33, 9, -95.5)
 
 [node name="TeaRoom" instance=ExtResource("5") parent="East"]
 position = Vector3(30, 4, -26)
@@ -75,14 +75,14 @@ position = Vector3(30, 4, -26)
 [node name="Orangery" instance=ExtResource("6") parent="East"]
 position = Vector3(33, 9, -55)
 
-[node name="Workshop" instance=ExtResource("7") parent="East"]
-position = Vector3(33, 9, -77.96)
+[node name="Workshop" instance=ExtResource("7") parent="West"]
+position = Vector3(-33, 9, -95.5)
 
-[node name="Archive" instance=ExtResource("8") parent="West"]
-position = Vector3(-15.5, 4, -24.1)
-
-[node name="Bakery" instance=ExtResource("9") parent="East"]
+[node name="Archive" instance=ExtResource("8") parent="East"]
 position = Vector3(15.5, 4, -24.1)
+
+[node name="Bakery" instance=ExtResource("9") parent="West"]
+position = Vector3(-15.5, 4, -24.1)
 
 [node name="WestGallery0" instance=ExtResource("10") parent="West"]
 position = Vector3(-27.96, 4, -17.04)
@@ -213,10 +213,10 @@ model = "sign0"
 position = Vector3(-9.68, 7.29, -15.3)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
-[node name="sign1 Почтовый архив" type="Node3D" parent="Signs"]
+[node name="sign1 Пекарня" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign1"
+model = "sign17"
 position = Vector3(-23.45, 7.62, -25)
 rotation = Vector3(0, -1.5707963267948966, 0)
 
@@ -259,10 +259,10 @@ model = "sign7"
 position = Vector3(-33, 12.62, -49.44)
 rotation = Vector3(0, 3.141592653589793, 0)
 
-[node name="sign8 Музыкальная башня" type="Node3D" parent="Signs"]
+[node name="sign8 Мастерская часов" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign8"
+model = "sign24"
 position = Vector3(-33, 12.62, -60.56)
 
 [node name="sign9 Мастерская карт" type="Node3D" parent="Signs"]
@@ -279,10 +279,10 @@ model = "sign10"
 position = Vector3(-28.44, 12.62, -77.96)
 rotation = Vector3(0, -1.5707963267948966, 0)
 
-[node name="sign11 Музыкальная башня" type="Node3D" parent="Signs"]
+[node name="sign11 Мастерская часов" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign11"
+model = "sign27"
 position = Vector3(-27.56, 12.62, -77.96)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
@@ -293,10 +293,10 @@ model = "sign12"
 position = Vector3(-37.52, 12.66, -77.96)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
-[node name="sign13 Музыкальная башня" type="Node3D" parent="Signs"]
+[node name="sign13 Мастерская часов" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign13"
+model = "sign27"
 position = Vector3(-38.52, 12.66, -77.96)
 rotation = Vector3(0, -1.5707963267948966, 0)
 
@@ -321,10 +321,10 @@ model = "sign16"
 position = Vector3(9.68, 7.29, -15.3)
 rotation = Vector3(0, -1.5707963267948966, 0)
 
-[node name="sign17 Пекарня" type="Node3D" parent="Signs"]
+[node name="sign17 Почтовый архив" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign17"
+model = "sign1"
 position = Vector3(23.45, 7.62, -25)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
@@ -367,10 +367,10 @@ model = "sign23"
 position = Vector3(33, 12.62, -49.44)
 rotation = Vector3(0, 3.141592653589793, 0)
 
-[node name="sign24 Мастерская часов" type="Node3D" parent="Signs"]
+[node name="sign24 Музыкальная башня" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign24"
+model = "sign8"
 position = Vector3(33, 12.62, -60.56)
 
 [node name="sign25 Зимний сад" type="Node3D" parent="Signs"]
@@ -387,10 +387,10 @@ model = "sign26"
 position = Vector3(28.44, 12.62, -77.96)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
-[node name="sign27 Мастерская часов" type="Node3D" parent="Signs"]
+[node name="sign27 Музыкальная башня" type="Node3D" parent="Signs"]
 script = ExtResource("17")
 archive = "res://assets/art/passages.wsp"
-model = "sign27"
+model = "sign11"
 position = Vector3(27.56, 12.62, -77.96)
 rotation = Vector3(0, -1.5707963267948966, 0)
 

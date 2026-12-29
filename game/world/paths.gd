@@ -12,10 +12,10 @@ const FAMILY: int = 60
 const STUDENT: int = 64
 const UPSTAIRS: int = 128
 const STEP: float = 0.5
-const GRID: Rect2i = Rect2i(-224, -304, 449, 979)
+const GRID: Rect2i = Rect2i(-224, -422, 449, 1097)
 ## Rows north of the surveyed ground. Only the upper floors of the school
 ## stand there, everything beside them stays closed.
-const NORTH: Rect2i = Rect2i(-224, -304, 449, 96)
+const NORTH: Rect2i = Rect2i(-224, -422, 449, 214)
 const COURT: String = "res://game/scenes/courtyard.tscn"
 
 var _isolated: bool = false
@@ -107,6 +107,7 @@ func _init(
 	register_scene(valley)
 	register_scene(load("res://game/scenes/academy.tscn") as PackedScene)
 	register_scene(load("res://game/scenes/wings.tscn") as PackedScene)
+	NorthPlan.register(layout)
 	if layout.machine:
 		galleries = GalleryRoutes.new(self)
 	soil = GroundProfile.current()

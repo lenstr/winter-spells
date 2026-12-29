@@ -89,17 +89,29 @@ func height(at: Vector2, secret_mask: int = 0) -> float:
 	var space: SchoolPaths = _local(road.region(at))
 	if space:
 		return space.height(at, secret_mask)
-	return terrain_height(at)
+	# A swimmer's feet are lowered from the surface by Traveller.walk().
+	return maxf(terrain_height(at), terrain.river_height(at))
 
 
 func immersion(at: Vector2) -> float:
-	return school.immersion(at) if road.region(at) == 0 else 0.0
+	var region: int = road.region(at)
+	if region == 0:
+		return school.immersion(at)
+	if region % 2 == 0:
+		return 0
+	var water: float = terrain.river_height(at)
+	if not is_finite(water):
+		return 0
+	# terrain_height includes bridges. Their planks remain dry.
+	return smoothstep(0.0, 0.94, water - terrain_height(at))
 
 
 func name_at(at: Vector2, secret_mask: int = 0) -> String:
 	var space: SchoolPaths = _local(road.region(at))
 	if space:
 		return space.name_at(at, secret_mask)
+	if immersion(at) > 0.1:
+		return "Река у ферм"
 	var floor_here: SceneLayout.Shape = layout.floor_at(at)
 	if floor_here:
 		return floor_here.location
@@ -120,7 +132,12 @@ func zone(at: Vector2, secret_mask: int = 0) -> String:
 
 func flags(at: Vector2, secret_mask: int = 0) -> int:
 	var space: SchoolPaths = _local(road.region(at))
-	return space.flags(at, secret_mask) if space else FLOOR | LENS | SKY
+	if space:
+		return space.flags(at, secret_mask)
+	var area: int = FLOOR | LENS | SKY
+	if immersion(at) > 0:
+		area |= LAKE
+	return area
 
 
 func _slope(at: Vector2, margin: float) -> bool:
@@ -133,7 +150,7 @@ func _slope(at: Vector2, margin: float) -> bool:
 	return dx * dx + dz * dz < limit * limit
 
 
-func clear_ground(at: Vector2, margin: float = 0.3) -> bool:
+func clear_ground(at: Vector2, margin: float = 0.3, swimming: bool = false) -> bool:
 	if at.y < -104 or at.y > 116:
 		return false
 	_sample(at.x)
@@ -164,13 +181,15 @@ func clear_ground(at: Vector2, margin: float = 0.3) -> bool:
 	if gap < deck + 0.8 + margin and absf(soil - _center.y) > 0.42:
 		return false
 	if soil <= terrain.river_height(at) + 0.1 * margin:
-		return false
+		return swimming
 	return _slope(at, margin)
 
 
 func can_step(at: Vector2, secret_mask: int = 0) -> bool:
 	var space: SchoolPaths = _local(road.region(at))
-	return space.can_step(at, secret_mask) if space else clear_ground(at)
+	if space:
+		return space.can_step(at, secret_mask)
+	return clear_ground(at, 0.3, true)
 
 
 func lens_blocked(at: Vector3, secret_mask: int) -> bool:
@@ -183,7 +202,7 @@ func lens_blocked(at: Vector3, secret_mask: int) -> bool:
 		if at.y < _center.y + _span.rail_height:
 			return true
 	return (
-		at.y < terrain_height(point) + 0.18
+		at.y < height(point) + 0.18
 		or layout.blocked(point, at.y, true, 0.10)
 		or terrain.wooded(at, 0.17)
 	)

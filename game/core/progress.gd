@@ -25,7 +25,7 @@ const DEEDS: Array[String] = [
 ]
 const RESCUE: Array[String] = ["crabs", "shark", "return", "pearl", "prison"]
 const SKILLS: Array[String] = [
-	"broom", "griffin", "team", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox"
+	"broom", "griffin", "team", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox", "fish"
 ]
 const RIVER: Array[String] = ["current", "aunt", "crabs", "brewed", "surfaced"]
 const HIDDEN_ROOMS: Array[String] = ["paintings", "burrow", "nest", "shadows"]
@@ -65,8 +65,13 @@ var reunited: bool = false
 var captive: bool = false
 var cell_seconds: float = 0.0
 var river_step: String = ""
+var river_letter: String = ""
+var grove_step: int = 0
+var north_lights: Array[int] = []
 var river_crabs: Array[int] = []
 var river_distance: float = 0.0
+## An actual stop on the new route. Zero can also mean the headwaters.
+var river_checkpoint: bool = false
 var village: Array[String] = []
 var chime: String = ""
 var race_best: float = 0
@@ -228,6 +233,8 @@ static func decode(data: Variant, slot: int) -> Progress:
 	# Previously sorted players already had access to both mounts and the cup.
 	if not src.has("skills") and not save.house.is_empty():
 		save.skills = ["broom", "griffin", "team"]
+	save.north_lights = _numbers(src.get("northLights"), range(NorthPlan.NAMES.size()))
+	save.grove_step = HeroProfile.index(src.get("groveStep"), 4, 0)
 	save.souvenirs = _numbers(src.get("souvenirs"), range(4))
 	save.duels = _numbers(src.get("duels"), range(3))
 	save.beacons = _numbers(src.get("beacons"), range(3))
@@ -266,6 +273,10 @@ static func decode(data: Variant, slot: int) -> Progress:
 
 func _restore_escape(src: Dictionary) -> void:
 	river_step = _enum(src.get("riverStep"), RIVER)
+	if river_step == "surfaced":
+		river_letter = _enum(src.get("riverLetter"), ["waiting", "arrived", "read"])
+		if river_letter.is_empty():
+			river_letter = "waiting"
 	captive = river_step != "surfaced" and _flag(src.get("captive"))
 	if river_step.is_empty():
 		if src.has("cellElapsed"):
@@ -280,6 +291,7 @@ func _restore_escape(src: Dictionary) -> void:
 				cell_seconds = minf(LunchBreak.LENGTH, LunchBreak.WATCH + elapsed - 900)
 		return
 	river_distance = minf(1000.0, _number(src.get("riverDistance")))
+	river_checkpoint = _flag(src.get("riverCheckpoint")) and src.has("riverDistance")
 	if river_step in ["crabs", "brewed", "surfaced"]:
 		river_crabs = _numbers(src.get("riverCrabs"), range(3))
 
@@ -315,7 +327,11 @@ func encode() -> Dictionary:
 		"captive": captive,
 		"cellElapsed": cell_seconds,
 		"riverStep": river_step,
+		"riverLetter": river_letter,
+		"groveStep": grove_step,
+		"northLights": north_lights,
 		"riverDistance": river_distance,
+		"riverCheckpoint": river_checkpoint,
 		"riverCrabs": river_crabs,
 		"village": village,
 		"record": record,

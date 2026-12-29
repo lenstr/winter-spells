@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://game/grove/briar_grove.tscn" id="briar"]
+
 [ext_resource type="PackedScene" path="res://game/friendship/moon_garden.tscn" id="moon_garden"]
 [ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="Arrival"]
 
@@ -552,3 +554,5 @@ tint = Color(0.98, 0.72, 0.345, 1)
 diameter = 0.34
 
 [node name="Лунные зеркала" parent="." instance=ExtResource("moon_garden")]
+
+[node name="BriarGrove" parent="." instance=ExtResource("briar")]

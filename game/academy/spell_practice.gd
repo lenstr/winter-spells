@@ -104,6 +104,8 @@ func press(_screen: PlayerScreen, action: StringName, down: bool) -> bool:
 				return _strike(0, action)
 		SpellTask.Kind.TRACK:
 			return _strike([&"left", &"up", &"down", &"right"].find(action), action)
+		SpellTask.Kind.SWIM:
+			return _strike([&"up", &"down"].find(action), action)
 		SpellTask.Kind.WARD:
 			return _strike([&"left", &"up", &"right"].find(action), action)
 		SpellTask.Kind.DODGE:
