@@ -15,6 +15,11 @@ const output = process.env.WINTER_RESULTS ?? "build/android";
 const root = process.env.WEB_ROOT ?? "dist/web";
 const names = new Set(await readdir(root));
 await mkdir(output, { recursive: true });
+if (names.has("blocks")) {
+  for (const name of await readdir(join(root, "blocks"))) {
+    names.add("blocks/" + name);
+  }
+}
 const flags = process.argv.slice(2);
 if (!flags.length) flags.push("--comparison", "--groups=yard", "--frames=120");
 const touch = flags.includes("--touch-play");

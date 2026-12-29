@@ -1,3 +1,4 @@
+import { boundaries, directoryOffset, blockPath, type Block } from "./pack";
 import { strict as assert } from "node:assert";
 import { mkdir, rename, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -44,6 +45,7 @@ if (process.env.WINTER_WEB_TEMPLATE) {
 if (flags.includes("--inputs")) {
   // Used only by the two-release installation test fixture.
   assert.notEqual(folder, resolve("dist/web"));
+  config.fileSizes["index.pck"] = file("index.pck").size;
   config.args = [
     "--",
     "--verify",
@@ -112,6 +114,31 @@ async function describe(path: string) {
   return { path, type: types[ext], bytes: data.length, digest: digest(data) };
 }
 
+async function splitPack() {
+  const data = await file("index.pck").bytes();
+  const header = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const offset = directoryOffset(header);
+  const directory = new DataView(
+    data.buffer,
+    data.byteOffset + offset,
+    data.length - offset,
+  );
+  const cuts = boundaries(header, directory);
+  const blocks: Block[] = [];
+  const output = join(folder, "blocks");
+  await rm(output, { recursive: true, force: true });
+  await mkdir(output);
+  for (let i = 1; i < cuts.length; i++) {
+    const offset = cuts[i - 1];
+    const content = data.subarray(offset, cuts[i]);
+    const tag = digest(content);
+    await Bun.write(join(folder, blockPath(tag)), content);
+    blocks.push({ offset, bytes: content.length, digest: tag });
+  }
+  return blocks;
+}
+
+const blocks = await splitPack();
 const entries = [];
 for (const name of [
   "index.js",
@@ -150,6 +177,8 @@ const worker = await read("worker.ts");
 const version = new Bun.CryptoHasher("sha256")
   .update(page)
   .update(worker)
+  .update(await read("pack.ts"))
+  .update(JSON.stringify(blocks))
   .update(JSON.stringify(entries))
   .digest("hex")
   .slice(0, 20);
@@ -161,6 +190,7 @@ await Bun.write(
   await bundle("worker.ts", {
     VERSION: JSON.stringify(version),
     FILES: JSON.stringify(entries),
+    BLOCKS: JSON.stringify(blocks),
   }),
 );
 // Keep the installed Pages application on its original manifest and worker URLs.

@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { copyFile, mkdir, readdir, appendFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, open } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { launch } from "./browser";
 import { GamePage } from "./game_page";
@@ -19,7 +19,20 @@ async function make(name: string) {
       await copyFile(from, join(copy, file));
     }
   }
-  await appendFile(join(copy, "transfer.html"), "\n<!-- " + name + " -->\n");
+  if (name === "winter") {
+    const pack = join(copy, "index.pck");
+    if (process.env.PREVIOUS_PACK) {
+      await copyFile(process.env.PREVIOUS_PACK, pack);
+    } else {
+      // A byte in the reserved header changes the download without breaking Godot.
+      const handle = await open(pack, "r+");
+      try {
+        await handle.write(Uint8Array.of(1), 0, 1, 40);
+      } finally {
+        await handle.close();
+      }
+    }
+  }
   const task = Bun.spawnSync(
     [process.execPath, "run", "tools/web/build.ts", "--web-only", "--inputs"],
     {
@@ -38,6 +51,10 @@ let revision = first;
 let damaged = false;
 let connected = true;
 const requests: string[] = [];
+const blocks: string[] = [];
+for (const name of await readdir(join(second, "blocks"))) {
+  files.add("blocks/" + name);
+}
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
@@ -51,10 +68,11 @@ const server = Bun.serve({
       return new Response(null, { status: 404 });
     }
     requests.push(name);
-    const path = join(
-      damaged && name === "transfer.html" ? first : revision,
-      name,
-    );
+    const path = join(revision, name);
+    if (name.startsWith("blocks/")) {
+      blocks.push(path);
+      if (damaged) return new Response(new Uint8Array(Bun.file(path).size));
+    }
     return new Response(Bun.file(path), {
       headers: { "Cache-Control": "no-store" },
     });
@@ -155,6 +173,8 @@ try {
     assert.ok(broken === "redundant" || broken === "none");
     assert.equal(await page.locator("#update").isVisible(), false);
     assert.equal(await release(page), initial);
+    assert.ok(blocks.length > 0, "reject a corrupt pack block");
+    blocks.length = 0;
     damaged = false;
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     await page.locator("#update").waitFor({ state: "visible", timeout: 11000 });
@@ -242,6 +262,10 @@ try {
         "reuse " + file,
       );
     }
+    const bytes = blocks.reduce((sum, path) => sum + Bun.file(path).size, 0);
+    assert.ok(bytes > 0 && bytes < Bun.file(join(second, "index.pck")).size);
+    if (!process.env.PREVIOUS_PACK) assert.equal(bytes, 112);
+    console.log("PACK_UPDATE", blocks.length, "blocks", bytes, "bytes");
     game.checkErrors();
     duo.checkErrors();
     console.log("PWA_OK", initial, current, info.icons);

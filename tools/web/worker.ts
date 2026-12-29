@@ -1,5 +1,9 @@
 /// <reference lib="webworker" />
 
+import { boundaries, directoryOffset, blockPath, type Block } from "./pack";
+
+declare const BLOCKS: Block[];
+
 type FileInfo = {
   path: string;
   bytes: number;
@@ -44,14 +48,13 @@ async function report(bytes: number) {
   }
 }
 
-async function verified(file: FileInfo): Promise<Response> {
+async function download(file: FileInfo, bytes: Uint8Array) {
   const url = new URL(file.path, base);
   url.searchParams.set("release", VERSION);
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok || !response.body) {
     throw new Error("Missing file " + file.path);
   }
-  const bytes = new Uint8Array(file.bytes);
   const stream = response.body.getReader();
   let at = 0;
   try {
@@ -71,9 +74,77 @@ async function verified(file: FileInfo): Promise<Response> {
   if (at !== file.bytes) {
     throw new Error("Incomplete file " + file.path);
   }
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  const tag = btoa(String.fromCharCode(...digest));
-  if (tag !== file.digest) {
+}
+
+async function digest(bytes: Uint8Array) {
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return btoa(String.fromCharCode(...new Uint8Array(hash)));
+}
+
+// Old installations already have the complete pack. Index it locally, even
+// when their service worker predates block updates. Read one slice at a time
+// to avoid keeping two full packs on the JavaScript heap.
+async function reusePack(old: Blob, bytes: Uint8Array) {
+  const header = new DataView(await old.slice(0, 40).arrayBuffer());
+  const directory = new DataView(
+    await old.slice(directoryOffset(header)).arrayBuffer(),
+  );
+  const cuts = boundaries(header, directory);
+  const missing = new Map<string, Block[]>();
+  for (const block of BLOCKS) {
+    const matches = missing.get(block.digest) ?? [];
+    matches.push(block);
+    missing.set(block.digest, matches);
+  }
+  for (let i = 1; i < cuts.length; i++) {
+    const data = new Uint8Array(
+      await old.slice(cuts[i - 1], cuts[i]).arrayBuffer(),
+    );
+    const tag = await digest(data);
+    const matches = missing.get(tag);
+    if (!matches) continue;
+    for (const block of matches) {
+      bytes.set(data, block.offset);
+      void report(block.bytes);
+    }
+    missing.delete(tag);
+  }
+  return [...missing.values()];
+}
+
+async function verified(
+  file: FileInfo,
+  previousPack?: Response,
+): Promise<Response> {
+  const bytes = new Uint8Array(file.bytes);
+  let missing: Block[][] | undefined;
+  if (previousPack) {
+    try {
+      missing = await reusePack(await previousPack.blob(), bytes);
+    } catch {
+      // A damaged or incompatible local directory needs a fresh full pack.
+      missing = undefined;
+    }
+  }
+  if (!missing) {
+    await download(file, bytes);
+  } else {
+    const fetchBlock = async ([block, ...copies]: Block[]) => {
+      const part = bytes.subarray(block.offset, block.offset + block.bytes);
+      await download(
+        { ...block, path: blockPath(block.digest), type: file.type },
+        part,
+      );
+      for (const copy of copies) {
+        bytes.set(part, copy.offset);
+        void report(copy.bytes);
+      }
+    };
+    for (let i = 0; i < missing.length; i += 6) {
+      await Promise.all(missing.slice(i, i + 6).map(fetchBlock));
+    }
+  }
+  if ((await digest(bytes)) !== file.digest) {
     throw new Error("Release mismatch " + file.path);
   }
   // Serve the decoded bytes with the correct MIME even when the static
@@ -119,7 +190,12 @@ async function prepare() {
           void report(file.bytes);
         }
       }
-      await next.put(url, content ?? (await verified(file)));
+      if (!content) {
+        const oldPack =
+          file.path === "index.pck" ? await last?.cache.match(url) : undefined;
+        content = await verified(file, oldPack);
+      }
+      await next.put(url, content);
     };
     for (let i = 0; i < small.length; i += 6) {
       await Promise.all(small.slice(i, i + 6).map(copy));
