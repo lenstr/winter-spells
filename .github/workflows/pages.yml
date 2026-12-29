@@ -42,7 +42,7 @@ jobs:
         run: tools/check
       - name: Export Godot Web and offline cache
         run: |
-          tools/export Web
+          WINTER_RELEASE=1 tools/export Web
           for file in index.html index.pck index.wasm sw.js index.manifest.json transfer.html; do
             test -s "dist/web/$file"
           done

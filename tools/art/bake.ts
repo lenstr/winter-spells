@@ -1,6 +1,6 @@
 // One-time art import. No dependency on this tool or the reference at export time.
 import { join, resolve, basename } from "node:path";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, mkdtemp, rm } from "node:fs/promises";
 import { rooflines } from "./rooflines";
 import { boundaries } from "./boundaries";
 import { wingBoundary } from "./wing_boundary";
@@ -17,12 +17,24 @@ import { townBoundary } from "./town_boundary";
 import { railBoundary } from "./rail_boundary";
 import { lodgeBoundary } from "./lodge_boundary";
 import { boots, saddleJoints } from "./boots";
-import type { BunPlugin } from "bun";
+import { $, type BunPlugin } from "bun";
+import { chromium } from "playwright-core";
 
-const source = resolve(process.env.WINTER_SOURCE ?? "../winter-spells");
-const { chromium } = await import(
-  join(source, "node_modules/playwright-core/index.mjs")
-);
+// The model constructors and masonry texture belong to the last Three.js
+// revision of this repository. Only the artwork importer needs its history.
+const revision = "24749b8c96c4841be77d6953707bf40e2defb478";
+const root = resolve(import.meta.dir, "../..");
+const build = join(root, "build");
+await mkdir(build, { recursive: true });
+const source = await mkdtemp(join(build, "art-source-"));
+try {
+  await $`git -C ${root} archive ${revision} src assets/masonry.png | tar -xf - -C ${source}`;
+} catch (error) {
+  await rm(source, { recursive: true, force: true });
+  throw new Error("Art import needs Git history including " + revision, {
+    cause: error,
+  });
+}
 const output = "assets/art";
 const selected = process.argv.slice(2);
 
@@ -189,7 +201,7 @@ const reference: BunPlugin = {
       path: join(source, "src", path.slice(4) + ".ts"),
     }));
     builder.onResolve({ filter: /^three(\/.*)?$/ }, ({ path }) => ({
-      path: Bun.resolveSync(path, source),
+      path: Bun.resolveSync(path, import.meta.dir),
     }));
     builder.onLoad({ filter: /\.ts$/ }, async ({ path }) => {
       if (!path.startsWith(source + "/src/")) {
@@ -282,25 +294,35 @@ const reference: BunPlugin = {
   },
 };
 
-const stone = await Bun.file(join(source, "assets/masonry.png")).bytes();
-const compiled = await Bun.build({
-  entrypoints: [join(import.meta.dir, "scenery.ts")],
-  target: "browser",
-  format: "iife",
-  define: {
-    STONE_TEXTURE: JSON.stringify(
-      "data:image/png;base64," + Buffer.from(stone).toString("base64"),
-    ),
-    SKY_TEXTURE: '""',
-    SOUND_FILES: "{}",
-    ART_GROUPS: JSON.stringify(selected),
-  },
-  plugins: [reference],
-});
-if (!compiled.success) {
-  throw new AggregateError(compiled.logs, "Failed to compile reference models");
+async function compileModels() {
+  const stone = await Bun.file(join(source, "assets/masonry.png")).bytes();
+  const compiled = await Bun.build({
+    entrypoints: [join(import.meta.dir, "scenery.ts")],
+    target: "browser",
+    format: "iife",
+    define: {
+      STONE_TEXTURE: JSON.stringify(
+        "data:image/png;base64," + Buffer.from(stone).toString("base64"),
+      ),
+      SKY_TEXTURE: '""',
+      SOUND_FILES: "{}",
+      ART_GROUPS: JSON.stringify(selected),
+    },
+    plugins: [reference],
+  });
+  if (!compiled.success) {
+    throw new AggregateError(
+      compiled.logs,
+      "Failed to compile reference models",
+    );
+  }
+
+  return compiled;
 }
 
+const compiled = await compileModels().finally(() =>
+  rm(source, { recursive: true, force: true }),
+);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   headless: true,

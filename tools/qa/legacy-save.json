@@ -1,0 +1,74 @@
+{
+  "winter-spells.v1": {
+    "day": 0,
+    "lessons": [],
+    "duels": [],
+    "caught": [],
+    "seals": [],
+    "hero": 1,
+    "muted": false,
+    "levels": {
+      "score": 100,
+      "environment": 100,
+      "effects": 100
+    },
+    "economy": false,
+    "record": 0,
+    "beacons": [],
+    "errands": false,
+    "letter": false,
+    "raceBest": 0,
+    "lakeBest": 0,
+    "medals": [],
+    "aurora": false,
+    "profile": {
+      "name": "Мира",
+      "slot": 0,
+      "robe": 0,
+      "style": 0,
+      "colour": 0
+    },
+    "attended": true
+  },
+  "winter-spells.second.v1": {
+    "day": 24,
+    "lessons": [0, 1, 2],
+    "duels": [],
+    "caught": [0, 1, 2],
+    "seals": [],
+    "hero": 0,
+    "muted": false,
+    "levels": {
+      "score": 100,
+      "environment": 100,
+      "effects": 100
+    },
+    "economy": false,
+    "record": 0,
+    "beacons": [],
+    "errands": false,
+    "letter": false,
+    "raceBest": 0,
+    "lakeBest": 0,
+    "medals": ["brew", "skater"],
+    "aurora": false,
+    "profile": {
+      "name": "Ласточка",
+      "slot": 0,
+      "style": 2,
+      "colour": 4,
+      "robe": 5
+    },
+    "attended": true,
+    "house": "tide",
+    "broom": true,
+    "friendship": "dive",
+    "rescue": "pearl",
+    "reunited": true,
+    "inventoryTray": {
+      "x": 0.35,
+      "y": 0.24
+    }
+  },
+  "winter-spells.daylight.v1": 317512
+}

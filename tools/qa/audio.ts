@@ -1,31 +1,7 @@
 import { strict as assert } from "node:assert";
 import { exercisePage, type GamePage } from "./game_page";
 
-declare global {
-  interface Window {
-    mixOutput?: AnalyserNode;
-  }
-}
-
-// Read the exact signal sent by Godot to the browser. The meter isn't
-// connected back to the speakers and doesn't change any gain or routing.
-function attachMeter() {
-  const send = AudioNode.prototype.connect;
-  AudioNode.prototype.connect = function (
-    destination: AudioNode | AudioParam,
-    output?: number,
-    input?: number,
-  ) {
-    if (destination instanceof AudioDestinationNode) {
-      const analyser = window.mixOutput ?? this.context.createAnalyser();
-      analyser.fftSize = 4096;
-      analyser.smoothingTimeConstant = 0;
-      Reflect.apply(send, this, [analyser]);
-      window.mixOutput = analyser;
-    }
-    return Reflect.apply(send, this, Array.from(arguments));
-  } as typeof send;
-}
+import { attachMeter } from "./meter";
 
 // Only effects are audible here. Inspect actual output history during a
 // simulated long WebGL frame, not the playback position after it.
@@ -212,10 +188,8 @@ async function soundcheck(game: GamePage) {
   await page.waitForTimeout(1350);
   await ring(1);
   await page.waitForTimeout(740);
-  if (game.view().mobile) {
-    await page.waitForTimeout(600);
-    await stalledBell(game);
-  }
+  await page.waitForTimeout(600);
+  await stalledBell(game);
   await page.reload();
   await game.next();
   await page.locator("#loading").waitFor({ state: "hidden" });

@@ -76,7 +76,13 @@ try {
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(folder, "creator.png") });
   await page.keyboard.press("Space");
-  await page.waitForTimeout(1410);
+  // The invitation advances once per frame. A cold WebGL driver can
+  // spend the old fixed delay compiling the first few batches alone.
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 45; frame++) {
+      await new Promise(requestAnimationFrame);
+    }
+  });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(920);
   await page.screenshot({ path: join(folder, "yard.png") });

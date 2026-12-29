@@ -278,10 +278,7 @@ Apple M5 Max, Godot 4.8, Compatibility. В courtyard игроки стоят в�
 
 ## Сопоставимые кадры
 
-Команда `bun tools/qa/views.ts` собирает штатный стенд исходной игры `tests/cameras.ts` в памяти, запускает его в изолированном браузере без сети и пишет JPEG в `build/reference/<сезон>`. Параметр WINTER_SOURCE позволяет указать другое расположение исходников. Понадобятся установленные зависимости этой игры. Профили по отдельным кадрам содержат число вызовов отрисовки, количество треугольников и ресурсов. Для кадров Godot отключается интерфейс, а тестовые координаты и направления берутся из `game/qa/scenery.gd` и игровых меток.
-
 ```sh
-SEASON=winter bun tools/qa/views.ts viaduct beyond southField forest meadow station --clearance
 tools/export
 bun tools/qa/native.ts --verify --scenery --season=winter --views=viaduct,beyond,southField,forest,meadow,station
 bun tools/qa/web.ts --verify --scenery --season=winter --views=viaduct,beyond,southField,forest,meadow,station

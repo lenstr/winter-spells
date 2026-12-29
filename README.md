@@ -2,7 +2,7 @@
 
 [Играть на GitHub Pages](https://lenstr.github.io/winter-spells/) · [Установка и обновления](docs/offline.md)
 
-Трёхмерная игра о волшебной школе для одного игрока или двоих за одним экраном. Игра и интерфейс написаны на типизированном GDScript для Godot 4.8. Нативное приложение и WebAssembly используют одни сцены и режим Compatibility. Исходная [версия игры](https://github.com/lenstr/winter-spells/tree/24749b8) для сверки — `24749b8`.
+Трёхмерная игра о волшебной школе для одного игрока или двоих за одним экраном. Игра и интерфейс написаны на типизированном GDScript для Godot 4.8. Нативное приложение и WebAssembly используют одни сцены и режим Compatibility.
 
 Если на этом устройстве остался герой из версии Three.js, откройте **Сохранения → Из старой игры → Проверить этот сайт**. Сверьте имя и награды перед подтверждением переноса. Исходная запись останется в браузере.
 
@@ -42,6 +42,8 @@ tools/export
 
 Артефакты появляются в `dist/`. Для одного формата укажите `tools/export macOS` или `tools/export Web`. Шаблоны других настольных ОС не нужны для этой команды. Проверены macOS на Apple Silicon и Brave с WebGL 2 на этой же машине.
 
+Для публикации выполните `WINTER_RELEASE=1 tools/export Web`. В этом режиме Web и macOS собираются без диагностических сценариев. GitHub Pages использует этот режим. Для проверок с `--verify` и `--profile` оставьте обычный `tools/export`. Команда `bun tools/qa/gate.ts` проверяет звук и задержки от создания героя до прохода через ворота.
+
 Для [сборки с оптимизациями WebGL и запуска в Chrome на Android](docs/android.md) один раз выполните `tools/build-web-template`, затем `tools/export Web`. Понадобятся также curl, tar, patch, shasum, unzip и uv. Сценарий собирает Godot 4.8 с Emscripten 6.0.12 внутри `build/engine`. Установленный редактор и его шаблоны остаются без изменений. Пока есть `build/web-release.zip`, экспорт Web подхватывает его автоматически. Чтобы явно использовать штатный шаблон, выполните `WINTER_WEB_TEMPLATE='' tools/export Web`.
 
 ## Редактирование и проверка
@@ -61,4 +63,4 @@ tools/profile build/measurements --comparison
 bun tools/qa/report.ts build/measurements
 ```
 
-[Матрица паритета и ограничения](docs/parity.md) · [Сравнение с оригиналом и производительность](docs/profiling.md) · [Измерения по этапам](docs/performance.md) · [Движения, жесты и камеры](docs/motion.md)
+[Матрица паритета и ограничения](docs/parity.md) · [Загрузка и производительность](docs/profiling.md) · [Измерения по этапам](docs/performance.md) · [Движения, жесты и камеры](docs/motion.md)

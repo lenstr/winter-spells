@@ -74,7 +74,7 @@ var rail: RailJourney
 var locals: Neighbourhood
 var partner_mount: SkyRider
 var buildings: ValleyBuildings
-var _partner_model: String
+var _partner_view: PartnerView = PartnerView.new(self)
 var _conversation: float = 0
 var _eye: Transform3D
 var _speech_start: float = 0
@@ -244,7 +244,7 @@ func _setup_season() -> void:
 	skyway.prime()
 	# Residents can request a long route on the very first walking frame.
 	# Restore the exported grid once, shared by both players, before that frame.
-	if PhoneGraphics.enabled and not OS.has_feature("editor"):
+	if (PhoneGraphics.enabled or OS.has_feature("web")) and not OS.has_feature("editor"):
 		context.paths.prepare()
 	LoadTrace.mark("country")
 	ShaderWarmup.prepare(camera)
@@ -875,114 +875,8 @@ func _portrait(delta: float) -> void:
 	lens.focus(_focus_distance, _focus_weight)
 
 
-func _create_partner(index: int) -> void:
-	partner = SchoolActor.new()
-	partner.name = "Partner"
-	partner_pet = SchoolActor.new()
-	partner_pet.name = "Companion"
-	add_child(partner)
-	add_child(partner_pet)
-	partner_tracks = MultiMeshInstance3D.new()
-	partner_tracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(partner_tracks)
-	partner_mount = SkyRider.new()
-	add_child(partner_mount)
-	partner_mount.setup(index == 1, null)
-
-
-func _dress_partner(other: Stage) -> void:
-	var companion: Traveller = other.traveller
-	var current: String = (
-		companion.hero.model_key + str(other.save.profile.colour if other.save.profile else 0)
-	)
-	if _partner_model == current:
-		return
-	_partner_model = current
-	partner.outfit(other.save, companion.season)
-	partner_pet.show_model("mounts", ("cat_" if other.save.player else "fox_") + companion.season)
-
-
-func _hide_partner() -> void:
-	if lake:
-		lake.detach_guest()
-	if not partner:
-		return
-	partner.hide()
-	partner_pet.hide()
-	partner_tracks.hide()
-	partner_mount.hide()
-
-
-func _waiting_partner(other: Stage) -> void:
-	_hide_partner()
-	_dress_partner(other)
-	partner.global_transform = assembly.hall.partner.global_transform
-	partner.target = assembly.hall.hover.global_position
-	partner.time = assembly.time
-	partner.animate(0)
-	partner.show()
-
-
 func refresh_partner(other: Stage) -> void:
-	if rail.visit.trip:
-		rail.visit.trip.mirror(null, false)
-	flight.neighbouring_griffin = Vector3.INF
-	if other and not partner:
-		_create_partner(other.save.player)
-	if not PartnerView.together(self, other):
-		_hide_partner()
-		return
-	if assembly:
-		_waiting_partner(other)
-		return
-	var companion: Traveller = other.traveller
-	var distance: float = companion.hero.position.distance_to(traveller.hero.position)
-	var range_limit: float = 116.0 if other.flight.active else 57.0
-	if distance > range_limit:
-		_hide_partner()
-		return
-	if lake:
-		lake.guest(self, other)
-	if other.flight.active and not other.flight.broom and not other.flight.eagle:
-		# Independent of screen culling, even while the other mount is
-		# between the camera and its owner during simultaneous take-off.
-		flight.neighbouring_griffin = other.flight.mount.griffin.position
-	if rail.visit.trip:
-		rail.visit.trip.mirror(other.rail.visit.trip, true)
-	partner_tracks.visible = (
-		_season == "winter" and companion.season == "winter" and companion.snow.visible
-	)
-	if partner_tracks.visible and partner_tracks.multimesh != companion.snow.multimesh:
-		partner_tracks.multimesh = companion.snow.multimesh
-		partner_tracks.material_override = companion.snow.material_override
-	var stance: Vector3 = companion.hero.global_position + Vector3.UP * 1.04
-	var crowded: bool = distance < 0.92 or PartnerView.blocks_view(self, stance, 0.6)
-	partner.visible = not crowded
-	var mounted: bool = other.flight.active and not other.flight.eagle
-	partner_mount.mirror(other.flight.mount, partner.visible and mounted)
-	var pet_at: Vector3 = companion.pet.global_position + Vector3.UP * 0.316
-	partner_pet.visible = (
-		partner.visible
-		and companion.pet.visible
-		and distance < 31
-		and not PartnerView.blocks_view(self, pet_at, 0.34)
-	)
-	if not partner.visible:
-		return
-	_dress_partner(other)
-	_copy_pose(partner, companion.hero)
-	if partner_pet.visible:
-		_copy_pose(partner_pet, companion.pet)
-
-
-func _copy_pose(actor: SchoolActor, other: SchoolActor) -> void:
-	actor.transform = other.transform
-	if actor.coat and other.fabric:
-		other.fabric.apply(actor.coat)
-	for i: int in range(other.rig.get_bone_count()):
-		actor.rig.set_bone_pose(i, other.rig.get_bone_pose(i))
-	if other.guise:
-		actor.disguise().mirror(other.guise)
+	_partner_view.refresh(other)
 
 
 func _update_stars() -> void:

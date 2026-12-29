@@ -25,6 +25,56 @@ done
 if [[ $# -eq 0 ]]; then
     set -- macOS Web
 fi
+# Stage only exports that need a modified file set or Android launch flags.
+# The editor's project, presets and import cache stay untouched.
+scratch="$(mktemp -d "$PWD/build/export-XXXXXXXX")"
+trap 'rm -rf -- "$scratch"' EXIT
+
+export_game() {
+    local target="$1" preset="$1" project="" destination="" probe="" args=""
+    if [[ "$target" == "Android "* ]]; then
+        probe="${target#Android }"
+        args="$(awk -v name="$probe" '$1 == name { sub(/^[^ ]+ /, ""); print }' tools/android-probes.txt)"
+        if [[ -z "$args" ]]; then
+            echo "Unknown Android probe: $probe" >&2
+            exit 1
+        fi
+        project="$scratch/probes"
+        preset=Android
+        destination="$PWD/build/apk/$probe.apk"
+    elif [[ "$target" == Android || "${WINTER_RELEASE:-0}" == 1 ]]; then
+        project="$scratch/release"
+        case "$target" in
+            Web) destination="$PWD/dist/web/index.html" ;;
+            macOS) destination="$PWD/dist/macos/WinterSpells.app" ;;
+            Android) destination="$PWD/dist/android/WinterSpells.apk" ;;
+        esac
+    else
+        run_godot "build/export-$target.log" --export-release "$target"
+        return
+    fi
+
+    if [[ ! -d "$project" ]]; then
+        mkdir -p "$project/.godot" "$project/build"
+        touch "$project/build/.gdignore"
+        cp -Rp assets game addons project.godot export_presets.cfg "$project/"
+        cp -Rp .godot/imported "$project/.godot/"
+        if [[ -z "$probe" ]]; then
+            rm -rf "$project/game/qa" "$project/game/diagnostics.gd"*
+        fi
+        WINTER_PROJECT_DIR="$project" run_godot build/stage-import.log --import
+    fi
+    if [[ -n "$probe" ]]; then
+        # The Android options are the final section of the base preset file.
+        cp export_presets.cfg "$project/"
+        printf 'command_line/extra_args="%s"\n' "$args" >> "$project/export_presets.cfg"
+    fi
+    if [[ -d build/phone-index && ! -d "$project/build/phone-index" ]]; then
+        cp -R build/phone-index "$project/build/"
+    fi
+    WINTER_PROJECT_DIR="$project" run_godot "build/export-$target.log" --export-release "$preset" "$destination"
+}
+
 for target in "$@"; do
     if [[ "$target" == Web || "$target" == Android* ]]; then
         bun tools/art/phone.ts
@@ -51,7 +101,7 @@ for target in "$@"; do
         fi
         printf 'Web template: %s\n' "${WINTER_WEB_TEMPLATE:-Godot stock}"
     fi
-    run_godot "build/export-$target.log" --export-release "$target"
+    export_game "$target"
     if [[ "$target" == Web ]]; then
         if [[ -n "${WINTER_WEB_TEMPLATE:-}" ]]; then
             # Keep Godot's project export and replace only the matched runtime.

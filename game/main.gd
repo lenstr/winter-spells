@@ -21,7 +21,10 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--profile" in args and "--startup" in args:
 		LoadTrace.start()
-	_diagnostics = "--verify" in args or "--profile" in args or "--check-edits" in args
+	_diagnostics = (
+		("--verify" in args or "--profile" in args or "--check-edits" in args)
+		and ResourceLoader.exists("res://game/diagnostics.gd")
+	)
 	DesktopDisplay.setup(get_window(), _diagnostics)
 	var folder: String = "user://school"
 	var persistent: bool = not _diagnostics
@@ -54,12 +57,14 @@ func _ready() -> void:
 	LoadTrace.mark("mix")
 	_build()
 	LoadTrace.mark("players")
-	_interactive = "--verify" in args and "--inputs" in args
-	if _interactive:
-		add_child(preload("res://game/qa/input_feed.gd").new())
-	elif _diagnostics:
-		var probe: Node = preload("res://game/diagnostics.gd").new()
-		add_child(probe)
+	_interactive = _diagnostics and "--verify" in args and "--inputs" in args
+	if _diagnostics:
+		var script_path: String = (
+			"res://game/qa/input_feed.gd" if _interactive else "res://game/diagnostics.gd"
+		)
+		var probe: GDScript = load(script_path) as GDScript
+		var runner: Node = probe.new()
+		add_child(runner)
 
 
 func _notification(what: int) -> void:

@@ -31,7 +31,7 @@ func _ready() -> void:
 
 static func playback_mode() -> AudioServer.PlaybackType:
 	# A browser sample keeps playing even if a WebGL frame blocks WASM.
-	if OS.has_feature("web") and PhoneGraphics.enabled:
+	if OS.has_feature("web"):
 		return AudioServer.PLAYBACK_TYPE_SAMPLE
 	return AudioServer.PLAYBACK_TYPE_STREAM
 

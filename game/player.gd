@@ -96,22 +96,15 @@ func _start_world(incremental: bool = false) -> void:
 	viewport.add_child(stage)
 	var draw_hall: bool = incremental and OS.has_feature("web")
 	var steps: Array[Callable] = stage.setup_steps(context, save, controls, sound)
-	var total: int = steps.size() + (ShaderWarmup.HALL_PASSES if draw_hall else 1)
+	var render_steps: int = ShaderWarmup.HALL_PASSES + ShaderWarmup.gate_passes()
+	var total: int = steps.size() + (render_steps if draw_hall else 1)
 	for i: int in range(steps.size()):
 		steps[i].call()
 		if incremental:
 			wardrobe.show_progress(i + 1, total)
 			await get_tree().process_frame
 	if draw_hall:
-		stage.sort()
-		var batches: Array[Array] = ShaderWarmup.hall_batches(stage)
-		for i: int in range(batches.size()):
-			for part: GeometryInstance3D in batches[i]:
-				if is_instance_valid(part):
-					part.show()
-			viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-			wardrobe.show_progress(steps.size() + i + 1, total)
-			await get_tree().process_frame
+		await ShaderWarmup.prepare_school(stage, wardrobe, steps.size(), total)
 	_attach_world(stage)
 
 
@@ -908,13 +901,19 @@ func command(key: String) -> void:
 	if action == "talk_near":
 		action = "use"
 	var value: String = key.get_slice("/", 1)
+	if _handle_context_action(key, action, value):
+		return
+	_dispatch_action(key, action, value)
+
+
+func _handle_context_action(key: String, action: String, value: String) -> bool:
 	if world.depths.staged and action not in SCENE_ACTIONS:
-		return
+		return true
 	if world.depths.battling and world.depths.mission.control(self, key):
-		return
+		return true
 	if action.begins_with("reef-"):
 		world.depths.command(self, key)
-		return
+		return true
 	if (
 		world.depths.active
 		and (
@@ -957,7 +956,7 @@ func command(key: String) -> void:
 				else "Сначала всплыви у пристани"
 			)
 		)
-		return
+		return true
 	if (
 		world.cup.playing
 		and (
@@ -978,12 +977,12 @@ func command(key: String) -> void:
 	):
 		_close()
 		ui.toast("Сначала заверши матч или сойди с метлы · " + ("0" if save.player else "X"))
-		return
+		return true
 	if world.airschool.active and action in AirSchool.AWAY:
 		if world.flight.active:
 			_close()
 			ui.toast("Сначала приземлись или прерви урок в меню паузы")
-			return
+			return true
 		world.airschool.stop()
 	if (
 		world.rail.visit.touring()
@@ -1011,29 +1010,29 @@ func command(key: String) -> void:
 	):
 		_close()
 		ui.toast("Сначала заверши прогулку")
-		return
+		return true
 	if action in ["rail-home", "rail-0", "rail-1", "rail-stand"]:
 		world.rail.choose(self, action)
-		return
+		return true
 	if (
 		world.rail.place != RailJourney.Place.GROUNDS
 		and action in ["sort", "stars", "trial", "ice", "person", "glade", "chime-duet", "air_race"]
 	):
 		_close()
 		ui.toast("Сначала вернись в долину")
-		return
+		return true
 	if action == "cup-watch":
 		if menu.visible and menu.page in ["cup", "schedule"] and menu.has_action(action):
 			world.cup.stands.directions(self)
-		return
+		return true
 	if world.cup.stands.seated:
 		if action == "cast":
 			world.cup.stands.cheer()
-			return
+			return true
 		if action in ["cup-stand", "jump"]:
 			_close()
 			world.cup.stands.stand()
-			return
+			return true
 		if (
 			action
 			in [
@@ -1056,7 +1055,7 @@ func command(key: String) -> void:
 			world.cup.stands.stand()
 	if action in ["cup-seeker", "cup-chaser", "cup-practice"]:
 		world.cup.choose(self, action)
-		return
+		return true
 	if (
 		world.flight.active
 		and (
@@ -1066,22 +1065,22 @@ func command(key: String) -> void:
 	):
 		_close()
 		ui.toast("Сначала приземлитесь")
-		return
+		return true
 	if action == "iva" and (not save.has_all() or not menu.visible or menu.page != "finale"):
-		return
+		return true
 	if action in ["hero", "iva", "edit"] and not world.lodging.can_change():
 		_close()
 		ui.toast("Поменять героя можно в гостиной или за пределами спальни.")
-		return
+		return true
 	if action == "sound":
 		save.muted = not save.muted
 		context.ledger.store()
 		if menu.visible:
 			_pause()
-		return
+		return true
 	if action == "duo":
 		context.set_duo(not context.ledger.duo)
-		return
+		return true
 	if world.assembly:
 		match action:
 			"advance":
@@ -1093,26 +1092,30 @@ func command(key: String) -> void:
 					world.assembly.finish()
 			"house":
 				world.assembly.choose(value.to_int())
-		return
+		return true
 	if action == "back":
 		command(menu.previous if menu.previous else "close")
-		return
+		return true
 	if action == "lake" and menu.page == "friendship":
 		command("to/lake")
-		return
+		return true
 	if action == "local-next":
 		world.locals.again(self)
-		return
+		return true
 	if world.pupils.talk.command(self, action):
-		return
+		return true
 	if action.begins_with("friend-"):
 		world.friends.command(self, action)
-		return
+		return true
 	if action.begins_with("chime-"):
 		world.chime.command(self, action)
-		return
+		return true
 	if menu.conversation and action not in ["close", "glade"]:
 		world.close_talk()
+	return false
+
+
+func _dispatch_action(key: String, action: String, value: String) -> void:
 	match action:
 		"close":
 			_close()
@@ -1183,6 +1186,12 @@ func command(key: String) -> void:
 					"pause"
 				)
 				menu.add("pause", "Назад", "left")
+		_:
+			_navigation_action(key, action, value)
+
+
+func _navigation_action(key: String, action: String, value: String) -> void:
+	match action:
 		"residence":
 			guide_house()
 		"map", "rail-card":
@@ -1248,6 +1257,12 @@ func command(key: String) -> void:
 			world.guided_star = -1
 			ui.task_title = "Тайна лунных часов"
 			ui.task_text = ""
+		_:
+			_activity_action(key, action, value)
+
+
+func _activity_action(key: String, action: String, value: String) -> void:
+	match action:
 		"person":
 			conversation(value.to_int())
 		"use", "cup-invite":
@@ -1314,6 +1329,12 @@ func command(key: String) -> void:
 			world.clock.note(value.to_int())
 		"1", "2", "3":
 			world.clock.note(action.to_int() - 1)
+		_:
+			_flight_and_spell_action(action, value)
+
+
+func _flight_and_spell_action(action: String, value: String) -> void:
+	match action:
 		"griffin", "broom":
 			_close()
 			if world.cup.playing:

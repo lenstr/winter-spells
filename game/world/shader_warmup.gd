@@ -18,11 +18,63 @@ const SKATE: Shader = preload("res://game/shaders/skate.gdshader")
 ## the actual ceremony behind the letter, a few shader families per frame.
 ## Preserve authored visibility and let the camera cull distant scenery.
 const HALL_PASSES: int = 12
+const GATE_PASSES: int = 8
+static var _gate_ready: bool = false
 
 
-static func hall_batches(stage: Stage) -> Array[Array]:
+static func gate_passes() -> int:
+	if _gate_ready or PhoneGraphics.enabled:
+		return 0
+	return GATE_PASSES + 1
+
+
+## The first turn out of the courtyard also reveals the lake's mirrored
+## camera. Link its lighting variants incrementally while the letter is up.
+static func prepare_school(stage: Stage, letter: WardrobePage, done: int, total: int) -> void:
+	var view: SubViewport = stage.get_viewport() as SubViewport
+	if gate_passes() > 0:
+		# Bring in the visible courtyard sectors before collecting materials.
+		# Leave off-screen rooms on the normal streaming budget.
+		var now: int = Time.get_ticks_usec()
+		for zone: Campus in stage.zones:
+			if zone.stream(stage.traveller.hero.position, 0, now):
+				stage.lights.sync_scene(zone)
+		var camera: Camera3D = stage.camera
+		var original: Transform3D = camera.global_transform
+		var arch: Node3D = stage.court.get_node("Architecture/SouthWall/Arch")
+		camera.global_position = arch.global_position + Vector3(0, 1.6, -6)
+		camera.look_at(arch.global_position + Vector3.UP)
+		if stage.lake.water:
+			stage.reflections.draw_view(camera, stage.lake.water, 1.0, stage.save.economy, true)
+		await _draw_batches(stage, letter, done, total, GATE_PASSES)
+		stage.reflections.invalidate()
+		camera.global_transform = original
+		done += GATE_PASSES + 1
+		letter.show_progress(done, total)
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await stage.get_tree().process_frame
+		_gate_ready = true
+	stage.sort()
+	await _draw_batches(stage, letter, done, total, HALL_PASSES)
+
+
+static func _draw_batches(
+	stage: Stage, letter: WardrobePage, done: int, total: int, passes: int
+) -> void:
+	var view: SubViewport = stage.get_viewport() as SubViewport
+	var batches: Array[Array] = _batches(stage, passes)
+	for i: int in range(batches.size()):
+		for part: GeometryInstance3D in batches[i]:
+			if is_instance_valid(part):
+				part.show()
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		letter.show_progress(done + i + 1, total)
+		await stage.get_tree().process_frame
+
+
+static func _batches(stage: Stage, passes: int) -> Array[Array]:
 	var batches: Array[Array] = []
-	for i: int in range(HALL_PASSES):
+	for i: int in range(passes):
 		batches.append([])
 	var families: Dictionary[Shader, int] = {}
 	for node: Node in stage.find_children("*", "GeometryInstance3D", true, false):
@@ -32,7 +84,7 @@ static func hall_batches(stage: Stage) -> Array[Array]:
 		var material: ShaderMaterial = part.material_override as ShaderMaterial
 		var shader: Shader = material.shader if material else null
 		if not families.has(shader):
-			families[shader] = families.size() % HALL_PASSES
+			families[shader] = families.size() % passes
 		batches[families[shader]].append(part)
 	for batch: Array in batches:
 		for part: GeometryInstance3D in batch:

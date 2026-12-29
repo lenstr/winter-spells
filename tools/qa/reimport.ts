@@ -7,7 +7,6 @@ import { strict as assert } from "node:assert";
 const root = process.cwd();
 const build = resolve("build");
 const editor = join(build, "editor");
-const source = resolve(process.env.WINTER_SOURCE ?? "../winter-spells");
 const flags = process.argv.slice(2);
 const complete = flags.includes("--all");
 const groups = flags.filter((item) => !item.startsWith("--"));
@@ -38,7 +37,6 @@ async function run(folder: string, command: string, args: string[]) {
     [process.execPath, join(root, "tools/art", command), ...args],
     {
       cwd: folder,
-      env: { ...process.env, WINTER_SOURCE: source },
       stdout: "inherit",
       stderr: "inherit",
     },

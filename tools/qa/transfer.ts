@@ -7,51 +7,20 @@ import { exercisePage, type GamePage } from "./game_page";
 async function originalCopy(game: GamePage) {
   const page = await game.page.context().newPage();
   const helper = pathToFileURL(resolve("dist/web/transfer.html")).href;
-  const source = pathToFileURL(
-    resolve(
-      process.env.WINTER_SOURCE ?? "../winter-spells",
-      "dist/WinterSpells.html",
-    ),
-  ).href;
   await page.goto(helper);
   const mark = await page.locator("#take").getAttribute("href");
   assert.ok(mark?.startsWith("javascript:"));
-  // The original program runs in a newly-created browser context, with
-  // a separate storage area from every real installation of the game.
-  await page.goto(source);
-  await page.locator("#saveHero").click();
-  await page.locator("#skipSorting").click();
-  await page.locator("#hud").waitFor();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Escape");
-  await page.locator('#paper[data-view="menu"]').waitFor();
-  const before = await page.evaluate(() => {
-    const key = "winter-spells.v1";
-    const original = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (!original) throw new Error("Missing first hero");
-    const second = {
-      ...original,
-      profile: { name: "Ласточка", slot: 0, style: 2, colour: 4, robe: 5 },
-      hero: 0,
-      day: 24,
-      house: "tide",
-      broom: true,
-      lessons: [0, 1, 2],
-      caught: [0, 1, 2],
-      medals: ["brew", "skater"],
-      friendship: "dive",
-      rescue: "pearl",
-      reunited: true,
-      inventoryTray: { x: 0.35, y: 0.24 },
-    };
-    localStorage.setItem("winter-spells.second.v1", JSON.stringify(second));
-    localStorage.setItem("winter-spells.daylight.v1", "317512");
-    return [
-      localStorage.getItem(key),
-      localStorage.getItem("winter-spells.second.v1"),
-      localStorage.getItem("winter-spells.daylight.v1"),
-    ];
-  });
+  // Captured from a disposable profile of the last Three.js release.
+  const records = await Bun.file(
+    join(import.meta.dir, "legacy-save.json"),
+  ).json();
+  const before = await page.evaluate((values: Record<string, unknown>) => {
+    return Object.entries(values).map(([key, value]) => {
+      const record = JSON.stringify(value);
+      localStorage.setItem(key, record);
+      return record;
+    });
+  }, records);
   const result = page.waitForEvent("download", { timeout: 9000 });
   await page.evaluate((code) => {
     const anchor = document.createElement("a");

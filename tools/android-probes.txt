@@ -1,0 +1,8 @@
+comparison -- --profile --match-web --comparison --groups=yard,hall,gate,forest --frames=150 --hud
+circuit -- --profile --match-web --circuit --stops=hall,stars,bells,school/0,school/5,school/11,school/8,yard,hall,stars,bells,school/0,school/5,school/11,school/8,yard
+scenery -- --verify --scenery --ceremony --device-frames --views=lanterns,yard,hall,viaduct,forest,schoolEntry,schoolDoor,schoolStairs,thirdFloor,gardenEntry,meadowRoad,meadowHill,meadowBend,viaductNight,stationNight,mountainPass,belfryOutside,belfryNear,starsOutside,valleyMill --season=autumn
+dive -- --verify --kingdom --dive-frames --device-frames
+story -- --verify --friendship --through --escape-story --device-frames --device-photos=friend_notebook,friend_prints,friend_pipes,friend_oven,winter_pool,palace_front,palace_nave_up,palace_guard,palace_king,battle_crabs1,shark_warning,shark_victory,arrest_1_2,arrest_5_2,arrest_7_2,arrest_black,arrest_dungeon_46,magic_play_mouse,lunch_choose,lunch_free,river_secret,river_hut,river_crab,river_brewed,river_farms
+adventures -- --profile --adventures --device-frames
+chambers -- --verify --palace --chambers --measure-chambers --device-frames --device-photos=observatory_full1,gallery_full1,street_full1
+practical -- --verify --practical --measure-practical --device-frames --device-photos=eagle_wings,eagle_bank,magic_18,magic_19,magic_20,magic_21,schedule_magic_2
