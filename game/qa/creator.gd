@@ -23,6 +23,7 @@ func exercise() -> void:
 			player.wardrobe.draft.slot == 1 - player.save.player, "sealed costume cannot change"
 		)
 		player.wardrobe.set_process(true)
+	await _wait_for_assembly()
 	await _frames(3)
 	for player: PlayerScreen in game.players:
 		var ceremony: Procession = player.world.assembly

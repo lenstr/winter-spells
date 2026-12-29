@@ -14,8 +14,34 @@ const FLAGS: Shader = preload("res://game/shaders/pennants.gdshader")
 const SKATE: Shader = preload("res://game/shaders/skate.gdshader")
 
 
+## WebGL links on first draw, synchronously on the browser thread. Render
+## the actual ceremony behind the letter, a few shader families per frame.
+## Preserve authored visibility and let the camera cull distant scenery.
+const HALL_PASSES: int = 12
+
+
+static func hall_batches(stage: Stage) -> Array[Array]:
+	var batches: Array[Array] = []
+	for i: int in range(HALL_PASSES):
+		batches.append([])
+	var families: Dictionary[Shader, int] = {}
+	for node: Node in stage.find_children("*", "GeometryInstance3D", true, false):
+		var part: GeometryInstance3D = node as GeometryInstance3D
+		if not part.is_visible_in_tree() or part.get_viewport() != stage.get_viewport():
+			continue
+		var material: ShaderMaterial = part.material_override as ShaderMaterial
+		var shader: Shader = material.shader if material else null
+		if not families.has(shader):
+			families[shader] = families.size() % HALL_PASSES
+		batches[families[shader]].append(part)
+	for batch: Array in batches:
+		for part: GeometryInstance3D in batch:
+			part.hide()
+	return batches
+
+
 static func prepare(camera: Camera3D) -> void:
-	if PhoneGraphics.enabled:
+	if PhoneGraphics.enabled or OS.has_feature("web"):
 		return
 	if _ready_once or DisplayServer.get_name() == "headless":
 		return

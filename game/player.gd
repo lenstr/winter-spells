@@ -87,13 +87,36 @@ func start() -> void:
 			world.sort()
 
 
-func _start_world() -> void:
+func _start_world(incremental: bool = false) -> void:
 	if world:
 		return
 	LoadTrace.mark("world_" + str(save.player))
-	world = STAGE.instantiate() as Stage
-	viewport.add_child(world)
-	world.setup(context, save, controls, sound)
+	# Keep the stage private until the game loop can safely tick every system.
+	var stage: Stage = STAGE.instantiate() as Stage
+	viewport.add_child(stage)
+	var draw_hall: bool = incremental and OS.has_feature("web")
+	var steps: Array[Callable] = stage.setup_steps(context, save, controls, sound)
+	var total: int = steps.size() + (ShaderWarmup.HALL_PASSES if draw_hall else 1)
+	for i: int in range(steps.size()):
+		steps[i].call()
+		if incremental:
+			wardrobe.show_progress(i + 1, total)
+			await get_tree().process_frame
+	if draw_hall:
+		stage.sort()
+		var batches: Array[Array] = ShaderWarmup.hall_batches(stage)
+		for i: int in range(batches.size()):
+			for part: GeometryInstance3D in batches[i]:
+				if is_instance_valid(part):
+					part.show()
+			viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+			wardrobe.show_progress(steps.size() + i + 1, total)
+			await get_tree().process_frame
+	_attach_world(stage)
+
+
+func _attach_world(stage: Stage) -> void:
+	world = stage
 	ui = GameOverlay.new()
 	add_child(ui)
 	ui.setup(world)
@@ -191,13 +214,14 @@ func _created(profile: HeroProfile) -> void:
 	save.profile = profile
 	save.hero = profile.slot
 	context.ledger.store()
+	await _start_world(wardrobe.loading)
 	_dismiss()
-	_start_world()
-	world.traveller.dress()
 	if not edit:
-		world.sort()
+		if not world.assembly:
+			world.sort()
 		LoadTrace.mark("procession")
 	else:
+		world.traveller.dress()
 		world.effects.celebrate(world.traveller.hero.position)
 
 

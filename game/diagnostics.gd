@@ -205,6 +205,15 @@ func _frames(count: int) -> void:
 		await RenderingServer.frame_post_draw
 
 
+func _wait_for_assembly() -> void:
+	for player: PlayerScreen in game.players:
+		for frame: int in range(120):
+			if not player.wardrobe:
+				break
+			await _frames(1)
+		_expect(not player.wardrobe, "finish loading the school")
+
+
 func _exit_tree() -> void:
 	# A suspended profile can be cancelled in the middle of an await.
 	if is_instance_valid(_active_case):

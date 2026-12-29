@@ -105,10 +105,23 @@ var _aurora: float = 0
 @onready var rim: DirectionalLight3D = $Light/Rim
 
 
-func setup(session: SchoolSession, record: Progress, input: Controls, music: Soundscape) -> void:
+func setup_steps(
+	session: SchoolSession, record: Progress, input: Controls, music: Soundscape
+) -> Array[Callable]:
 	context = session
 	save = record
 	sound = music
+	return [
+		_setup_court,
+		_setup_valley,
+		_setup_school,
+		_setup_people.bind(input),
+		_setup_activities,
+		_setup_season,
+	]
+
+
+func _setup_court() -> void:
 	spells = Spellbook.new(self)
 	lighting.quality(save.economy)
 	HeroView.bind(camera, save.player)
@@ -123,22 +136,31 @@ func setup(session: SchoolSession, record: Progress, input: Controls, music: Sou
 	add_child(bounce)
 	effects = Conjuring.new()
 	add_child(effects)
-	court = session.court_scene.instantiate() as Campus
+	court = context.court_scene.instantiate() as Campus
 	LoadTrace.mark("court_nodes")
 	add_child(court)
 	LoadTrace.mark("court_art")
 	add_child(finale)
 	finale.setup(self)
+
+
+func _setup_valley() -> void:
 	valley = preload("res://game/scenes/valley.tscn").instantiate() as Campus
 	LoadTrace.mark("valley_nodes")
 	add_child(valley)
 	valley.link_trails(court)
 	LoadTrace.mark("valley_art")
+
+
+func _setup_school() -> void:
 	academy = preload("res://game/scenes/academy.tscn").instantiate() as Campus
 	add_child(academy)
 	wings = preload("res://game/scenes/wings.tscn").instantiate() as Campus
 	add_child(wings)
 	LoadTrace.mark("school")
+
+
+func _setup_people(input: Controls) -> void:
 	zones.assign([court, academy, valley, wings])
 	garden = FireflyGarden.new(academy)
 	studios = Workshops.new(wings)
@@ -158,7 +180,7 @@ func setup(session: SchoolSession, record: Progress, input: Controls, music: Sou
 			if anchor.kind == WorldAnchor.Kind.PASSAGE and anchor.key == "south":
 				_south = anchor
 				break
-	traveller.setup(session, record, input, camera)
+	traveller.setup(context, save, input, camera)
 	LoadTrace.mark("traveller")
 	seals = SpellSeals.new(self)
 	spells.answer(seals.answer)
@@ -181,6 +203,9 @@ func setup(session: SchoolSession, record: Progress, input: Controls, music: Sou
 	pupils = Classmates.new(self)
 	_constellation = court.get_node_or_null("Stars/CastingArea") as SchoolTrigger
 	LoadTrace.mark("people")
+
+
+func _setup_activities() -> void:
 	var magic: ArtPack = ArtPack.get_pack("magic")
 	for i: int in range(9):
 		var star: Node3D = magic.make("star")
@@ -201,7 +226,7 @@ func setup(session: SchoolSession, record: Progress, input: Controls, music: Sou
 	flight = Pilot.new(self)
 	cup = HouseCup.new(self)
 	airschool = AirSchool.new(self)
-	wildlife = Wildlife.new(valley, session.paths)
+	wildlife = Wildlife.new(valley, context.paths)
 	rail = RailJourney.new(self)
 	locals = Neighbourhood.new(self)
 	locals.attach(valley)
@@ -212,6 +237,9 @@ func setup(session: SchoolSession, record: Progress, input: Controls, music: Sou
 	depths = LakeDive.new(self)
 	playroom = Playroom.new(self)
 	add_child(playroom)
+
+
+func _setup_season() -> void:
 	sync_season()
 	skyway.prime()
 	# Residents can request a long route on the very first walking frame.

@@ -7,6 +7,7 @@ func exercise() -> void:
 	for hero: PlayerScreen in game.players:
 		hero.command("submit")
 		hero.sound.unlock()
+	await _wait_for_assembly()
 	await _capture("invitation")
 	_expect(player.world.assembly.state == &"opening", "opening")
 	_check_clock(player)

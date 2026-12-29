@@ -15,6 +15,8 @@ var editing: bool
 var winter: bool
 var split: bool
 var sealed: bool = false
+var loading: bool = false
+var _progress: float = 0.0
 var angle: float = -0.29
 var portrait: Rect2
 var _named: bool
@@ -89,7 +91,7 @@ func _draw() -> void:
 
 func _process(delta: float) -> void:
 	if sealed and _letter_drawn:
-		deliver()
+		deliver(true)
 		return
 	if _model:
 		_model.animate(delta)
@@ -221,10 +223,17 @@ func navigate(action: StringName) -> void:
 
 ## Let the invitation reach the display before the first full 3D frame.
 ## On a cold start compiling the school's lighting can take seconds.
-func deliver() -> void:
-	if sealed:
-		sealed = false
-		finished.emit(draft)
+func deliver(incremental: bool = false) -> void:
+	if not sealed or loading:
+		return
+	loading = incremental
+	set_process(false)
+	finished.emit(draft)
+
+
+func show_progress(done: int, total: int) -> void:
+	_progress = float(done) / total
+	queue_redraw()
 
 
 func _shown() -> void:
@@ -426,6 +435,10 @@ func _invitation() -> void:
 		GOLD,
 		BOLD
 	)
+	var track: Rect2 = _box(114, height * 0.945, 252, 3)
+	draw_rect(track, EDGE)
+	track.size.x *= _progress
+	draw_rect(track, GOLD)
 
 
 func _form() -> void:

@@ -26,7 +26,9 @@ func exercise() -> void:
 				player.wardrobe and player.wardrobe.sealed,
 				"invitation submitted before first 3D load"
 			)
-		await _frames(1)
+		var start_frame: int = Engine.get_process_frames()
+		await _wait_for_assembly()
+		_expect(Engine.get_process_frames() - start_frame > 1, "spread school setup over frames")
 		for player: PlayerScreen in game.players:
 			_expect(player.world and player.world.assembly, "submit a new profile")
 		LoadTrace.mark("hall_draw")
