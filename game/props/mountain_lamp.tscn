@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 2.45
+radius = 0.39
+
+[node name="Фонарь перевала" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/hillroad.wsp"
+model = "lamp"
+brightness = 0.88
+halo_size = 1.75
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.21, 0)
+shape = SubResource("Shape_0")

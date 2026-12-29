@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/tour_route.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/dolphin.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/dolphin_jump.gd" id="5"]
+
+[sub_resource type="Curve3D" id="LaunchTour"]
+bake_interval = 0.16
+_data = {
+"points": PackedVector3Array(0, 0, 2.33333, 0, 0, -2.33333, 0, 0, 0, 1.02876, 0, 1.92942, -1.16471, 0, -2.18439, 0, 0, -7, 2.8177, 0, 0.32028, -3.22786, 0, -0.3669, -7.45, 0, -12, 3.64932, 0, -1.49195, -3.68435, 0, 1.50627, -18.45, 0, -7.8, 3.82988, 0, -0.63441, -3.83624, 0, 0.63547, -29.45, 0, -3, 3.3038, 0, 1.7605, -3.40708, 0, -1.81554, -41.45, 0, -4, 0.30959, 0, 3.52112, -0.30623, 0, -3.48293, -49.45, 0, -14, -3.33673, 0, 2.74644, 4.20769, 0, -3.46332, -43.45, 0, -25, -6.57074, 0, 0.85335, 6.7495, 0, -0.87656, -24.45, 0, -31, -6.36635, 0, -1.66373, 5.87249, 0, 1.53467, -3.45, 0, -30, -3.49813, 0, -4.03338, 3.28877, 0, 3.79198, 12.55, 0, -22, -0.12854, 0, -4.63112, 0.10916, 0, 3.93267, 17.55, 0, -7, 2.05036, 0, -2.57779, -1.82997, 0, 2.30071, 14.55, 0, 4, 2.50086, 0, -0.0618, -2.15664, 0, 0.05329, 6.55, 0, 8.3, 1.04907, 0, 1.51683, -0.93964, 0, -1.35862, 0.45, 0, 5.4, 0.15, 0, 1.8, -0.15, 0, -1.8, 0, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 16
+
+[sub_resource type="Curve3D" id="CameraOrbit"]
+bake_interval = 0.16
+_data = {
+"points": PackedVector3Array(-1.38, -0.17, -0.08333, 1.38, 0.17, 0.08333, -3.45, 3.54, 7.36, -1.70667, -0.12333, 0.365, 1.70667, 0.12333, -0.365, 0.69, 4.05, 7.61, -1.415, -0.17833, 1.62833, 1.415, 0.17833, -1.62833, 6.79, 4.28, 5.17, -0.15167, -0.97, 5.17833, 0.15167, 0.97, -5.17833, 9.18, 5.12, -2.16, 1.25, -0.905, 4.12333, -1.25, 0.905, -4.12333, 7.7, 10.1, -25.9, 2.435, 0.755, -2.74833, -2.435, -0.755, 2.74833, 1.68, 10.55, -26.9, 1.73833, 0.945, -3.69, -1.73833, -0.945, 3.69, -6.91, 5.57, -9.41, 0.305, 0.25333, -1.19833, -0.305, -0.25333, 1.19833, -8.75, 4.88, -4.76, 0.165, 0.06, -0.655, -0.165, -0.06, 0.655, -8.74, 4.05, -2.22, 0.165, -0.29833, -0.09667, -0.165, 0.29833, 0.09667, -9.74, 4.52, -0.83, 0.11, -0.29667, 0.63167, -0.11, 0.29667, -0.63167, -9.73, 5.84, -1.64, -0.28167, 0.09333, 1.03333, 0.28167, -0.09333, -1.03333, -10.4, 6.3, -4.62, -0.92833, 0.28333, 0.83833, 0.92833, -0.28333, -0.83833, -8.04, 5.28, -7.84, -1.03167, 0.18667, 0.25333, 1.03167, -0.18667, -0.25333, -4.83, 4.6, -9.65, -1.20667, 0.04333, -0.09, 1.20667, -0.04333, 0.09, -1.85, 4.16, -9.36, -1.38167, -0.13667, -0.42667, 1.38167, 0.13667, 0.42667, 2.41, 4.34, -9.11, -1.09, -0.16667, -1.00167, 1.09, 0.16667, 1.00167, 6.44, 4.98, -6.8, -0.34667, -0.07667, -1.71333, 0.34667, 0.07667, 1.71333, 8.95, 5.34, -3.1, 0.95, 0.19833, -1.78833, -0.95, -0.19833, 1.78833, 8.52, 5.44, 3.48, 1.995, 0.31667, -0.64667, -1.995, -0.31667, 0.64667, 3.25, 4.15, 7.63, 2.23333, 0.20333, 0.09, -2.23333, -0.20333, -0.09, -3.45, 3.54, 7.36),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 21
+
+[node name="Морская прогулка" type="Path3D"]
+script = ExtResource("1")
+curve = SubResource("LaunchTour")
+journey = 1
+duration = 25
+destination = "pier"
+title = "В гости к дельфинам"
+subtitle = "Морская прогулка"
+leave_text = "Вернуться на причал"
+landing_site = NodePath("../К кораблику")
+boarding_area = NodePath("../Посадка")
+vehicle = NodePath("Кораблик")
+camera_path = NodePath("Облёт")
+
+[node name="Кораблик" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/cruise.wsp"
+model = "launch"
+movement = 13
+brightness = 0.68
+halo_size = 0.98
+
+[node name="Пассажир" type="Marker3D" parent="Кораблик"]
+position = Vector3(-0.41, 0.225, -0.41)
+
+[node name="Питомец" type="Marker3D" parent="Кораблик"]
+position = Vector3(0.73, 0.225, -0.042)
+
+[node name="Облёт" type="Path3D" parent="."]
+curve = SubResource("CameraOrbit")
+
+[node name="Дельфин" type="Node3D" parent="."]
+script = ExtResource("4")
+stature = 1.12
+
+[node name="Туловище" type="Node3D" parent="Дельфин"]
+script = ExtResource("3")
+archive = "res://assets/art/cruise.wsp"
+model = "dolphin"
+
+[node name="Хвост" type="Node3D" parent="Дельфин/Туловище"]
+script = ExtResource("3")
+archive = "res://assets/art/cruise.wsp"
+model = "tail"
+position = Vector3(0, 0, 1.02)
+
+[node name="Прыжок1" type="Marker3D" parent="Дельфин"]
+script = ExtResource("5")
+start = 26
+position = Vector3(-18.45, -0.42, -13)
+
+[node name="Нырок" type="Marker3D" parent="Дельфин/Прыжок1"]
+position = Vector3(-16, 0, 5)
+
+[node name="Прыжок2" type="Marker3D" parent="Дельфин"]
+script = ExtResource("5")
+start = 63
+position = Vector3(-44.45, -0.42, -13)
+
+[node name="Нырок" type="Marker3D" parent="Дельфин/Прыжок2"]
+position = Vector3(4, 0, -10)
+
+[node name="Прыжок3" type="Marker3D" parent="Дельфин"]
+script = ExtResource("5")
+start = 86
+position = Vector3(-34.45, -0.42, -34)
+
+[node name="Нырок" type="Marker3D" parent="Дельфин/Прыжок3"]
+position = Vector3(15, 0, -1)
+
+[node name="Прыжок4" type="Marker3D" parent="Дельфин"]
+script = ExtResource("5")
+start = 109
+position = Vector3(-11.45, -0.42, -27)
+
+[node name="Нырок" type="Marker3D" parent="Дельфин/Прыжок4"]
+position = Vector3(14, 0, 4)
+
+[node name="Прыжок5" type="Marker3D" parent="Дельфин"]
+script = ExtResource("5")
+start = 133
+position = Vector3(11.55, -0.42, -17)
+
+[node name="Нырок" type="Marker3D" parent="Дельфин/Прыжок5"]
+position = Vector3(0, 0, 14)
+
+[node name="Дельфинёнок" type="Node3D" parent="."]
+script = ExtResource("4")
+stature = 0.91
+
+[node name="Туловище" type="Node3D" parent="Дельфинёнок"]
+script = ExtResource("3")
+archive = "res://assets/art/cruise.wsp"
+model = "dolphin"
+
+[node name="Хвост" type="Node3D" parent="Дельфинёнок/Туловище"]
+script = ExtResource("3")
+archive = "res://assets/art/cruise.wsp"
+model = "tail"
+position = Vector3(0, 0, 1.02)
+
+[node name="Прыжок1" type="Marker3D" parent="Дельфинёнок"]
+script = ExtResource("5")
+start = 31
+position = Vector3(-22.45, -0.42, -13)
+
+[node name="Нырок" type="Marker3D" parent="Дельфинёнок/Прыжок1"]
+position = Vector3(-17, 0, 3)
+
+[node name="Прыжок2" type="Marker3D" parent="Дельфинёнок"]
+script = ExtResource("5")
+start = 68
+position = Vector3(-53.45, -0.42, -21)
+
+[node name="Нырок" type="Marker3D" parent="Дельфинёнок/Прыжок2"]
+position = Vector3(12, 0, -11)
+
+[node name="Прыжок3" type="Marker3D" parent="Дельфинёнок"]
+script = ExtResource("5")
+start = 90
+position = Vector3(-29.45, -0.42, -27)
+
+[node name="Нырок" type="Marker3D" parent="Дельфинёнок/Прыжок3"]
+position = Vector3(15, 0, 1)
+
+[node name="Прыжок4" type="Marker3D" parent="Дельфинёнок"]
+script = ExtResource("5")
+start = 114
+position = Vector3(-5.45, -0.42, -35)
+
+[node name="Нырок" type="Marker3D" parent="Дельфинёнок/Прыжок4"]
+position = Vector3(13, 0, 4)
+
+[node name="Прыжок5" type="Marker3D" parent="Дельфинёнок"]
+script = ExtResource("5")
+start = 139
+position = Vector3(18.55, -0.42, -22)
+
+[node name="Нырок" type="Marker3D" parent="Дельфинёнок/Прыжок5"]
+position = Vector3(4, 0, 13)

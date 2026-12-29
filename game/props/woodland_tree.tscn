@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+[ext_resource type="Script" path="res://game/authoring/garden_bed.gd" id="bed"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 8
+radius = 0.896
+
+[node name="Tree" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/wood.wsp"
+model = "tree0_autumn"
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Подлесок" type="Node3D" parent="."]
+script = ExtResource("bed")
+archive = "res://assets/art/gardens.wsp"
+model = "tree0_autumn"
+match_tree = true
+flight_margin = 0.0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 4, 0)
+shape = SubResource("Shape_0")
+
+[node name="Тень под кроной" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(4.08, 3.76)
+strength = 0.83
+
+[node name="Полутень" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(2.8, 0, 2.24)
+tone = 2
+radii = Vector2(4.56, 2.56)
+strength = 0.4

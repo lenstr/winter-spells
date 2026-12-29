@@ -1,0 +1,242 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/stadium.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/hoop_5.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/hoop_7.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/places/stands_wing.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/places/stands_grove.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/places/stands_star.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/places/stands_tide.tscn" id="10"]
+
+[ext_resource type="Script" path="res://game/authoring/cup_start.gd" id="start"]
+[ext_resource type="Script" path="res://game/authoring/wind_mark.gd" id="mark"]
+
+[node name="Стадион" type="Node3D"]
+script = ExtResource("1")
+key = "stadium"
+visible_distance = 254
+warm_distance = 24
+
+[node name="Lawn" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/stadium.wsp"
+model = "turf"
+position = Vector3(0, 0.023, 0)
+
+[node name="Арка" type="Marker3D" parent="."]
+position = Vector3(-31, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("3")
+kind = 0
+key = "pitch"
+chart_position = Vector2(69, 85)
+symbol = "broom"
+caption = "Квиддич"
+
+[node name="Canopy" type="Marker3D" parent="."]
+script = ExtResource("4")
+block_takeoff = false
+footprint = Vector2(72, 50)
+clearance = 19
+slope = 1
+
+[node name="Goals" type="Node3D" parent="."]
+
+[node name="West1" instance=ExtResource("5") parent="Goals"]
+position = Vector3(-22, 0, -6.5)
+end = 0
+lane = 0
+
+[node name="West2" instance=ExtResource("6") parent="Goals"]
+position = Vector3(-22, 0, 0)
+end = 0
+lane = 1
+
+[node name="West3" instance=ExtResource("5") parent="Goals"]
+position = Vector3(-22, 0, 6.5)
+end = 0
+lane = 2
+
+[node name="East1" instance=ExtResource("5") parent="Goals"]
+position = Vector3(22, 0, -6.5)
+end = 1
+lane = 0
+
+[node name="East2" instance=ExtResource("6") parent="Goals"]
+position = Vector3(22, 0, 0)
+end = 1
+lane = 1
+
+[node name="East3" instance=ExtResource("5") parent="Goals"]
+position = Vector3(22, 0, 6.5)
+end = 1
+lane = 2
+
+[node name="Златокрыл" instance=ExtResource("7") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Лунолесье" instance=ExtResource("8") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Звездочёт" instance=ExtResource("9") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Мореглас" instance=ExtResource("10") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Состав" type="Node3D" parent="."]
+
+[node name="Хозяева" type="Node3D" parent="Состав"]
+
+[node name="Ловец" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-14, 8, 12)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 0
+
+[node name="Охотник1" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-6, 6, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 1
+
+[node name="Охотник2" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-8, 4, -8)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 2
+
+[node name="Охотник3" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-8, 4, 8)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 3
+
+[node name="Загонщик1" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-12, 8, -5)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 4
+
+[node name="Загонщик2" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-12, 8, 5)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 5
+
+[node name="Вратарь" type="Marker3D" parent="Состав/Хозяева"]
+position = Vector3(-20, 6, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("start")
+side = 0
+role = 6
+
+[node name="Гости" type="Node3D" parent="Состав"]
+
+[node name="Ловец" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(14, 8, -12)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 0
+
+[node name="Охотник1" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(6, 6, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 1
+
+[node name="Охотник2" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(8, 4, 8)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 2
+
+[node name="Охотник3" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(8, 4, -8)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 3
+
+[node name="Загонщик1" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(12, 8, 5)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 4
+
+[node name="Загонщик2" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(12, 8, -5)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 5
+
+[node name="Вратарь" type="Marker3D" parent="Состав/Гости"]
+position = Vector3(20, 6, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("start")
+side = 1
+role = 6
+
+[node name="Уроки ветра" type="Node3D" parent="."]
+
+[node name="Змейка1" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(-12, 8, -7)
+script = ExtResource("mark")
+order = 0
+radius = 3.4
+
+[node name="Змейка2" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(0, 8, 7)
+script = ExtResource("mark")
+order = 1
+radius = 3.4
+
+[node name="Змейка3" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(12, 8, -7)
+script = ExtResource("mark")
+order = 2
+radius = 3.4
+
+[node name="Восходящий" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(10, 15.5, 10)
+script = ExtResource("mark")
+order = 3
+radius = 3.6
+
+[node name="Боковой1" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(-3, 12.5, 8)
+script = ExtResource("mark")
+order = 4
+radius = 3.6
+
+[node name="Боковой2" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(-15, 10, 2)
+script = ExtResource("mark")
+order = 5
+radius = 3.6
+
+[node name="Разгон" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(13, 9, -8)
+script = ExtResource("mark")
+order = 6
+radius = 3.8
+
+[node name="Посадка" type="Marker3D" parent="Уроки ветра"]
+position = Vector3(0, 0, 0)
+script = ExtResource("mark")
+order = 7
+radius = 8

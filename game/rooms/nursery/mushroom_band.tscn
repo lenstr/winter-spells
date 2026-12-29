@@ -1,0 +1,1053 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/play_spot.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="3"]
+[ext_resource type="Script" path="res://game/nursery/shapes/petal_mesh.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/mushroom.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/frog.tscn" id="6"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="7"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radial_segments = 14
+rings = 6
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radial_segments = 7
+rings = 3
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="petal_mesh_3"]
+script = ExtResource("4")
+around = 10
+along = 8
+length = 0.483
+width = 0.138
+thickness = 0.025
+fullness = 1
+point = 0.6
+curl = 0.138
+cup = 0
+
+[sub_resource type="PrimitiveMesh" id="petal_mesh_4"]
+script = ExtResource("4")
+around = 10
+along = 8
+length = 0.378
+width = 0.108
+thickness = 0.025
+fullness = 1
+point = 0.6
+curl = 0.108
+cup = 0
+
+[sub_resource type="PrimitiveMesh" id="petal_mesh_5"]
+script = ExtResource("4")
+around = 10
+along = 8
+length = 0.336
+width = 0.096
+thickness = 0.025
+fullness = 1
+point = 0.6
+curl = 0.096
+cup = 0
+
+[sub_resource type="PrimitiveMesh" id="petal_mesh_6"]
+script = ExtResource("4")
+around = 10
+along = 8
+length = 0.294
+width = 0.084
+thickness = 0.025
+fullness = 1
+point = 0.6
+curl = 0.084
+cup = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(5.6, 2.4, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(1.6, 0.9, 0.5)
+
+[node name="MushroomBand" type="Node3D"]
+script = ExtResource("1")
+game = "mushrooms"
+greeting = "Грибной оркестр · Разбуди грибы, лягушонок сыграет мелодию"
+touch_radius = 0.3
+
+[node name="Moss" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Tuft" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.264, -0.01, 0.4683)
+scale = Vector3(0.3, 0.08, 0.3625)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft2" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.981, -0.01, 0.3041)
+scale = Vector3(0.3, 0.0706, 0.3148)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft3" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.698, -0.01, 0.2174)
+scale = Vector3(0.3, 0.0715, 0.3149)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2078, 0.5412, 0.4078, 1)
+shade = Color(0.0941, 0.3137, 0.298, 1)
+
+[node name="Tuft4" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.415, -0.01, 0.115)
+scale = Vector3(0.3, 0.0532, 0.3648)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft5" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.132, -0.01, 0.1257)
+scale = Vector3(0.3, 0.0708, 0.3317)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2078, 0.5412, 0.4078, 1)
+shade = Color(0.0941, 0.3137, 0.298, 1)
+
+[node name="Tuft6" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.849, -0.01, 0.0864)
+scale = Vector3(0.3, 0.0715, 0.3126)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft7" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.566, -0.01, 0.091)
+scale = Vector3(0.3, 0.0522, 0.3029)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2471, 0.6039, 0.4157, 1)
+shade = Color(0.1098, 0.3529, 0.3216, 1)
+
+[node name="Tuft8" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.283, -0.01, 0.0261)
+scale = Vector3(0.3, 0.0772, 0.3261)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2471, 0.6039, 0.4157, 1)
+shade = Color(0.1098, 0.3529, 0.3216, 1)
+
+[node name="Tuft9" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0, -0.01, 0.0685)
+scale = Vector3(0.3, 0.0682, 0.3512)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2078, 0.5412, 0.4078, 1)
+shade = Color(0.0941, 0.3137, 0.298, 1)
+
+[node name="Tuft10" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.283, -0.01, -0.0929)
+scale = Vector3(0.3, 0.053, 0.3524)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft11" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.566, -0.01, 0.1242)
+scale = Vector3(0.3, 0.0848, 0.3672)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft12" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.849, -0.01, 0.0064)
+scale = Vector3(0.3, 0.0765, 0.341)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2078, 0.5412, 0.4078, 1)
+shade = Color(0.0941, 0.3137, 0.298, 1)
+
+[node name="Tuft13" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.132, -0.01, 0.0128)
+scale = Vector3(0.3, 0.0768, 0.332)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2471, 0.6039, 0.4157, 1)
+shade = Color(0.1098, 0.3529, 0.3216, 1)
+
+[node name="Tuft14" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.415, -0.01, 0.1317)
+scale = Vector3(0.3, 0.0835, 0.3678)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft15" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.698, -0.01, 0.165)
+scale = Vector3(0.3, 0.0824, 0.3042)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2471, 0.6039, 0.4157, 1)
+shade = Color(0.1098, 0.3529, 0.3216, 1)
+
+[node name="Tuft16" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.981, -0.01, 0.3986)
+scale = Vector3(0.3, 0.0639, 0.3058)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.3098, 0.6824, 0.4471, 1)
+shade = Color(0.1216, 0.4, 0.3529, 1)
+
+[node name="Tuft17" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.264, -0.01, 0.3349)
+scale = Vector3(0.3, 0.0736, 0.327)
+mesh = SubResource("SphereMesh_1")
+tint = Color(0.2078, 0.5412, 0.4078, 1)
+shade = Color(0.0941, 0.3137, 0.298, 1)
+
+[node name="Petal" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.8931, 0.075, -0.2608)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal2" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9152, 0.075, -0.2304)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal3" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.951, 0.075, -0.242)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal4" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.951, 0.075, -0.2796)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal5" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9152, 0.075, -0.2912)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Heart" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9251, 0.082, -0.2608)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal6" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.7585, 0.075, 0.0062)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal7" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.7806, 0.075, 0.0366)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal8" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.8164, 0.075, 0.025)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal9" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.8164, 0.075, -0.0126)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal10" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.7806, 0.075, -0.0243)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Heart2" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.7905, 0.082, 0.0062)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal11" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.4874, 0.075, -0.1381)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal12" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.4653, 0.075, -0.1076)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal13" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.4295, 0.075, -0.1193)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal14" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.4295, 0.075, -0.1569)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal15" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.4653, 0.075, -0.1685)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Heart3" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(1.4554, 0.082, -0.1381)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal16" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.2256, 0.075, -0.3236)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal17" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.2477, 0.075, -0.2931)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal18" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.2835, 0.075, -0.3047)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal19" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.2835, 0.075, -0.3424)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal20" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.2477, 0.075, -0.354)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Heart4" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.2576, 0.082, -0.3236)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal21" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.3638, 0.075, 0.2626)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal22" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.3859, 0.075, 0.293)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal23" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.4217, 0.075, 0.2814)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal24" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.4217, 0.075, 0.2438)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal25" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.3859, 0.075, 0.2321)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Heart5" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.3958, 0.082, 0.2626)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal26" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4333, 0.075, 0.1803)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal27" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4111, 0.075, 0.2107)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal28" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.3754, 0.075, 0.1991)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal29" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.3754, 0.075, 0.1615)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal30" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4111, 0.075, 0.1498)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Heart6" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4013, 0.082, 0.1803)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal31" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9277, 0.075, -0.188)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal32" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9498, 0.075, -0.1575)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal33" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9856, 0.075, -0.1691)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal34" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9856, 0.075, -0.2068)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal35" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9498, 0.075, -0.2184)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Heart7" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.9597, 0.082, -0.188)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal36" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4616, 0.075, 0.2113)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal37" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4395, 0.075, 0.2417)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal38" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4037, 0.075, 0.2301)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal39" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4037, 0.075, 0.1925)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal40" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4395, 0.075, 0.1809)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Heart8" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.4296, 0.082, 0.2113)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal41" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.3731, 0.075, 0.3931)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal42" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.3952, 0.075, 0.4235)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal43" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.431, 0.075, 0.4119)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal44" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.431, 0.075, 0.3743)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal45" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.3952, 0.075, 0.3626)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Heart9" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.4051, 0.082, 0.3931)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal46" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.8061, 0.075, 0.3289)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal47" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.8282, 0.075, 0.3593)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal48" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.864, 0.075, 0.3477)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal49" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.864, 0.075, 0.3101)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal50" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.8282, 0.075, 0.2985)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Heart10" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.8381, 0.082, 0.3289)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal51" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.9764, 0.075, 0.0696)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal52" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.9985, 0.075, 0.1)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal53" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.0343, 0.075, 0.0884)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal54" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.0343, 0.075, 0.0508)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Petal55" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.9985, 0.075, 0.0392)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.8157, 0.8941, 1)
+
+[node name="Heart11" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.0084, 0.082, 0.0696)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal56" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.5967, 0.075, 0.2819)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal57" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.6188, 0.075, 0.3124)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal58" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.6545, 0.075, 0.3007)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal59" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.6545, 0.075, 0.2631)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal60" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.6188, 0.075, 0.2515)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Heart12" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.6287, 0.082, 0.2819)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal61" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.0477, 0.075, -0.3175)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal62" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.0699, 0.075, -0.2871)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal63" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.1056, 0.075, -0.2987)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal64" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.1056, 0.075, -0.3363)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Petal65" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.0699, 0.075, -0.3479)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9647, 0.8784, 1)
+
+[node name="Heart13" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-0.0797, 0.082, -0.3175)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal66" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.6555, 0.075, 0.3517)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal67" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.6334, 0.075, 0.3822)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal68" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.5976, 0.075, 0.3705)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal69" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.5976, 0.075, 0.3329)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal70" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.6334, 0.075, 0.3213)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Heart14" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(0.6235, 0.082, 0.3517)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Petal71" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.1955, 0.075, -0.1381)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal72" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.2176, 0.075, -0.1077)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal73" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.2533, 0.075, -0.1193)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal74" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.2533, 0.075, -0.1569)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Petal75" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.2176, 0.075, -0.1685)
+scale = Vector3(0.021, 0.009, 0.021)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.898, 0.5412, 1)
+
+[node name="Heart15" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-1.2275, 0.082, -0.1381)
+scale = Vector3(0.016, 0.01, 0.016)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.7098, 0.2392, 1)
+
+[node name="Fern" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.42, 0.02, 0.5)
+rotation = Vector3(0.3142, 0, -0.5934)
+mesh = SubResource("petal_mesh_3")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern2" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.42, 0.02, 0.5)
+rotation = Vector3(0.3142, 0, 0)
+mesh = SubResource("petal_mesh_3")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern3" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.42, 0.02, 0.5)
+rotation = Vector3(0.3142, 0, 0.5934)
+mesh = SubResource("petal_mesh_3")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern4" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.36, 0.02, 0.5)
+rotation = Vector3(0.3142, 0, -0.5934)
+mesh = SubResource("petal_mesh_4")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern5" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.36, 0.02, 0.5)
+rotation = Vector3(0.3142, 0, 0)
+mesh = SubResource("petal_mesh_4")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern6" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.36, 0.02, 0.5)
+rotation = Vector3(0.3142, 0, 0.5934)
+mesh = SubResource("petal_mesh_4")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern7" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.5, 0.02, 0.2)
+rotation = Vector3(0.3142, 0, -0.5934)
+mesh = SubResource("petal_mesh_5")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern8" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.5, 0.02, 0.2)
+rotation = Vector3(0.3142, 0, 0)
+mesh = SubResource("petal_mesh_5")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern9" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(-2.5, 0.02, 0.2)
+rotation = Vector3(0.3142, 0, 0.5934)
+mesh = SubResource("petal_mesh_5")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern10" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.42, 0.02, 0.2)
+rotation = Vector3(0.3142, 0, -0.5934)
+mesh = SubResource("petal_mesh_6")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern11" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.42, 0.02, 0.2)
+rotation = Vector3(0.3142, 0, 0)
+mesh = SubResource("petal_mesh_6")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Fern12" type="MeshInstance3D" parent="Moss"]
+script = ExtResource("3")
+position = Vector3(2.42, 0.02, 0.2)
+rotation = Vector3(0.3142, 0, 0.5934)
+mesh = SubResource("petal_mesh_6")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1216, 0.4196, 0.3608, 1)
+
+[node name="Row" type="Node3D" parent="."]
+
+[node name="Mushroom1" parent="Row" instance=ExtResource("5")]
+position = Vector3(-1.9775, 0.035, 0.3015)
+rotation = Vector3(0, 0.3797, 0)
+
+[node name="Mushroom2" parent="Row" instance=ExtResource("5")]
+position = Vector3(-1.4125, 0.035, 0.1538)
+rotation = Vector3(0, 0.2712, 0)
+
+[node name="Mushroom3" parent="Row" instance=ExtResource("5")]
+position = Vector3(-0.8475, 0.035, 0.0554)
+rotation = Vector3(0, 0.1627, 0)
+
+[node name="Mushroom4" parent="Row" instance=ExtResource("5")]
+position = Vector3(-0.2825, 0.035, 0.0062)
+rotation = Vector3(0, 0.0542, 0)
+
+[node name="Mushroom5" parent="Row" instance=ExtResource("5")]
+position = Vector3(0.2825, 0.035, 0.0062)
+rotation = Vector3(0, -0.0542, 0)
+
+[node name="Mushroom6" parent="Row" instance=ExtResource("5")]
+position = Vector3(0.8475, 0.035, 0.0554)
+rotation = Vector3(0, -0.1627, 0)
+
+[node name="Mushroom7" parent="Row" instance=ExtResource("5")]
+position = Vector3(1.4125, 0.035, 0.1538)
+rotation = Vector3(0, -0.2712, 0)
+
+[node name="Mushroom8" parent="Row" instance=ExtResource("5")]
+position = Vector3(1.9775, 0.035, 0.3015)
+rotation = Vector3(0, -0.3797, 0)
+
+[node name="Frog" parent="." instance=ExtResource("6")]
+position = Vector3(-1.9775, 0.7, 0.3015)
+
+[node name="Reach" type="Area3D" parent="."]
+script = ExtResource("7")
+key = "mushrooms"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Reach"]
+position = Vector3(0, 1, 1.3)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.4, 0.45, 0.18)
+rotation = Vector3(0, -0.2269, 0)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.45, 0.02)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.4, 0.45, 0.18)
+rotation = Vector3(0, 0.2269, 0)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Cap" parent="Row/Mushroom1/Head"]
+palette = PackedColorArray(1, 0.3529, 0.4314, 1)
+
+[node name="Cap" parent="Row/Mushroom2/Head"]
+palette = PackedColorArray(1, 0.6039, 0.2392, 1)
+
+[node name="Cap" parent="Row/Mushroom3/Head"]
+palette = PackedColorArray(1, 0.8235, 0.2471, 1)
+
+[node name="Cap" parent="Row/Mushroom4/Head"]
+palette = PackedColorArray(0.5569, 0.8588, 0.3529, 1)
+
+[node name="Cap" parent="Row/Mushroom5/Head"]
+palette = PackedColorArray(0.2196, 0.8157, 0.7098, 1)
+
+[node name="Cap" parent="Row/Mushroom6/Head"]
+palette = PackedColorArray(0.2902, 0.6588, 1, 1)
+
+[node name="Cap" parent="Row/Mushroom7/Head"]
+palette = PackedColorArray(0.6039, 0.4706, 1, 1)
+
+[node name="Cap" parent="Row/Mushroom8/Head"]
+palette = PackedColorArray(1, 0.498, 0.8157, 1)
+
+[editable path="Row/Mushroom1"]
+
+[editable path="Row/Mushroom2"]
+
+[editable path="Row/Mushroom3"]
+
+[editable path="Row/Mushroom4"]
+
+[editable path="Row/Mushroom5"]
+
+[editable path="Row/Mushroom6"]
+
+[editable path="Row/Mushroom7"]
+
+[editable path="Row/Mushroom8"]

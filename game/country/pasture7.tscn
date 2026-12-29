@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/pasture.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/grazer.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(29.32, 2.6, 17.34)
+
+[node name="Загон" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/farming.wsp"
+model = "pen_left"
+stock = 1
+variants = PackedStringArray("pen_left", "pen_left_winter", "pen_left", "pen_left")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("Shape_0")
+
+[node name="Лавка" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/farming.wsp"
+model = "stall1570"
+position = Vector3(13.05, 0, -8.49)
+variants = PackedStringArray("stall1570", "stall1570_winter", "stall1570", "stall1570")
+
+[node name="Овечка1" type="Marker3D" parent="."]
+position = Vector3(-9.64496, 0.035, -4.05542)
+script = ExtResource("3")
+stature = 0.76635
+radius = 0.62112
+period = 11.68051
+phase = 5.09894
+angle = 4.92326
+tint = Color(0.98039, 0.94902, 0.91765, 1)
+
+[node name="Овечка2" type="Marker3D" parent="."]
+position = Vector3(-5.78926, 0.035, -2.64272)
+script = ExtResource("3")
+stature = 0.82507
+radius = 0.57681
+period = 9.42986
+phase = 0.9173
+angle = 5.60882
+tint = Color(0.98431, 0.96078, 0.94118, 1)
+
+[node name="Овечка3" type="Marker3D" parent="."]
+position = Vector3(-1.15307, 0.035, -4.69459)
+script = ExtResource("3")
+stature = 0.85185
+radius = 0.56825
+period = 10.6571
+phase = 1.01305
+angle = 5.59468
+tint = Color(0.99608, 0.99216, 0.98824, 1)
+
+[node name="Овечка4" type="Marker3D" parent="."]
+position = Vector3(3.52208, 0.035, -2.66696)
+script = ExtResource("3")
+stature = 0.88286
+radius = 0.5883
+period = 12.61177
+phase = 5.82415
+angle = 5.7822
+tint = Color(0.99216, 0.97647, 0.96471, 1)
+
+[node name="Овечка5" type="Marker3D" parent="."]
+position = Vector3(8.7721, 0.035, -4.54959)
+script = ExtResource("3")
+stature = 0.83348
+radius = 0.64974
+period = 10.15357
+phase = 5.45606
+angle = 2.14446
+tint = Color(0.99216, 0.98039, 0.96863, 1)
+
+[node name="Овечка6" type="Marker3D" parent="."]
+position = Vector3(-8.44141, 0.035, 2.99203)
+script = ExtResource("3")
+stature = 0.80907
+radius = 0.65749
+period = 9.27777
+phase = 0.89972
+angle = 3.94992
+tint = Color(0.98431, 0.96471, 0.94118, 1)
+
+[node name="Овечка7" type="Marker3D" parent="."]
+position = Vector3(-3.47986, 0.035, 4.22285)
+script = ExtResource("3")
+stature = 0.84877
+radius = 0.63521
+period = 8.45308
+phase = 0.50961
+angle = 0.54256
+tint = Color(0.98431, 0.95294, 0.92941, 1)
+
+[node name="Овечка8" type="Marker3D" parent="."]
+position = Vector3(1.46685, 0.035, 2.4326)
+script = ExtResource("3")
+stature = 0.82228
+radius = 0.69329
+period = 12.77205
+phase = 4.30797
+angle = 2.3421
+tint = Color(0.98824, 0.96471, 0.94902, 1)
+
+[node name="Овечка9" type="Marker3D" parent="."]
+position = Vector3(5.22789, 0.035, 4.84819)
+script = ExtResource("3")
+stature = 0.76764
+radius = 0.58484
+period = 10.91397
+phase = 1.24824
+angle = 5.26792
+tint = Color(0.99216, 0.97647, 0.96471, 1)
+
+[node name="Овечка10" type="Marker3D" parent="."]
+position = Vector3(9.54223, 0.035, 2.30432)
+script = ExtResource("3")
+stature = 0.806
+radius = 0.68921
+period = 9.92025
+phase = 4.57022
+angle = 4.25037
+tint = Color(0.99608, 0.99216, 0.98824, 1)

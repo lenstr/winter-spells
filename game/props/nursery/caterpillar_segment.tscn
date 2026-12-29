@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radial_segments = 20
+rings = 12
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radial_segments = 16
+rings = 8
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radial_segments = 10
+rings = 5
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_4"]
+script = ExtResource("3")
+around = 30
+along = 6
+profile = PackedVector2Array(0, -0.022, 0.0375, -0.0165, 0.069, -0.0066, 0.075, 0, 0.069, 0.0066, 0.0375, 0.0165, 0, 0.022)
+lobes = 5
+lobe_depth = 0.52
+pointed = true
+
+[node name="CaterpillarSegment" type="Node3D"]
+script = ExtResource("1")
+palette = PackedColorArray(0.9137, 0.8863, 0.9333, 1)
+
+[node name="Pillow" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0, 0.31, 0)
+scale = Vector3(0.285, 0.29, 0.275)
+mesh = SubResource("SphereMesh_1")
+swatch = 0
+
+[node name="Belly" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0, 0.24, 0.05)
+scale = Vector3(0.215, 0.2, 0.25)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9529, 0.8118, 1)
+shade = Color(0.9294, 0.749, 0.5529, 1)
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(-0.12, 0.03, 0.12)
+scale = Vector3(0.068, 0.036, 0.09)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.6157, 0.3608, 1)
+shade = Color(0.7608, 0.3529, 0.2353, 1)
+
+[node name="Foot2" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0.12, 0.03, 0.12)
+scale = Vector3(0.068, 0.036, 0.09)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.6157, 0.3608, 1)
+shade = Color(0.7608, 0.3529, 0.2353, 1)
+
+[node name="Patch" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0, 0.5, 0.215)
+rotation = Vector3(0.8378, 0, 0)
+mesh = SubResource("turned_mesh_4")
+tint = Color(1, 0.9647, 0.8118, 1)
+glow = 0.95

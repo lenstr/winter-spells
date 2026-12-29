@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="3"]
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_1"]
+script = ExtResource("2")
+around = 14
+along = 10
+profile = PackedVector2Array(0, -0.09, 0.075, -0.05, 0.085, 0, 0.04, 0.09, 0, 0.17)
+
+[node name="PaintDrop" type="Node3D"]
+script = ExtResource("1")
+palette = PackedColorArray(1, 0.2471, 0.3725, 1)
+shadow = false
+
+[node name="Drop" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_1")
+swatch = 0
+glow = 0.95

@@ -1,0 +1,193 @@
+{
+  "places": [
+    {
+      "title": "Травология",
+      "teacher": "Профессор Липа",
+      "side": -1,
+      "index": 0,
+      "floor": 2
+    },
+    {
+      "title": "Чары",
+      "teacher": "Профессор Светлин",
+      "side": 1,
+      "index": 1,
+      "floor": 2
+    },
+    {
+      "title": "Башня звёзд",
+      "teacher": "Профессор Астра",
+      "side": -1,
+      "index": 2,
+      "floor": 3
+    },
+    {
+      "title": "Башня ветров",
+      "teacher": "Профессор Вихрь",
+      "side": 1,
+      "index": 3,
+      "floor": 3
+    },
+    {
+      "title": "Сад светлячков",
+      "teacher": "Игровая",
+      "side": 0,
+      "index": 4,
+      "floor": 3
+    },
+    {
+      "id": 0,
+      "title": "Совиная почта",
+      "teacher": "Западное крыло",
+      "side": -1,
+      "index": 0,
+      "floor": 1,
+      "icon": "wing",
+      "action": "Отправить письма"
+    },
+    {
+      "id": 1,
+      "title": "Мастерская карт",
+      "teacher": "Западное крыло",
+      "side": -1,
+      "index": 1,
+      "floor": 2,
+      "icon": "compass",
+      "action": "Раскрутить глобус"
+    },
+    {
+      "id": 2,
+      "title": "Музыкальная башня",
+      "teacher": "Западное крыло",
+      "side": -1,
+      "index": 2,
+      "floor": 2,
+      "icon": "bells",
+      "action": "Сыграть на органе"
+    },
+    {
+      "id": 3,
+      "title": "Чайная с камином",
+      "teacher": "Восточное крыло",
+      "side": 1,
+      "index": 0,
+      "floor": 1,
+      "icon": "potion",
+      "action": "Налить чай"
+    },
+    {
+      "id": 4,
+      "title": "Зимний сад",
+      "teacher": "Восточное крыло",
+      "side": 1,
+      "index": 1,
+      "floor": 2,
+      "icon": "spring",
+      "action": "Разбудить цветы"
+    },
+    {
+      "id": 5,
+      "title": "Мастерская часов",
+      "teacher": "Восточное крыло",
+      "side": 1,
+      "index": 2,
+      "floor": 2,
+      "icon": "star8",
+      "action": "Завести часы"
+    },
+    {
+      "id": 6,
+      "title": "Почтовый архив",
+      "teacher": "Западное крыло",
+      "side": -1,
+      "index": 3,
+      "floor": 1,
+      "icon": "letter",
+      "action": "Разобрать письма"
+    },
+    {
+      "id": 7,
+      "title": "Пекарня",
+      "teacher": "Восточное крыло",
+      "side": 1,
+      "index": 3,
+      "floor": 1,
+      "icon": "star8",
+      "action": "Испечь печенье"
+    },
+    {
+      "id": 8,
+      "title": "Лазурный зал",
+      "teacher": "Западное крыло",
+      "side": -1,
+      "floor": 2,
+      "icon": "hall",
+      "action": "Западная галерея"
+    },
+    {
+      "id": 9,
+      "title": "Алый зал",
+      "teacher": "Восточное крыло",
+      "side": 1,
+      "floor": 2,
+      "icon": "hall",
+      "action": "Восточная галерея"
+    },
+    {
+      "title": "Странствующие лестницы",
+      "teacher": "За Большим залом",
+      "side": -1,
+      "floor": 1,
+      "icon": "ascend",
+      "action": "Лестницы меняются"
+    },
+    {
+      "title": "Часовая галерея",
+      "teacher": "За Большим залом",
+      "side": 1,
+      "floor": 1,
+      "icon": "hourglass",
+      "action": "Мосты-стрелки"
+    },
+    {
+      "title": "Зал гобеленов",
+      "teacher": "За Часовой галереей",
+      "side": 1,
+      "floor": 1,
+      "icon": "stars",
+      "action": "Тихий лабиринт"
+    },
+    {
+      "title": "Превращения",
+      "teacher": "Профессор Рысь",
+      "side": -1,
+      "floor": 4,
+      "icon": "paw",
+      "action": "Облики зверей"
+    },
+    {
+      "title": "Защита от тёмных сил",
+      "teacher": "Профессор Оберег",
+      "side": 1,
+      "floor": 4,
+      "icon": "shield",
+      "action": "Щит света"
+    },
+    {
+      "title": "Прорицание",
+      "teacher": "Профессор Туман",
+      "side": 0,
+      "floor": 5,
+      "icon": "vision",
+      "action": "Ясный взгляд"
+    },
+    {
+      "title": "Зельеварение",
+      "teacher": "Профессор Настой",
+      "side": -1,
+      "floor": 0,
+      "icon": "potion",
+      "action": "Котлы и травы"
+    }
+  ]
+}

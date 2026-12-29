@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+mkdir -p build/native
+export WINTER_RESULTS="$PWD/build/native"
+app="${APP:-tools/godot}"
+"$app" --audio-driver Dummy --resolution 1366x768 --quit-after 1400 -- --verify > build/native.log 2>&1 || {
+    head -100 build/native.log
+    exit 1
+}
+tail -34 build/native.log
+if grep -E 'ERROR:|FAIL |WARNING:' build/native.log; then
+    exit 1
+fi
+grep -q 'WINTER_RESULT {"failures":0}' build/native.log

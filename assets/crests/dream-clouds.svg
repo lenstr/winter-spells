@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="600" viewBox="0 0 1200 400">
+      <path d="M-20 1 Q50 3 97 74 Q222 16 293 156 Q345 130 399 183 Q570 121 731 179 Q816 124 915 158 Q980 62 1082 98 Q1102 24 1220 8 V410 H-20Z" fill="#353969" stroke="#f1bb99" stroke-width="1.7" stroke-opacity="0.45"></path>
+      <path d="M-20 60 Q89 74 118 160 Q225 110 321 216 Q506 166 601 235 Q728 193 794 215 Q875 175 952 205 Q1016 138 1079 156 Q1121 103 1220 104 V410 H-20Z" fill="#1b2048" stroke="#e6bbe3" stroke-width="1.7" stroke-opacity="0.34"></path>
+      <path d="M-20 170 Q72 164 129 237 Q189 223 236 276 Q332 220 415 286 Q462 267 530 308 Q673 263 771 298 Q850 235 962 266 Q1050 184 1110 232 Q1177 170 1220 181 V410 H-20Z" fill="#0c1432" stroke="#bfbbea" stroke-width="1.7" stroke-opacity="0.23"></path>
+    </svg>

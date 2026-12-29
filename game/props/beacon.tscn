@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 10
+radius = 9
+
+[node name="Beacon" type="Area3D"]
+script = ExtResource("1")
+key = "beacon"
+caption = "Зажечь маяк"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("Shape_0")
+
+[node name="Star" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lake.wsp"
+model = "beacon"
+position = Vector3(0, 2.4, 0)
+
+[node name="Spark" type="OmniLight3D" parent="Star"]
+light_energy = 1.75
+light_color = Color(0.33, 0.81, 1, 1)
+omni_range = 6

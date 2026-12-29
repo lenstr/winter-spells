@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/shaders/heavens.gdshader" id="1_sky"]
+[ext_resource type="Texture2D" path="res://assets/sky.png" id="2_panorama"]
+
+[ext_resource type="Script" path="res://game/world/daylight.gd" id="3_scheme"]
+[ext_resource type="Resource" path="res://game/lighting/autumn.tres" id="4_fall"]
+[ext_resource type="Resource" path="res://game/lighting/winter.tres" id="5_winter"]
+[ext_resource type="Resource" path="res://game/lighting/spring.tres" id="6_spring"]
+[ext_resource type="Resource" path="res://game/lighting/summer.tres" id="7_summer"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+resource_local_to_scene = true
+shader = ExtResource("1_sky")
+shader_parameter/panorama = ExtResource("2_panorama")
+
+[sub_resource type="Sky" id="Sky_heavens"]
+resource_local_to_scene = true
+sky_material = SubResource("ShaderMaterial_sky")
+radiance_size = 0
+process_mode = 1
+
+[sub_resource type="Environment" id="Environment_spell"]
+resource_local_to_scene = true
+background_mode = 2
+sky = SubResource("Sky_heavens")
+ambient_light_source = 2
+ambient_light_color = Color(0.77, 0.72, 0.91, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.52
+reflected_light_source = 1
+tonemap_mode = 1
+tonemap_white = 2.21
+fog_enabled = true
+fog_light_color = Color(0.86, 0.53, 0.48, 1)
+fog_density = 0.003
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.82
+glow_strength = 0.983
+glow_bloom = 0.063
+glow_hdr_threshold = 0.754
+
+[node name="Light" type="Node3D"]
+script = ExtResource("3_scheme")
+autumn = ExtResource("4_fall")
+winter = ExtResource("5_winter")
+spring = ExtResource("6_spring")
+summer = ExtResource("7_summer")
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_spell")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.87, -1.19, 0.0)
+light_color = Color(1, 0.804, 0.603, 1)
+light_energy = 0.53
+shadow_enabled = true
+shadow_bias = 0.062
+shadow_normal_bias = 1.14
+shadow_opacity = 0.62
+shadow_blur = 3.2
+directional_shadow_mode = 1
+directional_shadow_max_distance = 43.0
+directional_shadow_split_1 = 0.34
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.47, -2.57, 0)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 0.24
+
+[node name="Wand" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.74, 0.3, 1)
+light_energy = 0.0
+omni_range = 4.8
+omni_attenuation = 1.7

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PupilTimetable" format=3]
+
+[ext_resource type="Script" path="res://game/pupils/timetable.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lessons = PackedVector2Array(72, 156, 188, 270, 308, 390, 428, 510)
+rooms = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3), PackedInt32Array(0, 1, 2, 3), PackedInt32Array(18, 19, 20, 21), PackedInt32Array(18, 19, 20, 21)])
+evening = 505.0
+curfew = 566.0
+night_cycle = 240.0
+stay = 46.0
+walking_speed = 1.45
+detour = 1.2
+climb = 2.0
+corners = 10.0

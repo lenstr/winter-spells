@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+
+[ext_resource type="Script" path="res://game/authoring/portal.gd" id="portal"]
+[ext_resource type="PackedScene" path="res://game/residences/grove.tscn" id="suite"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="trigger"]
+[ext_resource type="PackedScene" path="res://game/props/torch.tscn" id="brazier"]
+[ext_resource type="PackedScene" path="res://game/secrets/moonmoth.tscn" id="riddle"]
+
+[sub_resource type="BoxShape3D" id="ReachGate"]
+size = Vector3(3.8, 4.1, 2.92)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3.26, 0.1, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(0.16, 5.4, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.16, 5.4, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(6.48, 0.1, 6.96)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(2.94, 0.1, 1.35)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(7.43, 4.36, 0.54)
+
+[node name="OpenGallery" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/skywalks.wsp"
+model = "groveWalk"
+halo_size = 1.4
+masks_lanterns = true
+
+[node name="Bridge" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Липовая галерея"
+zone = "bridge_grove"
+indoor = false
+priority_order = 7
+headroom = 5.2
+roof_height = 6.9
+roof_overhang = 0.48
+open_sides = true
+rise = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bridge"]
+position = Vector3(0, 0, -6)
+shape = SubResource("Shape_0")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 5
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.98, 2.4, -6)
+shape = SubResource("Shape_3")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.98, 2.4, -6)
+shape = SubResource("Shape_6")
+
+[node name="Правый факел" parent="." instance=ExtResource("brazier")]
+position = Vector3(1.735, 1.66, -4)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Левый факел" parent="." instance=ExtResource("brazier")]
+position = Vector3(-1.735, 1.66, -8)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Foyer" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/skywalks.wsp"
+model = "groveVestibule"
+masks_lanterns = true
+position = Vector3(0, 0, -20)
+
+[node name="Carpet" type="Area3D" parent="Foyer"]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Зал лунных листьев"
+zone = "vestibule_grove"
+indoor = true
+priority_order = 8
+headroom = 5.2
+roof_height = 6.2
+roof_overhang = 0.85
+
+[node name="Bounds1" type="CollisionShape3D" parent="Foyer/Carpet"]
+position = Vector3(0, 0, 3.98)
+shape = SubResource("Shape_9")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Foyer/Carpet"]
+position = Vector3(0, 0, 7.93)
+shape = SubResource("Shape_12")
+
+[node name="Lock" type="Node3D" parent="Foyer"]
+script = ExtResource("3")
+key = "lock_grove"
+visible_distance = 27
+
+[node name="Riddle" parent="Foyer/Lock" instance=ExtResource("riddle")]
+
+[node name="Panel" type="Node3D" parent="Foyer/Lock"]
+script = ExtResource("1")
+archive = "res://assets/art/skywalks.wsp"
+model = "groveGate"
+speed = 0
+unlock_mask = 8
+
+[node name="Body" type="StaticBody3D" parent="Foyer/Lock/Panel"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Foyer/Lock/Panel/Body"]
+position = Vector3(0, 2.1, 0.74)
+shape = SubResource("Shape_15")
+
+[node name="Approach" type="Marker3D" parent="Foyer/Lock/Panel"]
+position = Vector3(0, 0, 3.39)
+script = ExtResource("4")
+kind = 6
+key = "grove"
+caption = "Зал лунных листьев"
+
+[node name="Beyond" type="Marker3D" parent="Foyer/Lock/Panel"]
+position = Vector3(0, 0, 0.48)
+script = ExtResource("4")
+kind = 5
+key = "grove"
+
+[node name="HouseLight" type="OmniLight3D" parent="Foyer/Lock"]
+position = Vector3(0, 4.36, 3.63)
+light_color = Color(1, 0.756, 0.56, 1)
+light_energy = 1.6
+omni_range = 8
+
+[node name="Home" type="Node3D" parent="Foyer/Lock/Panel"]
+script = ExtResource("portal")
+position = Vector3(0, 0, -2.04)
+house = "grove"
+residence = ExtResource("suite")
+lock = NodePath("..")
+target = NodePath("Key")
+riddle = NodePath("../../Riddle")
+
+[node name="Reach" type="Area3D" parent="Foyer/Lock/Panel/Home"]
+script = ExtResource("trigger")
+key = "home"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Threshold" type="CollisionShape3D" parent="Foyer/Lock/Panel/Home/Reach"]
+position = Vector3(0, 1.2, 4.91)
+shape = SubResource("ReachGate")
+
+[node name="Key" type="Marker3D" parent="Foyer/Lock/Panel/Home"]
+position = Vector3(0, 2.27, 3.08)
+
+[node name="Facade" type="Node3D" parent="Foyer/Lock/Panel/Home"]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "facade_grove"
+exterior = true

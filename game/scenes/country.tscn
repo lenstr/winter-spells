@@ -1,0 +1,1137 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/country/travellers.tscn" id="Travellers"]
+[ext_resource type="PackedScene" path="res://game/country/farm0.tscn" id="Farm0"]
+[ext_resource type="PackedScene" path="res://game/country/farm1.tscn" id="Farm1"]
+[ext_resource type="PackedScene" path="res://game/country/farm2.tscn" id="Farm2"]
+[ext_resource type="PackedScene" path="res://game/country/farm3.tscn" id="Farm3"]
+[ext_resource type="PackedScene" path="res://game/country/farm4.tscn" id="Farm4"]
+[ext_resource type="PackedScene" path="res://game/country/farm5.tscn" id="Farm5"]
+[ext_resource type="PackedScene" path="res://game/country/farm6.tscn" id="Farm6"]
+[ext_resource type="PackedScene" path="res://game/country/farm7.tscn" id="Farm7"]
+[ext_resource type="PackedScene" path="res://game/country/farm8.tscn" id="Farm8"]
+
+[ext_resource type="Script" path="res://game/authoring/campus.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/river.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/country_band.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/land_parcel.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/road_ribbon.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/bridge_lamp.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/outcrop.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/mountain_lamp.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/trail_sign.tscn" id="10"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="11"]
+
+[node name="Речная долина" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Выход из реки" type="Marker3D" parent="."]
+position = Vector3(1568, 0, -60)
+rotation = Vector3(0, -2.0943951, 0)
+
+[node name="Река" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/countryside.wsp"
+model = "river"
+
+[node name="Рельеф" type="Node3D" parent="."]
+
+[node name="Склон1" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(186, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff0"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон1"]
+script = ExtResource("5")
+archive = "res://assets/art/fields0.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees0.tscn"
+
+[node name="Тени елей" type="Node3D" parent="Рельеф/Склон1"]
+script = ExtResource("3")
+archive = "res://assets/art/fields0.wsp"
+model = "shade"
+
+[node name="Склон2" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(366, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff1"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон2"]
+script = ExtResource("5")
+archive = "res://assets/art/fields1.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees1.tscn"
+
+[node name="Склон3" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(546, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff2"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон3"]
+script = ExtResource("5")
+archive = "res://assets/art/fields2.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees2.tscn"
+
+[node name="Склон4" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(726, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff3"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон4"]
+script = ExtResource("5")
+archive = "res://assets/art/fields3.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees3.tscn"
+
+[node name="Склон5" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(906, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff4"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон5"]
+script = ExtResource("5")
+archive = "res://assets/art/fields4.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees4.tscn"
+
+[node name="Склон6" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(1086, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff5"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон6"]
+script = ExtResource("5")
+archive = "res://assets/art/fields5.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees5.tscn"
+
+[node name="Склон7" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(1266, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff6"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон7"]
+script = ExtResource("5")
+archive = "res://assets/art/fields6.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees6.tscn"
+
+[node name="Склон8" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(1446, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff7"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон8"]
+script = ExtResource("5")
+archive = "res://assets/art/fields7.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees7.tscn"
+
+[node name="Склон9" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(1626, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff8"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон9"]
+script = ExtResource("5")
+archive = "res://assets/art/fields8.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees8.tscn"
+
+[node name="Склон10" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(1806, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff9"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон10"]
+script = ExtResource("5")
+archive = "res://assets/art/fields9.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees9.tscn"
+
+[node name="Склон11" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(1986, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff10"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон11"]
+script = ExtResource("5")
+archive = "res://assets/art/fields10.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees10.tscn"
+
+[node name="Склон12" type="Node3D" parent="Рельеф"]
+script = ExtResource("4")
+position = Vector3(2166, 0, 0)
+visible_distance = 288
+warm_distance = 76
+half_width = 90
+key = "cliff11"
+
+[node name="Поля" type="Node3D" parent="Рельеф/Склон12"]
+script = ExtResource("5")
+archive = "res://assets/art/fields11.wsp"
+model = "soil_autumn"
+variants = PackedStringArray("soil_autumn", "soil_winter", "soil_spring", "soil_summer")
+orchard = "res://game/country/trees11.tscn"
+
+[node name="Тракт" type="Node3D" parent="."]
+
+[node name="Брусчатка1" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(128, 0.43405, 20.71284)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane0"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка1"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane0"
+bridge = false
+
+[node name="Брусчатка2" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(254, 3.349, 25.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane1"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка2"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane1"
+bridge = false
+
+[node name="Мост3" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(305, 4.35205, -3.22379)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge2"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост3"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge2"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост3/Дорожное полотно"]
+position = Vector3(-5, 1.25547, 7.06706)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост3/Дорожное полотно"]
+position = Vector3(1, 1.6346, -3.78985)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост3/Дорожное полотно"]
+position = Vector3(4.5, 1.86017, -10.24938)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост3/Дорожное полотно"]
+position = Vector3(-5, 1.25547, 10.94706)
+
+[node name="Фонарь5" instance=ExtResource("7") parent="Тракт/Мост3/Дорожное полотно"]
+position = Vector3(1, 1.6346, 0.09015)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Тракт/Мост3/Дорожное полотно"]
+position = Vector3(4.5, 1.86017, -6.36938)
+
+[node name="Брусчатка4" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(339, 5.549, -37.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane3"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка4"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane3"
+bridge = false
+
+[node name="Брусчатка5" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(404, 5.549, -37.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane4"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка5"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane4"
+bridge = false
+
+[node name="Мост6" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(449, 4.78556, 0.08484)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge5"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост6"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge5"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(-9.5, 1.80935, -13.72356)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(-1.5, 1.60762, -3.79215)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(6.5, 1.41245, 5.81627)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(9, 1.35557, 8.6165)
+
+[node name="Фонарь5" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(-9.5, 1.80935, -9.84356)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(-1.5, 1.60762, 0.08785)
+
+[node name="Фонарь7" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(6.5, 1.41245, 9.69627)
+
+[node name="Фонарь8" instance=ExtResource("7") parent="Тракт/Мост6/Дорожное полотно"]
+position = Vector3(9, 1.35557, 12.4965)
+
+[node name="Брусчатка7" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(493, 4.249, 26.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane6"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка7"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane6"
+bridge = false
+
+[node name="Брусчатка8" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(556.5, 4.249, 26.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane7"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка8"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane7"
+bridge = false
+
+[node name="Мост9" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(592, 3.98445, 3.57255)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge8"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост9"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge8"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост9/Дорожное полотно"]
+position = Vector3(-7, 1.65023, 5.01369)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост9/Дорожное полотно"]
+position = Vector3(3, 1.53455, -5.01255)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост9/Дорожное полотно"]
+position = Vector3(7, 1.48735, -9.10265)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост9/Дорожное полотно"]
+position = Vector3(-7, 1.65023, 8.89369)
+
+[node name="Фонарь5" instance=ExtResource("7") parent="Тракт/Мост9/Дорожное полотно"]
+position = Vector3(3, 1.53455, -1.13255)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Тракт/Мост9/Дорожное полотно"]
+position = Vector3(7, 1.48735, -5.22265)
+
+[node name="Брусчатка10" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(643.5, 3.649, -25.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane9"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка10"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane9"
+bridge = false
+
+[node name="Брусчатка11" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(715, 3.6978, -24.06846)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane10"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка11"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane10"
+bridge = false
+
+[node name="Мост12" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(746.5, 4.4749, -1.27366)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge11"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост12"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge11"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост12/Дорожное полотно"]
+position = Vector3(-5, 1.4182, -6.39267)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост12/Дорожное полотно"]
+position = Vector3(4.5, 1.7044, 2.00242)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост12/Дорожное полотно"]
+position = Vector3(-5, 1.4182, -2.51267)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост12/Дорожное полотно"]
+position = Vector3(4.5, 1.7044, 5.88242)
+
+[node name="Брусчатка13" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(799.5, 5.149, 18.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane12"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка13"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane12"
+bridge = false
+
+[node name="Брусчатка14" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(871.5, 5.1298, 16.25985)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane13"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка14"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane13"
+bridge = false
+
+[node name="Мост15" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(907.5, 5.00321, 1.4906)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge14"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост15"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge14"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(-13, 1.62333, 4.28177)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(-1, 1.5742, -1.44975)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(11, 1.52423, -7.28)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(12.5, 1.51818, -7.98622)
+
+[node name="Фонарь5" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(-13, 1.62333, 8.16177)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(-1, 1.5742, 2.43025)
+
+[node name="Фонарь7" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(11, 1.52423, -3.4)
+
+[node name="Фонарь8" instance=ExtResource("7") parent="Тракт/Мост15/Дорожное полотно"]
+position = Vector3(12.5, 1.51818, -4.10622)
+
+[node name="Брусчатка16" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(964, 4.849, -16.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane15"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка16"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane15"
+bridge = false
+
+[node name="Брусчатка17" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1078, 3.21936, -11.29081)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane16"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка17"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane16"
+bridge = false
+
+[node name="Брусчатка18" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1304.5, 0.90637, 2.23033)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane17"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка18"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane17"
+bridge = false
+
+[node name="Мост19" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1366, 3.22148, 10.48148)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge18"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост19"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge18"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост19/Дорожное полотно"]
+position = Vector3(-9, 1.24218, -3.10836)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост19/Дорожное полотно"]
+position = Vector3(3, 1.67394, -1.56955)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост19/Дорожное полотно"]
+position = Vector3(9, 1.87194, -0.86387)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост19/Дорожное полотно"]
+position = Vector3(-9, 1.24218, 0.77164)
+
+[node name="Фонарь5" instance=ExtResource("7") parent="Тракт/Мост19/Дорожное полотно"]
+position = Vector3(3, 1.67394, 2.31045)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Тракт/Мост19/Дорожное полотно"]
+position = Vector3(9, 1.87194, 3.01613)
+
+[node name="Брусчатка20" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1393.5, 4.02685, 13.35185)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane19"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка20"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane19"
+bridge = false
+
+[node name="Брусчатка21" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1492, 4.349, 14.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane20"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка21"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane20"
+bridge = false
+
+[node name="Брусчатка22" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1648, 3.849, 14.5)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "lane21"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Брусчатка22"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "lane21"
+bridge = false
+
+[node name="Мост23" type="Node3D" parent="Тракт"]
+script = ExtResource("4")
+position = Vector3(1736, 0.99789, -11.7963)
+visible_distance = 215
+warm_distance = 58
+half_width = 85
+key = "bridge22"
+
+[node name="Дорожное полотно" type="Node3D" parent="Тракт/Мост23"]
+script = ExtResource("6")
+archive = "res://assets/art/hillroad.wsp"
+model = "bridge22"
+bridge = true
+
+[node name="Фонарь1" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(-12, 4.136, 21.72667)
+
+[node name="Фонарь2" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(-5.5, 2.85558, 9.91709)
+
+[node name="Фонарь3" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(0.5, 1.46482, -2.91006)
+
+[node name="Фонарь4" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(9.5, 0.57211, -11.1437)
+
+[node name="Фонарь5" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(12, 0.57211, -11.1437)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(-12, 4.136, 25.60667)
+
+[node name="Фонарь7" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(-5.5, 2.85558, 13.79709)
+
+[node name="Фонарь8" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(0.5, 1.46482, 0.96994)
+
+[node name="Фонарь9" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(9.5, 0.57211, -7.2637)
+
+[node name="Фонарь10" instance=ExtResource("7") parent="Тракт/Мост23/Дорожное полотно"]
+position = Vector3(12, 0.57211, -7.2637)
+
+[node name="Обочины" type="Node3D" parent="."]
+
+[node name="Опушка1" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(128, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge0"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка1"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge0_autumn"
+variants = PackedStringArray("edge0_autumn", "edge0_winter", "edge0_spring", "edge0_summer")
+
+[node name="Опушка2" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(288, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge1"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка2"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge1_autumn"
+variants = PackedStringArray("edge1_autumn", "edge1_winter", "edge1_spring", "edge1_summer")
+
+[node name="Опушка3" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(448, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge2"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка3"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge2_autumn"
+variants = PackedStringArray("edge2_autumn", "edge2_winter", "edge2_spring", "edge2_summer")
+
+[node name="Опушка4" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(608, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge3"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка4"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge3_autumn"
+variants = PackedStringArray("edge3_autumn", "edge3_winter", "edge3_spring", "edge3_summer")
+
+[node name="Опушка5" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(768, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge4"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка5"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge4_autumn"
+variants = PackedStringArray("edge4_autumn", "edge4_winter", "edge4_spring", "edge4_summer")
+
+[node name="Опушка6" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(928, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge5"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка6"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge5_autumn"
+variants = PackedStringArray("edge5_autumn", "edge5_winter", "edge5_spring", "edge5_summer")
+
+[node name="Опушка7" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(1078, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge6"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка7"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge6_autumn"
+variants = PackedStringArray("edge6_autumn", "edge6_winter", "edge6_spring", "edge6_summer")
+
+[node name="Опушка8" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(1332, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge7"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка8"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge7_autumn"
+variants = PackedStringArray("edge7_autumn", "edge7_winter", "edge7_spring", "edge7_summer")
+
+[node name="Опушка9" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(1492, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge8"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка9"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge8_autumn"
+variants = PackedStringArray("edge8_autumn", "edge8_winter", "edge8_spring", "edge8_summer")
+
+[node name="Опушка10" type="Node3D" parent="Обочины"]
+script = ExtResource("4")
+position = Vector3(1660, 0, 0)
+visible_distance = 65
+half_width = 80
+warm_distance = 32
+key = "edge9"
+
+[node name="Придорожные травы" type="Node3D" parent="Обочины/Опушка10"]
+script = ExtResource("3")
+archive = "res://assets/art/hillroad.wsp"
+model = "edge9_autumn"
+variants = PackedStringArray("edge9_autumn", "edge9_winter", "edge9_spring", "edge9_summer")
+
+[node name="Перевал" type="Node3D" parent="."]
+script = ExtResource("4")
+position = Vector3(130, 0, 0)
+visible_distance = 160
+half_width = 60
+warm_distance = 52
+key = "pass"
+
+[node name="Камни" type="Node3D" parent="Перевал"]
+
+[node name="Утёс1" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-37.10014, 0.98366, 5.26352)
+rotation = Vector3(0, 2.515, 0)
+scale = Vector3(2.14716, 4.08666, 2.14716)
+
+[node name="Утёс2" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-32.27575, 0.62607, 6.65389)
+rotation = Vector3(0, -1.99061, 0)
+scale = Vector3(2.17744, 2.8636, 2.17744)
+
+[node name="Утёс3" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-27.52498, 1.04599, 4.10146)
+rotation = Vector3(0, 2.81936, 0)
+scale = Vector3(2.50489, 2.28152, 2.50489)
+
+[node name="Утёс4" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-22.10813, 0.28919, 7.8106)
+rotation = Vector3(0, 1.12451, 0)
+scale = Vector3(3.27651, 3.43444, 3.27651)
+
+[node name="Утёс5" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-10.36835, 3.05573, 6.19383)
+rotation = Vector3(0, -1.96011, 0)
+scale = Vector3(1.3409, 0.89711, 1.3409)
+
+[node name="Утёс6" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-5.61723, 7.9983, 4.86916)
+rotation = Vector3(0, -1.32843, 0)
+scale = Vector3(3.19323, 4.89408, 3.19323)
+
+[node name="Утёс7" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-2.34878, 2.41938, 7.43558)
+rotation = Vector3(0, 0.65965, 0)
+scale = Vector3(1.37107, 1.07482, 1.37107)
+
+[node name="Утёс8" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(2.95293, 1.48724, 7.87196)
+rotation = Vector3(0, -0.62773, 0)
+scale = Vector3(1.97732, 2.08188, 1.97732)
+
+[node name="Утёс9" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(12.36226, 2.03076, 7.57305)
+rotation = Vector3(0, -1.36354, 0)
+scale = Vector3(3.07634, 2.84013, 3.07634)
+
+[node name="Утёс10" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(16.4801, 2.95723, 7.20015)
+rotation = Vector3(0, 2.07969, 0)
+scale = Vector3(2.50741, 2.76186, 2.50741)
+
+[node name="Утёс11" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(32.62535, 1.34646, 9.58841)
+rotation = Vector3(0, -2.82645, 0)
+scale = Vector3(3.5411, 6.59652, 3.5411)
+
+[node name="Утёс12" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(38.84384, 1.80888, 8.59911)
+rotation = Vector3(0, -1.38658, 0)
+scale = Vector3(2.62493, 3.2597, 2.62493)
+
+[node name="Утёс13" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(42.7899, 1.87774, 8.64102)
+rotation = Vector3(0, -2.04096, 0)
+scale = Vector3(3.39365, 5.86502, 3.39365)
+
+[node name="Утёс14" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(49.29909, 2.44435, 11.55329)
+rotation = Vector3(0, 2.2736, 0)
+scale = Vector3(1.88549, 2.25306, 1.88549)
+
+[node name="Утёс15" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(53.42578, 2.65468, 11.15166)
+rotation = Vector3(0, 1.58086, 0)
+scale = Vector3(2.53038, 2.47343, 2.53038)
+
+[node name="Утёс16" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(55.99785, 2.69573, 9.35122)
+rotation = Vector3(0, -3.11141, 0)
+scale = Vector3(2.06884, 2.22845, 2.06884)
+
+[node name="Утёс17" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-41, 1.0858, 33.59649)
+rotation = Vector3(0, 1.01379, 0)
+scale = Vector3(1.70122, 2.68932, 1.70122)
+
+[node name="Утёс18" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-38.70294, 1.7486, 34.39674)
+rotation = Vector3(0, -1.86834, 0)
+scale = Vector3(1.76441, 1.63372, 1.76441)
+
+[node name="Утёс19" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-28.59715, 1.88523, 34.44049)
+rotation = Vector3(0, -1.52168, 0)
+scale = Vector3(1.5303, 1.33343, 1.5303)
+
+[node name="Утёс20" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-22.38567, 0.96858, 32.94933)
+rotation = Vector3(0, -0.56069, 0)
+scale = Vector3(3.37626, 2.71146, 3.37626)
+
+[node name="Утёс21" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-16.14336, 1.44849, 33.178)
+rotation = Vector3(0, -2.13987, 0)
+scale = Vector3(3.45588, 4.22645, 3.45588)
+
+[node name="Утёс22" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-9.8528, 3.61631, 35.62442)
+rotation = Vector3(0, -2.59174, 0)
+scale = Vector3(3.21055, 3.19341, 3.21055)
+
+[node name="Утёс23" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(-4.06031, 3.5307, 34.74642)
+rotation = Vector3(0, 1.84799, 0)
+scale = Vector3(3.499, 6.2696, 3.499)
+
+[node name="Утёс24" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(4.10959, 10.7833, 36.43167)
+rotation = Vector3(0, -2.19096, 0)
+scale = Vector3(3.07706, 2.70943, 3.07706)
+
+[node name="Утёс25" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(8.21541, 6.75177, 34.44302)
+rotation = Vector3(0, 0.53676, 0)
+scale = Vector3(2.64493, 4.65467, 2.64493)
+
+[node name="Утёс26" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(13.63853, 10.93011, 35.19827)
+rotation = Vector3(0, -0.82723, 0)
+scale = Vector3(2.03669, 2.90811, 2.03669)
+
+[node name="Утёс27" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(21.51466, 9.46718, 34.78288)
+rotation = Vector3(0, 2.64419, 0)
+scale = Vector3(1.37406, 1.03713, 1.37406)
+
+[node name="Утёс28" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(26.24103, 27.72973, 38.62934)
+rotation = Vector3(0, 2.744, 0)
+scale = Vector3(1.39252, 2.26457, 1.39252)
+
+[node name="Утёс29" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(32.14258, 9.8853, 37.14431)
+rotation = Vector3(0, -1.3011, 0)
+scale = Vector3(1.49805, 2.96468, 1.49805)
+
+[node name="Утёс30" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(39.55566, 9.45455, 37.36649)
+rotation = Vector3(0, -1.36764, 0)
+scale = Vector3(2.37015, 2.75833, 2.37015)
+
+[node name="Утёс31" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(43.44571, 3.78596, 36.02316)
+rotation = Vector3(0, -1.54546, 0)
+scale = Vector3(1.46218, 1.12515, 1.46218)
+
+[node name="Утёс32" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(48.31212, 4.89764, 36.50711)
+rotation = Vector3(0, -1.05313, 0)
+scale = Vector3(2.96036, 5.15627, 2.96036)
+
+[node name="Утёс33" instance=ExtResource("8") parent="Перевал/Камни"]
+position = Vector3(51.15491, 6.63208, 37.36442)
+rotation = Vector3(0, -2.67028, 0)
+scale = Vector3(1.80562, 1.55115, 1.80562)
+
+[node name="Фонарь1" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(-44, 0, 16.35)
+
+[node name="Фонарь2" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(-28, 0, 23.65)
+
+[node name="Фонарь3" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(-12, 0.14933, 16.59525)
+
+[node name="Фонарь4" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(4, 0.65821, 24.73096)
+
+[node name="Фонарь5" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(20, 1.38036, 18.61694)
+
+[node name="Фонарь6" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(36, 2.16069, 27.19846)
+
+[node name="Фонарь7" instance=ExtResource("9") parent="Перевал"]
+position = Vector3(52, 2.84407, 21.02076)
+
+[node name="Указатели" type="Node3D" parent="."]
+
+[node name="Столб1" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(68, 0, 16.07)
+model = "sign0"
+
+[node name="Столб2" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(188, 3.04368, 28.92858)
+model = "sign1"
+
+[node name="Столб3" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(419, 5.45035, -36.57322)
+model = "sign2"
+
+[node name="Столб4" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(612, 3.76111, -11.85341)
+model = "sign3"
+
+[node name="Столб5" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(762, 4.90312, 7.35755)
+model = "sign4"
+
+[node name="Столб6" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(936, 4.89353, -7.37464)
+model = "sign5"
+
+[node name="Столб7" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(1068, 3.82416, -17.15408)
+model = "sign6"
+
+[node name="Столб8" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(1136, 0.07588, 2.68746)
+model = "sign7"
+
+[node name="Столб9" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(1263, 0.02282, -4.84868)
+model = "sign8"
+
+[node name="Столб10" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(1404, 4.22002, 17.9703)
+model = "sign9"
+
+[node name="Столб11" instance=ExtResource("10") parent="Указатели"]
+position = Vector3(1622, 3.581, -8.86013)
+model = "sign10"
+
+[node name="Маршруты" type="Node3D" parent="."]
+
+[node name="Застава" type="Marker3D" parent="Маршруты"]
+position = Vector3(68, 0, 20)
+script = ExtResource("11")
+kind = 6
+key = "castle"
+
+[node name="Западные ворота" type="Marker3D" parent="Маршруты"]
+position = Vector3(1148, 0, -1)
+script = ExtResource("11")
+kind = 6
+key = "west"
+
+[node name="Восточные ворота" type="Marker3D" parent="Маршруты"]
+position = Vector3(1252, 0, -1)
+script = ExtResource("11")
+kind = 6
+key = "east"
+
+[node name="Порт" type="Marker3D" parent="Маршруты"]
+position = Vector3(1748, 0, -21)
+script = ExtResource("11")
+kind = 6
+key = "harbour"
+
+[node name="Путники" parent="." instance=ExtResource("Travellers")]
+
+[node name="Хутора" type="Node3D" parent="."]
+
+[node name="Ферма244" parent="Хутора" instance=ExtResource("Farm0")]
+position = Vector3(244, 3.3, 25)
+rotation = Vector3(0, 3.141592654, 0)
+
+[node name="Ферма369" parent="Хутора" instance=ExtResource("Farm1")]
+position = Vector3(369, 5.5, -37)
+
+[node name="Ферма520" parent="Хутора" instance=ExtResource("Farm2")]
+position = Vector3(520, 4.2, 26)
+rotation = Vector3(0, 3.141592654, 0)
+
+[node name="Ферма670" parent="Хутора" instance=ExtResource("Farm3")]
+position = Vector3(670, 3.6, -25)
+
+[node name="Ферма818" parent="Хутора" instance=ExtResource("Farm4")]
+position = Vector3(818, 5.1, 18)
+rotation = Vector3(0, 3.141592654, 0)
+
+[node name="Ферма999" parent="Хутора" instance=ExtResource("Farm5")]
+position = Vector3(999, 4.8, -16)
+
+[node name="Ферма1458" parent="Хутора" instance=ExtResource("Farm6")]
+position = Vector3(1458, 4.3, 14)
+rotation = Vector3(0, 3.141592654, 0)
+
+[node name="Ферма1570" parent="Хутора" instance=ExtResource("Farm7")]
+position = Vector3(1570, 3.4, -14)
+
+[node name="Ферма1683" parent="Хутора" instance=ExtResource("Farm8")]
+position = Vector3(1683, 3.8, 14)
+rotation = Vector3(0, 3.141592654, 0)

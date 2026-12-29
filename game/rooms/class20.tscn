@@ -1,0 +1,267 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="sector"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="piece"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="floor"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="anchor"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="CylinderShape3D" id="Shape1"]
+height = 0.1
+radius = 6.3
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(2.4, 0.1, 1.15)
+
+[sub_resource type="CylinderShape3D" id="Shape3"]
+height = 1.1
+radius = 0.74
+
+[sub_resource type="CylinderShape3D" id="Shape4"]
+height = 2.1
+radius = 0.8
+
+[sub_resource type="CylinderShape3D" id="Shape5"]
+height = 0.56
+radius = 0.36
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(1.8, 2.4, 0.6)
+
+[sub_resource type="CylinderShape3D" id="Shape7"]
+height = 1.54
+radius = 0.53
+
+[node name="Divination" type="Node3D"]
+script = ExtResource("sector")
+key = "class20"
+visible_distance = 13
+warm_distance = 8
+
+[node name="Studio" type="Node3D" parent="."]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "divination"
+clearance = 0.26
+camera_margin = 0.1
+
+[node name="Walk" type="Area3D" parent="Studio"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Прорицание"
+zone = "class20"
+indoor = true
+priority_order = 8
+headroom = 6.2
+camera_shoulder = 0.35
+
+[node name="Bounds1" type="CollisionShape3D" parent="Studio/Walk"]
+shape = SubResource("Shape1")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Studio/Walk"]
+position = Vector3(0, 0, 6.375)
+shape = SubResource("Shape2")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Fittings" type="Node3D" parent="Furniture"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = ""
+clearance = 0.24
+camera_margin = 0.07
+
+[node name="Tables" type="StaticBody3D" parent="Furniture/Fittings"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Fittings/Tables"]
+position = Vector3(-3.5, 0.55, 1.7)
+shape = SubResource("Shape3")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Fittings/Tables"]
+position = Vector3(3.5, 0.55, 1.7)
+shape = SubResource("Shape3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Furniture/Fittings/Tables"]
+position = Vector3(-3.7, 0.55, -1.9)
+shape = SubResource("Shape3")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Furniture/Fittings/Tables"]
+position = Vector3(3.7, 0.55, -1.9)
+shape = SubResource("Shape3")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Furniture/Fittings/Tables"]
+position = Vector3(0, 1.05, -5)
+shape = SubResource("Shape4")
+
+[node name="Poufs" type="StaticBody3D" parent="Furniture/Fittings"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(-3.5, 0.28, 0.54)
+shape = SubResource("Shape5")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(-3.5, 0.28, 2.86)
+shape = SubResource("Shape5")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(3.5, 0.28, 0.54)
+shape = SubResource("Shape5")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(3.5, 0.28, 2.86)
+shape = SubResource("Shape5")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(-3.7, 0.28, -3.06)
+shape = SubResource("Shape5")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(-3.7, 0.28, -0.74)
+shape = SubResource("Shape5")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(3.7, 0.28, -3.06)
+shape = SubResource("Shape5")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Furniture/Fittings/Poufs"]
+position = Vector3(3.7, 0.28, -0.74)
+shape = SubResource("Shape5")
+
+[node name="Cabinets" type="StaticBody3D" parent="Furniture/Fittings"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Fittings/Cabinets"]
+position = Vector3(-4.06409, 1.2, -3.6312)
+rotation = Vector3(0, 0.84159, 0)
+shape = SubResource("Shape6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Fittings/Cabinets"]
+position = Vector3(4.06409, 1.2, -3.6312)
+rotation = Vector3(0, 5.44159, 0)
+shape = SubResource("Shape6")
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, -1.6)
+script = ExtResource("anchor")
+kind = 6
+key = "class20"
+caption = "Прорицание"
+index = 20
+
+[node name="Professor" type="Marker3D" parent="."]
+position = Vector3(1.5, 0, -4.1)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("anchor")
+kind = 3
+key = "teacher6"
+index = 21
+caption = "Профессор Туман"
+radius = 3.78
+
+[node name="TutorSpace" type="StaticBody3D" parent="Professor"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Professor/TutorSpace"]
+position = Vector3(0, 0.77, 0)
+shape = SubResource("Shape7")
+
+[node name="Sunlight" type="OmniLight3D" parent="."]
+position = Vector3(0, 4.4, 1.4)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 2
+omni_range = 9
+
+[node name="LessonLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.4, -3.8)
+light_color = Color(0.72, 0.7, 1, 1)
+light_energy = 1.9
+omni_range = 7
+
+[node name="Pupils" type="Node3D" parent="."]
+script = ExtResource("pupil_venue")
+key = "class20"
+kind = 0
+where = "на прорицании"
+whither = "на прорицание"
+doors = PackedVector3Array(0, 0, 6.3)
+approach = PackedVector3Array(7.99, -5, 3.07)
+lines = PackedStringArray("В моём шаре снег. Наверное, это прогноз погоды.", "Карта говорит, что меня ждёт дорога. Ну да, вниз по винтовой лестнице.", "Если долго смотреть на шар, увидишь собственный нос. Очень большой.")
+chatter = PackedStringArray("Что видишь?|Пирог. Кажется, это обед.", "Моя карта вверх ногами!|Значит, сюрприз придёт с потолка.")
+
+[node name="Desk1" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.5, 0, 2.86)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 1
+access = Vector3(0.95, 0, 0)
+
+[node name="Desk2" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.5, 0, 0.54)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 1
+access = Vector3(-0.95, 0, 0)
+
+[node name="Desk3" type="Marker3D" parent="Pupils"]
+position = Vector3(3.5, 0, 2.86)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 2
+access = Vector3(-0.95, 0, 0)
+
+[node name="Desk4" type="Marker3D" parent="Pupils"]
+position = Vector3(3.5, 0, 0.54)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 2
+access = Vector3(0.95, 0, 0)
+
+[node name="Desk5" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.7, 0, -0.74)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 3
+access = Vector3(0.95, 0, 0)
+
+[node name="Desk6" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.7, 0, -3.06)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 3
+access = Vector3(-0.95, 0, 0)
+
+[node name="Desk7" type="Marker3D" parent="Pupils"]
+position = Vector3(3.7, 0, -0.74)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 4
+access = Vector3(-0.95, 0, 0)
+
+[node name="Desk8" type="Marker3D" parent="Pupils"]
+position = Vector3(3.7, 0, -3.06)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 4
+access = Vector3(0.95, 0, 0)

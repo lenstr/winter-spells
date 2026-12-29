@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/shapes/stem_mesh.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="3"]
+[ext_resource type="Script" path="res://game/nursery/shapes/petal_mesh.gd" id="4"]
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_1"]
+script = ExtResource("2")
+around = 6
+along = 84
+path = PackedVector3Array(0.075, 0, 0, 0.0375, 0.0165, 0.065, -0.0375, 0.033, 0.065, -0.075, 0.0495, 0, -0.0375, 0.066, -0.065, 0.0375, 0.0825, -0.065, 0.075, 0.099, 0, 0.0375, 0.1155, 0.065, -0.0375, 0.132, 0.065, -0.075, 0.1485, 0, -0.0375, 0.165, -0.065, 0.0375, 0.1815, -0.065, 0.075, 0.198, 0, 0.0375, 0.2145, 0.065, -0.0375, 0.231, 0.065, -0.075, 0.2475, 0, -0.0375, 0.264, -0.065, 0.0375, 0.2805, -0.065, 0.075, 0.297, 0, 0.0375, 0.3135, 0.065, -0.0375, 0.33, 0.065, -0.075, 0.3465, 0, -0.0375, 0.363, -0.065, 0.0375, 0.3795, -0.065, 0.075, 0.396, 0, 0.0375, 0.4125, 0.065, -0.0375, 0.429, 0.065, -0.075, 0.4455, 0, -0.0375, 0.462, -0.065)
+radii = PackedFloat32Array(0.016, 0.016)
+rounding = 0
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radial_segments = 16
+rings = 10
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="petal_mesh_3"]
+script = ExtResource("4")
+around = 10
+along = 8
+length = 0.17
+width = 0.13
+thickness = 0.045
+fullness = 0.7
+point = 0.6
+curl = 0
+cup = 0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_4"]
+script = ExtResource("2")
+around = 6
+along = 8
+path = PackedVector3Array(-0.0836, 0.6295, 0.0648, -0.0655, 0.6452, 0.0711, -0.0475, 0.6504, 0.0759, -0.0295, 0.6452, 0.0802, -0.0114, 0.6295, 0.0833)
+radii = PackedFloat32Array(0.0081, 0.0104, 0.0081)
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_5"]
+script = ExtResource("2")
+around = 6
+along = 8
+path = PackedVector3Array(0.0114, 0.6295, 0.0833, 0.0295, 0.6452, 0.0802, 0.0475, 0.6504, 0.0759, 0.0655, 0.6452, 0.0711, 0.0836, 0.6295, 0.0648)
+radii = PackedFloat32Array(0.0081, 0.0104, 0.0081)
+
+[sub_resource type="SphereMesh" id="SphereMesh_6"]
+radial_segments = 10
+rings = 6
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_7"]
+radial_segments = 8
+rings = 4
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_8"]
+radial_segments = 10
+rings = 4
+radius = 1.0
+height = 2.0
+
+[node name="JackFlower" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Spring" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_1")
+tint = Color(1, 0.8275, 0.3608, 1)
+gilding = 0.6
+
+[node name="Face" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0, 0.62, 0)
+scale = Vector3(0.13, 0.13, 0.08)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 0.9529, 0.8118, 1)
+shade = Color(1, 0.7882, 0.4784, 1)
+
+[node name="Petal" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0, 0.72, -0.02)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.7647, 0.8667, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal2" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0.0707, 0.6907, -0.02)
+rotation = Vector3(0, 0, -0.7854)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.6039, 0.7686, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal3" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0.1, 0.62, -0.02)
+rotation = Vector3(0, 0, -1.5708)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.7647, 0.8667, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal4" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0.0707, 0.5493, -0.02)
+rotation = Vector3(0, 0, -2.3562)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.6039, 0.7686, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal5" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0, 0.52, -0.02)
+rotation = Vector3(0, 0, -3.1416)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.7647, 0.8667, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal6" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(-0.0707, 0.5493, -0.02)
+rotation = Vector3(0, 0, -3.927)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.6039, 0.7686, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal7" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(-0.1, 0.62, -0.02)
+rotation = Vector3(0, 0, -4.7124)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.7647, 0.8667, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Petal8" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(-0.0707, 0.6907, -0.02)
+rotation = Vector3(0, 0, -5.4978)
+mesh = SubResource("petal_mesh_3")
+tint = Color(1, 0.6039, 0.7686, 1)
+shade = Color(1, 0.4353, 0.6235, 1)
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_4")
+tint = Color(0.1647, 0.0902, 0.1882, 1)
+
+[node name="Lid2" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_5")
+tint = Color(0.1647, 0.0902, 0.1882, 1)
+
+[node name="Mouth" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0, 0.5801, 0.0761)
+rotation = Vector3(0.1959, 0, 0)
+scale = Vector3(0.0285, 0.0323, 0.0114)
+mesh = SubResource("SphereMesh_6")
+tint = Color(0.4196, 0.1255, 0.2118, 1)
+
+[node name="Tongue" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0, 0.5649, 0.0763)
+rotation = Vector3(0.2804, 0, 0)
+scale = Vector3(0.0171, 0.0133, 0.0104)
+mesh = SubResource("SphereMesh_7")
+tint = Color(1, 0.4902, 0.549, 1)
+
+[node name="Cheek" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(-0.0855, 0.601, 0.0591)
+rotation = Vector3(0.1063, -0.5011, 0)
+scale = Vector3(0.0304, 0.019, 0.0076)
+mesh = SubResource("SphereMesh_8")
+tint = Color(1, 0.4902, 0.549, 1)
+
+[node name="Cheek2" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+position = Vector3(0.0855, 0.601, 0.0591)
+rotation = Vector3(0.1063, 0.5011, 0)
+scale = Vector3(0.0304, 0.019, 0.0076)
+mesh = SubResource("SphereMesh_8")
+tint = Color(1, 0.4902, 0.549, 1)

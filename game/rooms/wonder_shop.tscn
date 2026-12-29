@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="citizen"]
+
+[ext_resource type="Script" path="res://game/authoring/doorway.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="6"]
+
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="serve"]
+
+[sub_resource type="BoxShape3D" id="CounterZone"]
+size = Vector3(4.04, 4, 3.4)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2, 4.2, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2, 4.2, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.18, 4.5, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.18, 4.5, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(6.58, 4.5, 0.18)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(6.6, 0.25, 6.02)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(5.84, 0.12, 5.68)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(3.54, 1.1, 0.64)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(4.9, 3.91, 0.73)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(4.9, 3.91, 0.73)
+
+[node name="Лавка чудес" type="Node3D"]
+
+[node name="Фасад" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_front_autumn"
+variants = PackedStringArray("wonder_front_autumn", "wonder_front_winter", "wonder_front_spring", "wonder_front_summer")
+opening = 2.5
+approach_distance = 4.7
+sliding = true
+swing_seconds = 0.298
+slide_offset = 1.26
+preview_open = 0
+brightness = 0.91
+halo_size = 1.86
+
+[node name="LeftHinge" type="Node3D" parent="Фасад"]
+position = Vector3(-0.625, 0, 0)
+
+[node name="Створка" type="Node3D" parent="Фасад/LeftHinge"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_door"
+position = Vector3(0, 1.605, -0.09)
+
+[node name="RightHinge" type="Node3D" parent="Фасад"]
+position = Vector3(0.625, 0, 0)
+
+[node name="Створка" type="Node3D" parent="Фасад/RightHinge"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_door"
+position = Vector3(0, 1.605, -0.09)
+
+[node name="Body" type="StaticBody3D" parent="Фасад"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Фасад/Body"]
+position = Vector3(-2.25, 2.1, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Фасад/Body"]
+position = Vector3(2.25, 2.1, 0)
+shape = SubResource("Shape_3")
+
+[node name="Проём" type="Marker3D" parent="Фасад"]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+
+[node name="Мансарда" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_upper_autumn"
+variants = PackedStringArray("wonder_upper_autumn", "wonder_upper_winter", "wonder_upper_spring", "wonder_upper_summer")
+
+[node name="Крыша" type="Marker3D" parent="Мансарда"]
+script = ExtResource("4")
+position = Vector3(0, 0, -3)
+footprint = Vector2(7.5, 6.7)
+clearance = 17
+slope = 1
+
+[node name="Зал" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_lining_autumn"
+variants = PackedStringArray("wonder_lining_autumn", "wonder_lining_winter", "wonder_lining_spring", "wonder_lining_summer")
+
+[node name="Body" type="StaticBody3D" parent="Зал"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Body"]
+position = Vector3(-3.2, 2.25, -3)
+shape = SubResource("Shape_6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Зал/Body"]
+position = Vector3(3.2, 2.25, -3)
+shape = SubResource("Shape_9")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Зал/Body"]
+position = Vector3(0, 2.24, -5.91)
+shape = SubResource("Shape_12")
+
+[node name="Потолок" type="StaticBody3D" parent="Зал"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Потолок"]
+position = Vector3(0, 4.5, -3)
+shape = SubResource("Shape_15")
+
+[node name="Пол" type="Area3D" parent="Зал"]
+script = ExtResource("5")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+indoor = true
+priority_order = 7
+headroom = 4.16
+camera_reach = 2.37
+zone = "wonder"
+location = "Лавка чудес"
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Пол"]
+position = Vector3(0, 0.021, -2.84)
+shape = SubResource("Shape_18")
+
+[node name="Для гостей" type="Marker3D" parent="Зал"]
+position = Vector3(0, 0, -2.656)
+script = ExtResource("3")
+kind = 0
+key = "wonders"
+chart_position = Vector2(78, 59)
+caption = "Лавка чудес"
+symbol = "wand"
+
+[node name="Прилавок" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_counter_autumn"
+position = Vector3(0, 0, -4.95)
+variants = PackedStringArray("wonder_counter_autumn", "wonder_counter_winter", "wonder_counter_spring", "wonder_counter_summer")
+
+[node name="Body" type="StaticBody3D" parent="Зал/Прилавок"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Прилавок/Body"]
+position = Vector3(0, 0.54, 0)
+shape = SubResource("Shape_21")
+
+[node name="Товары" type="Node3D" parent="Зал/Прилавок"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_goods_autumn"
+variants = PackedStringArray("wonder_goods_autumn", "wonder_goods_winter", "wonder_goods_spring", "wonder_goods_summer")
+
+[node name="Орбиты" type="Node3D" parent="Зал"]
+script = ExtResource("6")
+archive = "res://assets/art/boutiques.wsp"
+model = "wonder_charm"
+movement = 9
+position = Vector3(0, 3.39, -3.15)
+
+[node name="ШкафЛ" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "rack"
+position = Vector3(-2.79, 0, -2.91)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="Зал/ШкафЛ"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/ШкафЛ/Body"]
+position = Vector3(0, 1.95, 0.11)
+shape = SubResource("Shape_24")
+
+[node name="ШкафП" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "rack"
+position = Vector3(2.79, 0, -2.91)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="Зал/ШкафП"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/ШкафП/Body"]
+position = Vector3(0, 1.95, 0.11)
+shape = SubResource("Shape_27")
+
+[node name="Покупатель" type="Area3D" parent="Зал/Прилавок"]
+script = ExtResource("serve")
+key = "shop_queue"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="У стойки" type="CollisionShape3D" parent="Зал/Прилавок/Покупатель"]
+position = Vector3(0, 1, 1.65)
+shape = SubResource("CounterZone")
+
+[node name="Веста Искра" type="Marker3D" parent="Зал/Прилавок"]
+position = Vector3(0, 0, -0.6165)
+rotation = Vector3(0, 3.1415927, 0)
+script = ExtResource("citizen")
+identity = 5
+full_name = "Веста Искра"
+occupation = "Мастерица чудес"
+stature = 1.03
+adult = true
+lines = PackedStringArray("Заглядывай в Лавку чудес! Сегодня в витрине — звёздная пыль и сон в маленькой бутылочке.", "У меня был компас, который показывал путь к сокровищам. Он всё время указывал на чайную.", "Моя любимая вещь здесь — невидимая шляпа. Только я опять её потеряла.")
+reach = 3.8
+stationary = true
+service_area = NodePath("../Покупатель")
+evening_at = 558
+evening_gesture = "lookout"
+evening_line = "Перед закрытием сверяю ход планет. Эта маленькая опять спешит!"
+evening_target = NodePath("../../Орбиты")

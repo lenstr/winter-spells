@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+mkdir -p build/editor
+touch build/.gdignore
+results="$PWD/build/editor"
+fixture="$(mktemp -d "$results/project-XXXXXXXX")"
+printf '%s\n' "$fixture" > "$results/current"
+cp -R assets game addons project.godot export_presets.cfg "$fixture/"
+touch "$fixture/fixture-only"
+export WINTER_RESULTS="$results"
+export WINTER_PROJECT_DIR="$fixture"
+tools/godot --headless --import > "$results/import.log" 2>&1
+tools/godot --headless --script game/main.gd --check-only > "$results/compile.log" 2>&1
+if grep -E 'ERROR:|WARNING:' "$results/import.log" "$results/compile.log"; then
+    exit 1
+fi
+mkdir -p "$fixture/addons" "$fixture/dist/macos" "$fixture/dist/web"
+cp -R tools/qa/authoring "$fixture/addons/court_probe"
+bun -e '
+  const path = process.env.WINTER_PROJECT_DIR + "/project.godot";
+  const config = await Bun.file(path).text();
+  const enabled = config.replace(
+    /^(enabled=PackedStringArray\("res:\/\/addons\/grove_export\/plugin.cfg")\)$/m,
+    "$1, \"res://addons/court_probe/plugin.cfg\")"
+  );
+  if (config === enabled) {
+    throw new Error("Cannot enable the editor test plugin in the fixture");
+  }
+  await Bun.write(path, enabled);
+'
+# The editor may render several idle frames for every preview update.
+# The plugin exits on completion. The outer bound is only a fallback in
+# case a broken plugin cannot run its wall-clock timeout.
+if ! tools/godot --editor --audio-driver Dummy --quit-after 12000 -- --edit-copy \
+    > "$results/editor.log" 2>&1 ||
+    ! grep -q 'WINTER_EDITOR_RESULT 0' "$results/editor.log" ||
+    grep -Eq 'ERROR:|FAIL |WARNING:' "$results/editor.log"; then
+    tail -n 25 "$results/editor.log" >&2
+    exit 1
+fi
+grep 'WINTER_EDITOR_RESULT 0' "$results/editor.log"
+if [[ "${1:-}" == "--editor-only" ]]; then
+    exit 0
+fi
+for target in macOS Web; do
+    tools/godot --headless --export-release "$target" > "$results/export-$target.log" 2>&1
+    if grep -E 'ERROR:|WARNING:' "$results/export-$target.log"; then
+        exit 1
+    fi
+done
+APP="$fixture/dist/macos/WinterSpells.app/Contents/MacOS/Зимние чары" \
+    WINTER_RESULTS="$results/native" bun tools/qa/native.ts --check-edits | tee "$results/native.log"
+WEB_ROOT="$fixture/dist/web" WINTER_RESULTS="$results/web" \
+    bun tools/qa/web.ts --check-edits | tee "$results/web.log"

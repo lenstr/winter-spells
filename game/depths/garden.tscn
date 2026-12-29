@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/depths/lift.tscn" id="3"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="5"]
+
+[sub_resource type="BoxShape3D" id="Shape_box0"]
+size = Vector3(5.2, 0.14, 11.7)
+
+[sub_resource type="BoxShape3D" id="Shape_box1"]
+size = Vector3(3.4, 0.14, 1.9)
+
+[sub_resource type="BoxShape3D" id="Shape_box2"]
+size = Vector3(5.2, 0.56, 11.7)
+
+[sub_resource type="BoxShape3D" id="Shape_box3"]
+size = Vector3(3.4, 0.56, 1.9)
+
+[sub_resource type="BoxShape3D" id="Shape_box4"]
+size = Vector3(8.6, 8.3, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box5"]
+size = Vector3(11.7, 8.3, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box6"]
+size = Vector3(9.7, 1.15, 0.22)
+
+[sub_resource type="BoxShape3D" id="Shape_box7"]
+size = Vector3(2.2, 1.6, 2.2)
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder8"]
+height = 1.2
+radius = 0.55
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder9"]
+height = 4
+radius = 1.6
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder10"]
+height = 2
+radius = 0.42
+
+[node name="Сад медуз" type="Node3D"]
+
+[node name="Сад медуз" type="Area3D" parent="."]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Сад медуз"
+zone = "jelly_garden"
+required_mask = 128
+exclude_mask = 256
+indoor = true
+priority_order = 10
+headroom = 7.1
+
+[node name="Bounds1" type="CollisionShape3D" parent="Сад медуз"]
+position = Vector3(1.7, 0, 0)
+shape = SubResource("Shape_box0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Сад медуз"]
+position = Vector3(-2.6, 0, 4.9)
+shape = SubResource("Shape_box1")
+
+[node name="Перекрытие" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "upper_west"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Перекрытие"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Перекрытие/Преграда камеры"]
+position = Vector3(1.7, -0.33, 0)
+shape = SubResource("Shape_box2")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Перекрытие/Преграда камеры"]
+position = Vector3(-2.6, -0.33, 4.9)
+shape = SubResource("Shape_box3")
+
+[node name="Фасад" type="Node3D" parent="."]
+position = Vector3(0, -0.6, 5.85)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "high_wing"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Фасад"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Фасад/Body"]
+position = Vector3(0, 4.2, 0)
+shape = SubResource("Shape_box4")
+
+[node name="Береговая стена" type="Node3D" parent="."]
+position = Vector3(-4.3, -0.6, 0)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "high_shore"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Береговая стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Береговая стена/Body"]
+position = Vector3(0, 4.2, 0)
+shape = SubResource("Shape_box5")
+
+[node name="Перила лестницы" type="Node3D" parent="."]
+position = Vector3(-0.9, -0.05, -0.85)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "rail_well"
+sun_shadow = false
+visible_within = 34
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Перила лестницы"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Перила лестницы/Body"]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("Shape_box6")
+
+[node name="Люстра" type="Node3D" parent="."]
+position = Vector3(0, 5, -0.05)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "jelly_lamp_small"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Свет" type="OmniLight3D" parent="."]
+position = Vector3(1.1, 3.8, -0.05)
+light_color = Color(0.62, 0.86, 1, 1)
+omni_range = 9
+light_energy = 1.7
+
+[node name="Знамя1" type="Node3D" parent="."]
+position = Vector3(0.95, 6.6, 6.11)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "banner_teal"
+sun_shadow = false
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Знамя2" type="Node3D" parent="."]
+position = Vector3(-1.7, 6.6, 6.11)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "banner_violet"
+sun_shadow = false
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Течение на террасу" parent="." instance=ExtResource("3")]
+position = Vector3(2.5, 0, 4.15)
+lower = 1
+rise = 7.8
+
+[node name="Клумба1" type="Node3D" parent="."]
+position = Vector3(0.45, -0.05, -0.35)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "kelp_square"
+sun_shadow = false
+clearance = 0.4
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Клумба1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба1/Body"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape_box7")
+
+[node name="Скамья1" type="Node3D" parent="."]
+position = Vector3(0, -0.05, 1.8)
+rotation = Vector3(0, 1.9, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_teal"
+sun_shadow = false
+visible_within = 34
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Скамья1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Скамья1/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder8")
+
+[node name="Скамья2" type="Node3D" parent="."]
+position = Vector3(0, -0.05, -2.55)
+rotation = Vector3(0, 1.3, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_rose"
+sun_shadow = false
+visible_within = 34
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Скамья2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Скамья2/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder8")
+
+[node name="Поющая раковина" type="Area3D" parent="."]
+rotation = Vector3(0, 0.6, 0)
+position = Vector3(-0.1, 0, -4.8)
+script = ExtResource("4")
+key = "song"
+caption = "Поющая раковина"
+index = 0
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Поющая раковина"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_cylinder9")
+
+[node name="Раковина" type="Node3D" parent="Поющая раковина"]
+position = Vector3(0, -0.05, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "singing_shell"
+sun_shadow = false
+visible_within = 34
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Поющая раковина/Раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Поющая раковина/Раковина/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shape_cylinder10")
+
+[node name="Стоянка сада" type="Marker3D" parent="."]
+position = Vector3(2.9, 0, 1.45)
+script = ExtResource("5")
+kind = 6
+key = "room_garden"

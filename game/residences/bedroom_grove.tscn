@@ -1,0 +1,262 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3.6, 4, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(3.6, 4, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(2.4, 0.8, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.1, 4, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(0.1, 4, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(9.8, 4, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(2.16, 3.42, 0.78)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(2.04, 3.6, 2.18)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(1.96, 3.04, 2.83)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(2.72, 3.64, 2.34)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(1.96, 3.04, 2.83)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(2.72, 3.64, 2.34)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(1.96, 3.04, 2.83)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(2.72, 3.64, 2.34)
+
+[node name="Dormitory" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/lounge_grove.wsp"
+model = "dormitory"
+halo_size = 1.55
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(-3, 2, 0.05)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(3, 2, 0.05)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 3.6, 0.05)
+shape = SubResource("Shape_6")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Body"]
+position = Vector3(4.85, 2, -3.8)
+shape = SubResource("Shape_9")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Body"]
+position = Vector3(-4.85, 2, -3.8)
+shape = SubResource("Shape_12")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 2, -7.65)
+shape = SubResource("Shape_15")
+
+[node name="Door" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 5
+key = "bedroom"
+
+[node name="Cabinet" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/lounge_grove.wsp"
+model = "cabinet"
+position = Vector3(-4.36, 0, -1.7)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="Cabinet"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Cabinet/Body"]
+position = Vector3(0, 1.71, 0)
+shape = SubResource("Shape_18")
+
+[node name="Handle" type="Marker3D" parent="Cabinet"]
+position = Vector3(0, 1.65, 0.39)
+script = ExtResource("2")
+kind = 4
+key = "cabinet"
+caption = "Взять метлу"
+radius = 1.4
+
+[node name="Reach" type="Area3D" parent="Cabinet"]
+script = ExtResource("3")
+key = "brooms"
+caption = "Взять метлу"
+index = 0
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Cabinet/Reach"]
+position = Vector3(0.29, 1, 1.54)
+shape = SubResource("Shape_21")
+
+[node name="Bed1" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/lounge_grove.wsp"
+model = "bed"
+position = Vector3(-3, 0, -5.95)
+
+[node name="Body" type="StaticBody3D" parent="Bed1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bed1/Body"]
+position = Vector3(0, 1.52, 0)
+shape = SubResource("Shape_24")
+
+[node name="Footboard" type="Marker3D" parent="Bed1"]
+position = Vector3(0, 0.96, 1.42)
+script = ExtResource("2")
+kind = 4
+key = "bed"
+caption = "Кровать №1"
+index = 0
+radius = 1.37
+
+[node name="Nameplate" type="Marker3D" parent="Bed1"]
+position = Vector3(0, 2.01, 1.49)
+script = ExtResource("2")
+kind = 4
+key = "nameplate"
+index = 0
+
+[node name="Reach" type="Area3D" parent="Bed1"]
+script = ExtResource("3")
+key = "bed"
+caption = "Выбрать кровать"
+index = 0
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bed1/Reach"]
+position = Vector3(0, 0.86, 2.95)
+shape = SubResource("Shape_27")
+
+[node name="Bed2" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/lounge_grove.wsp"
+model = "bed"
+position = Vector3(0, 0, -5.95)
+
+[node name="Body" type="StaticBody3D" parent="Bed2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bed2/Body"]
+position = Vector3(0, 1.52, 0)
+shape = SubResource("Shape_30")
+
+[node name="Footboard" type="Marker3D" parent="Bed2"]
+position = Vector3(0, 0.96, 1.42)
+script = ExtResource("2")
+kind = 4
+key = "bed"
+caption = "Кровать №2"
+index = 1
+radius = 1.37
+
+[node name="Nameplate" type="Marker3D" parent="Bed2"]
+position = Vector3(0, 2.01, 1.49)
+script = ExtResource("2")
+kind = 4
+key = "nameplate"
+index = 1
+
+[node name="Reach" type="Area3D" parent="Bed2"]
+script = ExtResource("3")
+key = "bed"
+caption = "Выбрать кровать"
+index = 1
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bed2/Reach"]
+position = Vector3(0, 0.86, 2.95)
+shape = SubResource("Shape_33")
+
+[node name="Bed3" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/lounge_grove.wsp"
+model = "bed"
+position = Vector3(3, 0, -5.95)
+
+[node name="Body" type="StaticBody3D" parent="Bed3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bed3/Body"]
+position = Vector3(0, 1.52, 0)
+shape = SubResource("Shape_36")
+
+[node name="Footboard" type="Marker3D" parent="Bed3"]
+position = Vector3(0, 0.96, 1.42)
+script = ExtResource("2")
+kind = 4
+key = "bed"
+caption = "Кровать №3"
+index = 2
+radius = 1.37
+
+[node name="Nameplate" type="Marker3D" parent="Bed3"]
+position = Vector3(0, 2.01, 1.49)
+script = ExtResource("2")
+kind = 4
+key = "nameplate"
+index = 2
+
+[node name="Reach" type="Area3D" parent="Bed3"]
+script = ExtResource("3")
+key = "bed"
+caption = "Выбрать кровать"
+index = 2
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Bed3/Reach"]
+position = Vector3(0, 0.86, 2.95)
+shape = SubResource("Shape_39")
+
+[node name="ReadingLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.3, -3.2)
+light_color = Color(1, 0.758, 0.625, 1)
+light_energy = 2.08
+omni_range = 8

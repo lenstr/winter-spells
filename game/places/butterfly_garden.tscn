@@ -1,0 +1,466 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/butterflies.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/garden_arch.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/garden_seat.tscn" id="7"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(21.6, 0.12, 47.41)
+
+[sub_resource type="CylinderShape3D" id="Shape_3"]
+height = 1.06
+radius = 2.61
+
+[sub_resource type="CylinderShape3D" id="Shape_7"]
+height = 1.06
+radius = 2.09
+
+[sub_resource type="CylinderShape3D" id="Shape_11"]
+height = 1.06
+radius = 1.17
+
+[sub_resource type="CylinderShape3D" id="Shape_15"]
+height = 1.06
+radius = 2.38
+
+[sub_resource type="CylinderShape3D" id="Shape_19"]
+height = 1.06
+radius = 2.59
+
+[sub_resource type="CylinderShape3D" id="Shape_23"]
+height = 1.06
+radius = 1.07
+
+[sub_resource type="CylinderShape3D" id="Shape_27"]
+height = 1.06
+radius = 1.67
+
+[sub_resource type="CylinderShape3D" id="Shape_31"]
+height = 1.06
+radius = 2.08
+
+[sub_resource type="CylinderShape3D" id="Shape_35"]
+height = 1.06
+radius = 2.36
+
+[sub_resource type="CylinderShape3D" id="Shape_39"]
+height = 1.06
+radius = 2.16
+
+[sub_resource type="CylinderShape3D" id="Shape_43"]
+height = 1.06
+radius = 1.39
+
+[sub_resource type="CylinderShape3D" id="Shape_47"]
+height = 1.36
+radius = 2.74
+
+[sub_resource type="CylinderShape3D" id="Shape_51"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_55"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_59"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_63"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_67"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_71"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_75"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_79"]
+height = 4.62
+radius = 0.29
+
+[sub_resource type="CylinderShape3D" id="Shape_83"]
+height = 1.42
+radius = 3.92
+
+[node name="Сад бабочек" type="Node3D"]
+
+[node name="К цветам" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("1")
+kind = 0
+key = "garden"
+chart_position = Vector2(82.2, 77)
+caption = "Сад бабочек"
+symbol = "heart"
+
+[node name="Клумбы" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Сад бабочек"
+priority_order = 4
+zone = "garden"
+can_fly = true
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумбы"]
+position = Vector3(0, 0, -12.63)
+shape = SubResource("Shape_0")
+
+[node name="Лиля Роса" type="Marker3D" parent="."]
+position = Vector3(2.14, 0, -1.01)
+rotation = Vector3(0, 2.08, 0)
+script = ExtResource("3")
+identity = 3
+full_name = "Лиля Роса"
+occupation = "Хранительница сада"
+stature = 0.96
+adult = true
+lines = PackedStringArray("В саду живёт бабочка, которая считает себя цветком. Весь день сидит на одном месте!", "Иди под аркой до пруда. Бабочки любят кружиться над водой и разглядывать свои крылья.", "Видишь беседку? Когда идёт дождь, в ней собирается целый хоровод бабочек.")
+evening_at = 533
+evening_gesture = "inspect"
+evening_line = "Вон там, под листом, уснула бабочка. Пройдём потише."
+evening_target = NodePath("../Клумба1")
+target_height = 0.6
+
+[node name="Клумба1" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed0_autumn"
+variants = PackedStringArray("bed0_autumn", "bed0_winter", "bed0_spring", "bed0_summer")
+position = Vector3(-6, 0, 8.2)
+
+[node name="Body" type="StaticBody3D" parent="Клумба1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба1/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_3")
+
+[node name="Бабочки" type="Node3D" parent="Клумба1"]
+script = ExtResource("5")
+count = 3
+pattern = 1
+
+[node name="Клумба2" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed1_autumn"
+variants = PackedStringArray("bed1_autumn", "bed1_winter", "bed1_spring", "bed1_summer")
+position = Vector3(5, 0, 7.1)
+
+[node name="Body" type="StaticBody3D" parent="Клумба2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба2/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_7")
+
+[node name="Бабочки" type="Node3D" parent="Клумба2"]
+script = ExtResource("5")
+count = 3
+pattern = 2
+
+[node name="Клумба3" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed2_autumn"
+variants = PackedStringArray("bed2_autumn", "bed2_winter", "bed2_spring", "bed2_summer")
+position = Vector3(8.3, 0, 9.7)
+
+[node name="Body" type="StaticBody3D" parent="Клумба3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба3/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_11")
+
+[node name="Бабочки" type="Node3D" parent="Клумба3"]
+script = ExtResource("5")
+count = 3
+pattern = 3
+
+[node name="Клумба4" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed3_autumn"
+variants = PackedStringArray("bed3_autumn", "bed3_winter", "bed3_spring", "bed3_summer")
+position = Vector3(-6.1, 0, -6.6)
+
+[node name="Body" type="StaticBody3D" parent="Клумба4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба4/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_15")
+
+[node name="Бабочки" type="Node3D" parent="Клумба4"]
+script = ExtResource("5")
+count = 3
+pattern = 4
+
+[node name="Клумба5" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed4_autumn"
+variants = PackedStringArray("bed4_autumn", "bed4_winter", "bed4_spring", "bed4_summer")
+position = Vector3(6.5, 0, -7)
+
+[node name="Body" type="StaticBody3D" parent="Клумба5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба5/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_19")
+
+[node name="Бабочки" type="Node3D" parent="Клумба5"]
+script = ExtResource("5")
+count = 3
+pattern = 5
+
+[node name="Клумба6" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed5_autumn"
+variants = PackedStringArray("bed5_autumn", "bed5_winter", "bed5_spring", "bed5_summer")
+position = Vector3(4.3, 0, -3.5)
+
+[node name="Body" type="StaticBody3D" parent="Клумба6"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба6/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_23")
+
+[node name="Бабочки" type="Node3D" parent="Клумба6"]
+script = ExtResource("5")
+count = 2
+pattern = 6
+
+[node name="Клумба7" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed6_autumn"
+variants = PackedStringArray("bed6_autumn", "bed6_winter", "bed6_spring", "bed6_summer")
+position = Vector3(-4.8, 0, -25.7)
+
+[node name="Body" type="StaticBody3D" parent="Клумба7"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба7/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_27")
+
+[node name="Бабочки" type="Node3D" parent="Клумба7"]
+script = ExtResource("5")
+count = 2
+pattern = 7
+
+[node name="Клумба8" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed7_autumn"
+variants = PackedStringArray("bed7_autumn", "bed7_winter", "bed7_spring", "bed7_summer")
+position = Vector3(-8, 0, -28.4)
+
+[node name="Body" type="StaticBody3D" parent="Клумба8"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба8/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_31")
+
+[node name="Бабочки" type="Node3D" parent="Клумба8"]
+script = ExtResource("5")
+count = 2
+pattern = 8
+
+[node name="Клумба9" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed8_autumn"
+variants = PackedStringArray("bed8_autumn", "bed8_winter", "bed8_spring", "bed8_summer")
+position = Vector3(-5.3, 0, -33.1)
+
+[node name="Body" type="StaticBody3D" parent="Клумба9"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба9/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_35")
+
+[node name="Бабочки" type="Node3D" parent="Клумба9"]
+script = ExtResource("5")
+count = 2
+pattern = 9
+
+[node name="Клумба10" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed9_autumn"
+variants = PackedStringArray("bed9_autumn", "bed9_winter", "bed9_spring", "bed9_summer")
+position = Vector3(6, 0, -28.5)
+
+[node name="Body" type="StaticBody3D" parent="Клумба10"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба10/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_39")
+
+[node name="Бабочки" type="Node3D" parent="Клумба10"]
+script = ExtResource("5")
+count = 2
+pattern = 10
+
+[node name="Клумба11" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "bed10_autumn"
+variants = PackedStringArray("bed10_autumn", "bed10_winter", "bed10_spring", "bed10_summer")
+position = Vector3(7.8, 0, -32.2)
+
+[node name="Body" type="StaticBody3D" parent="Клумба11"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Клумба11/Body"]
+position = Vector3(0, 0.53, 0)
+shape = SubResource("Shape_43")
+
+[node name="Бабочки" type="Node3D" parent="Клумба11"]
+script = ExtResource("5")
+count = 2
+pattern = 11
+
+[node name="Над тропинкой" type="Node3D" parent="."]
+script = ExtResource("5")
+position = Vector3(0, 0, 7.86)
+count = 10
+pattern = 77
+spacing = Vector3(0, 0, -4.56)
+
+[node name="Входная арка" instance=ExtResource("6") parent="."]
+position = Vector3(-8.3, 0, 2)
+rotation = Vector3(0, -1.5708, 0)
+model = "garden_gate_autumn"
+variants = PackedStringArray("garden_gate_autumn", "garden_gate_winter", "garden_gate_spring", "garden_gate_summer")
+
+[node name="Арка1" instance=ExtResource("6") parent="."]
+position = Vector3(0, 0, -5.7)
+model = "arch_autumn"
+variants = PackedStringArray("arch_autumn", "arch_winter", "arch_spring", "arch_summer")
+
+[node name="Арка2" instance=ExtResource("6") parent="."]
+position = Vector3(0, 0, -29.4)
+model = "arch_autumn"
+variants = PackedStringArray("arch_autumn", "arch_winter", "arch_spring", "arch_summer")
+
+[node name="Скамейка1" instance=ExtResource("7") parent="."]
+position = Vector3(9.5, 0, -2.3)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Скамейка2" instance=ExtResource("7") parent="."]
+position = Vector3(-9.9, 0, -22.1)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Скамейка3" instance=ExtResource("7") parent="."]
+position = Vector3(9.2, 0, -24.1)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Лилии" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "pond_autumn"
+variants = PackedStringArray("pond_autumn", "pond_winter", "pond_spring", "pond_summer")
+position = Vector3(-6.5, 0, -16)
+
+[node name="Body" type="StaticBody3D" parent="Лилии"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Лилии/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_47")
+
+[node name="Королева" type="Node3D" parent="Лилии"]
+script = ExtResource("5")
+count = 1
+queen = true
+
+[node name="Беседка" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "pavilion_autumn"
+variants = PackedStringArray("pavilion_autumn", "pavilion_winter", "pavilion_spring", "pavilion_summer")
+position = Vector3(6, 0, -17)
+brightness = 0.73
+halo_size = 1.53
+
+[node name="Колонны" type="StaticBody3D" parent="Беседка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(1.39297, 2.31, 3.36292)
+shape = SubResource("Shape_51")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(3.36292, 2.31, 1.39297)
+shape = SubResource("Shape_55")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(3.36292, 2.31, -1.39297)
+shape = SubResource("Shape_59")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(1.39297, 2.31, -3.36292)
+shape = SubResource("Shape_63")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(-1.39297, 2.31, -3.36292)
+shape = SubResource("Shape_67")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(-3.36292, 2.31, -1.39297)
+shape = SubResource("Shape_71")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(-3.36292, 2.31, 1.39297)
+shape = SubResource("Shape_75")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Беседка/Колонны"]
+position = Vector3(-1.39297, 2.31, 3.36292)
+shape = SubResource("Shape_79")
+
+[node name="Купол" type="StaticBody3D" parent="Беседка"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Беседка/Купол"]
+position = Vector3(0, 5.15, 0)
+shape = SubResource("Shape_83")

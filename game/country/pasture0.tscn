@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/pasture.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/grazer.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(29.32, 2.6, 17.34)
+
+[node name="Загон" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/farming.wsp"
+model = "pen_left"
+stock = 0
+variants = PackedStringArray("pen_left", "pen_left_winter", "pen_left", "pen_left")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("Shape_0")
+
+[node name="Лавка" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/farming.wsp"
+model = "stall244"
+position = Vector3(13.05, 0, -8.49)
+variants = PackedStringArray("stall244", "stall244_winter", "stall244", "stall244")
+
+[node name="Корова1" type="Marker3D" parent="."]
+position = Vector3(-9.07622, 0.035, -3.65114)
+script = ExtResource("3")
+stature = 0.92268
+radius = 0.75328
+period = 8.00922
+phase = 5.58168
+angle = 4.39735
+tint = Color(0.98431, 0.95686, 0.93333, 1)
+
+[node name="Корова2" type="Marker3D" parent="."]
+position = Vector3(-3.33958, 0.035, -4.37344)
+script = ExtResource("3")
+stature = 0.95495
+radius = 0.76701
+period = 12.83985
+phase = 3.17793
+angle = 5.22595
+tint = Color(0.98431, 0.96078, 0.93725, 1)
+
+[node name="Корова3" type="Marker3D" parent="."]
+position = Vector3(2.90981, 0.035, -2.89329)
+script = ExtResource("3")
+stature = 0.98993
+radius = 0.92311
+period = 8.7504
+phase = 1.49896
+angle = 0.12049
+tint = Color(0.99608, 0.98824, 0.98039, 1)
+
+[node name="Корова4" type="Marker3D" parent="."]
+position = Vector3(9.25086, 0.035, -4.38662)
+script = ExtResource("3")
+stature = 0.95495
+radius = 0.89913
+period = 8.28617
+phase = 1.3782
+angle = 4.89197
+tint = Color(0.99608, 0.99216, 0.98824, 1)
+
+[node name="Корова5" type="Marker3D" parent="."]
+position = Vector3(-8.78642, 0.035, 3.88687)
+script = ExtResource("3")
+stature = 0.87162
+radius = 0.89554
+period = 11.06801
+phase = 5.97193
+angle = 4.87616
+tint = Color(0.98824, 0.96471, 0.9451, 1)
+
+[node name="Корова6" type="Marker3D" parent="."]
+position = Vector3(-2.64499, 0.035, 2.20316)
+script = ExtResource("3")
+stature = 0.9937
+radius = 0.93886
+period = 10.20827
+phase = 0.84205
+angle = 3.88604
+tint = Color(0.98824, 0.97255, 0.95686, 1)
+
+[node name="Корова7" type="Marker3D" parent="."]
+position = Vector3(2.71316, 0.035, 4.47658)
+script = ExtResource("3")
+stature = 0.91487
+radius = 0.77543
+period = 9.0393
+phase = 0.40501
+angle = 6.01259
+tint = Color(1.0, 0.99608, 0.99608, 1)
+
+[node name="Корова8" type="Marker3D" parent="."]
+position = Vector3(9.34921, 0.035, 2.41545)
+script = ExtResource("3")
+stature = 0.84655
+radius = 0.7758
+period = 8.15455
+phase = 3.66729
+angle = 5.67237
+tint = Color(0.98824, 0.96471, 0.94902, 1)

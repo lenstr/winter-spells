@@ -1,0 +1,576 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="Arrival"]
+
+[ext_resource type="PackedScene" path="res://game/places/market.tscn" id="Market"]
+[ext_resource type="PackedScene" path="res://game/places/butterfly_garden.tscn" id="Garden"]
+[ext_resource type="PackedScene" path="res://game/places/festival.tscn" id="Festival"]
+
+[ext_resource type="PackedScene" path="res://game/rooms/wonder_shop.tscn" id="Лавка"]
+
+[ext_resource type="PackedScene" path="res://game/rooms/tea_shop.tscn" id="Чайная"]
+
+[ext_resource type="Script" path="res://game/authoring/campus.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/arrival_station.tscn" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/batched_scenery.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/town_house.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/town_lamp.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/apple_tree.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/boulevard_lamp.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/town_mill.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/props/fountain.tscn" id="11"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(104, 0.09, 86.02)
+
+[node name="Цветогорье" type="Node3D"]
+script = ExtResource("1")
+position = Vector3(1200, 0, 0)
+
+[node name="Станция" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0, 0)
+model = "station_flowers"
+
+[node name="Огни" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/terminals.wsp"
+model = "garlands_flowers"
+brightness = 0.38
+halo_size = 0.93
+
+[node name="Площадь" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "ground_autumn"
+variants = PackedStringArray("ground_autumn", "ground_winter", "ground_spring", "ground_summer")
+
+[node name="Улицы" type="Area3D" parent="Площадь"]
+script = ExtResource("4")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Цветогорье"
+zone = "town"
+can_fly = true
+headroom = 70
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадь/Улицы"]
+position = Vector3(0, 0, -31)
+shape = SubResource("Shape_0")
+
+[node name="Дальний берег" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "ridge"
+
+[node name="Дома" type="Node3D" parent="."]
+
+[node name="Фонари" type="Node3D" parent="."]
+
+[node name="Переулки" type="Node3D" parent="."]
+
+[node name="Ограды" type="Node3D" parent="."]
+
+[node name="Окрестности" type="Node3D" parent="."]
+script = ExtResource("5")
+patch_size = 72
+draw_distance = 213
+
+[node name="Дом1" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-20.07, 0, -14.5)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_0_autumn"
+variants = PackedStringArray("house_0_autumn", "house_0_winter", "house_0_spring", "house_0_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом2" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-19.4011, 0, 5.3)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_3_autumn"
+variants = PackedStringArray("house_3_autumn", "house_3_winter", "house_3_spring", "house_3_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом3" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-20.01535, 0, 11.9)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_4_autumn"
+variants = PackedStringArray("house_4_autumn", "house_4_winter", "house_4_spring", "house_4_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом4" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-10.38, 0, -22.3)
+rotation = Vector3(0, 0.14, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_1_autumn"
+variants = PackedStringArray("house_1_autumn", "house_1_winter", "house_1_spring", "house_1_summer")
+scale = Vector3(1, 1, 1)
+
+[node name="Дом5" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-17.51, 0, -24.2)
+rotation = Vector3(0, 0.14, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_2_autumn"
+variants = PackedStringArray("house_2_autumn", "house_2_winter", "house_2_spring", "house_2_summer")
+scale = Vector3(1, 1, 1)
+
+[node name="Фонарь6" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, -17.2)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Фонарь7" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, -11.48)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Фонарь8" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, 7.19)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Фонарь9" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, 15.32)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Дом10" instance=ExtResource("6") parent="Дома"]
+position = Vector3(20.07, 0, -14.5)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_1_autumn"
+variants = PackedStringArray("house_1_autumn", "house_1_winter", "house_1_spring", "house_1_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом11" instance=ExtResource("6") parent="Дома"]
+position = Vector3(19.4011, 0, 5.3)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_4_autumn"
+variants = PackedStringArray("house_4_autumn", "house_4_winter", "house_4_spring", "house_4_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом12" instance=ExtResource("6") parent="Дома"]
+position = Vector3(20.01535, 0, 11.9)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_5_autumn"
+variants = PackedStringArray("house_5_autumn", "house_5_winter", "house_5_spring", "house_5_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом13" instance=ExtResource("6") parent="Дома"]
+position = Vector3(10.38, 0, -22.3)
+rotation = Vector3(0, -0.14, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_3_autumn"
+variants = PackedStringArray("house_3_autumn", "house_3_winter", "house_3_spring", "house_3_summer")
+scale = Vector3(1, 1, 1)
+
+[node name="Дом14" instance=ExtResource("6") parent="Дома"]
+position = Vector3(17.51, 0, -24.2)
+rotation = Vector3(0, -0.14, 0)
+archive = "res://assets/art/highland.wsp"
+model = "house_4_autumn"
+variants = PackedStringArray("house_4_autumn", "house_4_winter", "house_4_spring", "house_4_summer")
+scale = Vector3(1, 1, 1)
+
+[node name="Фонарь15" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, -17.2)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Фонарь16" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, -11.48)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Фонарь17" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, 7.19)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Фонарь18" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, 15.32)
+archive = "res://assets/art/highland.wsp"
+
+[node name="Шале18" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_761_1_autumn"
+variants = PackedStringArray("high_761_1_autumn", "high_761_1_winter", "high_761_1_spring", "high_761_1_summer")
+position = Vector3(-46.2, 0, -79.65848)
+rotation = Vector3(0, -0.04701, 0)
+scale = Vector3(1.12181, 1.12181, 1.12181)
+
+[node name="Яблоня19" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-41.8, 0, -77.95)
+scale = Vector3(1.24541, 1.24541, 1.24541)
+
+[node name="Шале20" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_762_1_autumn"
+variants = PackedStringArray("high_762_1_autumn", "high_762_1_winter", "high_762_1_spring", "high_762_1_summer")
+position = Vector3(-33, 0, -79.77715)
+rotation = Vector3(0, 0.03115, 0)
+scale = Vector3(0.9971, 0.9971, 0.9971)
+
+[node name="Яблоня21" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-28.6, 0, -77.95)
+scale = Vector3(1.24287, 1.24287, 1.24287)
+
+[node name="Яблоня22" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-15.4, 0, -77.95)
+scale = Vector3(1.1428, 1.1428, 1.1428)
+
+[node name="Яблоня23" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-21.2, 0, -80.8)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Шале24" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_764_1_autumn"
+variants = PackedStringArray("high_764_1_autumn", "high_764_1_winter", "high_764_1_spring", "high_764_1_summer")
+position = Vector3(-6.6, 0, -78.85035)
+rotation = Vector3(0, -0.10033, 0)
+scale = Vector3(1.12111, 1.12111, 1.12111)
+
+[node name="Яблоня25" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-2.2, 0, -77.95)
+scale = Vector3(0.81272, 0.81272, 0.81272)
+
+[node name="Шале26" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_765_1_autumn"
+variants = PackedStringArray("high_765_1_autumn", "high_765_1_winter", "high_765_1_spring", "high_765_1_summer")
+position = Vector3(6.6, 0, -78.56414)
+rotation = Vector3(0, 0.0632, 0)
+scale = Vector3(0.96117, 0.96117, 0.96117)
+
+[node name="Яблоня27" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(11, 0, -77.95)
+scale = Vector3(0.94421, 0.94421, 0.94421)
+
+[node name="Шале28" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_766_1_autumn"
+variants = PackedStringArray("high_766_1_autumn", "high_766_1_winter", "high_766_1_spring", "high_766_1_summer")
+position = Vector3(19.8, 0, -80.87689)
+rotation = Vector3(0, 0.02559, 0)
+scale = Vector3(1.02635, 1.02635, 1.02635)
+
+[node name="Яблоня29" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(24.2, 0, -77.95)
+scale = Vector3(1.03987, 1.03987, 1.03987)
+
+[node name="Яблоня30" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(37.4, 0, -77.95)
+scale = Vector3(1.25431, 1.25431, 1.25431)
+
+[node name="Яблоня31" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(31.6, 0, -80.8)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Шале32" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_768_1_autumn"
+variants = PackedStringArray("high_768_1_autumn", "high_768_1_winter", "high_768_1_spring", "high_768_1_summer")
+position = Vector3(46.2, 0, -79.36587)
+rotation = Vector3(0, 0.07633, 0)
+scale = Vector3(0.9945, 0.9945, 0.9945)
+
+[node name="Яблоня33" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(50.6, 0, -77.95)
+scale = Vector3(1.06151, 1.06151, 1.06151)
+
+[node name="Секция34" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence0"
+position = Vector3(0, 0, -74.8)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Шале35" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_408_2_autumn"
+variants = PackedStringArray("high_408_2_autumn", "high_408_2_winter", "high_408_2_spring", "high_408_2_summer")
+position = Vector3(-57.17966, 0, 7)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Шале36" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_409_0_autumn"
+variants = PackedStringArray("high_409_0_autumn", "high_409_0_winter", "high_409_0_spring", "high_409_0_summer")
+position = Vector3(-56.85809, 0, -9)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Яблоня37" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-55.95, 0, -10.68571)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.03383, 1.03383, 1.03383)
+
+[node name="Яблоня38" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-55.95, 0, -23.14286)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.84305, 0.84305, 0.84305)
+
+[node name="Яблоня39" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-58.8, 0, -17.34286)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Шале40" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_411_1_autumn"
+variants = PackedStringArray("high_411_1_autumn", "high_411_1_winter", "high_411_1_spring", "high_411_1_summer")
+position = Vector3(-55.87274, 0, -31.2)
+rotation = Vector3(0, 1.67083, 0)
+scale = Vector3(0.94382, 0.94382, 0.94382)
+
+[node name="Яблоня41" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-55.95, 0, -35.6)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.90007, 0.90007, 0.90007)
+
+[node name="Шале42" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_412_1_autumn"
+variants = PackedStringArray("high_412_1_autumn", "high_412_1_winter", "high_412_1_spring", "high_412_1_summer")
+position = Vector3(-56.59347, 0, -43.65714)
+rotation = Vector3(0, 1.49016, 0)
+scale = Vector3(1.07358, 1.07358, 1.07358)
+
+[node name="Яблоня43" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-55.95, 0, -48.05714)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.91122, 0.91122, 0.91122)
+
+[node name="Шале44" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_413_1_autumn"
+variants = PackedStringArray("high_413_1_autumn", "high_413_1_winter", "high_413_1_spring", "high_413_1_summer")
+position = Vector3(-57.59691, 0, -56.11429)
+rotation = Vector3(0, 1.50033, 0)
+scale = Vector3(1.01829, 1.01829, 1.01829)
+
+[node name="Яблоня45" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-55.95, 0, -60.51429)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.06394, 1.06394, 1.06394)
+
+[node name="Яблоня46" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-55.95, 0, -72.97143)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.90145, 0.90145, 0.90145)
+
+[node name="Яблоня47" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(-58.8, 0, -67.17143)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Секция48" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence1"
+position = Vector3(-52.8, 0, -31.2)
+rotation = Vector3(0, 1.5708, 0)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Секция49" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence2"
+position = Vector3(-37.4, 0, 12.4)
+rotation = Vector3(0, 3.14159, 0)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Секция50" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence3"
+position = Vector3(-20.52, 0, 15.46)
+rotation = Vector3(0, 1.5708, 0)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Шале51" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_391_1_autumn"
+variants = PackedStringArray("high_391_1_autumn", "high_391_1_winter", "high_391_1_spring", "high_391_1_summer")
+position = Vector3(57.1566, 0, -68.57143)
+rotation = Vector3(0, -1.5123, 0)
+scale = Vector3(1.03971, 1.03971, 1.03971)
+
+[node name="Яблоня52" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(55.95, 0, -64.17143)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.88346, 0.88346, 0.88346)
+
+[node name="Шале53" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_392_1_autumn"
+variants = PackedStringArray("high_392_1_autumn", "high_392_1_winter", "high_392_1_spring", "high_392_1_summer")
+position = Vector3(59.20334, 0, -56.11429)
+rotation = Vector3(0, -1.45637, 0)
+scale = Vector3(1.12101, 1.12101, 1.12101)
+
+[node name="Яблоня54" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(55.95, 0, -51.71429)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.25504, 1.25504, 1.25504)
+
+[node name="Яблоня55" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(55.95, 0, -39.25714)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.02601, 1.02601, 1.02601)
+
+[node name="Яблоня56" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(58.8, 0, -45.05714)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Шале57" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_394_1_autumn"
+variants = PackedStringArray("high_394_1_autumn", "high_394_1_winter", "high_394_1_spring", "high_394_1_summer")
+position = Vector3(55.95455, 0, -31.2)
+rotation = Vector3(0, -1.64197, 0)
+scale = Vector3(1.02979, 1.02979, 1.02979)
+
+[node name="Яблоня58" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(55.95, 0, -26.8)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.10462, 1.10462, 1.10462)
+
+[node name="Шале59" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_395_1_autumn"
+variants = PackedStringArray("high_395_1_autumn", "high_395_1_winter", "high_395_1_spring", "high_395_1_summer")
+position = Vector3(55.96032, 0, -18.74286)
+rotation = Vector3(0, -1.623, 0)
+scale = Vector3(1.09192, 1.09192, 1.09192)
+
+[node name="Яблоня60" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(55.95, 0, -14.34286)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.11734, 1.11734, 1.11734)
+
+[node name="Шале61" type="Node3D" parent="Окрестности"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "high_396_2_autumn"
+variants = PackedStringArray("high_396_2_autumn", "high_396_2_winter", "high_396_2_spring", "high_396_2_summer")
+position = Vector3(56.69249, 0, -9)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Яблоня62" instance=ExtResource("8") parent="Окрестности"]
+position = Vector3(55.95, 0, 10.57143)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.12605, 1.12605, 1.12605)
+
+[node name="Секция63" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence4"
+position = Vector3(52.8, 0, -31.2)
+rotation = Vector3(0, -1.5708, 0)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Секция64" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence5"
+position = Vector3(37.4, 0, 12.4)
+rotation = Vector3(0, 3.14159, 0)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Секция65" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/highland.wsp"
+model = "fence6"
+position = Vector3(20.52, 0, 15.46)
+rotation = Vector3(0, -1.5708, 0)
+brightness = 0.68
+halo_size = 1.56
+
+[node name="Светильник67" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(-45, 0, -43.6)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Светильник68" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(-45, 0, -49.8)
+
+[node name="Светильник69" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(-29, 0, -43.6)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Светильник70" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(-29, 0, -49.8)
+
+[node name="Светильник71" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(29, 0, -43.6)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Светильник72" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(29, 0, -49.8)
+
+[node name="Светильник73" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(45, 0, -43.6)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Светильник74" instance=ExtResource("9") parent="Переулки"]
+position = Vector3(45, 0, -49.8)
+
+[node name="Мельница" instance=ExtResource("10") parent="."]
+position = Vector3(-3.6, 0, -29)
+
+[node name="Фонтан" instance=ExtResource("11") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Чайная" parent="." instance=ExtResource("Чайная")]
+position = Vector3(-19.373503, 0, -7.9)
+rotation = Vector3(0, 1.570796327, 0)
+
+[node name="Лавка" parent="." instance=ExtResource("Лавка")]
+position = Vector3(19.373503, 0, -7.9)
+rotation = Vector3(0, -1.570796327, 0)
+
+[node name="Цветочный рынок" parent="." instance=ExtResource("Market")]
+position = Vector3(-37, 0, -3)
+
+[node name="Сад бабочек" parent="." instance=ExtResource("Garden")]
+position = Vector3(37, 0, -3)
+
+[node name="Аллея" parent="." instance=ExtResource("Festival")]
+position = Vector3(0, 0, -45)
+
+[node name="Площадка для посадки" type="Marker3D" parent="."]
+position = Vector3(8, 0, 4)
+script = ExtResource("Arrival")
+kind = 6
+key = "landing"
+
+[node name="Конец тракта" type="Marker3D" parent="."]
+position = Vector3(5, 0, 4.6)
+script = ExtResource("Arrival")
+kind = 6
+key = "walk_arrival"

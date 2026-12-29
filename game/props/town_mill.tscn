@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="citizen"]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="4"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 15.58
+radius = 4.85
+
+[node name="Мельница" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/highland.wsp"
+model = "mill_autumn"
+variants = PackedStringArray("mill_autumn", "mill_winter", "mill_spring", "mill_summer")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 7.79, 0)
+shape = SubResource("Shape_0")
+
+[node name="Крылья" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/highland.wsp"
+model = "rotor"
+movement = 0
+position = Vector3(0, 11.44, 4.88)
+
+[node name="К мельнице" type="Marker3D" parent="."]
+position = Vector3(5.35, 0, 8)
+rotation = Vector3(0, 0.54, 0)
+script = ExtResource("3")
+kind = 0
+key = "mill"
+chart_position = Vector2(50, 50)
+caption = "Мельница"
+symbol = "wind"
+
+[node name="Купол" type="Marker3D" parent="."]
+script = ExtResource("4")
+clearance = 24
+footprint = Vector2(10,10)
+slope = 1.2
+
+[node name="Мирон Колос" type="Marker3D" parent="."]
+position = Vector3(6.27, 0, 6.26)
+rotation = Vector3(0, -2.4700000, 0)
+script = ExtResource("citizen")
+identity = 2
+full_name = "Мирон Колос"
+occupation = "Мельник"
+stature = 1.08
+adult = true
+lines = PackedStringArray("Я мелю муку для пирожных. Когда ветер дует с гор, тесто поднимается до самого потолка!", "Слышишь, как скрипит мельница? Это она напевает старую песню ветра.", "За мельницей начинается Аллея фонарей. Ищи там дорогу к воздушным шарам.")
+evening_at = 556
+evening_gesture = "lookout"
+evening_line = "Считаю последние обороты за день. Кажется, ветер и сам уже хочет спать."
+evening_target = NodePath("../Крылья")

@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/porch.tscn" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/beacon.tscn" id="5"]
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="6"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="7"]
+[ext_resource type="Script" path="res://game/authoring/spindle.gd" id="8"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(2.848, 4.55, 0.681)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(6.51, 0.37, 6.51)
+
+[sub_resource type="CylinderShape3D" id="Shape_24"]
+height = 0.124
+radius = 3.3
+
+[sub_resource type="CylinderShape3D" id="Shape_28"]
+height = 1.44
+radius = 1.02
+
+[sub_resource type="BoxShape3D" id="Shape_32"]
+size = Vector3(1.04, 2.19, 1.07)
+
+[sub_resource type="CylinderShape3D" id="Shape_35"]
+height = 1.51
+radius = 0.64
+
+[sub_resource type="CylinderShape3D" id="Shape_39"]
+height = 1
+radius = 0.45
+
+[sub_resource type="CylinderShape3D" id="Shape_43"]
+height = 1.03
+radius = 0.67
+
+[sub_resource type="CylinderShape3D" id="Shape_47"]
+height = 1.689
+radius = 0.674
+
+[node name="Windmill" type="Node3D"]
+
+[node name="Masonry" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "millTower"
+halo_size = 1.4
+
+[node name="TiledRoof" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "millRoof"
+
+[node name="Clearance" type="Marker3D" parent="."]
+script = ExtResource("2")
+clearance = 21
+landing_margin = 6.5
+slope = 0.4
+
+[node name="Door" instance=ExtResource("3") parent="."]
+position = Vector3(0, 0, 3.243)
+approach_distance = 3.45
+
+[node name="Body" type="StaticBody3D" parent="Masonry"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(2.24153, 2.21, 2.24153)
+rotation = Vector3(0, 0.7854, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(3.17, 2.21, 0)
+rotation = Vector3(0, 1.5708, 0)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(2.24153, 2.21, -2.24153)
+rotation = Vector3(0, 2.35619, 0)
+shape = SubResource("Shape_6")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(0, 2.21, -3.17)
+rotation = Vector3(0, 3.14159, 0)
+shape = SubResource("Shape_9")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(-2.24153, 2.21, -2.24153)
+rotation = Vector3(0, 3.92699, 0)
+shape = SubResource("Shape_12")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(-3.17, 2.21, 0)
+rotation = Vector3(0, 4.71239, 0)
+shape = SubResource("Shape_15")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Masonry/Body"]
+position = Vector3(-2.24153, 2.21, 2.24153)
+rotation = Vector3(0, 5.49779, 0)
+shape = SubResource("Shape_18")
+
+[node name="Lintel" type="StaticBody3D" parent="Masonry"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Masonry/Lintel"]
+position = Vector3(0, 4.45, 0)
+shape = SubResource("Shape_21")
+
+[node name="Lane" type="Marker3D" parent="."]
+position = Vector3(0, 0, 11)
+script = ExtResource("4")
+kind = 0
+key = "mill"
+chart_position = Vector2(87, 13)
+caption = "Мельница"
+symbol = "wind"
+
+[node name="Floor" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0.66)
+script = ExtResource("4")
+kind = 6
+key = "grind"
+caption = "Жернова"
+
+[node name="Beacon" instance=ExtResource("5") parent="."]
+position = Vector3(0, 0, 5.5)
+index = 2
+
+[node name="Workshop" type="Node3D" parent="."]
+script = ExtResource("6")
+key = "mill"
+visible_distance = 22
+warm_distance = 9
+
+[node name="Floorboards" type="Area3D" parent="Workshop"]
+script = ExtResource("7")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+indoor = true
+location = "Мельница"
+zone = "mill"
+priority_order = 7
+headroom = 4.03
+camera_reach = 3.368
+camera_approach = 1.95
+camera_lift = 0.49
+
+[node name="Bounds1" type="CollisionShape3D" parent="Workshop/Floorboards"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_24")
+
+[node name="Sails" type="Node3D" parent="."]
+script = ExtResource("8")
+archive = "res://assets/art/lodges.wsp"
+model = "sails"
+position = Vector3(0, 8.64, 4.29)
+ratio = 1
+phase_degrees = 0
+axis = 2
+
+[node name="Runner" type="Node3D" parent="Workshop"]
+script = ExtResource("8")
+archive = "res://assets/art/lodges.wsp"
+model = "runner"
+position = Vector3(0, 0, -1.89)
+ratio = -2
+phase_degrees = 0
+axis = 1
+
+[node name="Drive" type="Node3D" parent="Workshop"]
+script = ExtResource("8")
+archive = "res://assets/art/lodges.wsp"
+model = "drive"
+position = Vector3(0, 2.49, -2.44)
+ratio = 1
+phase_degrees = 0
+axis = 2
+
+[node name="PinionLeft" type="Node3D" parent="Workshop"]
+script = ExtResource("8")
+archive = "res://assets/art/lodges.wsp"
+model = "gear"
+position = Vector3(-1.33488, 3.45985, -2.44)
+ratio = -2
+phase_degrees = 18
+axis = 2
+
+[node name="PinionRight" type="Node3D" parent="Workshop"]
+script = ExtResource("8")
+archive = "res://assets/art/lodges.wsp"
+model = "gear"
+position = Vector3(1.33488, 3.45985, -2.44)
+ratio = -2
+phase_degrees = 18
+axis = 2
+
+[node name="Hopper" type="Node3D" parent="Workshop"]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "hopper"
+position = Vector3(-1.27, 0, -1.63)
+
+[node name="Mount" type="Node3D" parent="Workshop"]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "frame"
+position = Vector3(0, 0, -2.61)
+
+[node name="Bedstone" type="Node3D" parent="Workshop"]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "quern"
+position = Vector3(0, 0, -1.89)
+
+[node name="Sacks" type="Node3D" parent="Workshop"]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "sacks"
+position = Vector3(0, 0, 0)
+
+[node name="Barrel" type="Node3D" parent="Workshop"]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "grain"
+position = Vector3(2.34, 0, -0.45)
+
+[node name="Body" type="StaticBody3D" parent="Workshop/Bedstone"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Workshop/Bedstone/Body"]
+position = Vector3(0, 0.72, 0)
+shape = SubResource("Shape_28")
+
+[node name="Body" type="StaticBody3D" parent="Workshop/Hopper"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Workshop/Hopper/Body"]
+position = Vector3(0, 1.05, 0)
+shape = SubResource("Shape_32")
+
+[node name="Body" type="StaticBody3D" parent="Workshop/Sacks"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Workshop/Sacks/Body"]
+position = Vector3(-2.29, 0.75, -0.18)
+shape = SubResource("Shape_35")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Workshop/Sacks/Body"]
+position = Vector3(-1.25, 0.5, -0.83)
+shape = SubResource("Shape_39")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Workshop/Sacks/Body"]
+position = Vector3(1.52, 0.51, -1.34)
+shape = SubResource("Shape_43")
+
+[node name="Body" type="StaticBody3D" parent="Workshop/Barrel"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Workshop/Barrel/Body"]
+position = Vector3(0, 0.841, 0)
+shape = SubResource("Shape_47")
+
+[node name="Dust" type="Marker3D" parent="Workshop"]
+position = Vector3(0, 0.32, -0.92)
+script = ExtResource("4")
+kind = 4
+key = "flour"
+
+[node name="MillLight" type="OmniLight3D" parent="Workshop"]
+position = Vector3(0, 2.71, 0.87)
+light_color = Color(1, 0.745, 0.418, 1)
+light_energy = 1.5
+omni_range = 6.8
+
+[node name="Свет из окон" type="Marker3D" parent="Masonry"]
+script = ExtResource("pool")
+radii = Vector2(4.17, 3.6)
+strength = 0.54
+from_fixtures = true
+
+[node name="Свет у порога" type="Marker3D" parent="Door"]
+script = ExtResource("pool")
+position = Vector3(0, 0, 0.38)
+radii = Vector2(6.68, 5.61)
+strength = 0.36
+
+[node name="Край тропы" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3)

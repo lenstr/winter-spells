@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(14.6, 9.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(0.4, 9.6, 10.7)
+
+[sub_resource type="BoxShape3D" id="Box3"]
+size = Vector3(13.8, 0.1, 10.72)
+
+[sub_resource type="BoxShape3D" id="Box4"]
+size = Vector3(3.8, 0.1, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box5"]
+size = Vector3(3.6, 3.2, 0.18)
+
+[sub_resource type="BoxShape3D" id="Box6"]
+size = Vector3(0.18, 3.2, 2.65)
+
+[sub_resource type="CylinderShape3D" id="Round7"]
+height = 1.2
+radius = 0.44
+
+[sub_resource type="CylinderShape3D" id="Round8"]
+height = 1.2
+radius = 0.62
+
+[sub_resource type="CylinderShape3D" id="Round9"]
+height = 2
+radius = 0.5
+
+[sub_resource type="CylinderShape3D" id="Round10"]
+height = 1
+radius = 0.45
+
+[node name="TapestryRoom" type="Node3D"]
+script = ExtResource("1")
+key = "keep_parlour"
+visible_distance = 26
+warm_distance = 7
+
+[node name="Hall" type="Node3D" parent="."]
+position = Vector3(-19.5, -3, -8.85)
+
+[node name="Shell" type="Node3D" parent="Hall"]
+script = ExtResource("2")
+clearance = 0.34
+camera_margin = 0.14
+archive = "res://assets/art/keep.wsp"
+model = "parlour"
+
+[node name="Walls" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(19.5, 4.8, 14.4)
+shape = SubResource("Box1")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(12.4, 4.8, 8.85)
+shape = SubResource("Box2")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(26.6, 4.8, 8.85)
+shape = SubResource("Box2")
+
+[node name="Walk" type="Area3D" parent="Hall/Shell"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Зал шепчущих гобеленов"
+zone = "keep_parlour"
+indoor = true
+priority_order = 6
+headroom = 8
+camera_shoulder = 0.42
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Walk"]
+position = Vector3(19.5, 0, 8.84)
+shape = SubResource("Box3")
+
+[node name="Arch" type="Area3D" parent="Hall/Shell"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Зал шепчущих гобеленов"
+zone = "keep_parlour"
+indoor = true
+priority_order = 7
+headroom = 4.2
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Arch"]
+position = Vector3(17.1, 0, 3.25)
+shape = SubResource("Box4")
+
+[node name="Hangings" type="Node3D" parent="Hall"]
+script = ExtResource("2")
+clearance = 0.26
+archive = "res://assets/art/keep.wsp"
+model = "screens"
+
+[node name="Body" type="StaticBody3D" parent="Hall/Hangings"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(17.77, 1.6, 6.2)
+shape = SubResource("Box5")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(21.22, 1.6, 6.2)
+shape = SubResource("Box5")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(14.33, 1.6, 8.85)
+shape = SubResource("Box5")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(21.22, 1.6, 8.85)
+shape = SubResource("Box5")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(17.77, 1.6, 11.5)
+shape = SubResource("Box5")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(24.67, 1.6, 11.5)
+shape = SubResource("Box5")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(22.95, 1.6, 7.52)
+shape = SubResource("Box6")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(19.5, 1.6, 10.17)
+shape = SubResource("Box6")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Hall/Hangings/Body"]
+position = Vector3(16.05, 1.6, 12.85)
+shape = SubResource("Box6")
+
+[node name="Heart" type="Node3D" parent="Hall"]
+position = Vector3(18.2, 0, 12.9)
+
+[node name="Clockwork" type="Node3D" parent="Hall/Heart"]
+script = ExtResource("2")
+clearance = 0.2
+archive = "res://assets/art/keep.wsp"
+model = "keepsake"
+
+[node name="Sphere" type="Node3D" parent="Hall/Heart"]
+position = Vector3(0, 1.62, 0)
+scale = Vector3(0.46, 0.46, 0.46)
+script = ExtResource("2")
+archive = "res://assets/art/keep.wsp"
+model = "gearSmall"
+
+[node name="Ring" type="Node3D" parent="Hall/Heart"]
+position = Vector3(0, 1.62, 0)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.44, 0.44, 0.44)
+script = ExtResource("2")
+archive = "res://assets/art/keep.wsp"
+model = "gearCrown"
+
+[node name="Body" type="StaticBody3D" parent="Hall/Heart/Clockwork"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Heart/Clockwork/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Round7")
+
+[node name="Armchair" type="Node3D" parent="Hall"]
+position = Vector3(25.3, 0, 13.1)
+rotation = Vector3(0, 2.5, 0)
+script = ExtResource("2")
+clearance = 0.24
+archive = "res://assets/art/keep.wsp"
+model = "armchair"
+
+[node name="Body" type="StaticBody3D" parent="Hall/Armchair"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Armchair/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Round8")
+
+[node name="Palm" type="Node3D" parent="Hall"]
+position = Vector3(25.3, 0, 4.7)
+script = ExtResource("2")
+clearance = 0.24
+archive = "res://assets/art/keep.wsp"
+model = "palm"
+
+[node name="Body" type="StaticBody3D" parent="Hall/Palm"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Palm/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Round9")
+
+[node name="Fern" type="Node3D" parent="Hall"]
+position = Vector3(13.4, 0, 4.4)
+script = ExtResource("2")
+clearance = 0.24
+archive = "res://assets/art/keep.wsp"
+model = "fern"
+
+[node name="Body" type="StaticBody3D" parent="Hall/Fern"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Fern/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Round10")
+
+[node name="Compass" type="Marker3D" parent="Hall"]
+position = Vector3(17.1, 0, 5)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("4")
+kind = 6
+key = "class17"
+caption = "Зал шепчущих гобеленов"
+
+[node name="Minute" type="Marker3D" parent="Hall"]
+position = Vector3(14.1, 1.3, 12.9)
+script = ExtResource("4")
+kind = 4
+key = "minute"
+index = 6
+radius = 1.5
+caption = "Сбежавшая минута"
+
+[node name="Clock" type="Node3D" parent="Hall/Minute"]
+script = ExtResource("2")
+archive = "res://assets/art/keep.wsp"
+model = "minute"
+
+[node name="Left" type="Node3D" parent="Hall/Minute"]
+position = Vector3(0.15, 0.05, 0)
+script = ExtResource("2")
+archive = "res://assets/art/keep.wsp"
+model = "wing"
+
+[node name="Right" type="Node3D" parent="Hall/Minute"]
+position = Vector3(-0.15, 0.05, 0)
+scale = Vector3(-1, 1, 1)
+script = ExtResource("2")
+archive = "res://assets/art/keep.wsp"
+model = "wing"

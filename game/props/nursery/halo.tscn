@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="3"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_1"]
+inner_radius = 0.955
+outer_radius = 1
+rings = 40
+ring_segments = 6
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_2"]
+script = ExtResource("3")
+around = 30
+along = 6
+profile = PackedVector2Array(0, -0.03, 0.065, -0.0225, 0.1196, -0.009, 0.13, 0, 0.1196, 0.009, 0.065, 0.0225, 0, 0.03)
+lobes = 5
+lobe_depth = 0.52
+pointed = true
+
+[node name="Halo" type="Node3D"]
+script = ExtResource("1")
+shadow = false
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+mesh = SubResource("TorusMesh_1")
+tint = Color(1, 0.8784, 0.5412, 1)
+glow = 1.05
+
+[node name="Star" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0.6908, 0.01, 0.6908)
+mesh = SubResource("turned_mesh_2")
+tint = Color(1, 0.9647, 0.8118, 1)
+glow = 1.05
+
+[node name="Star2" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(-0.6908, 0.01, 0.6908)
+mesh = SubResource("turned_mesh_2")
+tint = Color(1, 0.9647, 0.8118, 1)
+glow = 1.05
+
+[node name="Star3" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(-0.6908, 0.01, -0.6908)
+mesh = SubResource("turned_mesh_2")
+tint = Color(1, 0.9647, 0.8118, 1)
+glow = 1.05
+
+[node name="Star4" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0.6908, 0.01, -0.6908)
+mesh = SubResource("turned_mesh_2")
+tint = Color(1, 0.9647, 0.8118, 1)
+glow = 1.05

@@ -1,0 +1,5799 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/road_grove.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/road_tree.gd" id="2"]
+
+[node name="Роща" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ель1" type="Node3D" parent="."]
+position = Vector3(-91.30632, 1.10301, 104.0845)
+rotation = Vector3(0, 2.37987, 0)
+scale = Vector3(13.3215, 10.53341, 13.3215)
+script = ExtResource("2")
+species = 0
+lightness = 0.80883
+
+[node name="Ель2" type="Node3D" parent="."]
+position = Vector3(-89.62374, 17.08055, 173.41318)
+rotation = Vector3(0, 0.67635, 0)
+scale = Vector3(7.78681, 6.50377, 7.78681)
+script = ExtResource("2")
+species = 0
+lightness = 1.01473
+
+[node name="Ель3" type="Node3D" parent="."]
+position = Vector3(-89.42848, 20.0929, 187.85971)
+rotation = Vector3(0, 1.24018, 0)
+scale = Vector3(11.60772, 10.23455, 11.60772)
+script = ExtResource("2")
+species = 0
+lightness = 0.94782
+
+[node name="Ель4" type="Node3D" parent="."]
+position = Vector3(-87.03315, 1.92545, 42.78424)
+rotation = Vector3(0, -2.43411, 0)
+scale = Vector3(8.45745, 9.04736, 8.45745)
+script = ExtResource("2")
+species = 0
+lightness = 1.0785
+
+[node name="Ель5" type="Node3D" parent="."]
+position = Vector3(-87.50018, 0.32386, 100.60314)
+rotation = Vector3(0, -2.41265, 0)
+scale = Vector3(5.33585, 5.05431, 5.33585)
+script = ExtResource("2")
+species = 0
+lightness = 0.85722
+
+[node name="Ель6" type="Node3D" parent="."]
+position = Vector3(-86.06991, 0.8396, 105.54284)
+rotation = Vector3(0, -2.66039, 0)
+scale = Vector3(3.54148, 4.28576, 3.54148)
+script = ExtResource("2")
+species = 0
+lightness = 0.68755
+
+[node name="Ель7" type="Node3D" parent="."]
+position = Vector3(-87.01493, 19.72464, 162.71547)
+rotation = Vector3(0, -1.86176, 0)
+scale = Vector3(10.92508, 9.00532, 10.92508)
+script = ExtResource("2")
+species = 0
+lightness = 0.83282
+
+[node name="Ель8" type="Node3D" parent="."]
+position = Vector3(-88.29194, 18.93143, 167.13851)
+rotation = Vector3(0, 1.87951, 0)
+scale = Vector3(8.81006, 9.78505, 8.81006)
+script = ExtResource("2")
+species = 0
+lightness = 1.12802
+
+[node name="Ель9" type="Node3D" parent="."]
+position = Vector3(-85.66103, 21.65499, 201.81966)
+rotation = Vector3(0, 0.9253, 0)
+scale = Vector3(11.30891, 9.54484, 11.30891)
+script = ExtResource("2")
+species = 0
+lightness = 0.97389
+
+[node name="Ель10" type="Node3D" parent="."]
+position = Vector3(-84.27406, 16.79888, 160.30567)
+rotation = Vector3(0, 0.39934, 0)
+scale = Vector3(8.60283, 7.01979, 8.60283)
+script = ExtResource("2")
+species = 0
+lightness = 1.10963
+
+[node name="Ель11" type="Node3D" parent="."]
+position = Vector3(-85.18275, 18.07536, 161.4985)
+rotation = Vector3(0, 2.77326, 0)
+scale = Vector3(10.74087, 9.82568, 10.74087)
+script = ExtResource("2")
+species = 0
+lightness = 1.06682
+
+[node name="Ель12" type="Node3D" parent="."]
+position = Vector3(-84.79114, 17.31128, 165.84209)
+rotation = Vector3(0, 1.06168, 0)
+scale = Vector3(9.64777, 10.26811, 9.64777)
+script = ExtResource("2")
+species = 0
+lightness = 0.9482
+
+[node name="Ель13" type="Node3D" parent="."]
+position = Vector3(-80.94083, 1.03014, 108.39442)
+rotation = Vector3(0, 3.07867, 0)
+scale = Vector3(10.45061, 9.64776, 10.45061)
+script = ExtResource("2")
+species = 0
+lightness = 0.83728
+
+[node name="Ель14" type="Node3D" parent="."]
+position = Vector3(-81.04503, 12.92988, 157.96703)
+rotation = Vector3(0, -0.75097, 0)
+scale = Vector3(6.1737, 6.79247, 6.1737)
+script = ExtResource("2")
+species = 0
+lightness = 0.99993
+
+[node name="Ель15" type="Node3D" parent="."]
+position = Vector3(-78.13448, 20.40212, -138.38741)
+rotation = Vector3(0, -2.38726, 0)
+scale = Vector3(4.51711, 3.67632, 4.51711)
+script = ExtResource("2")
+species = 0
+lightness = 0.88895
+
+[node name="Ель16" type="Node3D" parent="."]
+position = Vector3(-78.46268, 19.14423, -134.36046)
+rotation = Vector3(0, 1.40741, 0)
+scale = Vector3(10.19814, 8.87455, 10.19814)
+script = ExtResource("2")
+species = 0
+lightness = 1.14249
+
+[node name="Ель17" type="Node3D" parent="."]
+position = Vector3(-77.36564, 0.73324, 105.62653)
+rotation = Vector3(0, 0.55849, 0)
+scale = Vector3(11.44787, 10.25429, 11.44787)
+script = ExtResource("2")
+species = 0
+lightness = 0.99144
+
+[node name="Ель18" type="Node3D" parent="."]
+position = Vector3(-76.48037, 19.22918, -140.9822)
+rotation = Vector3(0, 0.20953, 0)
+scale = Vector3(3.34319, 3.77265, 3.34319)
+script = ExtResource("2")
+species = 0
+lightness = 0.99753
+
+[node name="Ель19" type="Node3D" parent="."]
+position = Vector3(-76.29005, 18.95754, -138.65588)
+rotation = Vector3(0, 1.26069, 0)
+scale = Vector3(8.8171, 8.06108, 8.8171)
+script = ExtResource("2")
+species = 0
+lightness = 0.9888
+
+[node name="Ель20" type="Node3D" parent="."]
+position = Vector3(-74.74738, 12.39056, 158.7502)
+rotation = Vector3(0, -0.20315, 0)
+scale = Vector3(8.37685, 7.33216, 8.37685)
+script = ExtResource("2")
+species = 0
+lightness = 0.91208
+
+[node name="Ель21" type="Node3D" parent="."]
+position = Vector3(-71.56182, 20.28975, -151.12057)
+rotation = Vector3(0, -3.03139, 0)
+scale = Vector3(5.30805, 4.73782, 5.30805)
+script = ExtResource("2")
+species = 0
+lightness = 0.72658
+
+[node name="Ель22" type="Node3D" parent="."]
+position = Vector3(-72.35283, 17.45238, -146.90811)
+rotation = Vector3(0, -1.21112, 0)
+scale = Vector3(9.10661, 7.46557, 9.10661)
+script = ExtResource("2")
+species = 0
+lightness = 1.10575
+
+[node name="Ель23" type="Node3D" parent="."]
+position = Vector3(-70.64703, 16.47743, -143.81783)
+rotation = Vector3(0, -1.94205, 0)
+scale = Vector3(6.05553, 7.36327, 6.05553)
+script = ExtResource("2")
+species = 0
+lightness = 0.7308
+
+[node name="Ель24" type="Node3D" parent="."]
+position = Vector3(-72.85746, 16.45464, 182.91387)
+rotation = Vector3(0, -0.04112, 0)
+scale = Vector3(3.39964, 3.53619, 3.39964)
+script = ExtResource("2")
+species = 0
+lightness = 0.72585
+
+[node name="Ель25" type="Node3D" parent="."]
+position = Vector3(-72.93822, 18.23574, 197.79467)
+rotation = Vector3(0, 0.03942, 0)
+scale = Vector3(6.29047, 6.41786, 6.29047)
+script = ExtResource("2")
+species = 0
+lightness = 0.76581
+
+[node name="Ель26" type="Node3D" parent="."]
+position = Vector3(-70.25567, 19.60141, -150.51336)
+rotation = Vector3(0, 1.03744, 0)
+scale = Vector3(8.56194, 7.82503, 8.56194)
+script = ExtResource("2")
+species = 0
+lightness = 0.99822
+
+[node name="Ель27" type="Node3D" parent="."]
+position = Vector3(-68.8472, 17.73951, -131.3841)
+rotation = Vector3(0, -0.54598, 0)
+scale = Vector3(6.53404, 7.40627, 6.53404)
+script = ExtResource("2")
+species = 0
+lightness = 0.80122
+
+[node name="Ель28" type="Node3D" parent="."]
+position = Vector3(-68.52986, 12.09268, 181.7577)
+rotation = Vector3(0, 2.53598, 0)
+scale = Vector3(9.11823, 7.18442, 9.11823)
+script = ExtResource("2")
+species = 0
+lightness = 0.94118
+
+[node name="Ель29" type="Node3D" parent="."]
+position = Vector3(-68.30767, 13.49531, 186.52188)
+rotation = Vector3(0, -1.24016, 0)
+scale = Vector3(10.33758, 10.79276, 10.33758)
+script = ExtResource("2")
+species = 0
+lightness = 0.96861
+
+[node name="Ель30" type="Node3D" parent="."]
+position = Vector3(-69.87292, 17.58561, 190.85154)
+rotation = Vector3(0, -2.51021, 0)
+scale = Vector3(3.81017, 3.69127, 3.81017)
+script = ExtResource("2")
+species = 0
+lightness = 1.01902
+
+[node name="Ель31" type="Node3D" parent="."]
+position = Vector3(-70.12762, 17.84713, 196.43535)
+rotation = Vector3(0, -0.86687, 0)
+scale = Vector3(4.15074, 3.62482, 4.15074)
+script = ExtResource("2")
+species = 0
+lightness = 0.80038
+
+[node name="Ель32" type="Node3D" parent="."]
+position = Vector3(-66.41757, 18.08779, -145.01892)
+rotation = Vector3(0, -0.91838, 0)
+scale = Vector3(9.62746, 8.54644, 9.62746)
+script = ExtResource("2")
+species = 0
+lightness = 1.15239
+
+[node name="Ель33" type="Node3D" parent="."]
+position = Vector3(-67.4875, 17.37918, -141.55398)
+rotation = Vector3(0, -2.03278, 0)
+scale = Vector3(3.3837, 3.73034, 3.3837)
+script = ExtResource("2")
+species = 0
+lightness = 0.77513
+
+[node name="Ель34" type="Node3D" parent="."]
+position = Vector3(-66.63944, 1.71925, 120.43281)
+rotation = Vector3(0, -1.87276, 0)
+scale = Vector3(9.15416, 8.89069, 9.15416)
+script = ExtResource("2")
+species = 0
+lightness = 0.94344
+
+[node name="Ель35" type="Node3D" parent="."]
+position = Vector3(-64.14132, 19.0934, -138.46848)
+rotation = Vector3(0, 3.08939, 0)
+scale = Vector3(9.10475, 9.45272, 9.10475)
+script = ExtResource("2")
+species = 0
+lightness = 0.80059
+
+[node name="Ель36" type="Node3D" parent="."]
+position = Vector3(-64.23788, 19.21636, -131.70611)
+rotation = Vector3(0, 0.05773, 0)
+scale = Vector3(10.11256, 9.42654, 10.11256)
+script = ExtResource("2")
+species = 0
+lightness = 0.90232
+
+[node name="Ель37" type="Node3D" parent="."]
+position = Vector3(-63.53693, 2.97283, 127.04565)
+rotation = Vector3(0, -2.982, 0)
+scale = Vector3(8.00996, 8.37315, 8.00996)
+script = ExtResource("2")
+species = 0
+lightness = 1.08755
+
+[node name="Ель38" type="Node3D" parent="."]
+position = Vector3(-62.96633, 9.95155, 182.55722)
+rotation = Vector3(0, -1.20365, 0)
+scale = Vector3(3.93575, 4.93748, 3.93575)
+script = ExtResource("2")
+species = 0
+lightness = 0.81604
+
+[node name="Ель39" type="Node3D" parent="."]
+position = Vector3(-62.46249, 13.33397, 187.70148)
+rotation = Vector3(0, -0.73911, 0)
+scale = Vector3(4.69967, 5.2517, 4.69967)
+script = ExtResource("2")
+species = 0
+lightness = 1.08351
+
+[node name="Ель40" type="Node3D" parent="."]
+position = Vector3(-60.6749, 19.58886, -140.38623)
+rotation = Vector3(0, 0.6318, 0)
+scale = Vector3(6.17869, 6.08844, 6.17869)
+script = ExtResource("2")
+species = 0
+lightness = 1.01279
+
+[node name="Ель41" type="Node3D" parent="."]
+position = Vector3(-61.48432, 19.21911, -134.70971)
+rotation = Vector3(0, -1.02102, 0)
+scale = Vector3(3.28676, 4.04343, 3.28676)
+script = ExtResource("2")
+species = 0
+lightness = 0.75571
+
+[node name="Ель42" type="Node3D" parent="."]
+position = Vector3(-60.13952, 3.19589, 39.27423)
+rotation = Vector3(0, 1.96231, 0)
+scale = Vector3(8.83168, 8.00788, 8.83168)
+script = ExtResource("2")
+species = 0
+lightness = 1.04632
+
+[node name="Ель43" type="Node3D" parent="."]
+position = Vector3(-60.93501, 3.43328, 44.50006)
+rotation = Vector3(0, 0.41512, 0)
+scale = Vector3(4.2126, 4.09218, 4.2126)
+script = ExtResource("2")
+species = 0
+lightness = 0.92408
+
+[node name="Ель44" type="Node3D" parent="."]
+position = Vector3(-61.28174, 2.4722, 122.43139)
+rotation = Vector3(0, 1.34068, 0)
+scale = Vector3(7.76113, 7.41893, 7.76113)
+script = ExtResource("2")
+species = 0
+lightness = 1.07934
+
+[node name="Ель45" type="Node3D" parent="."]
+position = Vector3(-59.93988, 3.8134, 128.24617)
+rotation = Vector3(0, 2.55065, 0)
+scale = Vector3(7.91322, 9.1637, 7.91322)
+script = ExtResource("2")
+species = 0
+lightness = 1.03224
+
+[node name="Ель46" type="Node3D" parent="."]
+position = Vector3(-60.57043, 9.42896, 143.04952)
+rotation = Vector3(0, -0.46221, 0)
+scale = Vector3(9.87911, 8.56607, 9.87911)
+script = ExtResource("2")
+species = 0
+lightness = 0.87501
+
+[node name="Ель47" type="Node3D" parent="."]
+position = Vector3(-59.67091, 12.25245, 183.60157)
+rotation = Vector3(0, 2.70084, 0)
+scale = Vector3(5.01197, 3.94704, 5.01197)
+script = ExtResource("2")
+species = 0
+lightness = 0.94232
+
+[node name="Ель48" type="Node3D" parent="."]
+position = Vector3(-57.93407, 19.96537, -142.23653)
+rotation = Vector3(0, 3.11623, 0)
+scale = Vector3(8.99622, 9.98639, 8.99622)
+script = ExtResource("2")
+species = 0
+lightness = 0.89167
+
+[node name="Ель49" type="Node3D" parent="."]
+position = Vector3(-56.3326, 16.47006, -133.57546)
+rotation = Vector3(0, -2.0099, 0)
+scale = Vector3(7.43605, 7.52274, 7.43605)
+script = ExtResource("2")
+species = 0
+lightness = 0.73962
+
+[node name="Ель50" type="Node3D" parent="."]
+position = Vector3(-57.46236, 3.9319, 42.33179)
+rotation = Vector3(0, -1.43175, 0)
+scale = Vector3(4.3532, 5.50429, 4.3532)
+script = ExtResource("2")
+species = 0
+lightness = 0.7622
+
+[node name="Ель51" type="Node3D" parent="."]
+position = Vector3(-55.86503, 1.07578, 59.589)
+rotation = Vector3(0, 1.82657, 0)
+scale = Vector3(10.02291, 7.95282, 10.02291)
+script = ExtResource("2")
+species = 0
+lightness = 0.68952
+
+[node name="Ель52" type="Node3D" parent="."]
+position = Vector3(-58.07701, 3.50002, 125.71145)
+rotation = Vector3(0, 0.82306, 0)
+scale = Vector3(9.94048, 9.30172, 9.94048)
+script = ExtResource("2")
+species = 0
+lightness = 0.91722
+
+[node name="Ель53" type="Node3D" parent="."]
+position = Vector3(-56.17086, 10.49025, 147.34728)
+rotation = Vector3(0, -0.36507, 0)
+scale = Vector3(9.02655, 7.73243, 9.02655)
+script = ExtResource("2")
+species = 0
+lightness = 1.12374
+
+[node name="Ель54" type="Node3D" parent="."]
+position = Vector3(-54.24236, 16.82013, -139.65639)
+rotation = Vector3(0, -2.21298, 0)
+scale = Vector3(5.75706, 4.55035, 5.75706)
+script = ExtResource("2")
+species = 0
+lightness = 1.12099
+
+[node name="Ель55" type="Node3D" parent="."]
+position = Vector3(-52.59507, 8.94068, -108.46954)
+rotation = Vector3(0, 0.38928, 0)
+scale = Vector3(3.78758, 3.88601, 3.78758)
+script = ExtResource("2")
+species = 0
+lightness = 0.83229
+
+[node name="Ель56" type="Node3D" parent="."]
+position = Vector3(-53.02814, 4.18366, 42.32129)
+rotation = Vector3(0, -3.05592, 0)
+scale = Vector3(5.93716, 5.3578, 5.93716)
+script = ExtResource("2")
+species = 0
+lightness = 0.86043
+
+[node name="Ель57" type="Node3D" parent="."]
+position = Vector3(-55.19552, 1.54007, 116.32545)
+rotation = Vector3(0, 0.02513, 0)
+scale = Vector3(6.92563, 8.44245, 6.92563)
+script = ExtResource("2")
+species = 0
+lightness = 0.79873
+
+[node name="Ель58" type="Node3D" parent="."]
+position = Vector3(-54.67722, 3.909, 126.92888)
+rotation = Vector3(0, -2.09784, 0)
+scale = Vector3(5.14178, 4.51683, 5.14178)
+script = ExtResource("2")
+species = 0
+lightness = 0.87857
+
+[node name="Ель59" type="Node3D" parent="."]
+position = Vector3(-54.957, 4.48342, 129.88399)
+rotation = Vector3(0, 2.01303, 0)
+scale = Vector3(9.25222, 9.7498, 9.25222)
+script = ExtResource("2")
+species = 0
+lightness = 0.79063
+
+[node name="Ель60" type="Node3D" parent="."]
+position = Vector3(-53.31613, 6.45407, 138.28401)
+rotation = Vector3(0, -0.87305, 0)
+scale = Vector3(7.46632, 8.23302, 7.46632)
+script = ExtResource("2")
+species = 0
+lightness = 0.88671
+
+[node name="Ель61" type="Node3D" parent="."]
+position = Vector3(-52.78933, 7.03212, 139.51385)
+rotation = Vector3(0, 1.64193, 0)
+scale = Vector3(9.83865, 8.02407, 9.83865)
+script = ExtResource("2")
+species = 0
+lightness = 1.08329
+
+[node name="Ель62" type="Node3D" parent="."]
+position = Vector3(-55.01749, 9.6524, 145.44973)
+rotation = Vector3(0, 2.32471, 0)
+scale = Vector3(5.20074, 5.35352, 5.20074)
+script = ExtResource("2")
+species = 0
+lightness = 0.77382
+
+[node name="Ель63" type="Node3D" parent="."]
+position = Vector3(-50.68298, 17.33336, -215.30904)
+rotation = Vector3(0, 2.74133, 0)
+scale = Vector3(9.94732, 9.62228, 9.94732)
+script = ExtResource("2")
+species = 0
+lightness = 0.92903
+
+[node name="Ель64" type="Node3D" parent="."]
+position = Vector3(-51.18433, 16.83001, -214.24721)
+rotation = Vector3(0, 1.06279, 0)
+scale = Vector3(10.66953, 9.24139, 10.66953)
+script = ExtResource("2")
+species = 0
+lightness = 0.68783
+
+[node name="Ель65" type="Node3D" parent="."]
+position = Vector3(-50.57933, 15.57762, -209.9535)
+rotation = Vector3(0, 0.47149, 0)
+scale = Vector3(9.0095, 7.99614, 9.0095)
+script = ExtResource("2")
+species = 0
+lightness = 1.10839
+
+[node name="Ель66" type="Node3D" parent="."]
+position = Vector3(-52.3959, 10.1038, -116.86948)
+rotation = Vector3(0, 2.87779, 0)
+scale = Vector3(11.08927, 9.78648, 11.08927)
+script = ExtResource("2")
+species = 0
+lightness = 1.07503
+
+[node name="Ель67" type="Node3D" parent="."]
+position = Vector3(-51.59021, 9.85186, -115.10622)
+rotation = Vector3(0, -1.02349, 0)
+scale = Vector3(6.36367, 7.31997, 6.36367)
+script = ExtResource("2")
+species = 0
+lightness = 1.1499
+
+[node name="Ель68" type="Node3D" parent="."]
+position = Vector3(-52.01162, 2.02402, 53.86856)
+rotation = Vector3(0, -0.29712, 0)
+scale = Vector3(7.0797, 7.27612, 7.0797)
+script = ExtResource("2")
+species = 0
+lightness = 0.81852
+
+[node name="Ель69" type="Node3D" parent="."]
+position = Vector3(-52.22109, 0.33028, 66.69376)
+rotation = Vector3(0, -2.80917, 0)
+scale = Vector3(8.10285, 7.52203, 8.10285)
+script = ExtResource("2")
+species = 0
+lightness = 1.12213
+
+[node name="Ель70" type="Node3D" parent="."]
+position = Vector3(-50.26502, 1.24813, 114.99553)
+rotation = Vector3(0, 2.09117, 0)
+scale = Vector3(5.78641, 4.78877, 5.78641)
+script = ExtResource("2")
+species = 0
+lightness = 0.95889
+
+[node name="Ель71" type="Node3D" parent="."]
+position = Vector3(-51.438, 5.70009, 134.56138)
+rotation = Vector3(0, -0.71467, 0)
+scale = Vector3(7.55491, 6.39416, 7.55491)
+script = ExtResource("2")
+species = 0
+lightness = 1.04737
+
+[node name="Ель72" type="Node3D" parent="."]
+position = Vector3(-47.98235, 20.41224, -219.07508)
+rotation = Vector3(0, -1.22821, 0)
+scale = Vector3(7.84798, 6.62095, 7.84798)
+script = ExtResource("2")
+species = 0
+lightness = 0.92283
+
+[node name="Ель73" type="Node3D" parent="."]
+position = Vector3(-47.3779, 14.26191, -120.8782)
+rotation = Vector3(0, -3.07523, 0)
+scale = Vector3(11.80085, 10.75734, 11.80085)
+script = ExtResource("2")
+species = 0
+lightness = 0.95822
+
+[node name="Ель74" type="Node3D" parent="."]
+position = Vector3(-48.86302, 11.79634, -117.10003)
+rotation = Vector3(0, -0.66347, 0)
+scale = Vector3(6.67475, 8.5022, 6.67475)
+script = ExtResource("2")
+species = 0
+lightness = 0.90082
+
+[node name="Ель75" type="Node3D" parent="."]
+position = Vector3(-47.54429, 1.15271, 58.42615)
+rotation = Vector3(0, 1.74695, 0)
+scale = Vector3(8.45286, 9.15094, 8.45286)
+script = ExtResource("2")
+species = 0
+lightness = 0.95636
+
+[node name="Ель76" type="Node3D" parent="."]
+position = Vector3(-48.85223, 2.66361, 122.28632)
+rotation = Vector3(0, 1.87038, 0)
+scale = Vector3(10.84838, 8.67649, 10.84838)
+script = ExtResource("2")
+species = 0
+lightness = 0.89792
+
+[node name="Ель77" type="Node3D" parent="."]
+position = Vector3(-49.04026, 4.86361, 128.99674)
+rotation = Vector3(0, 0.10176, 0)
+scale = Vector3(2.83649, 3.15517, 2.83649)
+script = ExtResource("2")
+species = 0
+lightness = 0.68976
+
+[node name="Ель78" type="Node3D" parent="."]
+position = Vector3(-45.81191, 16.08924, -210.8824)
+rotation = Vector3(0, 2.16045, 0)
+scale = Vector3(7.97624, 9.60931, 7.97624)
+script = ExtResource("2")
+species = 0
+lightness = 1.08147
+
+[node name="Ель79" type="Node3D" parent="."]
+position = Vector3(-46.06446, 19.53475, -144.97142)
+rotation = Vector3(0, 1.39992, 0)
+scale = Vector3(3.2572, 3.47216, 3.2572)
+script = ExtResource("2")
+species = 0
+lightness = 0.88579
+
+[node name="Ель80" type="Node3D" parent="."]
+position = Vector3(-43.9198, 2.04602, 53.98755)
+rotation = Vector3(0, 2.01558, 0)
+scale = Vector3(13.77927, 10.88051, 13.77927)
+script = ExtResource("2")
+species = 0
+lightness = 0.97736
+
+[node name="Ель81" type="Node3D" parent="."]
+position = Vector3(-44.63666, 1.31095, 58.3108)
+rotation = Vector3(0, 0.17399, 0)
+scale = Vector3(7.40954, 5.85119, 7.40954)
+script = ExtResource("2")
+species = 0
+lightness = 0.80103
+
+[node name="Ель82" type="Node3D" parent="."]
+position = Vector3(-45.68342, 0.59166, 66.72059)
+rotation = Vector3(0, -1.8144, 0)
+scale = Vector3(7.36547, 7.65591, 7.36547)
+script = ExtResource("2")
+species = 0
+lightness = 0.72696
+
+[node name="Ель83" type="Node3D" parent="."]
+position = Vector3(-45.66413, 1.39555, 117.46187)
+rotation = Vector3(0, 0.12481, 0)
+scale = Vector3(11.50408, 9.59007, 11.50408)
+script = ExtResource("2")
+species = 0
+lightness = 0.78148
+
+[node name="Ель84" type="Node3D" parent="."]
+position = Vector3(-45.93713, 2.39865, 121.30422)
+rotation = Vector3(0, -0.1485, 0)
+scale = Vector3(8.79042, 8.81426, 8.79042)
+script = ExtResource("2")
+species = 0
+lightness = 0.78712
+
+[node name="Ель85" type="Node3D" parent="."]
+position = Vector3(-44.08152, 4.86672, 126.03151)
+rotation = Vector3(0, 2.33712, 0)
+scale = Vector3(2.83299, 3.41134, 2.83299)
+script = ExtResource("2")
+species = 0
+lightness = 0.85205
+
+[node name="Ель86" type="Node3D" parent="."]
+position = Vector3(-43.5662, 9.89752, 134.30297)
+rotation = Vector3(0, -0.26233, 0)
+scale = Vector3(3.76379, 4.0161, 3.76379)
+script = ExtResource("2")
+species = 0
+lightness = 0.92614
+
+[node name="Ель87" type="Node3D" parent="."]
+position = Vector3(-45.45701, 10.85958, 138.85917)
+rotation = Vector3(0, 1.112, 0)
+scale = Vector3(7.0619, 8.94575, 7.0619)
+script = ExtResource("2")
+species = 0
+lightness = 0.74206
+
+[node name="Ель88" type="Node3D" parent="."]
+position = Vector3(-45.75275, 12.10893, 141.58859)
+rotation = Vector3(0, -0.65061, 0)
+scale = Vector3(8.56626, 9.60745, 8.56626)
+script = ExtResource("2")
+species = 0
+lightness = 0.97448
+
+[node name="Ель89" type="Node3D" parent="."]
+position = Vector3(-43.96957, 16.76099, 146.03656)
+rotation = Vector3(0, -3.01667, 0)
+scale = Vector3(6.66705, 6.09923, 6.66705)
+script = ExtResource("2")
+species = 0
+lightness = 1.07056
+
+[node name="Ель90" type="Node3D" parent="."]
+position = Vector3(-44.14678, 18.83417, 150.10773)
+rotation = Vector3(0, -0.4567, 0)
+scale = Vector3(8.49488, 7.52463, 8.49488)
+script = ExtResource("2")
+species = 0
+lightness = 0.83436
+
+[node name="Ель91" type="Node3D" parent="."]
+position = Vector3(-41.24986, 12.30982, -117.86825)
+rotation = Vector3(0, -0.52656, 0)
+scale = Vector3(9.6234, 10.74452, 9.6234)
+script = ExtResource("2")
+species = 0
+lightness = 1.05457
+
+[node name="Ель92" type="Node3D" parent="."]
+position = Vector3(-41.09525, 9.50157, -113.05038)
+rotation = Vector3(0, -2.13122, 0)
+scale = Vector3(4.83171, 5.77, 4.83171)
+script = ExtResource("2")
+species = 0
+lightness = 1.04184
+
+[node name="Ель93" type="Node3D" parent="."]
+position = Vector3(-42.37663, 8.53728, -109.98259)
+rotation = Vector3(0, -2.10263, 0)
+scale = Vector3(9.45948, 7.55978, 9.45948)
+script = ExtResource("2")
+species = 0
+lightness = 0.94925
+
+[node name="Ель94" type="Node3D" parent="."]
+position = Vector3(-41.84317, 4.79298, 124.70636)
+rotation = Vector3(0, -2.70964, 0)
+scale = Vector3(7.65932, 8.3809, 7.65932)
+script = ExtResource("2")
+species = 0
+lightness = 1.08271
+
+[node name="Ель95" type="Node3D" parent="."]
+position = Vector3(-43.11977, 8.91814, 131.93862)
+rotation = Vector3(0, 0.76761, 0)
+scale = Vector3(9.84881, 8.43278, 9.84881)
+script = ExtResource("2")
+species = 0
+lightness = 0.81357
+
+[node name="Ель96" type="Node3D" parent="."]
+position = Vector3(-41.31026, 11.43289, 135.3802)
+rotation = Vector3(0, 2.26924, 0)
+scale = Vector3(11.19949, 9.38535, 11.19949)
+script = ExtResource("2")
+species = 0
+lightness = 0.95142
+
+[node name="Ель97" type="Node3D" parent="."]
+position = Vector3(-38.27358, 11.17343, -117.57176)
+rotation = Vector3(0, 2.05931, 0)
+scale = Vector3(11.134, 9.27744, 11.134)
+script = ExtResource("2")
+species = 0
+lightness = 1.06775
+
+[node name="Ель98" type="Node3D" parent="."]
+position = Vector3(-38.83223, 2.54343, 53.08495)
+rotation = Vector3(0, 0.98579, 0)
+scale = Vector3(9.60165, 8.10418, 9.60165)
+script = ExtResource("2")
+species = 0
+lightness = 0.73447
+
+[node name="Ель99" type="Node3D" parent="."]
+position = Vector3(-38.11661, 1.914, 57.99715)
+rotation = Vector3(0, -0.44924, 0)
+scale = Vector3(7.27734, 7.29552, 7.27734)
+script = ExtResource("2")
+species = 0
+lightness = 0.75333
+
+[node name="Ель100" type="Node3D" parent="."]
+position = Vector3(-37.88684, 1.40182, 61.83862)
+rotation = Vector3(0, 2.33905, 0)
+scale = Vector3(11.6668, 10.66646, 11.6668)
+script = ExtResource("2")
+species = 0
+lightness = 1.05002
+
+[node name="Ель101" type="Node3D" parent="."]
+position = Vector3(-39.61134, 0.89449, 67.38754)
+rotation = Vector3(0, 0.85035, 0)
+scale = Vector3(12.27148, 10.1015, 12.27148)
+script = ExtResource("2")
+species = 0
+lightness = 1.15716
+
+[node name="Ель102" type="Node3D" parent="."]
+position = Vector3(-39.09189, 1.22368, 114.30106)
+rotation = Vector3(0, 0.34415, 0)
+scale = Vector3(7.18707, 8.23816, 7.18707)
+script = ExtResource("2")
+species = 0
+lightness = 0.75485
+
+[node name="Ель103" type="Node3D" parent="."]
+position = Vector3(-39.70436, 5.67853, 125.79849)
+rotation = Vector3(0, -2.01214, 0)
+scale = Vector3(3.47369, 3.5109, 3.47369)
+script = ExtResource("2")
+species = 0
+lightness = 0.88525
+
+[node name="Ель104" type="Node3D" parent="."]
+position = Vector3(-39.31566, 6.94141, 127.98236)
+rotation = Vector3(0, 2.15571, 0)
+scale = Vector3(8.0855, 9.58482, 8.0855)
+script = ExtResource("2")
+species = 0
+lightness = 0.95454
+
+[node name="Ель105" type="Node3D" parent="."]
+position = Vector3(-38.97014, 9.1064, 132.10236)
+rotation = Vector3(0, 1.8566, 0)
+scale = Vector3(9.16819, 9.14836, 9.16819)
+script = ExtResource("2")
+species = 0
+lightness = 0.72539
+
+[node name="Ель106" type="Node3D" parent="."]
+position = Vector3(-40.45973, 10.84688, 134.78229)
+rotation = Vector3(0, -0.20638, 0)
+scale = Vector3(4.46669, 3.64684, 4.46669)
+script = ExtResource("2")
+species = 0
+lightness = 0.79423
+
+[node name="Ель107" type="Node3D" parent="."]
+position = Vector3(-36.705, 10.54498, -116.82237)
+rotation = Vector3(0, -2.69616, 0)
+scale = Vector3(7.12652, 7.15365, 7.12652)
+script = ExtResource("2")
+species = 0
+lightness = 0.81711
+
+[node name="Ель108" type="Node3D" parent="."]
+position = Vector3(-37.00669, 1.33279, 62.53206)
+rotation = Vector3(0, 1.77254, 0)
+scale = Vector3(10.01321, 8.27736, 10.01321)
+script = ExtResource("2")
+species = 0
+lightness = 0.77297
+
+[node name="Ель109" type="Node3D" parent="."]
+position = Vector3(-36.08174, 6.5454, 128.14272)
+rotation = Vector3(0, -0.23989, 0)
+scale = Vector3(4.65102, 4.35377, 4.65102)
+script = ExtResource("2")
+species = 0
+lightness = 0.93157
+
+[node name="Ель110" type="Node3D" parent="."]
+position = Vector3(-37.05011, 8.69659, 132.05715)
+rotation = Vector3(0, 2.47529, 0)
+scale = Vector3(4.36126, 3.78098, 4.36126)
+script = ExtResource("2")
+species = 0
+lightness = 0.7741
+
+[node name="Ель111" type="Node3D" parent="."]
+position = Vector3(-36.83117, 11.98349, 139.46485)
+rotation = Vector3(0, 0.93067, 0)
+scale = Vector3(9.57813, 10.15165, 9.57813)
+script = ExtResource("2")
+species = 0
+lightness = 1.01626
+
+[node name="Ель112" type="Node3D" parent="."]
+position = Vector3(-36.52499, 17.10403, 167.17832)
+rotation = Vector3(0, 2.50301, 0)
+scale = Vector3(8.45034, 10.63651, 8.45034)
+script = ExtResource("2")
+species = 0
+lightness = 0.76365
+
+[node name="Ель113" type="Node3D" parent="."]
+position = Vector3(-31.69501, 10.66866, -117.91284)
+rotation = Vector3(0, 2.73435, 0)
+scale = Vector3(4.82577, 3.84253, 4.82577)
+script = ExtResource("2")
+species = 0
+lightness = 1.07855
+
+[node name="Ель114" type="Node3D" parent="."]
+position = Vector3(-32.70277, 2.72685, 52.62437)
+rotation = Vector3(0, -0.35425, 0)
+scale = Vector3(7.37051, 6.14332, 7.37051)
+script = ExtResource("2")
+species = 0
+lightness = 0.98119
+
+[node name="Ель115" type="Node3D" parent="."]
+position = Vector3(-34.27933, 1.98567, 58.28405)
+rotation = Vector3(0, -1.1941, 0)
+scale = Vector3(11.75313, 10.569, 11.75313)
+script = ExtResource("2")
+species = 0
+lightness = 0.99626
+
+[node name="Ель116" type="Node3D" parent="."]
+position = Vector3(-32.30568, 1.73567, 59.62053)
+rotation = Vector3(0, -2.3043, 0)
+scale = Vector3(6.30412, 7.60233, 6.30412)
+script = ExtResource("2")
+species = 0
+lightness = 0.92289
+
+[node name="Ель117" type="Node3D" parent="."]
+position = Vector3(-33.16308, 1.35221, 62.44396)
+rotation = Vector3(0, -2.49879, 0)
+scale = Vector3(9.57735, 7.63746, 9.57735)
+script = ExtResource("2")
+species = 0
+lightness = 0.73492
+
+[node name="Ель118" type="Node3D" parent="."]
+position = Vector3(-34.05828, 1.03124, 65.36424)
+rotation = Vector3(0, 0.46992, 0)
+scale = Vector3(4.09397, 3.65612, 4.09397)
+script = ExtResource("2")
+species = 0
+lightness = 1.10056
+
+[node name="Ель119" type="Node3D" parent="."]
+position = Vector3(-32.43958, 0.68664, 69.3828)
+rotation = Vector3(0, -0.19968, 0)
+scale = Vector3(7.35173, 6.83035, 7.35173)
+script = ExtResource("2")
+species = 0
+lightness = 1.10175
+
+[node name="Ель120" type="Node3D" parent="."]
+position = Vector3(-34.20853, 8.94043, 134.27471)
+rotation = Vector3(0, 1.63026, 0)
+scale = Vector3(8.7082, 7.44947, 8.7082)
+script = ExtResource("2")
+species = 0
+lightness = 1.0039
+
+[node name="Ель121" type="Node3D" parent="."]
+position = Vector3(-34.16569, 10.90636, 140.16645)
+rotation = Vector3(0, 0.75951, 0)
+scale = Vector3(11.03094, 9.1502, 11.03094)
+script = ExtResource("2")
+species = 0
+lightness = 1.12242
+
+[node name="Ель122" type="Node3D" parent="."]
+position = Vector3(-33.54945, 20.53196, 221.36658)
+rotation = Vector3(0, -2.9887, 0)
+scale = Vector3(3.2421, 3.83328, 3.2421)
+script = ExtResource("2")
+species = 0
+lightness = 1.09659
+
+[node name="Ель123" type="Node3D" parent="."]
+position = Vector3(-30.81651, 20.67427, -159.11222)
+rotation = Vector3(0, -1.99997, 0)
+scale = Vector3(3.97752, 4.33859, 3.97752)
+script = ExtResource("2")
+species = 0
+lightness = 0.81218
+
+[node name="Ель124" type="Node3D" parent="."]
+position = Vector3(-31.28575, 9.65213, -125.64926)
+rotation = Vector3(0, -2.19404, 0)
+scale = Vector3(6.16151, 7.48896, 6.16151)
+script = ExtResource("2")
+species = 0
+lightness = 0.81735
+
+[node name="Ель125" type="Node3D" parent="."]
+position = Vector3(-30.1588, 10.84315, -119.23589)
+rotation = Vector3(0, 2.61471, 0)
+scale = Vector3(7.12215, 7.66188, 7.12215)
+script = ExtResource("2")
+species = 0
+lightness = 0.95178
+
+[node name="Ель126" type="Node3D" parent="."]
+position = Vector3(-30.02262, 0.65787, 69.04542)
+rotation = Vector3(0, -2.23014, 0)
+scale = Vector3(9.55868, 10.37071, 9.55868)
+script = ExtResource("2")
+species = 0
+lightness = 0.77968
+
+[node name="Ель127" type="Node3D" parent="."]
+position = Vector3(-29.01403, 1.3179, 108.22976)
+rotation = Vector3(0, -0.9496, 0)
+scale = Vector3(6.42566, 7.30335, 6.42566)
+script = ExtResource("2")
+species = 0
+lightness = 1.04211
+
+[node name="Ель128" type="Node3D" parent="."]
+position = Vector3(-30.66424, 7.00104, 131.76611)
+rotation = Vector3(0, 0.81804, 0)
+scale = Vector3(3.68494, 4.42018, 3.68494)
+script = ExtResource("2")
+species = 0
+lightness = 0.72843
+
+[node name="Ель129" type="Node3D" parent="."]
+position = Vector3(-31.13846, 10.66127, 142.96527)
+rotation = Vector3(0, -0.39167, 0)
+scale = Vector3(5.33544, 5.94199, 5.33544)
+script = ExtResource("2")
+species = 0
+lightness = 1.11891
+
+[node name="Ель130" type="Node3D" parent="."]
+position = Vector3(-27.44115, 10.06326, -123.56045)
+rotation = Vector3(0, 2.99629, 0)
+scale = Vector3(8.40127, 7.40573, 8.40127)
+script = ExtResource("2")
+species = 0
+lightness = 0.87149
+
+[node name="Ель131" type="Node3D" parent="."]
+position = Vector3(-25.84421, 0.98837, 65.21373)
+rotation = Vector3(0, 0.75684, 0)
+scale = Vector3(4.17895, 3.45513, 4.17895)
+script = ExtResource("2")
+species = 0
+lightness = 1.12214
+
+[node name="Ель132" type="Node3D" parent="."]
+position = Vector3(-26.29446, 0.71778, 69.19971)
+rotation = Vector3(0, 1.11331, 0)
+scale = Vector3(10.33763, 9.90929, 10.33763)
+script = ExtResource("2")
+species = 0
+lightness = 0.82577
+
+[node name="Ель133" type="Node3D" parent="."]
+position = Vector3(-26.27235, 0.5817, 72.24255)
+rotation = Vector3(0, -1.69091, 0)
+scale = Vector3(4.84407, 5.50311, 4.84407)
+script = ExtResource("2")
+species = 0
+lightness = 0.81023
+
+[node name="Ель134" type="Node3D" parent="."]
+position = Vector3(-26.49465, 1.26189, 108.34566)
+rotation = Vector3(0, 3.00413, 0)
+scale = Vector3(11.927, 10.31111, 11.927)
+script = ExtResource("2")
+species = 0
+lightness = 1.09081
+
+[node name="Ель135" type="Node3D" parent="."]
+position = Vector3(-27.96367, 5.96688, 130.69088)
+rotation = Vector3(0, 1.29709, 0)
+scale = Vector3(5.67685, 4.7844, 5.67685)
+script = ExtResource("2")
+species = 0
+lightness = 0.93516
+
+[node name="Ель136" type="Node3D" parent="."]
+position = Vector3(-24.94392, 18.01328, -159.34797)
+rotation = Vector3(0, -1.7139, 0)
+scale = Vector3(8.21976, 7.22206, 8.21976)
+script = ExtResource("2")
+species = 0
+lightness = 1.1113
+
+[node name="Ель137" type="Node3D" parent="."]
+position = Vector3(-22.6398, 9.98291, -122.87709)
+rotation = Vector3(0, -1.58786, 0)
+scale = Vector3(9.75074, 9.92787, 9.75074)
+script = ExtResource("2")
+species = 0
+lightness = 0.99927
+
+[node name="Ель138" type="Node3D" parent="."]
+position = Vector3(-22.9348, 1.34959, 62.52342)
+rotation = Vector3(0, -1.04207, 0)
+scale = Vector3(8.16397, 7.30971, 8.16397)
+script = ExtResource("2")
+species = 0
+lightness = 0.84368
+
+[node name="Ель139" type="Node3D" parent="."]
+position = Vector3(-22.65728, 1.02672, 67.68094)
+rotation = Vector3(0, -0.23489, 0)
+scale = Vector3(7.53301, 6.80119, 7.53301)
+script = ExtResource("2")
+species = 0
+lightness = 1.12334
+
+[node name="Ель140" type="Node3D" parent="."]
+position = Vector3(-24.56221, 0.73056, 72.03741)
+rotation = Vector3(0, 0.04266, 0)
+scale = Vector3(10.79305, 10.28511, 10.79305)
+script = ExtResource("2")
+species = 0
+lightness = 0.80986
+
+[node name="Ель141" type="Node3D" parent="."]
+position = Vector3(-22.51157, 0.98074, 107.73802)
+rotation = Vector3(0, -0.62596, 0)
+scale = Vector3(5.72615, 5.65036, 5.72615)
+script = ExtResource("2")
+species = 0
+lightness = 0.90615
+
+[node name="Ель142" type="Node3D" parent="."]
+position = Vector3(-24.63864, 5.74996, 130.95201)
+rotation = Vector3(0, 2.90762, 0)
+scale = Vector3(5.40357, 5.35674, 5.40357)
+script = ExtResource("2")
+species = 0
+lightness = 0.9388
+
+[node name="Ель143" type="Node3D" parent="."]
+position = Vector3(-20.75086, 19.0926, -164.28063)
+rotation = Vector3(0, 2.06061, 0)
+scale = Vector3(11.58746, 9.53623, 11.58746)
+script = ExtResource("2")
+species = 0
+lightness = 1.05164
+
+[node name="Ель144" type="Node3D" parent="."]
+position = Vector3(-22.41757, 11.95775, -132.09548)
+rotation = Vector3(0, -1.24177, 0)
+scale = Vector3(9.3309, 7.48574, 9.3309)
+script = ExtResource("2")
+species = 0
+lightness = 0.83757
+
+[node name="Ель145" type="Node3D" parent="."]
+position = Vector3(-20.7357, 8.08566, -106.19789)
+rotation = Vector3(0, 1.31277, 0)
+scale = Vector3(7.29388, 6.34747, 7.29388)
+script = ExtResource("2")
+species = 0
+lightness = 0.95392
+
+[node name="Ель146" type="Node3D" parent="."]
+position = Vector3(-20.26752, 1.58702, 61.45654)
+rotation = Vector3(0, -1.97311, 0)
+scale = Vector3(3.75069, 3.20393, 3.75069)
+script = ExtResource("2")
+species = 0
+lightness = 0.99456
+
+[node name="Ель147" type="Node3D" parent="."]
+position = Vector3(-21.50663, 1.4902, 61.71996)
+rotation = Vector3(0, 0.71641, 0)
+scale = Vector3(11.06099, 10.01826, 11.06099)
+script = ExtResource("2")
+species = 0
+lightness = 1.03203
+
+[node name="Ель148" type="Node3D" parent="."]
+position = Vector3(-20.13559, 17.83501, 155.22036)
+rotation = Vector3(0, 0.18519, 0)
+scale = Vector3(7.21908, 8.11373, 7.21908)
+script = ExtResource("2")
+species = 0
+lightness = 1.16042
+
+[node name="Ель149" type="Node3D" parent="."]
+position = Vector3(-17.75442, 16.69239, -168.97633)
+rotation = Vector3(0, -0.90056, 0)
+scale = Vector3(9.84306, 8.05718, 9.84306)
+script = ExtResource("2")
+species = 0
+lightness = 0.96703
+
+[node name="Ель150" type="Node3D" parent="."]
+position = Vector3(-18.7957, 18.06495, -159.74702)
+rotation = Vector3(0, 1.06555, 0)
+scale = Vector3(4.41867, 3.72037, 4.41867)
+script = ExtResource("2")
+species = 0
+lightness = 0.85321
+
+[node name="Ель151" type="Node3D" parent="."]
+position = Vector3(-17.36797, 12.60455, -132.85329)
+rotation = Vector3(0, 2.86117, 0)
+scale = Vector3(8.60788, 7.12133, 8.60788)
+script = ExtResource("2")
+species = 0
+lightness = 1.05839
+
+[node name="Ель152" type="Node3D" parent="."]
+position = Vector3(-17.81413, 10.22978, -129.14573)
+rotation = Vector3(0, -2.84442, 0)
+scale = Vector3(4.94711, 4.39999, 4.94711)
+script = ExtResource("2")
+species = 0
+lightness = 0.90275
+
+[node name="Ель153" type="Node3D" parent="."]
+position = Vector3(-19.13899, 1.7578, 56.60082)
+rotation = Vector3(0, 1.69769, 0)
+scale = Vector3(5.96749, 5.79885, 5.96749)
+script = ExtResource("2")
+species = 0
+lightness = 0.80742
+
+[node name="Ель154" type="Node3D" parent="."]
+position = Vector3(-17.77427, 1.15676, 70.22898)
+rotation = Vector3(0, -0.81255, 0)
+scale = Vector3(10.02529, 9.65411, 10.02529)
+script = ExtResource("2")
+species = 0
+lightness = 1.16202
+
+[node name="Ель155" type="Node3D" parent="."]
+position = Vector3(-17.50252, 0.96415, 73.25007)
+rotation = Vector3(0, 1.27183, 0)
+scale = Vector3(9.3851, 7.69027, 9.3851)
+script = ExtResource("2")
+species = 0
+lightness = 0.7326
+
+[node name="Ель156" type="Node3D" parent="."]
+position = Vector3(-19.32643, 1.06061, 110.10802)
+rotation = Vector3(0, 0.5289, 0)
+scale = Vector3(12.22424, 10.80591, 12.22424)
+script = ExtResource("2")
+species = 0
+lightness = 0.86925
+
+[node name="Ель157" type="Node3D" parent="."]
+position = Vector3(-13.54723, 12.58591, -136.2701)
+rotation = Vector3(0, -3.11522, 0)
+scale = Vector3(7.37505, 7.48668, 7.37505)
+script = ExtResource("2")
+species = 0
+lightness = 0.93384
+
+[node name="Ель158" type="Node3D" parent="."]
+position = Vector3(-15.80902, 5.71283, -101.21828)
+rotation = Vector3(0, 2.62927, 0)
+scale = Vector3(8.06736, 9.08879, 8.06736)
+script = ExtResource("2")
+species = 0
+lightness = 1.00725
+
+[node name="Ель159" type="Node3D" parent="."]
+position = Vector3(-14.98796, 1.94058, 57.51374)
+rotation = Vector3(0, 0.41192, 0)
+scale = Vector3(3.8229, 3.44977, 3.8229)
+script = ExtResource("2")
+species = 0
+lightness = 0.96517
+
+[node name="Ель160" type="Node3D" parent="."]
+position = Vector3(-15.75924, 1.88611, 59.56893)
+rotation = Vector3(0, -0.49538, 0)
+scale = Vector3(10.30858, 9.90532, 10.30858)
+script = ExtResource("2")
+species = 0
+lightness = 0.74929
+
+[node name="Ель161" type="Node3D" parent="."]
+position = Vector3(-16.286, 1.0059, 72.50951)
+rotation = Vector3(0, 2.51209, 0)
+scale = Vector3(4.77206, 4.01583, 4.77206)
+script = ExtResource("2")
+species = 0
+lightness = 0.76696
+
+[node name="Ель162" type="Node3D" parent="."]
+position = Vector3(-14.81287, 13.31664, 155.25742)
+rotation = Vector3(0, 1.46771, 0)
+scale = Vector3(6.63233, 5.23214, 6.63233)
+script = ExtResource("2")
+species = 0
+lightness = 0.90109
+
+[node name="Ель163" type="Node3D" parent="."]
+position = Vector3(-15.86644, 19.09106, 162.07182)
+rotation = Vector3(0, -1.22683, 0)
+scale = Vector3(4.28828, 4.48827, 4.28828)
+script = ExtResource("2")
+species = 0
+lightness = 0.86921
+
+[node name="Ель164" type="Node3D" parent="."]
+position = Vector3(-15.69821, 19.74674, 164.01701)
+rotation = Vector3(0, -1.38425, 0)
+scale = Vector3(5.49335, 5.65164, 5.49335)
+script = ExtResource("2")
+species = 0
+lightness = 1.16984
+
+[node name="Ель165" type="Node3D" parent="."]
+position = Vector3(-16.38073, 18.60912, 173.16711)
+rotation = Vector3(0, -1.67336, 0)
+scale = Vector3(12.43059, 10.49163, 12.43059)
+script = ExtResource("2")
+species = 0
+lightness = 1.00607
+
+[node name="Ель166" type="Node3D" parent="."]
+position = Vector3(-15.58834, 20.98917, 228.82146)
+rotation = Vector3(0, 2.39285, 0)
+scale = Vector3(3.24825, 3.64182, 3.24825)
+script = ExtResource("2")
+species = 0
+lightness = 1.03637
+
+[node name="Ель167" type="Node3D" parent="."]
+position = Vector3(-12.46887, 20.4833, -197.47746)
+rotation = Vector3(0, -1.62547, 0)
+scale = Vector3(8.35731, 6.82562, 8.35731)
+script = ExtResource("2")
+species = 0
+lightness = 1.13154
+
+[node name="Ель168" type="Node3D" parent="."]
+position = Vector3(-13.26115, 20.4211, -193.04898)
+rotation = Vector3(0, -3.00129, 0)
+scale = Vector3(5.51221, 5.9962, 5.51221)
+script = ExtResource("2")
+species = 0
+lightness = 0.70361
+
+[node name="Ель169" type="Node3D" parent="."]
+position = Vector3(-13.16021, 9.93153, -131.66695)
+rotation = Vector3(0, 2.29631, 0)
+scale = Vector3(5.57895, 5.26834, 5.57895)
+script = ExtResource("2")
+species = 0
+lightness = 0.97654
+
+[node name="Ель170" type="Node3D" parent="."]
+position = Vector3(-13.43054, 7.66367, -128.16163)
+rotation = Vector3(0, -2.57528, 0)
+scale = Vector3(7.61405, 9.6822, 7.61405)
+script = ExtResource("2")
+species = 0
+lightness = 0.85579
+
+[node name="Ель171" type="Node3D" parent="."]
+position = Vector3(-12.86875, 6.58665, -101.59305)
+rotation = Vector3(0, 0.55049, 0)
+scale = Vector3(11.36517, 9.29438, 11.36517)
+script = ExtResource("2")
+species = 0
+lightness = 1.11265
+
+[node name="Ель172" type="Node3D" parent="."]
+position = Vector3(-11.57493, 1.78557, 58.86609)
+rotation = Vector3(0, 1.25378, 0)
+scale = Vector3(8.95954, 7.24811, 8.95954)
+script = ExtResource("2")
+species = 0
+lightness = 0.81489
+
+[node name="Ель173" type="Node3D" parent="."]
+position = Vector3(-12.22959, 1.51103, 112.70652)
+rotation = Vector3(0, -2.40739, 0)
+scale = Vector3(4.45178, 4.13177, 4.45178)
+script = ExtResource("2")
+species = 0
+lightness = 0.79267
+
+[node name="Ель174" type="Node3D" parent="."]
+position = Vector3(-12.44989, 11.66918, 154.42721)
+rotation = Vector3(0, 2.10501, 0)
+scale = Vector3(4.29923, 4.71519, 4.29923)
+script = ExtResource("2")
+species = 0
+lightness = 0.8161
+
+[node name="Ель175" type="Node3D" parent="."]
+position = Vector3(-12.44839, 15.23698, 159.76795)
+rotation = Vector3(0, -1.25213, 0)
+scale = Vector3(3.9958, 4.26689, 3.9958)
+script = ExtResource("2")
+species = 0
+lightness = 0.87962
+
+[node name="Ель176" type="Node3D" parent="."]
+position = Vector3(-11.93979, 21.29995, 181.46182)
+rotation = Vector3(0, 0.25524, 0)
+scale = Vector3(8.45771, 7.35145, 8.45771)
+script = ExtResource("2")
+species = 0
+lightness = 1.07576
+
+[node name="Ель177" type="Node3D" parent="."]
+position = Vector3(-9.63692, 18.64023, -199.02805)
+rotation = Vector3(0, -2.21259, 0)
+scale = Vector3(5.44286, 5.98284, 5.44286)
+script = ExtResource("2")
+species = 0
+lightness = 0.98233
+
+[node name="Ель178" type="Node3D" parent="."]
+position = Vector3(-7.84609, 16.92373, -195.31529)
+rotation = Vector3(0, 2.2117, 0)
+scale = Vector3(5.05296, 5.81088, 5.05296)
+script = ExtResource("2")
+species = 0
+lightness = 0.92885
+
+[node name="Ель179" type="Node3D" parent="."]
+position = Vector3(-8.33491, 20.13193, -172.54042)
+rotation = Vector3(0, -0.82553, 0)
+scale = Vector3(10.27287, 8.1214, 10.27287)
+script = ExtResource("2")
+species = 0
+lightness = 1.01283
+
+[node name="Ель180" type="Node3D" parent="."]
+position = Vector3(-10.33364, 9.73922, -134.14367)
+rotation = Vector3(0, 2.81415, 0)
+scale = Vector3(9.58879, 10.0941, 9.58879)
+script = ExtResource("2")
+species = 0
+lightness = 0.94449
+
+[node name="Ель181" type="Node3D" parent="."]
+position = Vector3(-8.51595, 5.20945, -124.97393)
+rotation = Vector3(0, 2.32576, 0)
+scale = Vector3(3.89542, 3.30576, 3.89542)
+script = ExtResource("2")
+species = 0
+lightness = 0.98109
+
+[node name="Ель182" type="Node3D" parent="."]
+position = Vector3(-9.44542, 1.45661, 62.99873)
+rotation = Vector3(0, -2.99697, 0)
+scale = Vector3(5.54129, 5.03677, 5.54129)
+script = ExtResource("2")
+species = 0
+lightness = 0.77054
+
+[node name="Ель183" type="Node3D" parent="."]
+position = Vector3(-9.5102, 1.36214, 65.08827)
+rotation = Vector3(0, -1.81436, 0)
+scale = Vector3(6.32235, 5.06211, 6.32235)
+script = ExtResource("2")
+species = 0
+lightness = 0.90294
+
+[node name="Ель184" type="Node3D" parent="."]
+position = Vector3(-9.97399, 0.91007, 71.91495)
+rotation = Vector3(0, -2.10275, 0)
+scale = Vector3(9.6671, 9.98695, 9.6671)
+script = ExtResource("2")
+species = 0
+lightness = 0.72813
+
+[node name="Ель185" type="Node3D" parent="."]
+position = Vector3(-8.82184, 0.85294, 107.21298)
+rotation = Vector3(0, 1.21616, 0)
+scale = Vector3(8.14192, 10.15404, 8.14192)
+script = ExtResource("2")
+species = 0
+lightness = 1.06993
+
+[node name="Ель186" type="Node3D" parent="."]
+position = Vector3(-9.63541, 12.67511, 157.05149)
+rotation = Vector3(0, 2.6156, 0)
+scale = Vector3(4.99324, 5.57503, 4.99324)
+script = ExtResource("2")
+species = 0
+lightness = 0.97457
+
+[node name="Ель187" type="Node3D" parent="."]
+position = Vector3(-8.70083, 17.28849, 162.08471)
+rotation = Vector3(0, -2.53726, 0)
+scale = Vector3(3.34629, 3.37192, 3.34629)
+script = ExtResource("2")
+species = 0
+lightness = 0.92863
+
+[node name="Ель188" type="Node3D" parent="."]
+position = Vector3(-6.17359, 18.46459, -193.7731)
+rotation = Vector3(0, -0.35413, 0)
+scale = Vector3(5.2311, 5.38774, 5.2311)
+script = ExtResource("2")
+species = 0
+lightness = 0.8514
+
+[node name="Ель189" type="Node3D" parent="."]
+position = Vector3(-4.85711, 20.47945, -192.4069)
+rotation = Vector3(0, 2.34952, 0)
+scale = Vector3(3.99082, 3.6448, 3.99082)
+script = ExtResource("2")
+species = 0
+lightness = 0.76287
+
+[node name="Ель190" type="Node3D" parent="."]
+position = Vector3(-6.42375, 8.06592, -131.62572)
+rotation = Vector3(0, 0.28695, 0)
+scale = Vector3(7.57532, 7.39917, 7.57532)
+script = ExtResource("2")
+species = 0
+lightness = 0.86219
+
+[node name="Ель191" type="Node3D" parent="."]
+position = Vector3(-6.85002, 8.98437, -110.04023)
+rotation = Vector3(0, 1.41791, 0)
+scale = Vector3(5.85585, 6.32075, 5.85585)
+script = ExtResource("2")
+species = 0
+lightness = 0.68742
+
+[node name="Ель192" type="Node3D" parent="."]
+position = Vector3(-5.48825, 9.29743, -109.38877)
+rotation = Vector3(0, 0.85969, 0)
+scale = Vector3(11.22287, 10.78271, 11.22287)
+script = ExtResource("2")
+species = 0
+lightness = 1.1647
+
+[node name="Ель193" type="Node3D" parent="."]
+position = Vector3(-5.42622, 1.03947, 70.05252)
+rotation = Vector3(0, 0.18934, 0)
+scale = Vector3(6.94186, 5.61844, 6.94186)
+script = ExtResource("2")
+species = 0
+lightness = 1.14964
+
+[node name="Ель194" type="Node3D" parent="."]
+position = Vector3(-4.60828, 12.78521, 155.79438)
+rotation = Vector3(0, 1.84149, 0)
+scale = Vector3(8.07974, 7.31981, 8.07974)
+script = ExtResource("2")
+species = 0
+lightness = 0.7716
+
+[node name="Ель195" type="Node3D" parent="."]
+position = Vector3(-6.56169, 15.88505, 160.2836)
+rotation = Vector3(0, 0.11896, 0)
+scale = Vector3(8.18052, 7.22571, 8.18052)
+script = ExtResource("2")
+species = 0
+lightness = 0.9147
+
+[node name="Ель196" type="Node3D" parent="."]
+position = Vector3(-6.83423, 17.96563, 162.45799)
+rotation = Vector3(0, 1.21916, 0)
+scale = Vector3(2.66865, 3.35203, 2.66865)
+script = ExtResource("2")
+species = 0
+lightness = 0.82752
+
+[node name="Ель197" type="Node3D" parent="."]
+position = Vector3(-6.56424, 20.95203, 181.20793)
+rotation = Vector3(0, 2.86365, 0)
+scale = Vector3(7.315, 6.1641, 7.315)
+script = ExtResource("2")
+species = 0
+lightness = 0.93698
+
+[node name="Ель198" type="Node3D" parent="."]
+position = Vector3(-4.46448, 20.7476, -171.88413)
+rotation = Vector3(0, 0.16554, 0)
+scale = Vector3(12.36534, 10.56397, 12.36534)
+script = ExtResource("2")
+species = 0
+lightness = 1.11445
+
+[node name="Ель199" type="Node3D" parent="."]
+position = Vector3(-2.02231, 8.88897, -135.06011)
+rotation = Vector3(0, 0.19609, 0)
+scale = Vector3(4.76029, 5.31309, 4.76029)
+script = ExtResource("2")
+species = 0
+lightness = 1.03773
+
+[node name="Ель200" type="Node3D" parent="."]
+position = Vector3(-3.31399, 1.33533, 114.20052)
+rotation = Vector3(0, -1.29259, 0)
+scale = Vector3(5.10816, 4.31052, 5.10816)
+script = ExtResource("2")
+species = 0
+lightness = 0.72046
+
+[node name="Ель201" type="Node3D" parent="."]
+position = Vector3(-2.84045, 14.38081, 157.99068)
+rotation = Vector3(0, -3.1356, 0)
+scale = Vector3(4.09137, 3.49183, 4.09137)
+script = ExtResource("2")
+species = 0
+lightness = 0.82602
+
+[node name="Ель202" type="Node3D" parent="."]
+position = Vector3(-3.07593, 16.46019, 160.78672)
+rotation = Vector3(0, -2.40831, 0)
+scale = Vector3(7.33411, 7.65046, 7.33411)
+script = ExtResource("2")
+species = 0
+lightness = 0.73467
+
+[node name="Ель203" type="Node3D" parent="."]
+position = Vector3(-3.10814, 20.68298, 175.71084)
+rotation = Vector3(0, -2.71792, 0)
+scale = Vector3(8.17118, 9.41116, 8.17118)
+script = ExtResource("2")
+species = 0
+lightness = 1.07476
+
+[node name="Ель204" type="Node3D" parent="."]
+position = Vector3(-0.08393, 7.2964, -111.24154)
+rotation = Vector3(0, -3.08551, 0)
+scale = Vector3(6.37658, 5.82904, 6.37658)
+script = ExtResource("2")
+species = 0
+lightness = 0.8463
+
+[node name="Ель205" type="Node3D" parent="."]
+position = Vector3(-0.70026, 8.74545, -107.37583)
+rotation = Vector3(0, -0.17472, 0)
+scale = Vector3(6.89554, 5.84584, 6.89554)
+script = ExtResource("2")
+species = 0
+lightness = 0.81677
+
+[node name="Ель206" type="Node3D" parent="."]
+position = Vector3(0.93113, 0.69704, 109.68232)
+rotation = Vector3(0, 2.65206, 0)
+scale = Vector3(7.64225, 6.8538, 7.64225)
+script = ExtResource("2")
+species = 0
+lightness = 1.1015
+
+[node name="Ель207" type="Node3D" parent="."]
+position = Vector3(0.78206, 12.86689, 153.79099)
+rotation = Vector3(0, -1.87789, 0)
+scale = Vector3(4.29961, 5.09329, 4.29961)
+script = ExtResource("2")
+species = 0
+lightness = 0.82632
+
+[node name="Ель208" type="Node3D" parent="."]
+position = Vector3(-0.78737, 20.84372, 172.86817)
+rotation = Vector3(0, -0.77778, 0)
+scale = Vector3(10.17003, 10.05868, 10.17003)
+script = ExtResource("2")
+species = 0
+lightness = 0.82937
+
+[node name="Ель209" type="Node3D" parent="."]
+position = Vector3(-0.96965, 19.49769, 176.0484)
+rotation = Vector3(0, -1.28938, 0)
+scale = Vector3(9.57194, 8.54357, 9.57194)
+script = ExtResource("2")
+species = 0
+lightness = 1.01172
+
+[node name="Ель210" type="Node3D" parent="."]
+position = Vector3(-0.73418, 17.53019, 180.56952)
+rotation = Vector3(0, 0.47248, 0)
+scale = Vector3(9.87899, 9.29519, 9.87899)
+script = ExtResource("2")
+species = 0
+lightness = 1.1651
+
+[node name="Ель211" type="Node3D" parent="."]
+position = Vector3(2.32019, 8.84364, -140.6345)
+rotation = Vector3(0, 1.79361, 0)
+scale = Vector3(2.98506, 3.56821, 2.98506)
+script = ExtResource("2")
+species = 0
+lightness = 1.09996
+
+[node name="Ель212" type="Node3D" parent="."]
+position = Vector3(4.06608, 9.32144, -134.75246)
+rotation = Vector3(0, -1.20119, 0)
+scale = Vector3(8.8933, 9.04572, 8.8933)
+script = ExtResource("2")
+species = 0
+lightness = 0.98592
+
+[node name="Ель213" type="Node3D" parent="."]
+position = Vector3(3.14729, 9.81656, -132.45416)
+rotation = Vector3(0, 0.11506, 0)
+scale = Vector3(10.56191, 9.78861, 10.56191)
+script = ExtResource("2")
+species = 0
+lightness = 0.81127
+
+[node name="Ель214" type="Node3D" parent="."]
+position = Vector3(2.17184, 5.14805, -117.83094)
+rotation = Vector3(0, 0.77901, 0)
+scale = Vector3(4.34646, 3.5573, 4.34646)
+script = ExtResource("2")
+species = 0
+lightness = 0.79758
+
+[node name="Ель215" type="Node3D" parent="."]
+position = Vector3(4.49432, 5.26682, -111.30943)
+rotation = Vector3(0, -0.09478, 0)
+scale = Vector3(9.24233, 9.1748, 9.24233)
+script = ExtResource("2")
+species = 0
+lightness = 1.1684
+
+[node name="Ель216" type="Node3D" parent="."]
+position = Vector3(2.3332, 7.63248, -107.64292)
+rotation = Vector3(0, -1.97595, 0)
+scale = Vector3(10.07008, 8.55444, 10.07008)
+script = ExtResource("2")
+species = 0
+lightness = 0.84411
+
+[node name="Ель217" type="Node3D" parent="."]
+position = Vector3(3.77016, 0.83007, 112.37053)
+rotation = Vector3(0, -2.64832, 0)
+scale = Vector3(5.13836, 5.50548, 5.13836)
+script = ExtResource("2")
+species = 0
+lightness = 1.05678
+
+[node name="Ель218" type="Node3D" parent="."]
+position = Vector3(2.12827, 12.77465, 157.16149)
+rotation = Vector3(0, -1.30653, 0)
+scale = Vector3(5.82418, 4.7316, 5.82418)
+script = ExtResource("2")
+species = 0
+lightness = 0.74743
+
+[node name="Ель219" type="Node3D" parent="."]
+position = Vector3(3.82123, 19.04893, 173.84966)
+rotation = Vector3(0, -1.80993, 0)
+scale = Vector3(8.75031, 9.7853, 8.75031)
+script = ExtResource("2")
+species = 0
+lightness = 1.14275
+
+[node name="Ель220" type="Node3D" parent="."]
+position = Vector3(3.19478, 17.22587, 182.43825)
+rotation = Vector3(0, -0.38201, 0)
+scale = Vector3(3.85457, 3.39482, 3.85457)
+script = ExtResource("2")
+species = 0
+lightness = 0.83304
+
+[node name="Ель221" type="Node3D" parent="."]
+position = Vector3(4.7179, 4.20589, -117.5473)
+rotation = Vector3(0, -1.29252, 0)
+scale = Vector3(9.00687, 9.57304, 9.00687)
+script = ExtResource("2")
+species = 0
+lightness = 0.86681
+
+[node name="Ель222" type="Node3D" parent="."]
+position = Vector3(4.80704, 0.60963, 108.80388)
+rotation = Vector3(0, -1.29787, 0)
+scale = Vector3(8.04433, 6.76407, 8.04433)
+script = ExtResource("2")
+species = 0
+lightness = 1.12186
+
+[node name="Ель223" type="Node3D" parent="."]
+position = Vector3(7.06011, 19.91909, 175.79464)
+rotation = Vector3(0, -0.36362, 0)
+scale = Vector3(8.32973, 7.78988, 8.32973)
+script = ExtResource("2")
+species = 0
+lightness = 1.12205
+
+[node name="Ель224" type="Node3D" parent="."]
+position = Vector3(5.92915, 19.48637, 183.55827)
+rotation = Vector3(0, 1.06117, 0)
+scale = Vector3(8.3421, 8.91306, 8.3421)
+script = ExtResource("2")
+species = 0
+lightness = 0.78305
+
+[node name="Ель225" type="Node3D" parent="."]
+position = Vector3(8.76724, 14.23043, -146.63034)
+rotation = Vector3(0, 2.4629, 0)
+scale = Vector3(3.49298, 3.46878, 3.49298)
+script = ExtResource("2")
+species = 0
+lightness = 0.84153
+
+[node name="Ель226" type="Node3D" parent="."]
+position = Vector3(7.76683, 4.49558, -111.76646)
+rotation = Vector3(0, 1.07329, 0)
+scale = Vector3(5.1226, 4.91617, 5.1226)
+script = ExtResource("2")
+species = 0
+lightness = 0.70584
+
+[node name="Ель227" type="Node3D" parent="."]
+position = Vector3(7.75757, 4.46822, 49.40835)
+rotation = Vector3(0, -1.86254, 0)
+scale = Vector3(4.14811, 5.21719, 4.14811)
+script = ExtResource("2")
+species = 0
+lightness = 1.06077
+
+[node name="Ель228" type="Node3D" parent="."]
+position = Vector3(10.06312, 0.77814, 108.2113)
+rotation = Vector3(0, -3.00432, 0)
+scale = Vector3(3.33733, 3.73611, 3.33733)
+script = ExtResource("2")
+species = 0
+lightness = 1.04405
+
+[node name="Ель229" type="Node3D" parent="."]
+position = Vector3(9.93441, 0.88611, 110.65601)
+rotation = Vector3(0, -0.61633, 0)
+scale = Vector3(9.96095, 9.91426, 9.96095)
+script = ExtResource("2")
+species = 0
+lightness = 1.05426
+
+[node name="Ель230" type="Node3D" parent="."]
+position = Vector3(8.75329, 1.09961, 114.0055)
+rotation = Vector3(0, 1.55867, 0)
+scale = Vector3(4.77626, 4.04349, 4.77626)
+script = ExtResource("2")
+species = 0
+lightness = 0.97487
+
+[node name="Ель231" type="Node3D" parent="."]
+position = Vector3(9.78724, 2.40388, 121.1411)
+rotation = Vector3(0, -1.65956, 0)
+scale = Vector3(12.82663, 10.18764, 12.82663)
+script = ExtResource("2")
+species = 0
+lightness = 1.13281
+
+[node name="Ель232" type="Node3D" parent="."]
+position = Vector3(12.85693, 5.48462, -112.90421)
+rotation = Vector3(0, 0.34817, 0)
+scale = Vector3(6.10715, 6.07618, 6.10715)
+script = ExtResource("2")
+species = 0
+lightness = 1.06382
+
+[node name="Ель233" type="Node3D" parent="."]
+position = Vector3(12.05128, 5.58024, -111.68436)
+rotation = Vector3(0, 2.69384, 0)
+scale = Vector3(5.88706, 5.57931, 5.88706)
+script = ExtResource("2")
+species = 0
+lightness = 1.03165
+
+[node name="Ель234" type="Node3D" parent="."]
+position = Vector3(10.95441, 6.3662, -83.55163)
+rotation = Vector3(0, -0.55128, 0)
+scale = Vector3(5.52569, 5.96793, 5.52569)
+script = ExtResource("2")
+species = 0
+lightness = 1.08036
+
+[node name="Ель235" type="Node3D" parent="."]
+position = Vector3(13.46184, 12.74586, 28.13954)
+rotation = Vector3(0, 0.28845, 0)
+scale = Vector3(6.84664, 8.61421, 6.84664)
+script = ExtResource("2")
+species = 0
+lightness = 1.15271
+
+[node name="Ель236" type="Node3D" parent="."]
+position = Vector3(10.70616, 0.3214, 85.27191)
+rotation = Vector3(0, -1.33846, 0)
+scale = Vector3(6.4417, 5.42722, 6.4417)
+script = ExtResource("2")
+species = 0
+lightness = 0.9412
+
+[node name="Ель237" type="Node3D" parent="."]
+position = Vector3(10.69765, 1.09584, 113.33586)
+rotation = Vector3(0, -0.31589, 0)
+scale = Vector3(7.79745, 6.40884, 7.79745)
+script = ExtResource("2")
+species = 0
+lightness = 0.86396
+
+[node name="Ель238" type="Node3D" parent="."]
+position = Vector3(15.58744, 6.66654, -119.91365)
+rotation = Vector3(0, -1.65956, 0)
+scale = Vector3(9.54108, 8.85781, 9.54108)
+script = ExtResource("2")
+species = 0
+lightness = 0.82936
+
+[node name="Ель239" type="Node3D" parent="."]
+position = Vector3(15.6858, 8.40129, -81.86225)
+rotation = Vector3(0, -0.42031, 0)
+scale = Vector3(8.47867, 8.19749, 8.47867)
+script = ExtResource("2")
+species = 0
+lightness = 1.06864
+
+[node name="Ель240" type="Node3D" parent="."]
+position = Vector3(16.27036, 9.14678, -77.37704)
+rotation = Vector3(0, 2.93233, 0)
+scale = Vector3(7.7597, 9.34588, 7.7597)
+script = ExtResource("2")
+species = 0
+lightness = 1.05529
+
+[node name="Ель241" type="Node3D" parent="."]
+position = Vector3(14.38248, 0.70502, 84.29929)
+rotation = Vector3(0, -1.03229, 0)
+scale = Vector3(3.79448, 4.69449, 3.79448)
+script = ExtResource("2")
+species = 0
+lightness = 1.10169
+
+[node name="Ель242" type="Node3D" parent="."]
+position = Vector3(15.32611, 1.00389, 110.95347)
+rotation = Vector3(0, 2.8365, 0)
+scale = Vector3(3.24586, 3.19945, 3.24586)
+script = ExtResource("2")
+species = 0
+lightness = 0.7363
+
+[node name="Ель243" type="Node3D" parent="."]
+position = Vector3(14.4156, 1.15646, 114.40071)
+rotation = Vector3(0, 1.82268, 0)
+scale = Vector3(4.75514, 5.09206, 4.75514)
+script = ExtResource("2")
+species = 0
+lightness = 0.825
+
+[node name="Ель244" type="Node3D" parent="."]
+position = Vector3(17.04717, 7.56123, -116.31655)
+rotation = Vector3(0, 2.60572, 0)
+scale = Vector3(7.66462, 7.96653, 7.66462)
+script = ExtResource("2")
+species = 0
+lightness = 0.90906
+
+[node name="Ель245" type="Node3D" parent="."]
+position = Vector3(19.259, 10.24274, -112.17699)
+rotation = Vector3(0, -2.38457, 0)
+scale = Vector3(5.0965, 5.01533, 5.0965)
+script = ExtResource("2")
+species = 0
+lightness = 0.91967
+
+[node name="Ель246" type="Node3D" parent="."]
+position = Vector3(18.96759, 7.95251, -83.01394)
+rotation = Vector3(0, -0.16355, 0)
+scale = Vector3(7.17548, 6.16814, 7.17548)
+script = ExtResource("2")
+species = 0
+lightness = 0.8406
+
+[node name="Ель247" type="Node3D" parent="."]
+position = Vector3(17.25667, 4.93654, -14.56791)
+rotation = Vector3(0, -1.36945, 0)
+scale = Vector3(10.38116, 10.88888, 10.38116)
+script = ExtResource("2")
+species = 0
+lightness = 0.98304
+
+[node name="Ель248" type="Node3D" parent="."]
+position = Vector3(18.3187, 19.94727, 23.57619)
+rotation = Vector3(0, -1.44231, 0)
+scale = Vector3(7.76032, 8.31761, 7.76032)
+script = ExtResource("2")
+species = 0
+lightness = 0.9221
+
+[node name="Ель249" type="Node3D" parent="."]
+position = Vector3(18.47478, 1.43117, 76.47025)
+rotation = Vector3(0, 1.49375, 0)
+scale = Vector3(9.20093, 9.63477, 9.20093)
+script = ExtResource("2")
+species = 0
+lightness = 1.06192
+
+[node name="Ель250" type="Node3D" parent="."]
+position = Vector3(18.49993, 0.73307, 107.28621)
+rotation = Vector3(0, 1.08214, 0)
+scale = Vector3(5.93934, 6.87467, 5.93934)
+script = ExtResource("2")
+species = 0
+lightness = 1.00316
+
+[node name="Ель251" type="Node3D" parent="."]
+position = Vector3(18.12637, 0.95975, 114.28883)
+rotation = Vector3(0, -2.06774, 0)
+scale = Vector3(7.27102, 9.19176, 7.27102)
+script = ExtResource("2")
+species = 0
+lightness = 0.93785
+
+[node name="Ель252" type="Node3D" parent="."]
+position = Vector3(18.47868, 1.14322, 117.37226)
+rotation = Vector3(0, 1.85572, 0)
+scale = Vector3(4.22865, 5.07722, 4.22865)
+script = ExtResource("2")
+species = 0
+lightness = 1.10999
+
+[node name="Ель253" type="Node3D" parent="."]
+position = Vector3(21.1055, 10.63528, -116.01351)
+rotation = Vector3(0, -1.65659, 0)
+scale = Vector3(7.04149, 5.57212, 7.04149)
+script = ExtResource("2")
+species = 0
+lightness = 0.75081
+
+[node name="Ель254" type="Node3D" parent="."]
+position = Vector3(21.632, 8.89226, -93.34005)
+rotation = Vector3(0, 0.6179, 0)
+scale = Vector3(12.43352, 10.25563, 12.43352)
+script = ExtResource("2")
+species = 0
+lightness = 0.73455
+
+[node name="Ель255" type="Node3D" parent="."]
+position = Vector3(21.90354, 8.10027, -90.04718)
+rotation = Vector3(0, -2.64378, 0)
+scale = Vector3(3.76719, 3.21666, 3.76719)
+script = ExtResource("2")
+species = 0
+lightness = 0.70788
+
+[node name="Ель256" type="Node3D" parent="."]
+position = Vector3(20.19764, 7.81257, -87.98613)
+rotation = Vector3(0, 2.3362, 0)
+scale = Vector3(3.91673, 4.84014, 3.91673)
+script = ExtResource("2")
+species = 0
+lightness = 1.07108
+
+[node name="Ель257" type="Node3D" parent="."]
+position = Vector3(20.10847, 8.237, -80.3731)
+rotation = Vector3(0, 2.86711, 0)
+scale = Vector3(11.46011, 10.09803, 11.46011)
+script = ExtResource("2")
+species = 0
+lightness = 0.99238
+
+[node name="Ель258" type="Node3D" parent="."]
+position = Vector3(20.16838, 8.18273, -27.99881)
+rotation = Vector3(0, 2.60804, 0)
+scale = Vector3(4.43479, 3.58493, 4.43479)
+script = ExtResource("2")
+species = 0
+lightness = 0.89905
+
+[node name="Ель259" type="Node3D" parent="."]
+position = Vector3(21.30262, 17.01965, 18.99629)
+rotation = Vector3(0, 2.28998, 0)
+scale = Vector3(9.07151, 8.31188, 9.07151)
+script = ExtResource("2")
+species = 0
+lightness = 1.04544
+
+[node name="Ель260" type="Node3D" parent="."]
+position = Vector3(22.39801, 14.28441, 36.08127)
+rotation = Vector3(0, 2.73874, 0)
+scale = Vector3(6.41868, 6.876, 6.41868)
+script = ExtResource("2")
+species = 0
+lightness = 0.89868
+
+[node name="Ель261" type="Node3D" parent="."]
+position = Vector3(19.85257, 1.22082, 82.59865)
+rotation = Vector3(0, 0.63342, 0)
+scale = Vector3(8.16714, 8.81413, 8.16714)
+script = ExtResource("2")
+species = 0
+lightness = 0.72634
+
+[node name="Ель262" type="Node3D" parent="."]
+position = Vector3(21.48276, 0.51484, 106.64389)
+rotation = Vector3(0, -2.34179, 0)
+scale = Vector3(8.02778, 9.58727, 8.02778)
+script = ExtResource("2")
+species = 0
+lightness = 1.04234
+
+[node name="Ель263" type="Node3D" parent="."]
+position = Vector3(22.23622, 0.81981, 111.38931)
+rotation = Vector3(0, -0.91605, 0)
+scale = Vector3(5.33288, 6.09167, 5.33288)
+script = ExtResource("2")
+species = 0
+lightness = 0.7255
+
+[node name="Ель264" type="Node3D" parent="."]
+position = Vector3(21.67832, 0.8168, 114.31476)
+rotation = Vector3(0, 1.32176, 0)
+scale = Vector3(11.03356, 9.83626, 11.03356)
+script = ExtResource("2")
+species = 0
+lightness = 0.74259
+
+[node name="Ель265" type="Node3D" parent="."]
+position = Vector3(22.51282, 8.60568, -78.66839)
+rotation = Vector3(0, -0.83391, 0)
+scale = Vector3(9.28454, 8.48074, 9.28454)
+script = ExtResource("2")
+species = 0
+lightness = 0.89757
+
+[node name="Ель266" type="Node3D" parent="."]
+position = Vector3(22.81074, 7.67676, -26.48423)
+rotation = Vector3(0, 1.16621, 0)
+scale = Vector3(4.82915, 6.09675, 4.82915)
+script = ExtResource("2")
+species = 0
+lightness = 0.74654
+
+[node name="Ель267" type="Node3D" parent="."]
+position = Vector3(23.79727, 8.53321, -23.60561)
+rotation = Vector3(0, -1.36953, 0)
+scale = Vector3(3.65126, 3.63708, 3.65126)
+script = ExtResource("2")
+species = 0
+lightness = 0.78354
+
+[node name="Ель268" type="Node3D" parent="."]
+position = Vector3(23.17537, 9.86665, -18.2253)
+rotation = Vector3(0, 1.20755, 0)
+scale = Vector3(8.40781, 7.54281, 8.40781)
+script = ExtResource("2")
+species = 0
+lightness = 1.00264
+
+[node name="Ель269" type="Node3D" parent="."]
+position = Vector3(24.77546, 13.93787, 35.23425)
+rotation = Vector3(0, 2.0264, 0)
+scale = Vector3(9.03803, 9.31949, 9.03803)
+script = ExtResource("2")
+species = 0
+lightness = 0.77877
+
+[node name="Ель270" type="Node3D" parent="."]
+position = Vector3(23.85286, 11.90425, 39.84573)
+rotation = Vector3(0, -1.11681, 0)
+scale = Vector3(7.95404, 6.28716, 7.95404)
+script = ExtResource("2")
+species = 0
+lightness = 0.69098
+
+[node name="Ель271" type="Node3D" parent="."]
+position = Vector3(23.53729, 7.3226, 46.21462)
+rotation = Vector3(0, -1.36685, 0)
+scale = Vector3(8.06385, 9.30802, 8.06385)
+script = ExtResource("2")
+species = 0
+lightness = 1.06601
+
+[node name="Ель272" type="Node3D" parent="."]
+position = Vector3(24.27348, 7.50476, 46.55118)
+rotation = Vector3(0, -0.87448, 0)
+scale = Vector3(6.34638, 8.07348, 6.34638)
+script = ExtResource("2")
+species = 0
+lightness = 0.94084
+
+[node name="Ель273" type="Node3D" parent="."]
+position = Vector3(25.00166, 1.55335, 80.12687)
+rotation = Vector3(0, -0.20523, 0)
+scale = Vector3(10.53434, 10.62401, 10.53434)
+script = ExtResource("2")
+species = 0
+lightness = 0.88434
+
+[node name="Ель274" type="Node3D" parent="."]
+position = Vector3(24.11538, 0.79235, 113.03009)
+rotation = Vector3(0, 1.29206, 0)
+scale = Vector3(3.8055, 3.12972, 3.8055)
+script = ExtResource("2")
+species = 0
+lightness = 1.02256
+
+[node name="Ель275" type="Node3D" parent="."]
+position = Vector3(27.02809, 9.04212, -77.81494)
+rotation = Vector3(0, 0.05957, 0)
+scale = Vector3(5.89976, 7.08945, 5.89976)
+script = ExtResource("2")
+species = 0
+lightness = 0.77193
+
+[node name="Ель276" type="Node3D" parent="."]
+position = Vector3(25.5852, 9.76432, -20.18763)
+rotation = Vector3(0, -0.44483, 0)
+scale = Vector3(7.38584, 8.45772, 7.38584)
+script = ExtResource("2")
+species = 0
+lightness = 1.16871
+
+[node name="Ель277" type="Node3D" parent="."]
+position = Vector3(26.20513, 3.24762, -12.12625)
+rotation = Vector3(0, -2.90838, 0)
+scale = Vector3(5.36426, 4.79571, 5.36426)
+script = ExtResource("2")
+species = 0
+lightness = 0.97726
+
+[node name="Ель278" type="Node3D" parent="."]
+position = Vector3(25.53161, 8.86937, 45.10848)
+rotation = Vector3(0, -3.0904, 0)
+scale = Vector3(13.59049, 10.74444, 13.59049)
+script = ExtResource("2")
+species = 0
+lightness = 0.92457
+
+[node name="Ель279" type="Node3D" parent="."]
+position = Vector3(28.10458, 1.58184, 77.83865)
+rotation = Vector3(0, -0.50358, 0)
+scale = Vector3(3.99784, 4.94571, 3.99784)
+script = ExtResource("2")
+species = 0
+lightness = 0.98162
+
+[node name="Ель280" type="Node3D" parent="."]
+position = Vector3(28.21082, 1.1452, 83.0701)
+rotation = Vector3(0, -2.73322, 0)
+scale = Vector3(8.55896, 7.46455, 8.55896)
+script = ExtResource("2")
+species = 0
+lightness = 1.03607
+
+[node name="Ель281" type="Node3D" parent="."]
+position = Vector3(28.44304, 0.72919, 106.87688)
+rotation = Vector3(0, -3.08837, 0)
+scale = Vector3(4.65101, 4.70613, 4.65101)
+script = ExtResource("2")
+species = 0
+lightness = 0.76891
+
+[node name="Ель282" type="Node3D" parent="."]
+position = Vector3(28.47493, 0.99158, 111.35396)
+rotation = Vector3(0, 1.61311, 0)
+scale = Vector3(7.36671, 7.03536, 7.36671)
+script = ExtResource("2")
+species = 0
+lightness = 1.11796
+
+[node name="Ель283" type="Node3D" parent="."]
+position = Vector3(26.68865, 0.89432, 113.25969)
+rotation = Vector3(0, 1.38104, 0)
+scale = Vector3(5.38223, 5.68761, 5.38223)
+script = ExtResource("2")
+species = 0
+lightness = 1.00988
+
+[node name="Ель284" type="Node3D" parent="."]
+position = Vector3(26.82344, 5.28752, 141.81288)
+rotation = Vector3(0, 0.23282, 0)
+scale = Vector3(9.79537, 9.67111, 9.79537)
+script = ExtResource("2")
+species = 0
+lightness = 0.83127
+
+[node name="Ель285" type="Node3D" parent="."]
+position = Vector3(29.72519, 9.98236, -92.38709)
+rotation = Vector3(0, -2.99486, 0)
+scale = Vector3(10.96406, 8.94575, 10.96406)
+script = ExtResource("2")
+species = 0
+lightness = 0.75509
+
+[node name="Ель286" type="Node3D" parent="."]
+position = Vector3(30.72284, 10.12344, -89.13522)
+rotation = Vector3(0, -0.90689, 0)
+scale = Vector3(5.6757, 4.95361, 5.6757)
+script = ExtResource("2")
+species = 0
+lightness = 0.98112
+
+[node name="Ель287" type="Node3D" parent="."]
+position = Vector3(30.89875, 8.8788, -81.96077)
+rotation = Vector3(0, -0.38604, 0)
+scale = Vector3(7.12767, 7.42187, 7.12767)
+script = ExtResource("2")
+species = 0
+lightness = 1.10292
+
+[node name="Ель288" type="Node3D" parent="."]
+position = Vector3(30.1423, 7.27467, -63.60659)
+rotation = Vector3(0, -1.88054, 0)
+scale = Vector3(4.22423, 4.84469, 4.22423)
+script = ExtResource("2")
+species = 0
+lightness = 1.08964
+
+[node name="Ель289" type="Node3D" parent="."]
+position = Vector3(29.65532, 6.13805, -28.31862)
+rotation = Vector3(0, 3.06084, 0)
+scale = Vector3(10.4495, 10.31879, 10.4495)
+script = ExtResource("2")
+species = 0
+lightness = 0.86638
+
+[node name="Ель290" type="Node3D" parent="."]
+position = Vector3(29.44613, 10.90441, 39.36544)
+rotation = Vector3(0, -0.32661, 0)
+scale = Vector3(6.10171, 6.7896, 6.10171)
+script = ExtResource("2")
+species = 0
+lightness = 0.97054
+
+[node name="Ель291" type="Node3D" parent="."]
+position = Vector3(28.82893, 9.29393, 45.94616)
+rotation = Vector3(0, -0.43181, 0)
+scale = Vector3(5.99778, 7.42394, 5.99778)
+script = ExtResource("2")
+species = 0
+lightness = 1.15585
+
+[node name="Ель292" type="Node3D" parent="."]
+position = Vector3(29.9052, 0.96081, 107.59794)
+rotation = Vector3(0, 2.62459, 0)
+scale = Vector3(3.5902, 4.55159, 3.5902)
+script = ExtResource("2")
+species = 0
+lightness = 0.94549
+
+[node name="Ель293" type="Node3D" parent="."]
+position = Vector3(28.8519, 1.12252, 115.20643)
+rotation = Vector3(0, 1.72913, 0)
+scale = Vector3(5.68543, 7.09063, 5.68543)
+script = ExtResource("2")
+species = 0
+lightness = 0.73092
+
+[node name="Ель294" type="Node3D" parent="."]
+position = Vector3(33.80724, 9.22781, -99.92338)
+rotation = Vector3(0, 1.9684, 0)
+scale = Vector3(4.79099, 5.18005, 4.79099)
+script = ExtResource("2")
+species = 0
+lightness = 0.96962
+
+[node name="Ель295" type="Node3D" parent="."]
+position = Vector3(31.75792, 8.57319, -79.38055)
+rotation = Vector3(0, -0.11433, 0)
+scale = Vector3(13.081, 10.88575, 13.081)
+script = ExtResource("2")
+species = 0
+lightness = 1.03436
+
+[node name="Ель296" type="Node3D" parent="."]
+position = Vector3(32.02463, 9.02795, 44.97597)
+rotation = Vector3(0, 0.14714, 0)
+scale = Vector3(3.86024, 3.71764, 3.86024)
+script = ExtResource("2")
+species = 0
+lightness = 0.7085
+
+[node name="Ель297" type="Node3D" parent="."]
+position = Vector3(33.36972, 1.02139, 80.94566)
+rotation = Vector3(0, -1.93062, 0)
+scale = Vector3(7.99483, 6.33064, 7.99483)
+script = ExtResource("2")
+species = 0
+lightness = 1.11947
+
+[node name="Ель298" type="Node3D" parent="."]
+position = Vector3(31.86773, 1.17675, 109.21855)
+rotation = Vector3(0, 2.89574, 0)
+scale = Vector3(6.66783, 6.00152, 6.66783)
+script = ExtResource("2")
+species = 0
+lightness = 0.87537
+
+[node name="Ель299" type="Node3D" parent="."]
+position = Vector3(33.31061, 4.37048, 136.61002)
+rotation = Vector3(0, 2.08332, 0)
+scale = Vector3(4.42765, 4.7232, 4.42765)
+script = ExtResource("2")
+species = 0
+lightness = 0.83001
+
+[node name="Ель300" type="Node3D" parent="."]
+position = Vector3(32.90617, 3.93292, 145.1936)
+rotation = Vector3(0, -1.0974, 0)
+scale = Vector3(6.1882, 7.89061, 6.1882)
+script = ExtResource("2")
+species = 0
+lightness = 1.03322
+
+[node name="Ель301" type="Node3D" parent="."]
+position = Vector3(36.64064, 10.7504, -95.65641)
+rotation = Vector3(0, -2.82856, 0)
+scale = Vector3(5.41036, 5.2655, 5.41036)
+script = ExtResource("2")
+species = 0
+lightness = 0.91852
+
+[node name="Ель302" type="Node3D" parent="."]
+position = Vector3(35.37737, 10.73417, -88.68478)
+rotation = Vector3(0, -1.62736, 0)
+scale = Vector3(6.62228, 7.54243, 6.62228)
+script = ExtResource("2")
+species = 0
+lightness = 0.91017
+
+[node name="Ель303" type="Node3D" parent="."]
+position = Vector3(35.5549, 9.83226, -85.88778)
+rotation = Vector3(0, 2.18014, 0)
+scale = Vector3(9.01908, 9.17115, 9.01908)
+script = ExtResource("2")
+species = 0
+lightness = 0.70309
+
+[node name="Ель304" type="Node3D" parent="."]
+position = Vector3(37.48809, 8.35103, -83.05485)
+rotation = Vector3(0, -1.08125, 0)
+scale = Vector3(7.60353, 6.31659, 7.60353)
+script = ExtResource("2")
+species = 0
+lightness = 1.09481
+
+[node name="Ель305" type="Node3D" parent="."]
+position = Vector3(36.99129, 6.55893, -76.90845)
+rotation = Vector3(0, 0.94328, 0)
+scale = Vector3(6.23353, 5.12798, 6.23353)
+script = ExtResource("2")
+species = 0
+lightness = 1.05517
+
+[node name="Ель306" type="Node3D" parent="."]
+position = Vector3(36.76087, 6.22809, -29.29615)
+rotation = Vector3(0, -0.49974, 0)
+scale = Vector3(11.53237, 10.48134, 11.53237)
+script = ExtResource("2")
+species = 0
+lightness = 1.04787
+
+[node name="Ель307" type="Node3D" parent="."]
+position = Vector3(35.70121, 12.72814, 31.19745)
+rotation = Vector3(0, -1.59419, 0)
+scale = Vector3(3.26772, 3.33909, 3.26772)
+script = ExtResource("2")
+species = 0
+lightness = 1.14519
+
+[node name="Ель308" type="Node3D" parent="."]
+position = Vector3(35.69738, 8.71301, 42.86076)
+rotation = Vector3(0, 0.00182, 0)
+scale = Vector3(5.32184, 5.17223, 5.32184)
+script = ExtResource("2")
+species = 0
+lightness = 1.11132
+
+[node name="Ель309" type="Node3D" parent="."]
+position = Vector3(35.03374, 8.54462, 43.80498)
+rotation = Vector3(0, -0.57807, 0)
+scale = Vector3(13.46104, 10.82465, 13.46104)
+script = ExtResource("2")
+species = 0
+lightness = 1.16119
+
+[node name="Ель310" type="Node3D" parent="."]
+position = Vector3(36.60569, 1.22186, 71.10343)
+rotation = Vector3(0, 2.31126, 0)
+scale = Vector3(8.13663, 9.99987, 8.13663)
+script = ExtResource("2")
+species = 0
+lightness = 0.86631
+
+[node name="Ель311" type="Node3D" parent="."]
+position = Vector3(37.06489, 1.19201, 105.98328)
+rotation = Vector3(0, -2.77279, 0)
+scale = Vector3(3.68081, 4.27491, 3.68081)
+script = ExtResource("2")
+species = 0
+lightness = 0.80019
+
+[node name="Ель312" type="Node3D" parent="."]
+position = Vector3(37.23015, 1.24968, 106.52025)
+rotation = Vector3(0, 2.72671, 0)
+scale = Vector3(4.52053, 4.34305, 4.52053)
+script = ExtResource("2")
+species = 0
+lightness = 0.92261
+
+[node name="Ель313" type="Node3D" parent="."]
+position = Vector3(37.23354, 3.82736, 139.75339)
+rotation = Vector3(0, 1.13339, 0)
+scale = Vector3(6.11997, 7.01957, 6.11997)
+script = ExtResource("2")
+species = 0
+lightness = 0.84257
+
+[node name="Ель314" type="Node3D" parent="."]
+position = Vector3(40.09565, 10.32236, -89.63341)
+rotation = Vector3(0, 2.8026, 0)
+scale = Vector3(8.95298, 7.99911, 8.95298)
+script = ExtResource("2")
+species = 0
+lightness = 0.80765
+
+[node name="Ель315" type="Node3D" parent="."]
+position = Vector3(37.87212, 10.27458, -88.06514)
+rotation = Vector3(0, -0.83502, 0)
+scale = Vector3(12.4704, 10.17311, 12.4704)
+script = ExtResource("2")
+species = 0
+lightness = 0.71354
+
+[node name="Ель316" type="Node3D" parent="."]
+position = Vector3(38.30445, 7.75683, -82.10854)
+rotation = Vector3(0, 1.51451, 0)
+scale = Vector3(6.18947, 5.92918, 6.18947)
+script = ExtResource("2")
+species = 0
+lightness = 1.06969
+
+[node name="Ель317" type="Node3D" parent="."]
+position = Vector3(38.60967, 5.8167, -75.30112)
+rotation = Vector3(0, -0.28038, 0)
+scale = Vector3(4.1895, 3.60747, 4.1895)
+script = ExtResource("2")
+species = 0
+lightness = 0.96629
+
+[node name="Ель318" type="Node3D" parent="."]
+position = Vector3(37.527, 5.16102, -62.5042)
+rotation = Vector3(0, 1.06927, 0)
+scale = Vector3(6.81853, 6.83229, 6.81853)
+script = ExtResource("2")
+species = 0
+lightness = 0.70289
+
+[node name="Ель319" type="Node3D" parent="."]
+position = Vector3(40.22559, 6.34665, -24.85804)
+rotation = Vector3(0, 2.43708, 0)
+scale = Vector3(3.66574, 3.16043, 3.66574)
+script = ExtResource("2")
+species = 0
+lightness = 1.00595
+
+[node name="Ель320" type="Node3D" parent="."]
+position = Vector3(38.37566, 12.21484, 32.02535)
+rotation = Vector3(0, 2.46218, 0)
+scale = Vector3(9.54916, 8.89262, 9.54916)
+script = ExtResource("2")
+species = 0
+lightness = 0.72752
+
+[node name="Ель321" type="Node3D" parent="."]
+position = Vector3(40.166, 8.9785, 39.36504)
+rotation = Vector3(0, -0.10456, 0)
+scale = Vector3(3.87928, 3.84177, 3.87928)
+script = ExtResource("2")
+species = 0
+lightness = 1.02451
+
+[node name="Ель322" type="Node3D" parent="."]
+position = Vector3(39.36828, 1.28798, 107.09851)
+rotation = Vector3(0, -1.62852, 0)
+scale = Vector3(8.01284, 6.86762, 8.01284)
+script = ExtResource("2")
+species = 0
+lightness = 0.84862
+
+[node name="Ель323" type="Node3D" parent="."]
+position = Vector3(39.54618, 2.30964, 126.88641)
+rotation = Vector3(0, 2.15603, 0)
+scale = Vector3(8.2809, 6.52891, 8.2809)
+script = ExtResource("2")
+species = 0
+lightness = 1.04103
+
+[node name="Ель324" type="Node3D" parent="."]
+position = Vector3(39.68684, 2.42425, 127.58582)
+rotation = Vector3(0, 0.04753, 0)
+scale = Vector3(5.4808, 5.31889, 5.4808)
+script = ExtResource("2")
+species = 0
+lightness = 1.06135
+
+[node name="Ель325" type="Node3D" parent="."]
+position = Vector3(39.36336, 3.54128, 133.17783)
+rotation = Vector3(0, -0.63329, 0)
+scale = Vector3(6.23682, 5.59294, 6.23682)
+script = ExtResource("2")
+species = 0
+lightness = 0.80528
+
+[node name="Ель326" type="Node3D" parent="."]
+position = Vector3(38.82842, 3.61683, 133.59684)
+rotation = Vector3(0, 2.56419, 0)
+scale = Vector3(8.96389, 7.58399, 8.96389)
+script = ExtResource("2")
+species = 0
+lightness = 0.98564
+
+[node name="Ель327" type="Node3D" parent="."]
+position = Vector3(38.55308, 3.95465, 139.98225)
+rotation = Vector3(0, 1.37527, 0)
+scale = Vector3(8.05807, 7.91546, 8.05807)
+script = ExtResource("2")
+species = 0
+lightness = 1.02193
+
+[node name="Ель328" type="Node3D" parent="."]
+position = Vector3(40.85542, 19.18878, -145.91567)
+rotation = Vector3(0, -2.62991, 0)
+scale = Vector3(13.34167, 10.51483, 13.34167)
+script = ExtResource("2")
+species = 0
+lightness = 0.82784
+
+[node name="Ель329" type="Node3D" parent="."]
+position = Vector3(41.69413, 6.36229, -22.9752)
+rotation = Vector3(0, 2.76744, 0)
+scale = Vector3(4.09513, 5.21237, 4.09513)
+script = ExtResource("2")
+species = 0
+lightness = 0.86961
+
+[node name="Ель330" type="Node3D" parent="."]
+position = Vector3(41.19538, 11.40969, 30.50504)
+rotation = Vector3(0, -1.24201, 0)
+scale = Vector3(5.07989, 4.13742, 5.07989)
+script = ExtResource("2")
+species = 0
+lightness = 1.14363
+
+[node name="Ель331" type="Node3D" parent="."]
+position = Vector3(43.23547, 9.04586, 36.20184)
+rotation = Vector3(0, 2.35703, 0)
+scale = Vector3(9.65842, 10.62288, 9.65842)
+script = ExtResource("2")
+species = 0
+lightness = 1.017
+
+[node name="Ель332" type="Node3D" parent="."]
+position = Vector3(42.03753, 0.63421, 101.5011)
+rotation = Vector3(0, -1.75747, 0)
+scale = Vector3(9.72763, 10.1963, 9.72763)
+script = ExtResource("2")
+species = 0
+lightness = 1.08857
+
+[node name="Ель333" type="Node3D" parent="."]
+position = Vector3(40.64645, 1.16649, 105.86128)
+rotation = Vector3(0, -0.09217, 0)
+scale = Vector3(3.16537, 3.72401, 3.16537)
+script = ExtResource("2")
+species = 0
+lightness = 1.0634
+
+[node name="Ель334" type="Node3D" parent="."]
+position = Vector3(43.43425, 4.96332, 136.66)
+rotation = Vector3(0, -1.36025, 0)
+scale = Vector3(6.75141, 7.77123, 6.75141)
+script = ExtResource("2")
+species = 0
+lightness = 1.10046
+
+[node name="Ель335" type="Node3D" parent="."]
+position = Vector3(41.72995, 11.10829, 156.21787)
+rotation = Vector3(0, -1.24505, 0)
+scale = Vector3(6.70542, 6.83901, 6.70542)
+script = ExtResource("2")
+species = 0
+lightness = 0.69138
+
+[node name="Ель336" type="Node3D" parent="."]
+position = Vector3(43.91962, 18.13865, -155.04726)
+rotation = Vector3(0, -0.01258, 0)
+scale = Vector3(4.24571, 3.34508, 4.24571)
+script = ExtResource("2")
+species = 0
+lightness = 1.1495
+
+[node name="Ель337" type="Node3D" parent="."]
+position = Vector3(44.35323, 16.27916, -150.9874)
+rotation = Vector3(0, 2.49226, 0)
+scale = Vector3(8.66023, 10.18133, 8.66023)
+script = ExtResource("2")
+species = 0
+lightness = 0.71824
+
+[node name="Ель338" type="Node3D" parent="."]
+position = Vector3(45.59765, 16.14131, -147.50332)
+rotation = Vector3(0, 0.90824, 0)
+scale = Vector3(9.79508, 9.98024, 9.79508)
+script = ExtResource("2")
+species = 0
+lightness = 1.09484
+
+[node name="Ель339" type="Node3D" parent="."]
+position = Vector3(45.65851, 9.67598, -92.23567)
+rotation = Vector3(0, -2.24976, 0)
+scale = Vector3(3.81008, 4.01835, 3.81008)
+script = ExtResource("2")
+species = 0
+lightness = 1.15684
+
+[node name="Ель340" type="Node3D" parent="."]
+position = Vector3(44.26371, 9.24221, -86.07623)
+rotation = Vector3(0, 2.61367, 0)
+scale = Vector3(9.27132, 7.651, 9.27132)
+script = ExtResource("2")
+species = 0
+lightness = 0.90967
+
+[node name="Ель341" type="Node3D" parent="."]
+position = Vector3(43.50838, 5.75764, -74.45935)
+rotation = Vector3(0, -0.60479, 0)
+scale = Vector3(3.76658, 4.74224, 3.76658)
+script = ExtResource("2")
+species = 0
+lightness = 0.90677
+
+[node name="Ель342" type="Node3D" parent="."]
+position = Vector3(44.51531, 6.13647, -70.45038)
+rotation = Vector3(0, -1.92203, 0)
+scale = Vector3(8.99205, 9.808, 8.99205)
+script = ExtResource("2")
+species = 0
+lightness = 0.78
+
+[node name="Ель343" type="Node3D" parent="."]
+position = Vector3(44.23841, 1.3667, 69.7677)
+rotation = Vector3(0, -0.64989, 0)
+scale = Vector3(9.93156, 10.0045, 9.93156)
+script = ExtResource("2")
+species = 0
+lightness = 1.06738
+
+[node name="Ель344" type="Node3D" parent="."]
+position = Vector3(46.15122, 1.15824, 71.77657)
+rotation = Vector3(0, 0.59495, 0)
+scale = Vector3(10.6062, 10.59501, 10.6062)
+script = ExtResource("2")
+species = 0
+lightness = 1.01881
+
+[node name="Ель345" type="Node3D" parent="."]
+position = Vector3(45.65295, 0.75366, 101.43068)
+rotation = Vector3(0, -0.09173, 0)
+scale = Vector3(8.56828, 8.30873, 8.56828)
+script = ExtResource("2")
+species = 0
+lightness = 0.9978
+
+[node name="Ель346" type="Node3D" parent="."]
+position = Vector3(43.99337, 3.16204, 130.11888)
+rotation = Vector3(0, -1.81381, 0)
+scale = Vector3(9.99741, 9.16743, 9.99741)
+script = ExtResource("2")
+species = 0
+lightness = 0.90521
+
+[node name="Ель347" type="Node3D" parent="."]
+position = Vector3(44.48238, 3.96971, 132.43461)
+rotation = Vector3(0, 2.14074, 0)
+scale = Vector3(3.6286, 4.35917, 3.6286)
+script = ExtResource("2")
+species = 0
+lightness = 1.03465
+
+[node name="Ель348" type="Node3D" parent="."]
+position = Vector3(45.87957, 4.93714, 134.04162)
+rotation = Vector3(0, -1.58795, 0)
+scale = Vector3(8.2507, 9.49901, 8.2507)
+script = ExtResource("2")
+species = 0
+lightness = 0.93222
+
+[node name="Ель349" type="Node3D" parent="."]
+position = Vector3(46.27251, 7.04129, 141.35463)
+rotation = Vector3(0, 1.11584, 0)
+scale = Vector3(8.60974, 8.83839, 8.60974)
+script = ExtResource("2")
+species = 0
+lightness = 0.73323
+
+[node name="Ель350" type="Node3D" parent="."]
+position = Vector3(44.25293, 12.38365, 157.72451)
+rotation = Vector3(0, -2.75099, 0)
+scale = Vector3(6.3996, 6.65547, 6.3996)
+script = ExtResource("2")
+species = 0
+lightness = 0.68478
+
+[node name="Ель351" type="Node3D" parent="."]
+position = Vector3(48.00893, 20.02677, -170.77008)
+rotation = Vector3(0, -1.6621, 0)
+scale = Vector3(6.06874, 5.46403, 6.06874)
+script = ExtResource("2")
+species = 0
+lightness = 1.034
+
+[node name="Ель352" type="Node3D" parent="."]
+position = Vector3(46.87868, 17.86561, -154.34274)
+rotation = Vector3(0, 2.99002, 0)
+scale = Vector3(3.51485, 3.63681, 3.51485)
+script = ExtResource("2")
+species = 0
+lightness = 1.00488
+
+[node name="Ель353" type="Node3D" parent="."]
+position = Vector3(46.54074, 17.53646, -138.89655)
+rotation = Vector3(0, 2.02397, 0)
+scale = Vector3(5.35193, 5.49317, 5.35193)
+script = ExtResource("2")
+species = 0
+lightness = 0.98536
+
+[node name="Ель354" type="Node3D" parent="."]
+position = Vector3(48.02679, 7.10379, -75.45387)
+rotation = Vector3(0, -2.12293, 0)
+scale = Vector3(8.5576, 10.70199, 8.5576)
+script = ExtResource("2")
+species = 0
+lightness = 1.11291
+
+[node name="Ель355" type="Node3D" parent="."]
+position = Vector3(48.85855, 6.67484, -71.07311)
+rotation = Vector3(0, 3.07815, 0)
+scale = Vector3(4.64547, 5.79775, 4.64547)
+script = ExtResource("2")
+species = 0
+lightness = 1.05526
+
+[node name="Ель356" type="Node3D" parent="."]
+position = Vector3(49.18622, 4.22127, -33.22743)
+rotation = Vector3(0, -0.1176, 0)
+scale = Vector3(4.80774, 5.54112, 4.80774)
+script = ExtResource("2")
+species = 0
+lightness = 0.79674
+
+[node name="Ель357" type="Node3D" parent="."]
+position = Vector3(47.99247, 8.18553, 26.9961)
+rotation = Vector3(0, 2.45592, 0)
+scale = Vector3(6.08012, 5.37429, 6.08012)
+script = ExtResource("2")
+species = 0
+lightness = 1.06303
+
+[node name="Ель358" type="Node3D" parent="."]
+position = Vector3(47.69992, 7.50512, 32.30474)
+rotation = Vector3(0, -2.59172, 0)
+scale = Vector3(4.11186, 3.27363, 4.11186)
+script = ExtResource("2")
+species = 0
+lightness = 1.10171
+
+[node name="Ель359" type="Node3D" parent="."]
+position = Vector3(48.60594, 1.74594, 66.30428)
+rotation = Vector3(0, -0.42549, 0)
+scale = Vector3(7.14049, 6.8807, 7.14049)
+script = ExtResource("2")
+species = 0
+lightness = 0.92149
+
+[node name="Ель360" type="Node3D" parent="."]
+position = Vector3(48.35156, 3.44671, 127.04563)
+rotation = Vector3(0, -0.74899, 0)
+scale = Vector3(4.90802, 5.55802, 4.90802)
+script = ExtResource("2")
+species = 0
+lightness = 0.82317
+
+[node name="Ель361" type="Node3D" parent="."]
+position = Vector3(48.35894, 3.89086, 129.19311)
+rotation = Vector3(0, -1.49001, 0)
+scale = Vector3(6.11195, 5.04537, 6.11195)
+script = ExtResource("2")
+species = 0
+lightness = 0.95311
+
+[node name="Ель362" type="Node3D" parent="."]
+position = Vector3(47.87645, 6.00789, 135.16567)
+rotation = Vector3(0, 1.0749, 0)
+scale = Vector3(7.35489, 5.85003, 7.35489)
+script = ExtResource("2")
+species = 0
+lightness = 1.03215
+
+[node name="Ель363" type="Node3D" parent="."]
+position = Vector3(49.36389, 7.14437, 137.44005)
+rotation = Vector3(0, 0.03657, 0)
+scale = Vector3(8.88192, 9.19382, 8.88192)
+script = ExtResource("2")
+species = 0
+lightness = 0.89855
+
+[node name="Ель364" type="Node3D" parent="."]
+position = Vector3(48.54374, 8.66507, 154.72513)
+rotation = Vector3(0, -1.49565, 0)
+scale = Vector3(5.49002, 6.59336, 5.49002)
+script = ExtResource("2")
+species = 0
+lightness = 0.9954
+
+[node name="Ель365" type="Node3D" parent="."]
+position = Vector3(48.41684, 11.46702, 159.03071)
+rotation = Vector3(0, -2.85915, 0)
+scale = Vector3(11.78221, 10.09635, 11.78221)
+script = ExtResource("2")
+species = 0
+lightness = 0.76494
+
+[node name="Ель366" type="Node3D" parent="."]
+position = Vector3(50.62389, 18.33023, -152.13951)
+rotation = Vector3(0, -0.29724, 0)
+scale = Vector3(8.67895, 7.36295, 8.67895)
+script = ExtResource("2")
+species = 0
+lightness = 0.75477
+
+[node name="Ель367" type="Node3D" parent="."]
+position = Vector3(51.52486, 16.3913, -144.81934)
+rotation = Vector3(0, -2.22224, 0)
+scale = Vector3(2.50141, 3.12977, 2.50141)
+script = ExtResource("2")
+species = 0
+lightness = 0.73915
+
+[node name="Ель368" type="Node3D" parent="."]
+position = Vector3(51.0447, 16.42342, -135.12139)
+rotation = Vector3(0, 1.30601, 0)
+scale = Vector3(11.19052, 9.18199, 11.19052)
+script = ExtResource("2")
+species = 0
+lightness = 1.12631
+
+[node name="Ель369" type="Node3D" parent="."]
+position = Vector3(51.85482, 3.7178, -55.9811)
+rotation = Vector3(0, -2.40586, 0)
+scale = Vector3(7.16259, 5.95566, 7.16259)
+script = ExtResource("2")
+species = 0
+lightness = 1.04135
+
+[node name="Ель370" type="Node3D" parent="."]
+position = Vector3(51.03492, 6.55099, 28.21928)
+rotation = Vector3(0, -0.7939, 0)
+scale = Vector3(6.35308, 6.54627, 6.35308)
+script = ExtResource("2")
+species = 0
+lightness = 0.70285
+
+[node name="Ель371" type="Node3D" parent="."]
+position = Vector3(49.64729, 6.53375, 33.51635)
+rotation = Vector3(0, -2.29909, 0)
+scale = Vector3(12.39674, 10.62832, 12.39674)
+script = ExtResource("2")
+species = 0
+lightness = 0.9856
+
+[node name="Ель372" type="Node3D" parent="."]
+position = Vector3(50.73753, 6.0012, 35.93776)
+rotation = Vector3(0, -1.1411, 0)
+scale = Vector3(7.89955, 7.96579, 7.89955)
+script = ExtResource("2")
+species = 0
+lightness = 0.75392
+
+[node name="Ель373" type="Node3D" parent="."]
+position = Vector3(49.5998, 5.38305, 40.4006)
+rotation = Vector3(0, 2.76312, 0)
+scale = Vector3(4.87227, 6.02501, 4.87227)
+script = ExtResource("2")
+species = 0
+lightness = 0.70455
+
+[node name="Ель374" type="Node3D" parent="."]
+position = Vector3(50.14965, 2.068, 61.93101)
+rotation = Vector3(0, 1.14704, 0)
+scale = Vector3(3.81994, 4.84184, 3.81994)
+script = ExtResource("2")
+species = 0
+lightness = 0.9959
+
+[node name="Ель375" type="Node3D" parent="."]
+position = Vector3(52.25926, 4.33965, 124.02784)
+rotation = Vector3(0, -1.788, 0)
+scale = Vector3(7.57785, 6.08731, 7.57785)
+script = ExtResource("2")
+species = 0
+lightness = 1.0925
+
+[node name="Ель376" type="Node3D" parent="."]
+position = Vector3(52.3463, 4.40732, 125.04454)
+rotation = Vector3(0, 1.46972, 0)
+scale = Vector3(5.49203, 6.39598, 5.49203)
+script = ExtResource("2")
+species = 0
+lightness = 0.89754
+
+[node name="Ель377" type="Node3D" parent="."]
+position = Vector3(51.44296, 5.09138, 130.75951)
+rotation = Vector3(0, -2.13124, 0)
+scale = Vector3(7.89551, 8.90159, 7.89551)
+script = ExtResource("2")
+species = 0
+lightness = 0.8859
+
+[node name="Ель378" type="Node3D" parent="."]
+position = Vector3(50.92031, 6.98709, 153.50834)
+rotation = Vector3(0, -0.77647, 0)
+scale = Vector3(11.28689, 10.33469, 11.28689)
+script = ExtResource("2")
+species = 0
+lightness = 0.72941
+
+[node name="Ель379" type="Node3D" parent="."]
+position = Vector3(54.33784, 17.39229, -150.06053)
+rotation = Vector3(0, 1.97405, 0)
+scale = Vector3(10.31455, 10.85066, 10.31455)
+script = ExtResource("2")
+species = 0
+lightness = 0.71361
+
+[node name="Ель380" type="Node3D" parent="."]
+position = Vector3(55.08056, 2.96236, 16.73409)
+rotation = Vector3(0, -2.57941, 0)
+scale = Vector3(7.93078, 9.73808, 7.93078)
+script = ExtResource("2")
+species = 0
+lightness = 0.93809
+
+[node name="Ель381" type="Node3D" parent="."]
+position = Vector3(53.74411, 5.3848, 33.79939)
+rotation = Vector3(0, -0.74034, 0)
+scale = Vector3(4.78785, 5.11501, 4.78785)
+script = ExtResource("2")
+species = 0
+lightness = 1.07663
+
+[node name="Ель382" type="Node3D" parent="."]
+position = Vector3(53.6392, 5.30166, 36.72677)
+rotation = Vector3(0, 1.16645, 0)
+scale = Vector3(10.23336, 8.77081, 10.23336)
+script = ExtResource("2")
+species = 0
+lightness = 0.92681
+
+[node name="Ель383" type="Node3D" parent="."]
+position = Vector3(54.82428, 1.35208, 63.77336)
+rotation = Vector3(0, 2.84515, 0)
+scale = Vector3(3.91926, 3.32535, 3.91926)
+script = ExtResource("2")
+species = 0
+lightness = 0.81548
+
+[node name="Ель384" type="Node3D" parent="."]
+position = Vector3(52.55969, 1.54607, 64.69147)
+rotation = Vector3(0, -1.01724, 0)
+scale = Vector3(9.00224, 9.40397, 9.00224)
+script = ExtResource("2")
+species = 0
+lightness = 0.9012
+
+[node name="Ель385" type="Node3D" parent="."]
+position = Vector3(53.6495, 4.74935, 125.70087)
+rotation = Vector3(0, 2.12241, 0)
+scale = Vector3(11.13494, 9.97294, 11.13494)
+script = ExtResource("2")
+species = 0
+lightness = 0.99146
+
+[node name="Ель386" type="Node3D" parent="."]
+position = Vector3(53.06955, 5.80091, 132.82128)
+rotation = Vector3(0, -3.07878, 0)
+scale = Vector3(12.30185, 10.76473, 12.30185)
+script = ExtResource("2")
+species = 0
+lightness = 1.06353
+
+[node name="Ель387" type="Node3D" parent="."]
+position = Vector3(54.32553, 6.65254, 154.9184)
+rotation = Vector3(0, 1.75121, 0)
+scale = Vector3(9.85551, 8.09998, 9.85551)
+script = ExtResource("2")
+species = 0
+lightness = 0.93864
+
+[node name="Ель388" type="Node3D" parent="."]
+position = Vector3(53.50504, 10.97474, 161.07705)
+rotation = Vector3(0, -0.73874, 0)
+scale = Vector3(8.27249, 6.9915, 8.27249)
+script = ExtResource("2")
+species = 0
+lightness = 0.94819
+
+[node name="Ель389" type="Node3D" parent="."]
+position = Vector3(57.59058, 14.23365, -147.36377)
+rotation = Vector3(0, 2.16147, 0)
+scale = Vector3(9.22167, 8.4885, 9.22167)
+script = ExtResource("2")
+species = 0
+lightness = 0.99181
+
+[node name="Ель390" type="Node3D" parent="."]
+position = Vector3(55.79748, 14.31152, -144.75804)
+rotation = Vector3(0, -2.32944, 0)
+scale = Vector3(11.55646, 9.30543, 11.55646)
+script = ExtResource("2")
+species = 0
+lightness = 0.78073
+
+[node name="Ель391" type="Node3D" parent="."]
+position = Vector3(58.3085, 12.54761, -142.07159)
+rotation = Vector3(0, 0.0574, 0)
+scale = Vector3(7.17741, 6.70672, 7.17741)
+script = ExtResource("2")
+species = 0
+lightness = 1.1046
+
+[node name="Ель392" type="Node3D" parent="."]
+position = Vector3(56.60331, 14.28555, -135.24987)
+rotation = Vector3(0, 0.32398, 0)
+scale = Vector3(8.49966, 9.338, 8.49966)
+script = ExtResource("2")
+species = 0
+lightness = 0.76564
+
+[node name="Ель393" type="Node3D" parent="."]
+position = Vector3(56.96138, 1.6145, -46.96517)
+rotation = Vector3(0, 0.50709, 0)
+scale = Vector3(4.08365, 4.03173, 4.08365)
+script = ExtResource("2")
+species = 0
+lightness = 1.03486
+
+[node name="Ель394" type="Node3D" parent="."]
+position = Vector3(55.92164, 2.33718, -42.10036)
+rotation = Vector3(0, 1.80836, 0)
+scale = Vector3(10.53792, 8.72252, 10.53792)
+script = ExtResource("2")
+species = 0
+lightness = 0.78658
+
+[node name="Ель395" type="Node3D" parent="."]
+position = Vector3(57.57772, 6.41221, 22.4747)
+rotation = Vector3(0, -1.4085, 0)
+scale = Vector3(5.14683, 5.19847, 5.14683)
+script = ExtResource("2")
+species = 0
+lightness = 0.98256
+
+[node name="Ель396" type="Node3D" parent="."]
+position = Vector3(56.59584, 5.71537, 26.93346)
+rotation = Vector3(0, 1.95028, 0)
+scale = Vector3(12.56591, 9.89896, 12.56591)
+script = ExtResource("2")
+species = 0
+lightness = 0.82997
+
+[node name="Ель397" type="Node3D" parent="."]
+position = Vector3(55.58893, 1.30738, 62.66084)
+rotation = Vector3(0, -2.62363, 0)
+scale = Vector3(2.98561, 3.49956, 2.98561)
+script = ExtResource("2")
+species = 0
+lightness = 1.14806
+
+[node name="Ель398" type="Node3D" parent="."]
+position = Vector3(60.21194, 12.32773, -139.00097)
+rotation = Vector3(0, -0.18037, 0)
+scale = Vector3(3.38935, 3.56671, 3.38935)
+script = ExtResource("2")
+species = 0
+lightness = 1.07279
+
+[node name="Ель399" type="Node3D" parent="."]
+position = Vector3(59.76356, 4.07628, -54.78538)
+rotation = Vector3(0, -1.89645, 0)
+scale = Vector3(3.49077, 3.21253, 3.49077)
+script = ExtResource("2")
+species = 0
+lightness = 0.90734
+
+[node name="Ель400" type="Node3D" parent="."]
+position = Vector3(60.00601, 3.53997, -51.58345)
+rotation = Vector3(0, -2.91396, 0)
+scale = Vector3(3.80217, 3.5682, 3.80217)
+script = ExtResource("2")
+species = 0
+lightness = 1.14801
+
+[node name="Ель401" type="Node3D" parent="."]
+position = Vector3(60.06873, 3.34983, -42.57338)
+rotation = Vector3(0, 0.3829, 0)
+scale = Vector3(12.20583, 10.81176, 12.20583)
+script = ExtResource("2")
+species = 0
+lightness = 1.10848
+
+[node name="Ель402" type="Node3D" parent="."]
+position = Vector3(60.5072, 5.83071, 21.79951)
+rotation = Vector3(0, -0.04536, 0)
+scale = Vector3(4.96803, 4.1409, 4.96803)
+script = ExtResource("2")
+species = 0
+lightness = 0.80818
+
+[node name="Ель403" type="Node3D" parent="."]
+position = Vector3(59.9843, 4.06447, 32.99429)
+rotation = Vector3(0, 0.63385, 0)
+scale = Vector3(4.46688, 5.25074, 4.46688)
+script = ExtResource("2")
+species = 0
+lightness = 0.93675
+
+[node name="Ель404" type="Node3D" parent="."]
+position = Vector3(60.49514, 0.26663, 63.92615)
+rotation = Vector3(0, 1.99418, 0)
+scale = Vector3(5.42553, 4.60397, 5.42553)
+script = ExtResource("2")
+species = 0
+lightness = 0.84892
+
+[node name="Ель405" type="Node3D" parent="."]
+position = Vector3(61.09547, 1.86651, 94.71783)
+rotation = Vector3(0, 0.76582, 0)
+scale = Vector3(10.69332, 8.57492, 10.69332)
+script = ExtResource("2")
+species = 0
+lightness = 0.71794
+
+[node name="Ель406" type="Node3D" parent="."]
+position = Vector3(59.96437, 6.18937, 119.2131)
+rotation = Vector3(0, -0.38873, 0)
+scale = Vector3(6.75447, 7.59447, 6.75447)
+script = ExtResource("2")
+species = 0
+lightness = 0.72939
+
+[node name="Ель407" type="Node3D" parent="."]
+position = Vector3(58.69038, 5.75608, 124.3991)
+rotation = Vector3(0, -0.3444, 0)
+scale = Vector3(8.15989, 7.98214, 8.15989)
+script = ExtResource("2")
+species = 0
+lightness = 0.97797
+
+[node name="Ель408" type="Node3D" parent="."]
+position = Vector3(59.28742, 8.23236, 150.91815)
+rotation = Vector3(0, 1.33834, 0)
+scale = Vector3(5.69348, 5.39266, 5.69348)
+script = ExtResource("2")
+species = 0
+lightness = 0.80038
+
+[node name="Ель409" type="Node3D" parent="."]
+position = Vector3(63.69704, 18.00851, -157.31663)
+rotation = Vector3(0, -1.86823, 0)
+scale = Vector3(10.32677, 8.89457, 10.32677)
+script = ExtResource("2")
+species = 0
+lightness = 0.71111
+
+[node name="Ель410" type="Node3D" parent="."]
+position = Vector3(63.89666, 12.2049, -147.11804)
+rotation = Vector3(0, -3.11906, 0)
+scale = Vector3(2.61448, 3.14658, 2.61448)
+script = ExtResource("2")
+species = 0
+lightness = 0.97092
+
+[node name="Ель411" type="Node3D" parent="."]
+position = Vector3(61.89849, 4.94562, -54.46675)
+rotation = Vector3(0, -1.34291, 0)
+scale = Vector3(6.3851, 5.8678, 6.3851)
+script = ExtResource("2")
+species = 0
+lightness = 0.79654
+
+[node name="Ель412" type="Node3D" parent="."]
+position = Vector3(62.73184, 4.57572, -39.6742)
+rotation = Vector3(0, 1.36008, 0)
+scale = Vector3(5.82078, 6.96988, 5.82078)
+script = ExtResource("2")
+species = 0
+lightness = 1.1064
+
+[node name="Ель413" type="Node3D" parent="."]
+position = Vector3(61.84988, 3.60411, 18.94004)
+rotation = Vector3(0, -3.04271, 0)
+scale = Vector3(3.03663, 3.18797, 3.03663)
+script = ExtResource("2")
+species = 0
+lightness = 0.78905
+
+[node name="Ель414" type="Node3D" parent="."]
+position = Vector3(61.57811, 5.58667, 25.24918)
+rotation = Vector3(0, -0.16422, 0)
+scale = Vector3(6.15457, 5.45766, 6.15457)
+script = ExtResource("2")
+species = 0
+lightness = 0.73469
+
+[node name="Ель415" type="Node3D" parent="."]
+position = Vector3(62.26907, 4.82013, 26.91833)
+rotation = Vector3(0, 0.78495, 0)
+scale = Vector3(8.00608, 9.21701, 8.00608)
+script = ExtResource("2")
+species = 0
+lightness = 0.77428
+
+[node name="Ель416" type="Node3D" parent="."]
+position = Vector3(64.01394, 3.34115, 30.07508)
+rotation = Vector3(0, 2.80191, 0)
+scale = Vector3(9.99104, 9.85915, 9.99104)
+script = ExtResource("2")
+species = 0
+lightness = 0.88618
+
+[node name="Ель417" type="Node3D" parent="."]
+position = Vector3(62.69123, 0.97855, 86.54029)
+rotation = Vector3(0, -3.02759, 0)
+scale = Vector3(5.12275, 4.16591, 5.12275)
+script = ExtResource("2")
+species = 0
+lightness = 0.90933
+
+[node name="Ель418" type="Node3D" parent="."]
+position = Vector3(62.03178, 1.32549, 89.67594)
+rotation = Vector3(0, 1.85061, 0)
+scale = Vector3(9.36644, 7.96629, 9.36644)
+script = ExtResource("2")
+species = 0
+lightness = 1.14169
+
+[node name="Ель419" type="Node3D" parent="."]
+position = Vector3(66.38674, 12.17254, -143.03083)
+rotation = Vector3(0, 1.6763, 0)
+scale = Vector3(5.08464, 4.89143, 5.08464)
+script = ExtResource("2")
+species = 0
+lightness = 0.91236
+
+[node name="Ель420" type="Node3D" parent="."]
+position = Vector3(67.28132, 12.75889, -141.20429)
+rotation = Vector3(0, -0.95712, 0)
+scale = Vector3(4.21012, 5.34862, 4.21012)
+script = ExtResource("2")
+species = 0
+lightness = 1.16333
+
+[node name="Ель421" type="Node3D" parent="."]
+position = Vector3(67.16718, 4.85407, -47.08786)
+rotation = Vector3(0, -0.18317, 0)
+scale = Vector3(5.78565, 6.57782, 5.78565)
+script = ExtResource("2")
+species = 0
+lightness = 0.95415
+
+[node name="Ель422" type="Node3D" parent="."]
+position = Vector3(64.95136, 4.36981, -46.1371)
+rotation = Vector3(0, 0.97703, 0)
+scale = Vector3(11.22484, 8.8642, 11.22484)
+script = ExtResource("2")
+species = 0
+lightness = 0.75906
+
+[node name="Ель423" type="Node3D" parent="."]
+position = Vector3(64.55199, 4.10513, -41.55681)
+rotation = Vector3(0, -1.56271, 0)
+scale = Vector3(7.04954, 6.92155, 7.04954)
+script = ExtResource("2")
+species = 0
+lightness = 0.99419
+
+[node name="Ель424" type="Node3D" parent="."]
+position = Vector3(66.21633, 4.30454, -39.62764)
+rotation = Vector3(0, 2.87872, 0)
+scale = Vector3(10.30766, 9.62894, 10.30766)
+script = ExtResource("2")
+species = 0
+lightness = 1.11935
+
+[node name="Ель425" type="Node3D" parent="."]
+position = Vector3(64.764, 6.95224, -31.58786)
+rotation = Vector3(0, -1.03806, 0)
+scale = Vector3(7.42133, 5.93356, 7.42133)
+script = ExtResource("2")
+species = 0
+lightness = 1.14017
+
+[node name="Ель426" type="Node3D" parent="."]
+position = Vector3(65.95254, 3.89956, 26.18338)
+rotation = Vector3(0, -0.01309, 0)
+scale = Vector3(11.47466, 10.67268, 11.47466)
+script = ExtResource("2")
+species = 0
+lightness = 0.98797
+
+[node name="Ель427" type="Node3D" parent="."]
+position = Vector3(66.75651, 2.50957, 29.81973)
+rotation = Vector3(0, 2.5701, 0)
+scale = Vector3(3.12404, 3.775, 3.12404)
+script = ExtResource("2")
+species = 0
+lightness = 1.09252
+
+[node name="Ель428" type="Node3D" parent="."]
+position = Vector3(67.27007, 2.00523, 88.78522)
+rotation = Vector3(0, -0.95498, 0)
+scale = Vector3(9.39642, 7.94197, 9.39642)
+script = ExtResource("2")
+species = 0
+lightness = 0.89887
+
+[node name="Ель429" type="Node3D" parent="."]
+position = Vector3(66.89673, 15.36774, 149.00735)
+rotation = Vector3(0, 0.99995, 0)
+scale = Vector3(6.41121, 6.15463, 6.41121)
+script = ExtResource("2")
+species = 0
+lightness = 0.73555
+
+[node name="Ель430" type="Node3D" parent="."]
+position = Vector3(67.77039, 12.92198, -143.43837)
+rotation = Vector3(0, -0.06182, 0)
+scale = Vector3(8.11468, 10.22634, 8.11468)
+script = ExtResource("2")
+species = 0
+lightness = 0.7156
+
+[node name="Ель431" type="Node3D" parent="."]
+position = Vector3(67.65775, 14.21905, -137.73072)
+rotation = Vector3(0, 2.10595, 0)
+scale = Vector3(11.11477, 10.3022, 11.11477)
+script = ExtResource("2")
+species = 0
+lightness = 0.96975
+
+[node name="Ель432" type="Node3D" parent="."]
+position = Vector3(69.55967, 19.57183, -107.76803)
+rotation = Vector3(0, 1.39451, 0)
+scale = Vector3(3.22647, 4.12156, 3.22647)
+script = ExtResource("2")
+species = 0
+lightness = 0.97413
+
+[node name="Ель433" type="Node3D" parent="."]
+position = Vector3(69.51989, 5.28083, -48.14589)
+rotation = Vector3(0, 1.5202, 0)
+scale = Vector3(5.17414, 4.5289, 5.17414)
+script = ExtResource("2")
+species = 0
+lightness = 0.99997
+
+[node name="Ель434" type="Node3D" parent="."]
+position = Vector3(69.09543, 4.51505, -45.74509)
+rotation = Vector3(0, 2.68195, 0)
+scale = Vector3(4.80807, 5.58101, 4.80807)
+script = ExtResource("2")
+species = 0
+lightness = 1.05646
+
+[node name="Ель435" type="Node3D" parent="."]
+position = Vector3(68.51483, 4.35311, -38.19313)
+rotation = Vector3(0, -2.72513, 0)
+scale = Vector3(10.00531, 8.37961, 10.00531)
+script = ExtResource("2")
+species = 0
+lightness = 0.8121
+
+[node name="Ель436" type="Node3D" parent="."]
+position = Vector3(69.20016, 5.30356, -35.59247)
+rotation = Vector3(0, -2.03147, 0)
+scale = Vector3(11.75741, 9.37858, 11.75741)
+script = ExtResource("2")
+species = 0
+lightness = 1.0565
+
+[node name="Ель437" type="Node3D" parent="."]
+position = Vector3(68.51367, 3.30962, 24.74055)
+rotation = Vector3(0, 2.83855, 0)
+scale = Vector3(2.70445, 3.4645, 2.70445)
+script = ExtResource("2")
+species = 0
+lightness = 0.76986
+
+[node name="Ель438" type="Node3D" parent="."]
+position = Vector3(69.36292, 1.71657, 30.05881)
+rotation = Vector3(0, -2.87418, 0)
+scale = Vector3(9.4611, 7.71176, 9.4611)
+script = ExtResource("2")
+species = 0
+lightness = 0.84456
+
+[node name="Ель439" type="Node3D" parent="."]
+position = Vector3(68.20003, 9.33081, 123.98146)
+rotation = Vector3(0, -0.27619, 0)
+scale = Vector3(2.86885, 3.40828, 2.86885)
+script = ExtResource("2")
+species = 0
+lightness = 0.89493
+
+[node name="Ель440" type="Node3D" parent="."]
+position = Vector3(69.71158, 18.203, 150.5856)
+rotation = Vector3(0, 0.87751, 0)
+scale = Vector3(7.12778, 7.95777, 7.12778)
+script = ExtResource("2")
+species = 0
+lightness = 0.86863
+
+[node name="Ель441" type="Node3D" parent="."]
+position = Vector3(73.28965, 17.549, -238.42901)
+rotation = Vector3(0, -1.33578, 0)
+scale = Vector3(7.15224, 6.92698, 7.15224)
+script = ExtResource("2")
+species = 0
+lightness = 0.75581
+
+[node name="Ель442" type="Node3D" parent="."]
+position = Vector3(71.41086, 15.90358, -146.71831)
+rotation = Vector3(0, -1.07347, 0)
+scale = Vector3(3.43389, 3.23444, 3.43389)
+script = ExtResource("2")
+species = 0
+lightness = 0.8001
+
+[node name="Ель443" type="Node3D" parent="."]
+position = Vector3(70.6534, 16.29836, -117.26358)
+rotation = Vector3(0, -2.85245, 0)
+scale = Vector3(6.64551, 7.73284, 6.64551)
+script = ExtResource("2")
+species = 0
+lightness = 0.93527
+
+[node name="Ель444" type="Node3D" parent="."]
+position = Vector3(72.39049, 19.5939, -110.41694)
+rotation = Vector3(0, -0.58209, 0)
+scale = Vector3(6.64792, 8.48688, 6.64792)
+script = ExtResource("2")
+species = 0
+lightness = 0.93247
+
+[node name="Ель445" type="Node3D" parent="."]
+position = Vector3(71.80715, 6.49531, -57.0102)
+rotation = Vector3(0, 1.07089, 0)
+scale = Vector3(12.4288, 9.81556, 12.4288)
+script = ExtResource("2")
+species = 0
+lightness = 0.70643
+
+[node name="Ель446" type="Node3D" parent="."]
+position = Vector3(71.98063, 6.35652, -52.95213)
+rotation = Vector3(0, -1.06957, 0)
+scale = Vector3(7.81893, 10.01984, 7.81893)
+script = ExtResource("2")
+species = 0
+lightness = 0.95276
+
+[node name="Ель447" type="Node3D" parent="."]
+position = Vector3(72.0891, 5.54984, -48.8098)
+rotation = Vector3(0, 0.26264, 0)
+scale = Vector3(8.10904, 8.46118, 8.10904)
+script = ExtResource("2")
+species = 0
+lightness = 1.08712
+
+[node name="Ель448" type="Node3D" parent="."]
+position = Vector3(71.57065, 4.60306, -45.47661)
+rotation = Vector3(0, -0.11424, 0)
+scale = Vector3(8.76348, 9.87873, 8.76348)
+script = ExtResource("2")
+species = 0
+lightness = 1.11424
+
+[node name="Ель449" type="Node3D" parent="."]
+position = Vector3(70.88323, 5.21455, -36.73961)
+rotation = Vector3(0, -0.30253, 0)
+scale = Vector3(8.45754, 7.4854, 8.45754)
+script = ExtResource("2")
+species = 0
+lightness = 0.98114
+
+[node name="Ель450" type="Node3D" parent="."]
+position = Vector3(70.93494, 2.49558, 20.99448)
+rotation = Vector3(0, 0.20332, 0)
+scale = Vector3(3.43827, 3.54075, 3.43827)
+script = ExtResource("2")
+species = 0
+lightness = 0.83
+
+[node name="Ель451" type="Node3D" parent="."]
+position = Vector3(73.41511, 1.99419, 23.76352)
+rotation = Vector3(0, -0.54579, 0)
+scale = Vector3(8.00995, 7.93714, 8.00995)
+script = ExtResource("2")
+species = 0
+lightness = 1.14987
+
+[node name="Ель452" type="Node3D" parent="."]
+position = Vector3(72.42755, 11.98792, 118.36571)
+rotation = Vector3(0, 2.56576, 0)
+scale = Vector3(3.41355, 3.63237, 3.41355)
+script = ExtResource("2")
+species = 0
+lightness = 0.91175
+
+[node name="Ель453" type="Node3D" parent="."]
+position = Vector3(72.54712, 16.60959, 143.44702)
+rotation = Vector3(0, -0.23126, 0)
+scale = Vector3(8.15328, 7.61988, 8.15328)
+script = ExtResource("2")
+species = 0
+lightness = 0.81288
+
+[node name="Ель454" type="Node3D" parent="."]
+position = Vector3(75.47519, 17.25006, -147.66244)
+rotation = Vector3(0, 1.82817, 0)
+scale = Vector3(10.57619, 10.84927, 10.57619)
+script = ExtResource("2")
+species = 0
+lightness = 1.11655
+
+[node name="Ель455" type="Node3D" parent="."]
+position = Vector3(73.65746, 14.91829, -142.93051)
+rotation = Vector3(0, 1.02551, 0)
+scale = Vector3(6.80366, 6.31646, 6.80366)
+script = ExtResource("2")
+species = 0
+lightness = 1.07114
+
+[node name="Ель456" type="Node3D" parent="."]
+position = Vector3(75.57211, 6.2781, -55.27029)
+rotation = Vector3(0, -0.82273, 0)
+scale = Vector3(8.43696, 8.50264, 8.43696)
+script = ExtResource("2")
+species = 0
+lightness = 0.7197
+
+[node name="Ель457" type="Node3D" parent="."]
+position = Vector3(75.72658, 8.069, -38.24919)
+rotation = Vector3(0, -2.7085, 0)
+scale = Vector3(7.22444, 8.0286, 7.22444)
+script = ExtResource("2")
+species = 0
+lightness = 0.90846
+
+[node name="Ель458" type="Node3D" parent="."]
+position = Vector3(75.01098, 1.78868, 21.47)
+rotation = Vector3(0, 2.56323, 0)
+scale = Vector3(6.28902, 7.46821, 6.28902)
+script = ExtResource("2")
+species = 0
+lightness = 1.01292
+
+[node name="Ель459" type="Node3D" parent="."]
+position = Vector3(74.19016, 3.02559, 85.32783)
+rotation = Vector3(0, 1.92931, 0)
+scale = Vector3(3.29235, 3.12831, 3.29235)
+script = ExtResource("2")
+species = 0
+lightness = 0.85842
+
+[node name="Ель460" type="Node3D" parent="."]
+position = Vector3(74.23973, 12.42733, 114.0359)
+rotation = Vector3(0, -1.66712, 0)
+scale = Vector3(11.75145, 10.21016, 11.75145)
+script = ExtResource("2")
+species = 0
+lightness = 1.03627
+
+[node name="Ель461" type="Node3D" parent="."]
+position = Vector3(75.5263, 14.76593, 118.18048)
+rotation = Vector3(0, 2.02985, 0)
+scale = Vector3(11.04044, 10.46738, 11.04044)
+script = ExtResource("2")
+species = 0
+lightness = 0.96945
+
+[node name="Ель462" type="Node3D" parent="."]
+position = Vector3(75.17678, 17.79564, 143.06171)
+rotation = Vector3(0, -1.14061, 0)
+scale = Vector3(8.81398, 7.96681, 8.81398)
+script = ExtResource("2")
+species = 0
+lightness = 1.1016
+
+[node name="Ель463" type="Node3D" parent="."]
+position = Vector3(79.20188, 14.99505, -145.99287)
+rotation = Vector3(0, -1.1224, 0)
+scale = Vector3(7.53469, 6.6469, 7.53469)
+script = ExtResource("2")
+species = 0
+lightness = 0.88272
+
+[node name="Ель464" type="Node3D" parent="."]
+position = Vector3(78.46785, 17.46704, -123.23394)
+rotation = Vector3(0, 1.58312, 0)
+scale = Vector3(3.90192, 3.77505, 3.90192)
+script = ExtResource("2")
+species = 0
+lightness = 0.74758
+
+[node name="Ель465" type="Node3D" parent="."]
+position = Vector3(76.77797, 18.14068, -118.6143)
+rotation = Vector3(0, -2.04426, 0)
+scale = Vector3(4.06546, 4.99059, 4.06546)
+script = ExtResource("2")
+species = 0
+lightness = 0.98363
+
+[node name="Ель466" type="Node3D" parent="."]
+position = Vector3(78.67866, 8.64661, -49.50509)
+rotation = Vector3(0, -1.41403, 0)
+scale = Vector3(10.82155, 10.72313, 10.82155)
+script = ExtResource("2")
+species = 0
+lightness = 1.02255
+
+[node name="Ель467" type="Node3D" parent="."]
+position = Vector3(78.46281, 8.94231, -46.84797)
+rotation = Vector3(0, 0.03382, 0)
+scale = Vector3(5.07859, 4.27248, 5.07859)
+script = ExtResource("2")
+species = 0
+lightness = 0.81865
+
+[node name="Ель468" type="Node3D" parent="."]
+position = Vector3(81.74862, 20.57647, -182.89818)
+rotation = Vector3(0, 0.68442, 0)
+scale = Vector3(8.12285, 7.14877, 8.12285)
+script = ExtResource("2")
+species = 0
+lightness = 1.09277
+
+[node name="Ель469" type="Node3D" parent="."]
+position = Vector3(80.30196, 16.36353, -126.38553)
+rotation = Vector3(0, -2.80256, 0)
+scale = Vector3(11.03053, 10.75504, 11.03053)
+script = ExtResource("2")
+species = 0
+lightness = 0.77432
+
+[node name="Ель470" type="Node3D" parent="."]
+position = Vector3(81.93544, 20.17965, -105.05209)
+rotation = Vector3(0, -1.49243, 0)
+scale = Vector3(4.53692, 3.72255, 4.53692)
+script = ExtResource("2")
+species = 0
+lightness = 0.93841
+
+[node name="Ель471" type="Node3D" parent="."]
+position = Vector3(81.39306, 9.34661, -55.04474)
+rotation = Vector3(0, 2.64383, 0)
+scale = Vector3(6.33929, 7.2225, 6.33929)
+script = ExtResource("2")
+species = 0
+lightness = 0.86656
+
+[node name="Ель472" type="Node3D" parent="."]
+position = Vector3(80.6925, 11.66541, -47.86691)
+rotation = Vector3(0, 1.00268, 0)
+scale = Vector3(5.16221, 5.51009, 5.16221)
+script = ExtResource("2")
+species = 0
+lightness = 0.89192
+
+[node name="Ель473" type="Node3D" parent="."]
+position = Vector3(81.40658, 14.65916, -41.99222)
+rotation = Vector3(0, 1.98909, 0)
+scale = Vector3(9.2347, 10.43292, 9.2347)
+script = ExtResource("2")
+species = 0
+lightness = 0.72756
+
+[node name="Ель474" type="Node3D" parent="."]
+position = Vector3(82.37293, 11.17033, -35.41304)
+rotation = Vector3(0, 0.50837, 0)
+scale = Vector3(7.10299, 7.49155, 7.10299)
+script = ExtResource("2")
+species = 0
+lightness = 0.93073
+
+[node name="Ель475" type="Node3D" parent="."]
+position = Vector3(82.15486, 1.92346, 19.60156)
+rotation = Vector3(0, 2.1416, 0)
+scale = Vector3(4.86572, 5.94622, 4.86572)
+script = ExtResource("2")
+species = 0
+lightness = 1.061
+
+[node name="Ель476" type="Node3D" parent="."]
+position = Vector3(80.06557, 0.73574, 62.27959)
+rotation = Vector3(0, -1.22822, 0)
+scale = Vector3(10.38648, 8.37833, 10.38648)
+script = ExtResource("2")
+species = 0
+lightness = 0.96777
+
+[node name="Ель477" type="Node3D" parent="."]
+position = Vector3(79.86912, 17.84752, 118.2995)
+rotation = Vector3(0, 1.02385, 0)
+scale = Vector3(5.89369, 6.05973, 5.89369)
+script = ExtResource("2")
+species = 0
+lightness = 1.01777
+
+[node name="Ель478" type="Node3D" parent="."]
+position = Vector3(82.9403, 13.38629, -51.38531)
+rotation = Vector3(0, 1.25395, 0)
+scale = Vector3(4.47656, 4.61124, 4.47656)
+script = ExtResource("2")
+species = 0
+lightness = 0.84076
+
+[node name="Ель479" type="Node3D" parent="."]
+position = Vector3(82.70292, 14.4268, -42.49251)
+rotation = Vector3(0, 2.81769, 0)
+scale = Vector3(4.8079, 4.9681, 4.8079)
+script = ExtResource("2")
+species = 0
+lightness = 1.0117
+
+[node name="Ель480" type="Node3D" parent="."]
+position = Vector3(84.73366, 11.34735, -39.27942)
+rotation = Vector3(0, -2.48553, 0)
+scale = Vector3(9.22391, 8.05645, 9.22391)
+script = ExtResource("2")
+species = 0
+lightness = 0.72101
+
+[node name="Ель481" type="Node3D" parent="."]
+position = Vector3(82.94199, 9.9331, -26.77457)
+rotation = Vector3(0, 0.06262, 0)
+scale = Vector3(9.84715, 9.096, 9.84715)
+script = ExtResource("2")
+species = 0
+lightness = 1.14388
+
+[node name="Ель482" type="Node3D" parent="."]
+position = Vector3(82.91837, 0.13217, 52.77808)
+rotation = Vector3(0, 0.95913, 0)
+scale = Vector3(8.35285, 10.60867, 8.35285)
+script = ExtResource("2")
+species = 0
+lightness = 0.91446
+
+[node name="Ель483" type="Node3D" parent="."]
+position = Vector3(85.10695, 0.99339, 57.10487)
+rotation = Vector3(0, -1.76892, 0)
+scale = Vector3(10.26164, 10.4313, 10.26164)
+script = ExtResource("2")
+species = 0
+lightness = 0.81014
+
+[node name="Ель484" type="Node3D" parent="."]
+position = Vector3(84.76924, 0.95934, 60.41296)
+rotation = Vector3(0, 2.48087, 0)
+scale = Vector3(10.2608, 10.7452, 10.2608)
+script = ExtResource("2")
+species = 0
+lightness = 1.03658
+
+[node name="Ель485" type="Node3D" parent="."]
+position = Vector3(84.11038, 3.7888, 74.72485)
+rotation = Vector3(0, 1.52192, 0)
+scale = Vector3(4.06662, 3.71995, 4.06662)
+script = ExtResource("2")
+species = 0
+lightness = 0.80689
+
+[node name="Ель486" type="Node3D" parent="."]
+position = Vector3(85.04758, 18.3282, 117.02517)
+rotation = Vector3(0, 2.62974, 0)
+scale = Vector3(8.47949, 6.9951, 8.47949)
+script = ExtResource("2")
+species = 0
+lightness = 0.83759
+
+[node name="Ель487" type="Node3D" parent="."]
+position = Vector3(87.1078, 19.22582, -109.71039)
+rotation = Vector3(0, -2.24572, 0)
+scale = Vector3(4.28722, 3.6295, 4.28722)
+script = ExtResource("2")
+species = 0
+lightness = 1.14916
+
+[node name="Ель488" type="Node3D" parent="."]
+position = Vector3(86.08048, 18.21927, -105.36196)
+rotation = Vector3(0, -1.54713, 0)
+scale = Vector3(9.98713, 8.70418, 9.98713)
+script = ExtResource("2")
+species = 0
+lightness = 1.07536
+
+[node name="Ель489" type="Node3D" parent="."]
+position = Vector3(86.86957, 14.01295, -47.07225)
+rotation = Vector3(0, -2.25982, 0)
+scale = Vector3(5.86652, 6.29497, 5.86652)
+script = ExtResource("2")
+species = 0
+lightness = 0.9506
+
+[node name="Ель490" type="Node3D" parent="."]
+position = Vector3(88.12446, 8.02761, -35.51517)
+rotation = Vector3(0, 2.44214, 0)
+scale = Vector3(5.13274, 4.0887, 5.13274)
+script = ExtResource("2")
+species = 0
+lightness = 1.04934
+
+[node name="Ель491" type="Node3D" parent="."]
+position = Vector3(85.96342, 0.57731, 50.03355)
+rotation = Vector3(0, -1.19807, 0)
+scale = Vector3(12.34668, 10.24098, 12.34668)
+script = ExtResource("2")
+species = 0
+lightness = 0.96725
+
+[node name="Ель492" type="Node3D" parent="."]
+position = Vector3(86.37335, 0.98111, 52.8282)
+rotation = Vector3(0, -2.04316, 0)
+scale = Vector3(9.18608, 8.27083, 9.18608)
+script = ExtResource("2")
+species = 0
+lightness = 0.68899
+
+[node name="Ель493" type="Node3D" parent="."]
+position = Vector3(86.2914, 1.05928, 57.9406)
+rotation = Vector3(0, 0.22497, 0)
+scale = Vector3(4.11884, 3.36788, 4.11884)
+script = ExtResource("2")
+species = 0
+lightness = 0.72359
+
+[node name="Ель494" type="Node3D" parent="."]
+position = Vector3(86.65058, 3.44326, 71.5169)
+rotation = Vector3(0, 2.61982, 0)
+scale = Vector3(5.22275, 4.30995, 5.22275)
+script = ExtResource("2")
+species = 0
+lightness = 0.77809
+
+[node name="Ель495" type="Node3D" parent="."]
+position = Vector3(87.21956, 5.26821, 74.58231)
+rotation = Vector3(0, 1.92302, 0)
+scale = Vector3(8.5069, 7.97478, 8.5069)
+script = ExtResource("2")
+species = 0
+lightness = 0.71104
+
+[node name="Ель496" type="Node3D" parent="."]
+position = Vector3(86.82587, 8.08519, 79.3426)
+rotation = Vector3(0, 1.17001, 0)
+scale = Vector3(7.02929, 7.72165, 7.02929)
+script = ExtResource("2")
+species = 0
+lightness = 0.90419
+
+[node name="Ель497" type="Node3D" parent="."]
+position = Vector3(86.2226, 9.54081, 82.29604)
+rotation = Vector3(0, 0.64727, 0)
+scale = Vector3(9.8777, 9.22211, 9.8777)
+script = ExtResource("2")
+species = 0
+lightness = 0.91945
+
+[node name="Ель498" type="Node3D" parent="."]
+position = Vector3(87.86773, 16.85833, 113.08174)
+rotation = Vector3(0, 2.75595, 0)
+scale = Vector3(5.93193, 5.95361, 5.93193)
+script = ExtResource("2")
+species = 0
+lightness = 1.04819
+
+[node name="Яблоня499" type="Node3D" parent="."]
+position = Vector3(-88.85311, 5.00982, 131.05041)
+rotation = Vector3(0, -1.28126, 0)
+scale = Vector3(3.20143, 3.25316, 3.20143)
+script = ExtResource("2")
+species = 2
+lightness = 0.80768
+
+[node name="Яблоня500" type="Node3D" parent="."]
+position = Vector3(-88.70636, 17.76292, 169.69601)
+rotation = Vector3(0, -0.2837, 0)
+scale = Vector3(7.97975, 6.91166, 7.97975)
+script = ExtResource("2")
+species = 2
+lightness = 1.16557
+
+[node name="Яблоня501" type="Node3D" parent="."]
+position = Vector3(-87.5536, 19.54253, 184.64935)
+rotation = Vector3(0, 1.98532, 0)
+scale = Vector3(3.90624, 3.60298, 3.90624)
+script = ExtResource("2")
+species = 2
+lightness = 0.87076
+
+[node name="Яблоня502" type="Node3D" parent="."]
+position = Vector3(-81.75888, 2.14924, 118.62973)
+rotation = Vector3(0, -1.9962, 0)
+scale = Vector3(5.76935, 4.66244, 5.76935)
+script = ExtResource("2")
+species = 2
+lightness = 0.84671
+
+[node name="Яблоня503" type="Node3D" parent="."]
+position = Vector3(-78.45026, 1.07597, 53.84912)
+rotation = Vector3(0, -0.69363, 0)
+scale = Vector3(5.08634, 5.96839, 5.08634)
+script = ExtResource("2")
+species = 2
+lightness = 0.92405
+
+[node name="Клён504" type="Node3D" parent="."]
+position = Vector3(-74.59789, 0.98768, 54.47099)
+rotation = Vector3(0, 1.99506, 0)
+scale = Vector3(6.92652, 5.74477, 6.92652)
+script = ExtResource("2")
+species = 1
+lightness = 1.09809
+
+[node name="Клён505" type="Node3D" parent="."]
+position = Vector3(-76.43876, 1.22166, 109.83863)
+rotation = Vector3(0, -1.20561, 0)
+scale = Vector3(7.16819, 8.76998, 7.16819)
+script = ExtResource("2")
+species = 1
+lightness = 1.03959
+
+[node name="Яблоня506" type="Node3D" parent="."]
+position = Vector3(-71.31417, 1.22957, 112.78986)
+rotation = Vector3(0, -2.29859, 0)
+scale = Vector3(6.1069, 6.27708, 6.1069)
+script = ExtResource("2")
+species = 2
+lightness = 0.83542
+
+[node name="Клён507" type="Node3D" parent="."]
+position = Vector3(-70.67903, 2.03786, 124.74038)
+rotation = Vector3(0, 1.56643, 0)
+scale = Vector3(5.34042, 5.92456, 5.34042)
+script = ExtResource("2")
+species = 1
+lightness = 1.01457
+
+[node name="Клён508" type="Node3D" parent="."]
+position = Vector3(-69.05865, 0.82569, 55.20223)
+rotation = Vector3(0, -0.83384, 0)
+scale = Vector3(10.81223, 10.87297, 10.81223)
+script = ExtResource("2")
+species = 1
+lightness = 0.93099
+
+[node name="Яблоня509" type="Node3D" parent="."]
+position = Vector3(-67.69758, 0.76927, 108.91808)
+rotation = Vector3(0, -0.61662, 0)
+scale = Vector3(3.61859, 4.24012, 3.61859)
+script = ExtResource("2")
+species = 2
+lightness = 0.75541
+
+[node name="Клён510" type="Node3D" parent="."]
+position = Vector3(-68.96227, 0.90102, 110.31373)
+rotation = Vector3(0, 1.45478, 0)
+scale = Vector3(2.80712, 3.56551, 2.80712)
+script = ExtResource("2")
+species = 1
+lightness = 0.93198
+
+[node name="Клён511" type="Node3D" parent="."]
+position = Vector3(-67.51048, 0.95678, 112.62987)
+rotation = Vector3(0, 0.60108, 0)
+scale = Vector3(8.81481, 8.00853, 8.81481)
+script = ExtResource("2")
+species = 1
+lightness = 0.96831
+
+[node name="Клён512" type="Node3D" parent="."]
+position = Vector3(-68.73176, 1.59233, 119.08524)
+rotation = Vector3(0, -2.80021, 0)
+scale = Vector3(9.37406, 7.7814, 9.37406)
+script = ExtResource("2")
+species = 1
+lightness = 0.75738
+
+[node name="Яблоня513" type="Node3D" parent="."]
+position = Vector3(-68.74745, 12.34191, 180.40877)
+rotation = Vector3(0, 2.3978, 0)
+scale = Vector3(3.38551, 4.13332, 3.38551)
+script = ExtResource("2")
+species = 2
+lightness = 0.95351
+
+[node name="Клён514" type="Node3D" parent="."]
+position = Vector3(-66.73023, 0.90896, 55.28392)
+rotation = Vector3(0, -1.61411, 0)
+scale = Vector3(12.64414, 10.28065, 12.64414)
+script = ExtResource("2")
+species = 1
+lightness = 1.02005
+
+[node name="Клён515" type="Node3D" parent="."]
+position = Vector3(-64.92279, 0.68752, 110.09809)
+rotation = Vector3(0, -1.98381, 0)
+scale = Vector3(5.13946, 4.32777, 5.13946)
+script = ExtResource("2")
+species = 1
+lightness = 0.85749
+
+[node name="Клён516" type="Node3D" parent="."]
+position = Vector3(-65.24619, 1.11009, 115.29675)
+rotation = Vector3(0, 0.91986, 0)
+scale = Vector3(5.30686, 6.38343, 5.30686)
+script = ExtResource("2")
+species = 1
+lightness = 1.02655
+
+[node name="Клён517" type="Node3D" parent="."]
+position = Vector3(-61.86814, 20.39845, -240.37229)
+rotation = Vector3(0, 1.60832, 0)
+scale = Vector3(4.054, 4.09426, 4.054)
+script = ExtResource("2")
+species = 1
+lightness = 0.86409
+
+[node name="Клён518" type="Node3D" parent="."]
+position = Vector3(-61.6615, 2.53644, 48.73161)
+rotation = Vector3(0, 2.5331, 0)
+scale = Vector3(8.56833, 9.70816, 8.56833)
+script = ExtResource("2")
+species = 1
+lightness = 0.87425
+
+[node name="Клён519" type="Node3D" parent="."]
+position = Vector3(-63.29026, 1.55814, 52.51724)
+rotation = Vector3(0, 1.94855, 0)
+scale = Vector3(4.91418, 6.29319, 4.91418)
+script = ExtResource("2")
+species = 1
+lightness = 1.08692
+
+[node name="Яблоня520" type="Node3D" parent="."]
+position = Vector3(-62.56597, 0.62649, 109.4859)
+rotation = Vector3(0, -2.2555, 0)
+scale = Vector3(6.65378, 7.1422, 6.65378)
+script = ExtResource("2")
+species = 2
+lightness = 0.97638
+
+[node name="Клён521" type="Node3D" parent="."]
+position = Vector3(-63.99817, 1.08116, 115.12737)
+rotation = Vector3(0, -0.86213, 0)
+scale = Vector3(4.94643, 5.07433, 4.94643)
+script = ExtResource("2")
+species = 1
+lightness = 1.15628
+
+[node name="Клён522" type="Node3D" parent="."]
+position = Vector3(-62.85876, 1.86701, 120.00144)
+rotation = Vector3(0, -1.458, 0)
+scale = Vector3(8.85922, 7.01204, 8.85922)
+script = ExtResource("2")
+species = 1
+lightness = 0.82108
+
+[node name="Клён523" type="Node3D" parent="."]
+position = Vector3(-62.83979, 12.44737, 176.21814)
+rotation = Vector3(0, -2.71499, 0)
+scale = Vector3(5.52444, 6.02927, 5.52444)
+script = ExtResource("2")
+species = 1
+lightness = 1.11992
+
+[node name="Яблоня524" type="Node3D" parent="."]
+position = Vector3(-61.00529, 20.17739, -243.19812)
+rotation = Vector3(0, 0.97708, 0)
+scale = Vector3(12.13386, 10.24965, 12.13386)
+script = ExtResource("2")
+species = 2
+lightness = 0.73895
+
+[node name="Клён525" type="Node3D" parent="."]
+position = Vector3(-59.9895, 20.32653, -240.16872)
+rotation = Vector3(0, 0.16702, 0)
+scale = Vector3(4.66723, 5.28603, 4.66723)
+script = ExtResource("2")
+species = 1
+lightness = 1.12771
+
+[node name="Яблоня526" type="Node3D" parent="."]
+position = Vector3(-61.22956, 3.45806, 41.3619)
+rotation = Vector3(0, 1.19096, 0)
+scale = Vector3(9.79905, 7.74182, 9.79905)
+script = ExtResource("2")
+species = 2
+lightness = 1.15732
+
+[node name="Клён527" type="Node3D" parent="."]
+position = Vector3(-61.0215, 1.62761, 53.54231)
+rotation = Vector3(0, 2.03013, 0)
+scale = Vector3(11.78644, 9.43946, 11.78644)
+script = ExtResource("2")
+species = 1
+lightness = 1.02848
+
+[node name="Клён528" type="Node3D" parent="."]
+position = Vector3(-59.47276, 0.71276, 109.56503)
+rotation = Vector3(0, -0.41207, 0)
+scale = Vector3(4.77624, 4.05877, 4.77624)
+script = ExtResource("2")
+species = 1
+lightness = 0.83657
+
+[node name="Яблоня529" type="Node3D" parent="."]
+position = Vector3(-61.06222, 1.16613, 115.20623)
+rotation = Vector3(0, 2.77001, 0)
+scale = Vector3(8.05369, 9.71052, 8.05369)
+script = ExtResource("2")
+species = 2
+lightness = 0.92189
+
+[node name="Клён530" type="Node3D" parent="."]
+position = Vector3(-58.64736, 1.50927, 116.71943)
+rotation = Vector3(0, 0.62032, 0)
+scale = Vector3(8.88967, 9.54551, 8.88967)
+script = ExtResource("2")
+species = 1
+lightness = 1.12062
+
+[node name="Клён531" type="Node3D" parent="."]
+position = Vector3(-57.54824, 17.13724, -132.99926)
+rotation = Vector3(0, 1.40067, 0)
+scale = Vector3(5.04239, 4.00908, 5.04239)
+script = ExtResource("2")
+species = 1
+lightness = 0.70321
+
+[node name="Клён532" type="Node3D" parent="."]
+position = Vector3(-55.58112, 11.5003, -121.48873)
+rotation = Vector3(0, 0.69448, 0)
+scale = Vector3(9.97198, 10.40118, 9.97198)
+script = ExtResource("2")
+species = 1
+lightness = 1.14556
+
+[node name="Яблоня533" type="Node3D" parent="."]
+position = Vector3(-55.61562, 3.59742, 46.91269)
+rotation = Vector3(0, 0.50526, 0)
+scale = Vector3(7.35259, 7.38026, 7.35259)
+script = ExtResource("2")
+species = 2
+lightness = 0.96384
+
+[node name="Клён534" type="Node3D" parent="."]
+position = Vector3(-58.26419, 0.79018, 109.92493)
+rotation = Vector3(0, 3.08833, 0)
+scale = Vector3(9.69939, 8.18611, 9.69939)
+script = ExtResource("2")
+species = 1
+lightness = 1.04876
+
+[node name="Клён535" type="Node3D" parent="."]
+position = Vector3(-56.79978, 1.42302, 115.68056)
+rotation = Vector3(0, -2.16522, 0)
+scale = Vector3(6.52635, 7.52172, 6.52635)
+script = ExtResource("2")
+species = 1
+lightness = 0.80373
+
+[node name="Клён536" type="Node3D" parent="."]
+position = Vector3(-54.17167, 15.27072, -134.40232)
+rotation = Vector3(0, -0.06148, 0)
+scale = Vector3(10.11185, 8.30754, 10.11185)
+script = ExtResource("2")
+species = 1
+lightness = 1.04054
+
+[node name="Клён537" type="Node3D" parent="."]
+position = Vector3(-54.43521, 14.53176, -127.09075)
+rotation = Vector3(0, -2.77699, 0)
+scale = Vector3(6.90049, 7.21397, 6.90049)
+script = ExtResource("2")
+species = 1
+lightness = 0.97674
+
+[node name="Клён538" type="Node3D" parent="."]
+position = Vector3(-54.3462, 12.85112, -123.2418)
+rotation = Vector3(0, 0.82355, 0)
+scale = Vector3(12.60678, 10.60983, 12.60678)
+script = ExtResource("2")
+species = 1
+lightness = 0.75833
+
+[node name="Клён539" type="Node3D" parent="."]
+position = Vector3(-53.76292, 11.15076, -120.13678)
+rotation = Vector3(0, -0.7833, 0)
+scale = Vector3(6.0027, 5.09335, 6.0027)
+script = ExtResource("2")
+species = 1
+lightness = 1.08391
+
+[node name="Клён540" type="Node3D" parent="."]
+position = Vector3(-55.48789, 3.7853, 46.00822)
+rotation = Vector3(0, 0.49985, 0)
+scale = Vector3(7.33736, 9.36415, 7.33736)
+script = ExtResource("2")
+species = 1
+lightness = 0.71877
+
+[node name="Клён541" type="Node3D" parent="."]
+position = Vector3(-54.52779, 3.71292, 46.66034)
+rotation = Vector3(0, 2.80738, 0)
+scale = Vector3(8.43667, 6.92977, 8.43667)
+script = ExtResource("2")
+species = 1
+lightness = 0.99624
+
+[node name="Клён542" type="Node3D" parent="."]
+position = Vector3(-54.81382, 2.52008, 51.80928)
+rotation = Vector3(0, 1.1071, 0)
+scale = Vector3(6.60144, 7.13256, 6.60144)
+script = ExtResource("2")
+species = 1
+lightness = 1.16119
+
+[node name="Клён543" type="Node3D" parent="."]
+position = Vector3(-54.35352, 2.23712, 53.02757)
+rotation = Vector3(0, 2.01017, 0)
+scale = Vector3(4.16737, 3.51688, 4.16737)
+script = ExtResource("2")
+species = 1
+lightness = 0.71639
+
+[node name="Клён544" type="Node3D" parent="."]
+position = Vector3(-52.88392, 1.471, 56.55526)
+rotation = Vector3(0, -2.85836, 0)
+scale = Vector3(11.18155, 9.63844, 11.18155)
+script = ExtResource("2")
+species = 1
+lightness = 0.7278
+
+[node name="Клён545" type="Node3D" parent="."]
+position = Vector3(-54.12917, 2.07627, 119.06838)
+rotation = Vector3(0, -2.0711, 0)
+scale = Vector3(4.03257, 4.26887, 4.03257)
+script = ExtResource("2")
+species = 1
+lightness = 0.86505
+
+[node name="Клён546" type="Node3D" parent="."]
+position = Vector3(-50.73897, 15.69026, -139.70277)
+rotation = Vector3(0, -1.67398, 0)
+scale = Vector3(10.33094, 9.75562, 10.33094)
+script = ExtResource("2")
+species = 1
+lightness = 0.87299
+
+[node name="Клён547" type="Node3D" parent="."]
+position = Vector3(-51.81169, 14.47397, -134.18157)
+rotation = Vector3(0, 0.64613, 0)
+scale = Vector3(7.86627, 8.68943, 7.86627)
+script = ExtResource("2")
+species = 1
+lightness = 0.83614
+
+[node name="Клён548" type="Node3D" parent="."]
+position = Vector3(-50.98074, 1.01735, 111.03889)
+rotation = Vector3(0, -1.68374, 0)
+scale = Vector3(5.89569, 6.53987, 5.89569)
+script = ExtResource("2")
+species = 1
+lightness = 0.98529
+
+[node name="Клён549" type="Node3D" parent="."]
+position = Vector3(-46.59296, 15.61676, -128.19025)
+rotation = Vector3(0, -1.70488, 0)
+scale = Vector3(7.45864, 8.95276, 7.45864)
+script = ExtResource("2")
+species = 1
+lightness = 0.75701
+
+[node name="Яблоня550" type="Node3D" parent="."]
+position = Vector3(-47.10941, 15.62845, -125.49368)
+rotation = Vector3(0, 2.77596, 0)
+scale = Vector3(4.60344, 4.81003, 4.60344)
+script = ExtResource("2")
+species = 2
+lightness = 0.73952
+
+[node name="Клён551" type="Node3D" parent="."]
+position = Vector3(-48.0389, 3.62603, 39.53894)
+rotation = Vector3(0, -1.74381, 0)
+scale = Vector3(9.93848, 8.94575, 9.93848)
+script = ExtResource("2")
+species = 1
+lightness = 1.16217
+
+[node name="Клён552" type="Node3D" parent="."]
+position = Vector3(-48.40095, 3.80607, 41.11984)
+rotation = Vector3(0, -1.13601, 0)
+scale = Vector3(13.4987, 10.88038, 13.4987)
+script = ExtResource("2")
+species = 1
+lightness = 1.09367
+
+[node name="Яблоня553" type="Node3D" parent="."]
+position = Vector3(-47.24283, 3.53671, 45.11019)
+rotation = Vector3(0, 2.69537, 0)
+scale = Vector3(4.79944, 4.31909, 4.79944)
+script = ExtResource("2")
+species = 2
+lightness = 0.82112
+
+[node name="Клён554" type="Node3D" parent="."]
+position = Vector3(-46.56853, 0.965, 113.44308)
+rotation = Vector3(0, 2.43022, 0)
+scale = Vector3(4.02651, 3.49326, 4.02651)
+script = ExtResource("2")
+species = 1
+lightness = 1.09517
+
+[node name="Яблоня555" type="Node3D" parent="."]
+position = Vector3(-44.1225, 16.11865, -136.21061)
+rotation = Vector3(0, -2.95218, 0)
+scale = Vector3(4.16086, 3.91913, 4.16086)
+script = ExtResource("2")
+species = 2
+lightness = 0.71887
+
+[node name="Клён556" type="Node3D" parent="."]
+position = Vector3(-43.7024, 15.50717, -123.92212)
+rotation = Vector3(0, 0.23173, 0)
+scale = Vector3(7.6584, 8.35516, 7.6584)
+script = ExtResource("2")
+species = 1
+lightness = 0.8207
+
+[node name="Яблоня557" type="Node3D" parent="."]
+position = Vector3(-45.49253, 13.69298, -118.99282)
+rotation = Vector3(0, 0.32451, 0)
+scale = Vector3(5.68434, 5.33889, 5.68434)
+script = ExtResource("2")
+species = 2
+lightness = 1.08288
+
+[node name="Клён558" type="Node3D" parent="."]
+position = Vector3(-44.20831, 3.1945, 39.03032)
+rotation = Vector3(0, 2.47614, 0)
+scale = Vector3(4.58262, 5.18308, 4.58262)
+script = ExtResource("2")
+species = 1
+lightness = 1.12757
+
+[node name="Яблоня559" type="Node3D" parent="."]
+position = Vector3(-44.11651, 3.32499, 41.22424)
+rotation = Vector3(0, -1.66699, 0)
+scale = Vector3(6.79732, 8.18805, 6.79732)
+script = ExtResource("2")
+species = 2
+lightness = 0.77366
+
+[node name="Клён560" type="Node3D" parent="."]
+position = Vector3(-45.37154, 3.17831, 46.06802)
+rotation = Vector3(0, 3.01026, 0)
+scale = Vector3(8.02557, 8.13589, 8.02557)
+script = ExtResource("2")
+species = 1
+lightness = 0.87254
+
+[node name="Клён561" type="Node3D" parent="."]
+position = Vector3(-45.30522, 2.961, 47.7809)
+rotation = Vector3(0, 0.60788, 0)
+scale = Vector3(6.90963, 7.74793, 6.90963)
+script = ExtResource("2")
+species = 1
+lightness = 1.032
+
+[node name="Яблоня562" type="Node3D" parent="."]
+position = Vector3(-45.40457, 2.3252, 51.88682)
+rotation = Vector3(0, 0.57551, 0)
+scale = Vector3(6.31666, 5.66463, 6.31666)
+script = ExtResource("2")
+species = 2
+lightness = 1.06565
+
+[node name="Клён563" type="Node3D" parent="."]
+position = Vector3(-45.65806, 0.87829, 111.4529)
+rotation = Vector3(0, 1.01181, 0)
+scale = Vector3(6.9642, 7.66593, 6.9642)
+script = ExtResource("2")
+species = 1
+lightness = 0.85172
+
+[node name="Клён564" type="Node3D" parent="."]
+position = Vector3(-43.4184, 19.26832, -142.13318)
+rotation = Vector3(0, 1.17842, 0)
+scale = Vector3(8.73264, 10.77435, 8.73264)
+script = ExtResource("2")
+species = 1
+lightness = 0.70119
+
+[node name="Клён565" type="Node3D" parent="."]
+position = Vector3(-41.6997, 15.31408, -127.08961)
+rotation = Vector3(0, -0.32966, 0)
+scale = Vector3(3.6056, 3.29953, 3.6056)
+script = ExtResource("2")
+species = 1
+lightness = 0.90027
+
+[node name="Яблоня566" type="Node3D" parent="."]
+position = Vector3(-40.91376, 13.25356, -119.70117)
+rotation = Vector3(0, -0.25269, 0)
+scale = Vector3(4.40432, 3.84744, 4.40432)
+script = ExtResource("2")
+species = 2
+lightness = 0.83838
+
+[node name="Яблоня567" type="Node3D" parent="."]
+position = Vector3(-42.84121, 2.95945, 38.17563)
+rotation = Vector3(0, -1.03915, 0)
+scale = Vector3(4.53433, 4.73941, 4.53433)
+script = ExtResource("2")
+species = 2
+lightness = 0.77003
+
+[node name="Клён568" type="Node3D" parent="."]
+position = Vector3(-42.91151, 3.23507, 42.73609)
+rotation = Vector3(0, -1.01745, 0)
+scale = Vector3(10.29755, 8.40708, 10.29755)
+script = ExtResource("2")
+species = 1
+lightness = 0.69782
+
+[node name="Яблоня569" type="Node3D" parent="."]
+position = Vector3(-40.98865, 2.64059, 50.79831)
+rotation = Vector3(0, -1.5324, 0)
+scale = Vector3(5.45979, 5.58074, 5.45979)
+script = ExtResource("2")
+species = 2
+lightness = 0.90588
+
+[node name="Клён570" type="Node3D" parent="."]
+position = Vector3(-40.749, 0.88267, 110.27238)
+rotation = Vector3(0, 2.47959, 0)
+scale = Vector3(6.58268, 5.45375, 6.58268)
+script = ExtResource("2")
+species = 1
+lightness = 0.68831
+
+[node name="Клён571" type="Node3D" parent="."]
+position = Vector3(-39.45448, 3.00314, 47.39728)
+rotation = Vector3(0, -2.32912, 0)
+scale = Vector3(6.30388, 6.40561, 6.30388)
+script = ExtResource("2")
+species = 1
+lightness = 0.77488
+
+[node name="Клён572" type="Node3D" parent="."]
+position = Vector3(-37.87475, 2.93016, 49.7181)
+rotation = Vector3(0, 2.8508, 0)
+scale = Vector3(3.35306, 3.6394, 3.35306)
+script = ExtResource("2")
+species = 1
+lightness = 0.76885
+
+[node name="Клён573" type="Node3D" parent="."]
+position = Vector3(-34.72813, 3.40443, 37.95422)
+rotation = Vector3(0, 2.7517, 0)
+scale = Vector3(8.14468, 6.66755, 8.14468)
+script = ExtResource("2")
+species = 1
+lightness = 1.0747
+
+[node name="Клён574" type="Node3D" parent="."]
+position = Vector3(-35.86252, 3.57691, 40.82968)
+rotation = Vector3(0, -0.40561, 0)
+scale = Vector3(5.5165, 4.70787, 5.5165)
+script = ExtResource("2")
+species = 1
+lightness = 1.01679
+
+[node name="Клён575" type="Node3D" parent="."]
+position = Vector3(-33.86791, 10.49292, -125.76495)
+rotation = Vector3(0, 1.86886, 0)
+scale = Vector3(5.80103, 5.81237, 5.80103)
+script = ExtResource("2")
+species = 1
+lightness = 1.07889
+
+[node name="Клён576" type="Node3D" parent="."]
+position = Vector3(-33.19467, 3.85061, 43.23632)
+rotation = Vector3(0, 0.5123, 0)
+scale = Vector3(5.79869, 4.98419, 5.79869)
+script = ExtResource("2")
+species = 1
+lightness = 1.08862
+
+[node name="Клён577" type="Node3D" parent="."]
+position = Vector3(-34.03416, 3.5316, 45.65742)
+rotation = Vector3(0, 1.26708, 0)
+scale = Vector3(10.1409, 8.76604, 10.1409)
+script = ExtResource("2")
+species = 1
+lightness = 1.04829
+
+[node name="Клён578" type="Node3D" parent="."]
+position = Vector3(-32.47896, 3.40842, 46.77495)
+rotation = Vector3(0, -1.20806, 0)
+scale = Vector3(4.71451, 4.61658, 4.71451)
+script = ExtResource("2")
+species = 1
+lightness = 1.12065
+
+[node name="Яблоня579" type="Node3D" parent="."]
+position = Vector3(-32.45595, 12.5488, 145.50931)
+rotation = Vector3(0, -2.22976, 0)
+scale = Vector3(9.14854, 10.04179, 9.14854)
+script = ExtResource("2")
+species = 2
+lightness = 1.11966
+
+[node name="Клён580" type="Node3D" parent="."]
+position = Vector3(-32.17124, 15.99141, 149.30342)
+rotation = Vector3(0, -0.38241, 0)
+scale = Vector3(4.99038, 4.80291, 4.99038)
+script = ExtResource("2")
+species = 1
+lightness = 0.94046
+
+[node name="Яблоня581" type="Node3D" parent="."]
+position = Vector3(-32.19843, 20.22283, 218.80896)
+rotation = Vector3(0, -2.58108, 0)
+scale = Vector3(4.4378, 5.19224, 4.4378)
+script = ExtResource("2")
+species = 2
+lightness = 0.74644
+
+[node name="Клён582" type="Node3D" parent="."]
+position = Vector3(-31.12203, 10.25223, -131.47743)
+rotation = Vector3(0, 1.1456, 0)
+scale = Vector3(8.23321, 9.81093, 8.23321)
+script = ExtResource("2")
+species = 1
+lightness = 0.74165
+
+[node name="Яблоня583" type="Node3D" parent="."]
+position = Vector3(-28.60931, 12.52257, 147.45982)
+rotation = Vector3(0, -0.38833, 0)
+scale = Vector3(4.06132, 3.9279, 4.06132)
+script = ExtResource("2")
+species = 2
+lightness = 0.96799
+
+[node name="Клён584" type="Node3D" parent="."]
+position = Vector3(-23.16504, 14.39523, 150.1271)
+rotation = Vector3(0, -0.16701, 0)
+scale = Vector3(9.66663, 9.20315, 9.66663)
+script = ExtResource("2")
+species = 1
+lightness = 0.75042
+
+[node name="Клён585" type="Node3D" parent="."]
+position = Vector3(-22.7806, 18.12657, 153.93309)
+rotation = Vector3(0, -2.49271, 0)
+scale = Vector3(7.17967, 6.50378, 7.17967)
+script = ExtResource("2")
+species = 1
+lightness = 0.86289
+
+[node name="Яблоня586" type="Node3D" parent="."]
+position = Vector3(-21.92481, 15.19932, 151.09955)
+rotation = Vector3(0, -2.31041, 0)
+scale = Vector3(9.54989, 10.34189, 9.54989)
+script = ExtResource("2")
+species = 2
+lightness = 1.02358
+
+[node name="Клён587" type="Node3D" parent="."]
+position = Vector3(-17.30527, 8.62962, 135.71667)
+rotation = Vector3(0, 0.15681, 0)
+scale = Vector3(10.98833, 8.99002, 10.98833)
+script = ExtResource("2")
+species = 1
+lightness = 0.69038
+
+[node name="Клён588" type="Node3D" parent="."]
+position = Vector3(-16.59218, 12.94567, 151.37027)
+rotation = Vector3(0, 1.69435, 0)
+scale = Vector3(8.82422, 9.87158, 8.82422)
+script = ExtResource("2")
+species = 1
+lightness = 1.03498
+
+[node name="Клён589" type="Node3D" parent="."]
+position = Vector3(-15.60636, 12.20096, 150.87746)
+rotation = Vector3(0, 1.93065, 0)
+scale = Vector3(7.16018, 8.37871, 7.16018)
+script = ExtResource("2")
+species = 1
+lightness = 1.09811
+
+[node name="Яблоня590" type="Node3D" parent="."]
+position = Vector3(-11.57853, 11.02664, -135.47046)
+rotation = Vector3(0, -3.00286, 0)
+scale = Vector3(5.50029, 5.97089, 5.50029)
+script = ExtResource("2")
+species = 2
+lightness = 0.74698
+
+[node name="Клён591" type="Node3D" parent="."]
+position = Vector3(-13.30726, 12.27453, 154.71157)
+rotation = Vector3(0, 0.86323, 0)
+scale = Vector3(8.98706, 8.41691, 8.98706)
+script = ExtResource("2")
+species = 1
+lightness = 0.89852
+
+[node name="Клён592" type="Node3D" parent="."]
+position = Vector3(-9.1168, 0.56691, 77.44595)
+rotation = Vector3(0, -2.26107, 0)
+scale = Vector3(9.79708, 8.26758, 9.79708)
+script = ExtResource("2")
+species = 1
+lightness = 0.77964
+
+[node name="Клён593" type="Node3D" parent="."]
+position = Vector3(-5.37159, 0.92229, 72.72418)
+rotation = Vector3(0, -1.92512, 0)
+scale = Vector3(2.81607, 3.58481, 2.81607)
+script = ExtResource("2")
+species = 1
+lightness = 1.02599
+
+[node name="Яблоня594" type="Node3D" parent="."]
+position = Vector3(-3.47406, 7.84045, -138.40231)
+rotation = Vector3(0, -1.32351, 0)
+scale = Vector3(9.27929, 7.80593, 9.27929)
+script = ExtResource("2")
+species = 2
+lightness = 0.88322
+
+[node name="Яблоня595" type="Node3D" parent="."]
+position = Vector3(0.59818, 1.03108, 78.57859)
+rotation = Vector3(0, 2.76125, 0)
+scale = Vector3(9.25995, 8.68741, 9.25995)
+script = ExtResource("2")
+species = 2
+lightness = 0.78249
+
+[node name="Клён596" type="Node3D" parent="."]
+position = Vector3(-1.13034, 0.66719, 81.44714)
+rotation = Vector3(0, 3.1019, 0)
+scale = Vector3(7.45216, 8.53019, 7.45216)
+script = ExtResource("2")
+species = 1
+lightness = 0.88227
+
+[node name="Клён597" type="Node3D" parent="."]
+position = Vector3(0.31458, 17.39584, 183.69558)
+rotation = Vector3(0, 1.71662, 0)
+scale = Vector3(10.39097, 8.46422, 10.39097)
+script = ExtResource("2")
+species = 1
+lightness = 0.92074
+
+[node name="Яблоня598" type="Node3D" parent="."]
+position = Vector3(-0.48498, 19.49644, 186.65282)
+rotation = Vector3(0, -3.01773, 0)
+scale = Vector3(3.32575, 3.44042, 3.32575)
+script = ExtResource("2")
+species = 2
+lightness = 1.10863
+
+[node name="Клён599" type="Node3D" parent="."]
+position = Vector3(2.81579, 0.69263, 82.46766)
+rotation = Vector3(0, 2.81405, 0)
+scale = Vector3(5.91744, 5.51586, 5.91744)
+script = ExtResource("2")
+species = 1
+lightness = 0.92968
+
+[node name="Яблоня600" type="Node3D" parent="."]
+position = Vector3(2.05896, 17.99499, 184.63377)
+rotation = Vector3(0, -0.87107, 0)
+scale = Vector3(4.45406, 3.64836, 4.45406)
+script = ExtResource("2")
+species = 2
+lightness = 0.83998
+
+[node name="Клён601" type="Node3D" parent="."]
+position = Vector3(4.59103, 7.65839, -106.06619)
+rotation = Vector3(0, 1.68115, 0)
+scale = Vector3(8.96716, 9.64413, 8.96716)
+script = ExtResource("2")
+species = 1
+lightness = 0.86623
+
+[node name="Клён602" type="Node3D" parent="."]
+position = Vector3(6.33844, 0.99002, 79.64173)
+rotation = Vector3(0, -0.54483, 0)
+scale = Vector3(3.05507, 3.19497, 3.05507)
+script = ExtResource("2")
+species = 1
+lightness = 0.98944
+
+[node name="Клён603" type="Node3D" parent="."]
+position = Vector3(4.64172, 7.02586, 139.06375)
+rotation = Vector3(0, 2.05254, 0)
+scale = Vector3(4.24356, 4.1613, 4.24356)
+script = ExtResource("2")
+species = 1
+lightness = 0.85534
+
+[node name="Яблоня604" type="Node3D" parent="."]
+position = Vector3(6.69113, 19.78218, 181.18898)
+rotation = Vector3(0, 1.47906, 0)
+scale = Vector3(6.74443, 7.73191, 6.74443)
+script = ExtResource("2")
+species = 2
+lightness = 0.88551
+
+[node name="Клён605" type="Node3D" parent="."]
+position = Vector3(9.07911, 3.60868, -113.79091)
+rotation = Vector3(0, 2.47546, 0)
+scale = Vector3(3.7211, 4.50293, 3.7211)
+script = ExtResource("2")
+species = 1
+lightness = 0.92208
+
+[node name="Яблоня606" type="Node3D" parent="."]
+position = Vector3(9.72358, 7.48445, -107.88231)
+rotation = Vector3(0, -2.96519, 0)
+scale = Vector3(7.04077, 7.60318, 7.04077)
+script = ExtResource("2")
+species = 2
+lightness = 1.01127
+
+[node name="Яблоня607" type="Node3D" parent="."]
+position = Vector3(9.25888, 9.5689, -104.06611)
+rotation = Vector3(0, 2.67237, 0)
+scale = Vector3(6.67617, 8.41895, 6.67617)
+script = ExtResource("2")
+species = 2
+lightness = 0.74101
+
+[node name="Клён608" type="Node3D" parent="."]
+position = Vector3(9.38125, 0.78561, 81.33877)
+rotation = Vector3(0, 0.25651, 0)
+scale = Vector3(6.59715, 6.12812, 6.59715)
+script = ExtResource("2")
+species = 1
+lightness = 1.0327
+
+[node name="Яблоня609" type="Node3D" parent="."]
+position = Vector3(8.70774, 0.68944, 82.51611)
+rotation = Vector3(0, -2.09035, 0)
+scale = Vector3(3.95755, 4.32147, 3.95755)
+script = ExtResource("2")
+species = 2
+lightness = 0.83548
+
+[node name="Клён610" type="Node3D" parent="."]
+position = Vector3(12.74222, 5.99281, -46.22081)
+rotation = Vector3(0, 1.42088, 0)
+scale = Vector3(5.92568, 5.48316, 5.92568)
+script = ExtResource("2")
+species = 1
+lightness = 0.7164
+
+[node name="Клён611" type="Node3D" parent="."]
+position = Vector3(12.67446, 7.82672, 15.1337)
+rotation = Vector3(0, -1.59001, 0)
+scale = Vector3(9.47511, 8.44961, 9.47511)
+script = ExtResource("2")
+species = 1
+lightness = 1.07997
+
+[node name="Клён612" type="Node3D" parent="."]
+position = Vector3(11.97281, 11.55505, 19.06867)
+rotation = Vector3(0, 1.74641, 0)
+scale = Vector3(7.1164, 9.07638, 7.1164)
+script = ExtResource("2")
+species = 1
+lightness = 1.1129
+
+[node name="Клён613" type="Node3D" parent="."]
+position = Vector3(15.49476, 8.52717, -110.44432)
+rotation = Vector3(0, -1.87873, 0)
+scale = Vector3(3.79276, 4.51302, 3.79276)
+script = ExtResource("2")
+species = 1
+lightness = 0.99815
+
+[node name="Клён614" type="Node3D" parent="."]
+position = Vector3(13.87622, 9.49944, -108.12728)
+rotation = Vector3(0, 1.03971, 0)
+scale = Vector3(9.60287, 8.90668, 9.60287)
+script = ExtResource("2")
+species = 1
+lightness = 0.94158
+
+[node name="Клён615" type="Node3D" parent="."]
+position = Vector3(14.6588, 7.35214, -52.93529)
+rotation = Vector3(0, 1.86816, 0)
+scale = Vector3(13.14821, 10.68624, 13.14821)
+script = ExtResource("2")
+species = 1
+lightness = 0.72113
+
+[node name="Яблоня616" type="Node3D" parent="."]
+position = Vector3(14.8849, 1.83972, 11.79932)
+rotation = Vector3(0, 2.27318, 0)
+scale = Vector3(7.10688, 6.99273, 7.10688)
+script = ExtResource("2")
+species = 2
+lightness = 0.87252
+
+[node name="Клён617" type="Node3D" parent="."]
+position = Vector3(15.00254, 7.60375, 14.03045)
+rotation = Vector3(0, 2.30129, 0)
+scale = Vector3(10.29229, 10.86526, 10.29229)
+script = ExtResource("2")
+species = 1
+lightness = 1.02196
+
+[node name="Яблоня618" type="Node3D" parent="."]
+position = Vector3(13.66047, 1.0473, 78.10831)
+rotation = Vector3(0, 0.56676, 0)
+scale = Vector3(9.06368, 7.4447, 9.06368)
+script = ExtResource("2")
+species = 2
+lightness = 0.76519
+
+[node name="Клён619" type="Node3D" parent="."]
+position = Vector3(19.25403, 9.16884, -49.53611)
+rotation = Vector3(0, -1.24663, 0)
+scale = Vector3(10.56921, 8.8887, 10.56921)
+script = ExtResource("2")
+species = 1
+lightness = 0.96633
+
+[node name="Яблоня620" type="Node3D" parent="."]
+position = Vector3(16.56062, 1.91674, 11.98892)
+rotation = Vector3(0, 2.90216, 0)
+scale = Vector3(3.01895, 3.37675, 3.01895)
+script = ExtResource("2")
+species = 2
+lightness = 0.83514
+
+[node name="Клён621" type="Node3D" parent="."]
+position = Vector3(18.24542, 8.42213, 14.40392)
+rotation = Vector3(0, -1.23837, 0)
+scale = Vector3(8.82022, 7.42531, 8.82022)
+script = ExtResource("2")
+species = 1
+lightness = 0.85511
+
+[node name="Яблоня622" type="Node3D" parent="."]
+position = Vector3(18.06135, 17.19389, 17.76236)
+rotation = Vector3(0, 1.83275, 0)
+scale = Vector3(10.54007, 10.51947, 10.54007)
+script = ExtResource("2")
+species = 2
+lightness = 0.87033
+
+[node name="Яблоня623" type="Node3D" parent="."]
+position = Vector3(20.03951, 17.84355, -152.50393)
+rotation = Vector3(0, 2.48081, 0)
+scale = Vector3(3.68422, 3.16337, 3.68422)
+script = ExtResource("2")
+species = 2
+lightness = 0.92352
+
+[node name="Яблоня624" type="Node3D" parent="."]
+position = Vector3(19.81846, 10.06149, -113.54772)
+rotation = Vector3(0, 0.9647, 0)
+scale = Vector3(10.42398, 9.60191, 10.42398)
+script = ExtResource("2")
+species = 2
+lightness = 0.72021
+
+[node name="Клён625" type="Node3D" parent="."]
+position = Vector3(22.39914, 17.10766, 172.66188)
+rotation = Vector3(0, 0.40542, 0)
+scale = Vector3(8.83488, 7.87376, 8.83488)
+script = ExtResource("2")
+species = 1
+lightness = 0.89536
+
+[node name="Клён626" type="Node3D" parent="."]
+position = Vector3(24.77633, 14.05959, -113.94792)
+rotation = Vector3(0, 1.59637, 0)
+scale = Vector3(5.86237, 5.0095, 5.86237)
+script = ExtResource("2")
+species = 1
+lightness = 1.11728
+
+[node name="Яблоня627" type="Node3D" parent="."]
+position = Vector3(23.29178, 0.86786, 11.36069)
+rotation = Vector3(0, -0.06333, 0)
+scale = Vector3(7.48135, 8.37133, 7.48135)
+script = ExtResource("2")
+species = 2
+lightness = 0.88412
+
+[node name="Клён628" type="Node3D" parent="."]
+position = Vector3(24.48615, 4.22327, 134.6697)
+rotation = Vector3(0, -2.94422, 0)
+scale = Vector3(7.43273, 9.02114, 7.43273)
+script = ExtResource("2")
+species = 1
+lightness = 1.12982
+
+[node name="Клён629" type="Node3D" parent="."]
+position = Vector3(27.56245, 5.46469, -53.76282)
+rotation = Vector3(0, -1.78619, 0)
+scale = Vector3(4.93726, 4.47732, 4.93726)
+script = ExtResource("2")
+species = 1
+lightness = 0.7204
+
+[node name="Клён630" type="Node3D" parent="."]
+position = Vector3(27.07107, 1.22071, 118.49445)
+rotation = Vector3(0, 0.37742, 0)
+scale = Vector3(7.13088, 8.80508, 7.13088)
+script = ExtResource("2")
+species = 1
+lightness = 0.95231
+
+[node name="Яблоня631" type="Node3D" parent="."]
+position = Vector3(27.60943, 4.46353, 133.51303)
+rotation = Vector3(0, -0.05455, 0)
+scale = Vector3(6.07401, 5.95462, 6.07401)
+script = ExtResource("2")
+species = 2
+lightness = 1.13867
+
+[node name="Клён632" type="Node3D" parent="."]
+position = Vector3(30.42883, 3.95171, -53.26167)
+rotation = Vector3(0, -1.46149, 0)
+scale = Vector3(6.25366, 5.14055, 6.25366)
+script = ExtResource("2")
+species = 1
+lightness = 1.04377
+
+[node name="Клён633" type="Node3D" parent="."]
+position = Vector3(29.88991, 1.24879, 115.94936)
+rotation = Vector3(0, -0.31512, 0)
+scale = Vector3(5.94843, 7.22675, 5.94843)
+script = ExtResource("2")
+species = 1
+lightness = 0.70873
+
+[node name="Яблоня634" type="Node3D" parent="."]
+position = Vector3(30.67665, 1.52713, 118.61164)
+rotation = Vector3(0, -1.38766, 0)
+scale = Vector3(6.49868, 7.61229, 6.49868)
+script = ExtResource("2")
+species = 2
+lightness = 1.15289
+
+[node name="Клён635" type="Node3D" parent="."]
+position = Vector3(30.21057, 2.21804, 123.41597)
+rotation = Vector3(0, -2.65334, 0)
+scale = Vector3(5.55302, 5.38041, 5.55302)
+script = ExtResource("2")
+species = 1
+lightness = 1.04315
+
+[node name="Клён636" type="Node3D" parent="."]
+position = Vector3(30.62579, 4.64708, 134.63613)
+rotation = Vector3(0, 2.49983, 0)
+scale = Vector3(5.55455, 5.65991, 5.55455)
+script = ExtResource("2")
+species = 1
+lightness = 0.75111
+
+[node name="Клён637" type="Node3D" parent="."]
+position = Vector3(32.05786, 5.89925, -62.16484)
+rotation = Vector3(0, -0.25388, 0)
+scale = Vector3(3.75936, 3.20763, 3.75936)
+script = ExtResource("2")
+species = 1
+lightness = 0.84892
+
+[node name="Клён638" type="Node3D" parent="."]
+position = Vector3(33.26637, 1.28597, 109.60008)
+rotation = Vector3(0, 2.83009, 0)
+scale = Vector3(6.74189, 8.17643, 6.74189)
+script = ExtResource("2")
+species = 1
+lightness = 1.08389
+
+[node name="Клён639" type="Node3D" parent="."]
+position = Vector3(34.04938, 3.39134, 129.27658)
+rotation = Vector3(0, 0.58374, 0)
+scale = Vector3(7.2817, 8.07723, 7.2817)
+script = ExtResource("2")
+species = 1
+lightness = 0.94239
+
+[node name="Яблоня640" type="Node3D" parent="."]
+position = Vector3(36.08457, 3.82894, -59.10255)
+rotation = Vector3(0, -1.29622, 0)
+scale = Vector3(10.55869, 10.81734, 10.55869)
+script = ExtResource("2")
+species = 2
+lightness = 1.10237
+
+[node name="Яблоня641" type="Node3D" parent="."]
+position = Vector3(34.82464, 3.14874, 14.13594)
+rotation = Vector3(0, -0.32372, 0)
+scale = Vector3(3.73004, 3.91868, 3.73004)
+script = ExtResource("2")
+species = 2
+lightness = 1.01743
+
+[node name="Клён642" type="Node3D" parent="."]
+position = Vector3(34.5324, 2.85961, 126.99145)
+rotation = Vector3(0, -0.41907, 0)
+scale = Vector3(9.28448, 8.06341, 9.28448)
+script = ExtResource("2")
+species = 1
+lightness = 0.96181
+
+[node name="Клён643" type="Node3D" parent="."]
+position = Vector3(38.56031, 4.68359, -60.75556)
+rotation = Vector3(0, -0.35629, 0)
+scale = Vector3(9.06129, 9.42679, 9.06129)
+script = ExtResource("2")
+species = 1
+lightness = 0.98619
+
+[node name="Клён644" type="Node3D" parent="."]
+position = Vector3(38.41536, 1.94143, 65.97746)
+rotation = Vector3(0, -2.92102, 0)
+scale = Vector3(8.11138, 6.91938, 8.11138)
+script = ExtResource("2")
+species = 1
+lightness = 0.98299
+
+[node name="Клён645" type="Node3D" parent="."]
+position = Vector3(43.31551, 18.11182, -229.56089)
+rotation = Vector3(0, -1.47546, 0)
+scale = Vector3(2.9692, 3.47708, 2.9692)
+script = ExtResource("2")
+species = 1
+lightness = 0.79812
+
+[node name="Клён646" type="Node3D" parent="."]
+position = Vector3(40.65275, 5.05622, -60.31686)
+rotation = Vector3(0, 0.48787, 0)
+scale = Vector3(3.01534, 3.31657, 3.01534)
+script = ExtResource("2")
+species = 1
+lightness = 0.79365
+
+[node name="Клён647" type="Node3D" parent="."]
+position = Vector3(42.39744, 1.26815, 70.31483)
+rotation = Vector3(0, 0.2495, 0)
+scale = Vector3(8.91756, 10.28103, 8.91756)
+script = ExtResource("2")
+species = 1
+lightness = 0.93658
+
+[node name="Клён648" type="Node3D" parent="."]
+position = Vector3(45.59837, 17.97176, -230.08235)
+rotation = Vector3(0, -2.31595, 0)
+scale = Vector3(9.68949, 8.39891, 9.68949)
+script = ExtResource("2")
+species = 1
+lightness = 0.89644
+
+[node name="Клён649" type="Node3D" parent="."]
+position = Vector3(46.0534, 6.38392, -70.68993)
+rotation = Vector3(0, -0.41379, 0)
+scale = Vector3(6.44124, 5.58488, 6.44124)
+script = ExtResource("2")
+species = 1
+lightness = 0.84221
+
+[node name="Клён650" type="Node3D" parent="."]
+position = Vector3(45.16118, 6.72909, -66.19121)
+rotation = Vector3(0, -0.30202, 0)
+scale = Vector3(6.77438, 5.54485, 6.77438)
+script = ExtResource("2")
+species = 1
+lightness = 1.15346
+
+[node name="Клён651" type="Node3D" parent="."]
+position = Vector3(43.65867, 6.39905, -63.24227)
+rotation = Vector3(0, -1.43579, 0)
+scale = Vector3(10.57051, 8.74854, 10.57051)
+script = ExtResource("2")
+species = 1
+lightness = 0.90175
+
+[node name="Клён652" type="Node3D" parent="."]
+position = Vector3(46.65501, 17.63038, -227.19821)
+rotation = Vector3(0, 1.57579, 0)
+scale = Vector3(7.62594, 9.05549, 7.62594)
+script = ExtResource("2")
+species = 1
+lightness = 0.73767
+
+[node name="Клён653" type="Node3D" parent="."]
+position = Vector3(46.65678, 18.64743, -224.5789)
+rotation = Vector3(0, -2.74687, 0)
+scale = Vector3(10.85726, 9.5197, 10.85726)
+script = ExtResource("2")
+species = 1
+lightness = 0.81587
+
+[node name="Яблоня654" type="Node3D" parent="."]
+position = Vector3(47.52772, 2.33829, 61.28993)
+rotation = Vector3(0, -1.93916, 0)
+scale = Vector3(8.5192, 8.39665, 8.5192)
+script = ExtResource("2")
+species = 2
+lightness = 0.92707
+
+[node name="Яблоня655" type="Node3D" parent="."]
+position = Vector3(47.3509, 2.22935, 62.72378)
+rotation = Vector3(0, -0.29067, 0)
+scale = Vector3(5.91078, 4.838, 5.91078)
+script = ExtResource("2")
+species = 2
+lightness = 0.93493
+
+[node name="Яблоня656" type="Node3D" parent="."]
+position = Vector3(48.19013, 12.89704, 161.17426)
+rotation = Vector3(0, 0.39002, 0)
+scale = Vector3(8.53788, 8.91709, 8.53788)
+script = ExtResource("2")
+species = 2
+lightness = 1.08035
+
+[node name="Клён657" type="Node3D" parent="."]
+position = Vector3(52.0857, 12.8453, -128.89124)
+rotation = Vector3(0, 2.93373, 0)
+scale = Vector3(7.64646, 7.31165, 7.64646)
+script = ExtResource("2")
+species = 1
+lightness = 0.73608
+
+[node name="Клён658" type="Node3D" parent="."]
+position = Vector3(51.07835, 2.663, -53.2894)
+rotation = Vector3(0, -1.10781, 0)
+scale = Vector3(6.31946, 6.42271, 6.31946)
+script = ExtResource("2")
+species = 1
+lightness = 0.72618
+
+[node name="Клён659" type="Node3D" parent="."]
+position = Vector3(49.83586, 1.8087, 64.89484)
+rotation = Vector3(0, -1.19032, 0)
+scale = Vector3(5.77861, 4.6178, 5.77861)
+script = ExtResource("2")
+species = 1
+lightness = 0.9446
+
+[node name="Яблоня660" type="Node3D" parent="."]
+position = Vector3(51.97189, 11.88045, 161.93887)
+rotation = Vector3(0, -2.50205, 0)
+scale = Vector3(5.50833, 5.49013, 5.50833)
+script = ExtResource("2")
+species = 2
+lightness = 1.01805
+
+[node name="Яблоня661" type="Node3D" parent="."]
+position = Vector3(52.78172, 14.01812, -131.20935)
+rotation = Vector3(0, 0.94645, 0)
+scale = Vector3(6.79662, 5.91539, 6.79662)
+script = ExtResource("2")
+species = 2
+lightness = 0.97301
+
+[node name="Клён662" type="Node3D" parent="."]
+position = Vector3(54.85133, 5.99042, -71.26365)
+rotation = Vector3(0, 0.95588, 0)
+scale = Vector3(3.58176, 3.74631, 3.58176)
+script = ExtResource("2")
+species = 1
+lightness = 1.11265
+
+[node name="Яблоня663" type="Node3D" parent="."]
+position = Vector3(52.92738, 5.5776, -64.76384)
+rotation = Vector3(0, -1.50003, 0)
+scale = Vector3(4.99312, 5.85584, 4.99312)
+script = ExtResource("2")
+species = 2
+lightness = 0.85878
+
+[node name="Клён664" type="Node3D" parent="."]
+position = Vector3(55.00071, 4.50228, -60.1355)
+rotation = Vector3(0, 0.19494, 0)
+scale = Vector3(3.51386, 4.36209, 3.51386)
+script = ExtResource("2")
+species = 1
+lightness = 0.95923
+
+[node name="Клён665" type="Node3D" parent="."]
+position = Vector3(55.02526, 1.5201, 59.66635)
+rotation = Vector3(0, -1.66055, 0)
+scale = Vector3(7.03162, 5.81619, 7.03162)
+script = ExtResource("2")
+species = 1
+lightness = 0.91356
+
+[node name="Клён666" type="Node3D" parent="."]
+position = Vector3(52.95468, 0.84224, 98.35013)
+rotation = Vector3(0, -0.14439, 0)
+scale = Vector3(3.99626, 5.01079, 3.99626)
+script = ExtResource("2")
+species = 1
+lightness = 0.95548
+
+[node name="Клён667" type="Node3D" parent="."]
+position = Vector3(55.43808, 1.37056, 101.35431)
+rotation = Vector3(0, -0.69493, 0)
+scale = Vector3(3.9205, 4.49218, 3.9205)
+script = ExtResource("2")
+species = 1
+lightness = 1.0256
+
+[node name="Яблоня668" type="Node3D" parent="."]
+position = Vector3(54.01511, 14.93745, 166.18089)
+rotation = Vector3(0, 1.61263, 0)
+scale = Vector3(9.38975, 7.66027, 9.38975)
+script = ExtResource("2")
+species = 2
+lightness = 0.94465
+
+[node name="Клён669" type="Node3D" parent="."]
+position = Vector3(56.16331, 13.11784, -130.06879)
+rotation = Vector3(0, -2.49363, 0)
+scale = Vector3(11.55861, 9.80711, 11.55861)
+script = ExtResource("2")
+species = 1
+lightness = 1.1124
+
+[node name="Яблоня670" type="Node3D" parent="."]
+position = Vector3(58.01537, 12.12199, -125.66655)
+rotation = Vector3(0, -2.34994, 0)
+scale = Vector3(9.09756, 9.17992, 9.09756)
+script = ExtResource("2")
+species = 2
+lightness = 1.10886
+
+[node name="Клён671" type="Node3D" parent="."]
+position = Vector3(56.57237, 4.66312, -67.60223)
+rotation = Vector3(0, 1.31005, 0)
+scale = Vector3(6.69309, 7.95037, 6.69309)
+script = ExtResource("2")
+species = 1
+lightness = 0.80245
+
+[node name="Клён672" type="Node3D" parent="."]
+position = Vector3(56.80752, 1.2619, 96.97574)
+rotation = Vector3(0, 1.73676, 0)
+scale = Vector3(6.27364, 7.37284, 6.27364)
+script = ExtResource("2")
+species = 1
+lightness = 1.00237
+
+[node name="Клён673" type="Node3D" parent="."]
+position = Vector3(56.07136, 1.35659, 99.99957)
+rotation = Vector3(0, 2.48761, 0)
+scale = Vector3(6.80083, 7.35023, 6.80083)
+script = ExtResource("2")
+species = 1
+lightness = 0.83806
+
+[node name="Клён674" type="Node3D" parent="."]
+position = Vector3(56.16949, 11.56378, 160.9245)
+rotation = Vector3(0, 0.7578, 0)
+scale = Vector3(5.66773, 6.10954, 5.66773)
+script = ExtResource("2")
+species = 1
+lightness = 0.88523
+
+[node name="Клён675" type="Node3D" parent="."]
+position = Vector3(57.98229, 17.70381, 165.15018)
+rotation = Vector3(0, 2.48548, 0)
+scale = Vector3(7.11234, 6.27477, 7.11234)
+script = ExtResource("2")
+species = 1
+lightness = 0.79495
+
+[node name="Клён676" type="Node3D" parent="."]
+position = Vector3(60.32658, 4.52059, -59.1501)
+rotation = Vector3(0, 2.63636, 0)
+scale = Vector3(3.17342, 3.21867, 3.17342)
+script = ExtResource("2")
+species = 1
+lightness = 1.02433
+
+[node name="Яблоня677" type="Node3D" parent="."]
+position = Vector3(61.20535, 0.76456, 57.25978)
+rotation = Vector3(0, 2.79188, 0)
+scale = Vector3(5.41415, 4.8229, 5.41415)
+script = ExtResource("2")
+species = 2
+lightness = 1.0559
+
+[node name="Клён678" type="Node3D" parent="."]
+position = Vector3(58.81867, 16.80362, 163.82928)
+rotation = Vector3(0, 0.23097, 0)
+scale = Vector3(4.66322, 4.97216, 4.66322)
+script = ExtResource("2")
+species = 1
+lightness = 0.85384
+
+[node name="Клён679" type="Node3D" parent="."]
+position = Vector3(61.5272, 13.80056, -135.33999)
+rotation = Vector3(0, -2.99305, 0)
+scale = Vector3(11.1191, 10.89987, 11.1191)
+script = ExtResource("2")
+species = 1
+lightness = 0.71199
+
+[node name="Клён680" type="Node3D" parent="."]
+position = Vector3(63.00313, 15.50386, -130.30431)
+rotation = Vector3(0, -0.12944, 0)
+scale = Vector3(7.3895, 8.34003, 7.3895)
+script = ExtResource("2")
+species = 1
+lightness = 0.88325
+
+[node name="Клён681" type="Node3D" parent="."]
+position = Vector3(64.22348, 4.94519, -65.62401)
+rotation = Vector3(0, 1.58656, 0)
+scale = Vector3(8.48239, 6.80826, 8.48239)
+script = ExtResource("2")
+species = 1
+lightness = 0.87059
+
+[node name="Клён682" type="Node3D" parent="."]
+position = Vector3(65.34307, 17.73088, -240.5869)
+rotation = Vector3(0, 1.93906, 0)
+scale = Vector3(3.9683, 3.98488, 3.9683)
+script = ExtResource("2")
+species = 1
+lightness = 0.69729
+
+[node name="Яблоня683" type="Node3D" parent="."]
+position = Vector3(66.02203, 17.23424, -128.80932)
+rotation = Vector3(0, 1.88954, 0)
+scale = Vector3(10.01278, 7.96632, 10.01278)
+script = ExtResource("2")
+species = 2
+lightness = 1.04193
+
+[node name="Клён684" type="Node3D" parent="."]
+position = Vector3(65.88706, 6.02196, -69.07638)
+rotation = Vector3(0, 0.54307, 0)
+scale = Vector3(4.52914, 3.93922, 4.52914)
+script = ExtResource("2")
+species = 1
+lightness = 0.90086
+
+[node name="Клён685" type="Node3D" parent="."]
+position = Vector3(65.48444, 5.47621, -63.53503)
+rotation = Vector3(0, 0.4039, 0)
+scale = Vector3(6.17993, 5.09475, 6.17993)
+script = ExtResource("2")
+species = 1
+lightness = 0.76367
+
+[node name="Клён686" type="Node3D" parent="."]
+position = Vector3(66.42858, 2.10292, 32.21452)
+rotation = Vector3(0, -0.00386, 0)
+scale = Vector3(9.9648, 8.72807, 9.9648)
+script = ExtResource("2")
+species = 1
+lightness = 1.06962
+
+[node name="Яблоня687" type="Node3D" parent="."]
+position = Vector3(65.0707, 0.5281, 55.22274)
+rotation = Vector3(0, -2.20103, 0)
+scale = Vector3(6.03956, 5.36604, 6.03956)
+script = ExtResource("2")
+species = 2
+lightness = 0.82637
+
+[node name="Клён688" type="Node3D" parent="."]
+position = Vector3(66.78368, 17.28175, 157.68278)
+rotation = Vector3(0, 2.46736, 0)
+scale = Vector3(11.19551, 10.3226, 11.19551)
+script = ExtResource("2")
+species = 1
+lightness = 0.83037
+
+[node name="Клён689" type="Node3D" parent="."]
+position = Vector3(68.24923, 16.7501, -132.92075)
+rotation = Vector3(0, -1.39547, 0)
+scale = Vector3(9.41776, 8.52712, 9.41776)
+script = ExtResource("2")
+species = 1
+lightness = 0.96418
+
+[node name="Яблоня690" type="Node3D" parent="."]
+position = Vector3(67.93903, 6.69119, -57.06276)
+rotation = Vector3(0, 1.1811, 0)
+scale = Vector3(5.70563, 6.13862, 5.70563)
+script = ExtResource("2")
+species = 2
+lightness = 0.69072
+
+[node name="Клён691" type="Node3D" parent="."]
+position = Vector3(68.4563, 6.80631, -8.81636)
+rotation = Vector3(0, -2.89604, 0)
+scale = Vector3(8.46242, 6.66926, 8.46242)
+script = ExtResource("2")
+species = 1
+lightness = 0.93772
+
+[node name="Клён692" type="Node3D" parent="."]
+position = Vector3(70.06564, 0.93376, 44.5178)
+rotation = Vector3(0, -0.63872, 0)
+scale = Vector3(9.22199, 7.57125, 9.22199)
+script = ExtResource("2")
+species = 1
+lightness = 0.92589
+
+[node name="Яблоня693" type="Node3D" parent="."]
+position = Vector3(70.28064, 8.81493, 112.87745)
+rotation = Vector3(0, 0.73114, 0)
+scale = Vector3(8.94374, 7.13912, 8.94374)
+script = ExtResource("2")
+species = 2
+lightness = 0.92152
+
+[node name="Яблоня694" type="Node3D" parent="."]
+position = Vector3(68.85726, 17.67378, 153.00852)
+rotation = Vector3(0, -1.12633, 0)
+scale = Vector3(9.64385, 10.25072, 9.64385)
+script = ExtResource("2")
+species = 2
+lightness = 1.14923
+
+[node name="Клён695" type="Node3D" parent="."]
+position = Vector3(68.65808, 18.29278, 156.17776)
+rotation = Vector3(0, 1.87562, 0)
+scale = Vector3(8.61162, 9.28262, 8.61162)
+script = ExtResource("2")
+species = 1
+lightness = 0.77729
+
+[node name="Клён696" type="Node3D" parent="."]
+position = Vector3(72.40586, 14.28127, -140.63131)
+rotation = Vector3(0, -2.92805, 0)
+scale = Vector3(4.16501, 3.64282, 4.16501)
+script = ExtResource("2")
+species = 1
+lightness = 0.82897
+
+[node name="Клён697" type="Node3D" parent="."]
+position = Vector3(70.7466, 12.90412, -79.08194)
+rotation = Vector3(0, -2.05298, 0)
+scale = Vector3(12.04054, 9.99465, 12.04054)
+script = ExtResource("2")
+species = 1
+lightness = 0.72434
+
+[node name="Клён698" type="Node3D" parent="."]
+position = Vector3(70.58658, 0.89771, 41.09887)
+rotation = Vector3(0, 2.97601, 0)
+scale = Vector3(8.58371, 7.9072, 8.58371)
+script = ExtResource("2")
+species = 1
+lightness = 1.16162
+
+[node name="Яблоня699" type="Node3D" parent="."]
+position = Vector3(75.73096, 13.49669, -140.20434)
+rotation = Vector3(0, 0.20132, 0)
+scale = Vector3(6.98514, 7.55099, 6.98514)
+script = ExtResource("2")
+species = 2
+lightness = 1.13497
+
+[node name="Клён700" type="Node3D" parent="."]
+position = Vector3(73.65621, 14.32479, -136.89742)
+rotation = Vector3(0, 0.42649, 0)
+scale = Vector3(6.9787, 6.62716, 6.9787)
+script = ExtResource("2")
+species = 1
+lightness = 0.83912
+
+[node name="Клён701" type="Node3D" parent="."]
+position = Vector3(73.80588, 14.87747, -134.32324)
+rotation = Vector3(0, 1.61173, 0)
+scale = Vector3(5.17623, 4.18209, 5.17623)
+script = ExtResource("2")
+species = 1
+lightness = 1.109
+
+[node name="Клён702" type="Node3D" parent="."]
+position = Vector3(75.6457, 14.79457, -131.70563)
+rotation = Vector3(0, 0.00714, 0)
+scale = Vector3(11.8473, 10.65157, 11.8473)
+script = ExtResource("2")
+species = 1
+lightness = 0.99182
+
+[node name="Клён703" type="Node3D" parent="."]
+position = Vector3(75.51853, 16.12412, -127.74126)
+rotation = Vector3(0, 3.03054, 0)
+scale = Vector3(6.25692, 7.31284, 6.25692)
+script = ExtResource("2")
+species = 1
+lightness = 0.73766
+
+[node name="Яблоня704" type="Node3D" parent="."]
+position = Vector3(75.44658, 16.60486, -126.02225)
+rotation = Vector3(0, 2.54764, 0)
+scale = Vector3(3.80305, 4.79742, 3.80305)
+script = ExtResource("2")
+species = 2
+lightness = 1.09623
+
+[node name="Клён705" type="Node3D" parent="."]
+position = Vector3(75.78885, 12.10747, -22.40918)
+rotation = Vector3(0, 1.72111, 0)
+scale = Vector3(10.45324, 9.62059, 10.45324)
+script = ExtResource("2")
+species = 1
+lightness = 1.10312
+
+[node name="Клён706" type="Node3D" parent="."]
+position = Vector3(79.17749, 13.75182, -143.84062)
+rotation = Vector3(0, 2.58743, 0)
+scale = Vector3(4.15627, 4.71292, 4.15627)
+script = ExtResource("2")
+species = 1
+lightness = 0.85653
+
+[node name="Яблоня707" type="Node3D" parent="."]
+position = Vector3(78.56967, 12.22521, -140.3444)
+rotation = Vector3(0, 1.94196, 0)
+scale = Vector3(5.0235, 4.79668, 5.0235)
+script = ExtResource("2")
+species = 2
+lightness = 0.89286
+
+[node name="Клён708" type="Node3D" parent="."]
+position = Vector3(78.28255, 13.22485, -131.99454)
+rotation = Vector3(0, 2.97083, 0)
+scale = Vector3(4.25373, 4.72217, 4.25373)
+script = ExtResource("2")
+species = 1
+lightness = 0.95278
+
+[node name="Клён709" type="Node3D" parent="."]
+position = Vector3(77.68334, 11.13254, -21.56965)
+rotation = Vector3(0, -1.3249, 0)
+scale = Vector3(4.79149, 4.31354, 4.79149)
+script = ExtResource("2")
+species = 1
+lightness = 1.04042
+
+[node name="Яблоня710" type="Node3D" parent="."]
+position = Vector3(76.98182, 0.98485, 30.36577)
+rotation = Vector3(0, -1.27788, 0)
+scale = Vector3(4.73984, 6.0527, 4.73984)
+script = ExtResource("2")
+species = 2
+lightness = 1.07211
+
+[node name="Клён711" type="Node3D" parent="."]
+position = Vector3(80.60136, 10.9507, -138.88485)
+rotation = Vector3(0, 0.8612, 0)
+scale = Vector3(6.52627, 6.35165, 6.52627)
+script = ExtResource("2")
+species = 1
+lightness = 0.959
+
+[node name="Клён712" type="Node3D" parent="."]
+position = Vector3(81.23038, 19.72967, -121.85953)
+rotation = Vector3(0, -2.64928, 0)
+scale = Vector3(8.66824, 9.36034, 8.66824)
+script = ExtResource("2")
+species = 1
+lightness = 1.08451
+
+[node name="Клён713" type="Node3D" parent="."]
+position = Vector3(80.69104, 11.36618, -29.27568)
+rotation = Vector3(0, -1.14734, 0)
+scale = Vector3(12.23636, 10.86548, 12.23636)
+script = ExtResource("2")
+species = 1
+lightness = 0.94364
+
+[node name="Яблоня714" type="Node3D" parent="."]
+position = Vector3(80.43459, 10.60545, -23.26627)
+rotation = Vector3(0, 1.90138, 0)
+scale = Vector3(10.60071, 9.12245, 10.60071)
+script = ExtResource("2")
+species = 2
+lightness = 0.71298
+
+[node name="Клён715" type="Node3D" parent="."]
+position = Vector3(81.40852, 7.87381, -17.4906)
+rotation = Vector3(0, 2.96469, 0)
+scale = Vector3(11.09162, 9.93542, 11.09162)
+script = ExtResource("2")
+species = 1
+lightness = 0.83904
+
+[node name="Клён716" type="Node3D" parent="."]
+position = Vector3(80.65636, 17.66501, 111.31977)
+rotation = Vector3(0, -1.53218, 0)
+scale = Vector3(4.62085, 5.47497, 4.62085)
+script = ExtResource("2")
+species = 1
+lightness = 0.79754
+
+[node name="Яблоня717" type="Node3D" parent="."]
+position = Vector3(84.56838, 7.51267, -19.94667)
+rotation = Vector3(0, 0.4561, 0)
+scale = Vector3(12.74389, 10.08528, 12.74389)
+script = ExtResource("2")
+species = 2
+lightness = 0.69857
+
+[node name="Яблоня718" type="Node3D" parent="."]
+position = Vector3(85.22485, 5.20446, -14.84075)
+rotation = Vector3(0, 2.16714, 0)
+scale = Vector3(11.51324, 9.60102, 11.51324)
+script = ExtResource("2")
+species = 2
+lightness = 0.69478
+
+[node name="Клён719" type="Node3D" parent="."]
+position = Vector3(88.22706, 16.81712, -128.43912)
+rotation = Vector3(0, 2.01475, 0)
+scale = Vector3(6.53156, 6.52712, 6.53156)
+script = ExtResource("2")
+species = 1
+lightness = 0.87726
+
+[node name="Клён720" type="Node3D" parent="."]
+position = Vector3(87.39388, 15.03951, -91.50692)
+rotation = Vector3(0, 0.95279, 0)
+scale = Vector3(7.66765, 8.32445, 7.66765)
+script = ExtResource("2")
+species = 1
+lightness = 1.15362
+
+[node name="Яблоня721" type="Node3D" parent="."]
+position = Vector3(86.27024, 8.14721, -30.76814)
+rotation = Vector3(0, -1.01985, 0)
+scale = Vector3(10.06077, 10.10684, 10.06077)
+script = ExtResource("2")
+species = 2
+lightness = 1.04491
+
+[node name="Клён722" type="Node3D" parent="."]
+position = Vector3(85.87722, 7.78219, -23.08276)
+rotation = Vector3(0, -1.56988, 0)
+scale = Vector3(11.73751, 10.11688, 11.73751)
+script = ExtResource("2")
+species = 1
+lightness = 1.03685
+
+[node name="Клён723" type="Node3D" parent="."]
+position = Vector3(87.42602, 6.22502, -19.66794)
+rotation = Vector3(0, 0.99215, 0)
+scale = Vector3(5.83047, 5.79587, 5.83047)
+script = ExtResource("2")
+species = 1
+lightness = 1.04696
+
+[node name="Яблоня724" type="Node3D" parent="."]
+position = Vector3(88.24028, 5.74913, -19.10972)
+rotation = Vector3(0, -0.98624, 0)
+scale = Vector3(4.81244, 6.10639, 4.81244)
+script = ExtResource("2")
+species = 2
+lightness = 0.87614

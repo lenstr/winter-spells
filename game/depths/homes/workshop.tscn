@@ -1,0 +1,326 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/reef_home.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/reef_chime.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="6"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(2.13, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2.16, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.44, 3.8, 1.43)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(3.6, 1.8, 1.13)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_4"]
+height = 0.12
+radius = 4.3
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(2.2, 1.2, 0.95)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_6"]
+height = 1.2
+radius = 0.92
+
+[sub_resource type="Curve3D" id="Curve_7"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(-0.05, -0.00333, 0.31667, 0.05, 0.00333, -0.31667, 0, 0, 0, -0.40833, 0, -0.09167, 0.40833, 0, 0.09167, 1.5, 0.12, -0.9, 0.05, 0.00333, -0.31667, -0.05, -0.00333, 0.31667, 2.45, 0, 0.55, 0.40833, 0, 0.09167, -0.40833, 0, -0.09167, 1.2, 0.1, 1, -0.05, -0.00333, 0.31667, 0.05, 0.00333, -0.31667, 0, 0, 0),
+"tilts": PackedFloat32Array(1.25, 0, -0.85, 3.14159, 1.25)
+}
+point_count = 5
+
+[node name="Мастерская колокольчиков" type="Node3D"]
+script = ExtResource("1")
+key = "workshop"
+caption = "Мастерская колокольчиков"
+reveal = 24
+roof = 7.4
+girth = 6.6
+
+[node name="Раковина" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "workshop"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+exterior = true
+
+[node name="Стены" type="StaticBody3D" parent="Раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Стена1" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(2.3416, 2.4, 3.85904)
+rotation = Vector3(0, 0.54539, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена2" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.7424, 2.4, 2.51689)
+rotation = Vector3(0, 0.97874, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена3" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.45718, 2.4, 0.71337)
+rotation = Vector3(0, 1.41209, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена4" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.34099, 2.4, -1.22316)
+rotation = Vector3(0, 1.84544, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена5" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.42905, 2.4, -2.93546)
+rotation = Vector3(0, 2.2788, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена6" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.89545, 2.4, -4.09666)
+rotation = Vector3(0, 2.70824, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена7" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(0, 2.4, -4.51003)
+rotation = Vector3(0, -3.14159, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена8" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.89545, 2.4, -4.09666)
+rotation = Vector3(0, -2.70824, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена9" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.42905, 2.4, -2.93546)
+rotation = Vector3(0, -2.2788, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена10" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.34099, 2.4, -1.22316)
+rotation = Vector3(0, -1.84544, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена11" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.45718, 2.4, 0.71337)
+rotation = Vector3(0, -1.41209, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена12" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.7424, 2.4, 2.51689)
+rotation = Vector3(0, -0.97874, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена13" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-2.3416, 2.4, 3.85904)
+rotation = Vector3(0, -0.54539, 0)
+shape = SubResource("Box_0")
+
+[node name="КосякЛ" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.72, 1.9, 4.435)
+shape = SubResource("Box_2")
+
+[node name="КосякП" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.72, 1.9, 4.435)
+shape = SubResource("Box_2")
+
+[node name="Притолока" type="StaticBody3D" parent="Раковина"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Раковина/Притолока"]
+position = Vector3(0, 4.35, 4.585)
+shape = SubResource("Box_3")
+
+[node name="Настил" type="Area3D" parent="."]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская колокольчиков"
+zone = "workshop"
+indoor = true
+priority_order = 7
+headroom = 4.25
+camera_reach = 3.85
+camera_inset = 0.55
+
+[node name="Bounds1" type="CollisionShape3D" parent="Настил"]
+position = Vector3(0, 0.06, 0)
+shape = SubResource("Cylinder_4")
+
+[node name="Проём" type="Marker3D" parent="."]
+position = Vector3(0, 0, 4.07)
+script = ExtResource("4")
+kind = 5
+
+[node name="Гость" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, 1)
+script = ExtResource("4")
+kind = 6
+key = "workshop"
+caption = "Мастерская колокольчиков"
+
+[node name="Вывеска" type="Node3D" parent="."]
+position = Vector3(2.2, 2.35, 4.75)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "sign_pearl"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Комната" type="Node3D" parent="."]
+
+[node name="Отделка" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "workshop_room"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Верстак" type="Node3D" parent="Комната"]
+position = Vector3(-3.2, 0, -0.55)
+rotation = Vector3(0, 1.4208, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "workshop_bench"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Верстак"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Верстак/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Box_5")
+
+[node name="Ручной вулкан" type="Node3D" parent="Комната"]
+position = Vector3(2.75, 0, -1)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "workshop_vent"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Ручной вулкан"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Ручной вулкан/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Cylinder_6")
+
+[node name="Рама для колокольчиков" type="Node3D" parent="Комната"]
+position = Vector3(-0.35, 0, -2.75)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "workshop_frame"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Колокольчик1" type="Node3D" parent="Комната"]
+position = Vector3(-1.47, 2.12, -2.75)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "chime0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+note = 0
+
+[node name="Колокольчик2" type="Node3D" parent="Комната"]
+position = Vector3(-0.91, 2.12, -2.75)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "chime1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+note = 1
+
+[node name="Колокольчик3" type="Node3D" parent="Комната"]
+position = Vector3(-0.35, 2.12, -2.75)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "chime2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+note = 2
+
+[node name="Колокольчик4" type="Node3D" parent="Комната"]
+position = Vector3(0.21, 2.12, -2.75)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "chime3"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+note = 3
+
+[node name="Колокольчик5" type="Node3D" parent="Комната"]
+position = Vector3(0.77, 2.12, -2.75)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "chime4"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+note = 4
+
+[node name="Мелодия" type="Marker3D" parent="Комната"]
+position = Vector3(-0.35, 0.06, -2)
+script = ExtResource("4")
+kind = 4
+key = "village_bells"
+caption = "Позвенеть раковинами"
+radius = 1.35
+
+[node name="Жар вулкана" type="OmniLight3D" parent="Комната"]
+position = Vector3(2.6, 1.7, -0.9)
+light_color = Color(1, 0.47843, 0.23529, 1)
+light_energy = 2.6
+omni_range = 5
+
+[node name="Свет мастерской" type="OmniLight3D" parent="Комната"]
+position = Vector3(-0.6, 3.3, 0.6)
+light_color = Color(1, 0.81569, 0.62745, 1)
+light_energy = 1.9
+omni_range = 6.6
+
+[node name="Бурун" type="Path3D" parent="."]
+position = Vector3(-1.75, 1.5, 0.1)
+scale = Vector3(0.88, 0.88, 0.88)
+script = ExtResource("6")
+neighbour = 8
+call_name = "Бурун"
+curve = SubResource("Curve_7")
+speed = 0.9
+dwell = 6
+home = "workshop"
+place = "Мастерская колокольчиков"
+reach = 2.2
+greeting = "Не бойся жара! Вулканчик ручной, я его вот такусеньким нашёл. Слышишь звон? Это раковины. У каждой свой голос."
+question = "Что ты мастеришь?"
+answer = "Колокольчики. Большая раковина поёт басом, маленькая щебечет. Проплыви под рамой или тронь их палочкой, сам звук тебя найдёт."
+topics = PackedStringArray("Зачем деревне колокольчики?", "А вулкан не опасный?")
+replies = PackedStringArray("Раньше по звону возвращались домой в шторм. Теперь под него танцуют. По-моему, это одно и то же ремесло.", "Он только чихает по вторникам. Я тогда пеку в нём хлеб, не пропадать же добру.")

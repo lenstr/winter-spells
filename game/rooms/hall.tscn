@@ -1,0 +1,763 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/trials/trial_room.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/trials/enchanted_prop.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/varnish.gd" id="finish"]
+
+[ext_resource type="Script" path="res://game/authoring/portal.gd" id="portal"]
+[ext_resource type="PackedScene" path="res://game/residences/wing.tscn" id="suite"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="trigger"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="ReachGate"]
+size = Vector3(3.8, 4.1, 2.92)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(1.02, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(1.02, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(5.2, 4, 0.71)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(0.69, 5.8, 0.39)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(1.02, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_42"]
+size = Vector3(1.02, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(5.2, 4, 0.71)
+
+[sub_resource type="BoxShape3D" id="Shape_48"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_51"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_54"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_57"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_60"]
+size = Vector3(1.18, 4.2, 0.68)
+
+[sub_resource type="BoxShape3D" id="Shape_63"]
+size = Vector3(1.18, 4.2, 0.68)
+
+[sub_resource type="BoxShape3D" id="Shape_66"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_69"]
+size = Vector3(0.69, 5.8, 0.39)
+
+[sub_resource type="BoxShape3D" id="Shape_72"]
+size = Vector3(4.64, 6, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_75"]
+size = Vector3(2.67, 1.04, 0.58)
+
+[node name="Library" type="Node3D"]
+script = ExtResource("1")
+key = "hall"
+window_light = 1.0
+visible_distance = 52
+warm_distance = 4.85
+
+[node name="Dome" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "vault"
+
+[node name="Паркет" type="Node3D" parent="."]
+script = ExtResource("finish")
+archive = "res://assets/art/hall.wsp"
+model = "floor"
+roughness = 0.43
+sheen = 0.55
+reflection = 1.14
+
+[node name="Роза ветров" type="Node3D" parent="Паркет"]
+script = ExtResource("finish")
+archive = "res://assets/art/hall.wsp"
+model = "medallion"
+roughness = 0.44
+sheen = 0.22
+reflection = 0.59
+
+[node name="Парящие свечи" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "candles"
+
+[node name="Люстра" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "chandelier"
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="NorthExit" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay0"
+position = Vector3(0, 0, -9.56)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/NorthExit"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/NorthExit/Body"]
+position = Vector3(-2.08, 2, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Architecture/NorthExit/Body"]
+position = Vector3(2.08, 2, 0)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Architecture/NorthExit/Body"]
+position = Vector3(0, 6.15, 0)
+shape = SubResource("Shape_6")
+
+[node name="Doorway" type="Marker3D" parent="Architecture/NorthExit"]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+key = "hall_in"
+
+[node name="Bookcase1" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay1"
+position = Vector3(4.7800002, 0, -8.2792027)
+rotation = Vector3(0, -0.5235988, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase1/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_9")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase1"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk1"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase1/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase1/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_12")
+
+[node name="Bookcase2" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay2"
+position = Vector3(8.2792031, 0, -4.7799996)
+rotation = Vector3(0, -1.0471976, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase2/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_15")
+
+[node name="Ladder" type="Node3D" parent="Architecture/Bookcase2"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "ladder2"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase2/Ladder"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase2/Ladder/Body"]
+position = Vector3(-1.628, 2.9, 0.85)
+shape = SubResource("Shape_18")
+
+[node name="Bookcase3" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay3"
+position = Vector3(9.56, 0, -3e-7)
+rotation = Vector3(0, -1.5707963, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase3/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_21")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase3"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk3"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase3/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase3/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_24")
+
+[node name="Bookcase4" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay4"
+position = Vector3(8.2792029, 0, 4.78)
+rotation = Vector3(0, -2.0943951, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase4/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_27")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase4"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk4"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase4/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase4/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_30")
+
+[node name="Bookcase5" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay5"
+position = Vector3(4.7799998, 0, 8.279203)
+rotation = Vector3(0, -2.6179939, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase5/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_33")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase5"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk5"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase5/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase5/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_36")
+
+[node name="SouthExit" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay6"
+position = Vector3(-4e-7, 0, 9.56)
+rotation = Vector3(0, -3.1415927, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/SouthExit"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/SouthExit/Body"]
+position = Vector3(-2.08, 2, 0)
+shape = SubResource("Shape_39")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Architecture/SouthExit/Body"]
+position = Vector3(2.08, 2, 0)
+shape = SubResource("Shape_42")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Architecture/SouthExit/Body"]
+position = Vector3(0, 6.15, 0)
+shape = SubResource("Shape_45")
+
+[node name="Doorway" type="Marker3D" parent="Architecture/SouthExit"]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+key = "hall_out"
+
+[node name="Bookcase7" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay7"
+position = Vector3(-4.7799998, 0, 8.279203)
+rotation = Vector3(0, -3.6651914, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase7"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase7/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_48")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase7"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk7"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase7/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase7/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_51")
+
+[node name="Bookcase8" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay8"
+position = Vector3(-8.2792028, 0, 4.78)
+rotation = Vector3(0, -4.1887902, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase8"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase8/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_54")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase8"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk8"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase8/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase8/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_57")
+
+[node name="SecretShelf" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay9"
+position = Vector3(-9.56, 0, -2e-7)
+rotation = Vector3(0, -4.712389, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/SecretShelf"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/SecretShelf/Body"]
+position = Vector3(-1.85, 2.1, 0.21)
+shape = SubResource("Shape_60")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Architecture/SecretShelf/Body"]
+position = Vector3(1.85, 2.1, 0.21)
+shape = SubResource("Shape_63")
+
+[node name="SlidingBookcase" type="Node3D" parent="Architecture/SecretShelf"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "sliding"
+halo_size = 1.5
+
+[node name="EmbroideredBook" type="Marker3D" parent="Architecture/SecretShelf/SlidingBookcase"]
+position = Vector3(0, 1.41, 0.68)
+script = ExtResource("3")
+kind = 4
+key = "wing"
+caption = "Книга факультета"
+radius = 3.96
+
+[node name="Approach" type="Marker3D" parent="Architecture/SecretShelf"]
+position = Vector3(0, 0, 3.39)
+script = ExtResource("3")
+kind = 6
+key = "wing"
+caption = "Тайный вход"
+
+[node name="Bookcase10" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay10"
+position = Vector3(-8.2792026, 0, -4.7800004)
+rotation = Vector3(0, -5.2359878, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase10"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase10/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_66")
+
+[node name="Ladder" type="Node3D" parent="Architecture/Bookcase10"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "ladder10"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase10/Ladder"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase10/Ladder/Body"]
+position = Vector3(1.628, 2.9, 0.85)
+shape = SubResource("Shape_69")
+
+[node name="Bookcase11" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "bay11"
+position = Vector3(-4.7800003, 0, -8.2792027)
+rotation = Vector3(0, -5.7595865, 0)
+halo_size = 1.52
+brightness = 0.98
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase11"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase11/Body"]
+position = Vector3(0, 3, 0.18)
+shape = SubResource("Shape_72")
+
+[node name="WritingDesk" type="Node3D" parent="Architecture/Bookcase11"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "desk11"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Bookcase11/WritingDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Bookcase11/WritingDesk/Body"]
+position = Vector3(0, 0.52, 0.74)
+shape = SubResource("Shape_75")
+
+[node name="Volume1" type="Node3D" parent="."]
+position = Vector3(0, 2.69, -2.8)
+script = ExtResource("4")
+motion = 0
+index = 0
+radius = 0.79
+color = Color(1, 0.5843137, 0.2627451, 1)
+
+[node name="Body" type="Node3D" parent="Volume1"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "binding"
+
+[node name="Left" type="Node3D" parent="Volume1/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf0_0"
+
+[node name="Right" type="Node3D" parent="Volume1/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf0_1"
+
+[node name="Volume2" type="Node3D" parent="."]
+position = Vector3(0, 2.69, -2.8)
+script = ExtResource("4")
+motion = 0
+index = 1
+radius = 0.79
+color = Color(0.4039216, 0.9137255, 1, 1)
+
+[node name="Body" type="Node3D" parent="Volume2"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "binding"
+
+[node name="Left" type="Node3D" parent="Volume2/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf1_0"
+
+[node name="Right" type="Node3D" parent="Volume2/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf1_1"
+
+[node name="Volume3" type="Node3D" parent="."]
+position = Vector3(0, 2.69, -2.8)
+script = ExtResource("4")
+motion = 0
+index = 2
+radius = 0.79
+color = Color(1, 0.454902, 0.7411765, 1)
+
+[node name="Body" type="Node3D" parent="Volume3"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "binding"
+
+[node name="Left" type="Node3D" parent="Volume3/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf2_0"
+
+[node name="Right" type="Node3D" parent="Volume3/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf2_1"
+
+[node name="Volume4" type="Node3D" parent="."]
+position = Vector3(0, 2.69, -2.8)
+script = ExtResource("4")
+motion = 0
+index = 3
+radius = 0.79
+color = Color(1, 0.5843137, 0.2627451, 1)
+
+[node name="Body" type="Node3D" parent="Volume4"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "binding"
+
+[node name="Left" type="Node3D" parent="Volume4/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf3_0"
+
+[node name="Right" type="Node3D" parent="Volume4/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf3_1"
+
+[node name="Volume5" type="Node3D" parent="."]
+position = Vector3(0, 2.69, -2.8)
+script = ExtResource("4")
+motion = 0
+index = 4
+radius = 0.79
+color = Color(0.4039216, 0.9137255, 1, 1)
+
+[node name="Body" type="Node3D" parent="Volume5"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "binding"
+
+[node name="Left" type="Node3D" parent="Volume5/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf4_0"
+
+[node name="Right" type="Node3D" parent="Volume5/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/hall.wsp"
+model = "leaf4_1"
+
+[node name="Свет над звездой" type="OmniLight3D" parent="Люстра"]
+position = Vector3(0, 3.0, -2.1)
+light_color = Color(1, 0.71, 0.39, 1)
+light_energy = 5.4
+light_specular = 2.3
+omni_range = 12.0
+omni_attenuation = 1.63
+
+[node name="Отсвет слева" type="OmniLight3D" parent="Люстра"]
+position = Vector3(-4, 4, 0)
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 6.2
+light_specular = 2.2
+omni_range = 12.0
+omni_attenuation = 1.65
+
+[node name="Отсвет справа" type="OmniLight3D" parent="Люстра"]
+position = Vector3(4, 4, 0)
+light_color = Color(1, 0.72, 0.44, 1)
+light_energy = 6.2
+light_specular = 2.2
+omni_range = 12.0
+omni_attenuation = 1.65
+
+[node name="Свет над входом" type="OmniLight3D" parent="Люстра"]
+position = Vector3(0, 3.45, 6)
+light_color = Color(1, 0.78, 0.53, 1)
+light_energy = 2.14
+light_specular = 1.38
+omni_range = 10.0
+omni_attenuation = 1.63
+
+[node name="Home" type="Node3D" parent="Architecture/SecretShelf"]
+script = ExtResource("portal")
+position = Vector3(0, 0, -2.04)
+house = "wing"
+residence = ExtResource("suite")
+lock = NodePath("../SlidingBookcase")
+target = NodePath("../SlidingBookcase/EmbroideredBook")
+
+[node name="Reach" type="Area3D" parent="Architecture/SecretShelf/Home"]
+script = ExtResource("trigger")
+key = "home"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Threshold" type="CollisionShape3D" parent="Architecture/SecretShelf/Home/Reach"]
+position = Vector3(0, 1.2, 4.91)
+shape = SubResource("ReachGate")
+
+[node name="Facade" type="Node3D" parent="Architecture/SecretShelf/Home"]
+script = ExtResource("2")
+archive = "res://assets/art/stonework.wsp"
+model = "facade_wing"
+exterior = true
+
+[node name="Pupils" type="Node3D" parent="."]
+script = ExtResource("pupil_venue")
+key = "hall"
+kind = 3
+where = "в Большом зале среди книг"
+whither = "в Большой зал к книгам"
+doors = PackedVector3Array(0, 0, -9.3, 0, 0, 9.3)
+lines = PackedStringArray("Библиотека сама подсунула мне эту книгу. Кажется, она знает, что завтра контрольная.", "Ш-ш! Я на самом интересном месте. Дракон как раз решил извиниться.", "Делаю уроки под парящими свечами. Воск не капает, я проверяю.", "Если книга вырывается, почеши ей корешок.", "Профессор Теодор разрешает брать по три книги. Четвёртая идёт за тобой сама.")
+chatter = PackedStringArray("О чём твоя?|Пока не решила. Первая глава спорит со второй.", "Ты уже дочитал?|Нет, она меня.", "Тише!|Это не я, это словарь.")
+
+[node name="Desk1" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.908, 0, 6.763)
+rotation = Vector3(0, 2.62, 0)
+script = ExtResource("pupil_spot")
+task = "read"
+
+[node name="Desk2" type="Marker3D" parent="Pupils"]
+position = Vector3(-6.761, 0, 3.912)
+rotation = Vector3(0, 2.09, 0)
+script = ExtResource("pupil_spot")
+task = "write"
+
+[node name="Desk3" type="Marker3D" parent="Pupils"]
+position = Vector3(3.908, 0, 6.763)
+rotation = Vector3(0, -2.62, 0)
+script = ExtResource("pupil_spot")
+task = "read"
+
+[node name="Desk4" type="Marker3D" parent="Pupils"]
+position = Vector3(6.761, 0, 3.912)
+rotation = Vector3(0, -2.09, 0)
+script = ExtResource("pupil_spot")
+task = "inspect"
+
+[node name="Desk5" type="Marker3D" parent="Pupils"]
+position = Vector3(7.81, 0, 0.001)
+rotation = Vector3(0, -1.57, 0)
+script = ExtResource("pupil_spot")
+task = "read"
+
+[node name="Desk6" type="Marker3D" parent="Pupils"]
+position = Vector3(3.91, 0, -6.761)
+rotation = Vector3(0, -0.52, 0)
+script = ExtResource("pupil_spot")
+task = "write"
+
+[node name="Ladder" type="Marker3D" parent="Pupils"]
+position = Vector3(6.458, 0, -3.735)
+rotation = Vector3(0, -1.05, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"
+line = "Самые интересные книги живут на верхней полке. Они любят, когда к ним залезают."
+
+[node name="Whisper1" type="Marker3D" parent="Pupils"]
+position = Vector3(-5.6, 0, -3.0)
+rotation = Vector3(0, -0.661, 0)
+script = ExtResource("pupil_spot")
+task = "chat"
+circle = 1
+
+[node name="Whisper2" type="Marker3D" parent="Pupils"]
+position = Vector3(-4.4, 0, -4.4)
+rotation = Vector3(0, 2.356, 0)
+script = ExtResource("pupil_spot")
+task = "listen"
+circle = 1
+
+[node name="Floor1" type="Marker3D" parent="Pupils"]
+position = Vector3(4.9, 0, 2.4)
+rotation = Vector3(0, 0.528, 0)
+script = ExtResource("pupil_spot")
+pose = 2
+task = "read"
+circle = 2
+
+[node name="Floor2" type="Marker3D" parent="Pupils"]
+position = Vector3(3.6, 0, 1.3)
+rotation = Vector3(0, -2.2, 0)
+script = ExtResource("pupil_spot")
+pose = 2
+task = "read"
+circle = 2

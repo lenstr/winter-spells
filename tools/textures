@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+tools/godot --headless --import
+bun tools/art/textures.ts
+tools/godot --headless --import
+bun tools/art/textures.ts --check

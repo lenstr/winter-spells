@@ -1,0 +1,53 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_premul_alpha, depth_draw_never, shadows_disabled, fog_disabled;
+
+// The needle of the compass, drawn as a distance field on a single quad.
+// Its edge stays smooth on a phone without multisampling, the dark rim
+// separates it from bright sand and the halo from a dark hall.
+uniform vec3 bright : source_color = vec3(1.0, 0.96, 0.74);
+uniform vec3 gold : source_color = vec3(1.0, 0.72, 0.2);
+uniform vec3 rim : source_color = vec3(0.02, 0.2, 0.27);
+uniform vec3 halo : source_color = vec3(1.0, 0.7, 0.28);
+uniform float seconds = 0.0;
+varying float shown;
+varying float pulse;
+
+const vec2 TIP = vec2(0.0, 0.66);
+const vec2 TAIL = vec2(0.5, -0.56);
+const vec2 NOTCH = vec2(0.0, -0.25);
+
+void vertex() {
+	// Red holds the place in the row, alpha the strength of this arrow.
+	float beat = 0.5 + 0.5 * cos(COLOR.r + seconds * 4.4);
+	pulse = beat * beat * beat;
+	VERTEX *= 1.0 + 0.13 * pulse;
+	float gap = -(MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).z;
+	shown = COLOR.a * smoothstep(0.9, 2.0, gap);
+}
+
+float segment(vec2 p, vec2 a, vec2 b) {
+	vec2 along = b - a;
+	return length(p - a - along * clamp(dot(p - a, along) / dot(along, along), 0.0, 1.0));
+}
+
+float side(vec2 p, vec2 a, vec2 b) {
+	return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+}
+
+void fragment() {
+	vec2 p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y * 2.0);
+	vec2 q = vec2(abs(p.x), p.y);
+	float range = min(segment(q, TIP, TAIL), segment(q, TAIL, NOTCH));
+	bool inside = side(q, TIP, TAIL) < 0.0 && side(q, TAIL, NOTCH) < 0.0;
+	float d = (inside ? -range : range) - 0.045;
+	float edge = max(fwidth(p.y), fwidth(p.x)) * 0.9;
+	float body = 1.0 - smoothstep(-edge, edge, d);
+	float cover = 1.0 - smoothstep(-edge, edge, d - 0.075);
+	float ridge = smoothstep(-edge, edge, p.x);
+	vec3 metal = mix(bright, gold, 0.22 + 0.68 * ridge);
+	metal *= 0.9 + 0.16 * p.y + 0.24 * pulse;
+	float glow = exp(-max(d, 0.0) * 9.0) * (1.0 - smoothstep(0.68, 0.98, length(p)));
+	glow *= (1.0 - cover) * (0.24 + 0.5 * pulse);
+	ALBEDO = (mix(rim, metal, body) * cover + halo * glow) * shown;
+	ALPHA = (cover * 0.97 + glow * 0.3) * shown;
+}

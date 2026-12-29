@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/compartment.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/sofa_left.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/sofa_right.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/coach_tea.tscn" id="6"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="7"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2.56, 0.1, 3.64)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(5.92, 4, 6.42)
+
+[node name="Купе1" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/express.wsp"
+model = "compartment0"
+number = 1
+halo_size = 1.75
+brightness = 0.84
+
+[node name="Проход" type="Area3D" parent="."]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный экспресс"
+zone = "coach"
+indoor = true
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проход"]
+position = Vector3(0, 0, 0.76)
+shape = SubResource("Shape_0")
+
+[node name="Слева" instance=ExtResource("4") parent="."]
+position = Vector3(-2.02, 0, 1.54)
+model = "sofa0_left"
+
+[node name="Справа" instance=ExtResource("5") parent="."]
+position = Vector3(2.02, 0, 1.54)
+model = "sofa0_right"
+
+[node name="У окна" instance=ExtResource("6") parent="."]
+position = Vector3(0, 0, 3.53)
+
+[node name="Приглашение" type="Area3D" parent="."]
+script = ExtResource("7")
+key = "compartment"
+index = 0
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Приглашение"]
+position = Vector3(0, 1, -0.38)
+shape = SubResource("Shape_3")
+
+[node name="Встать" type="Marker3D" parent="."]
+position = Vector3(0, 0, -1.45)
+rotation = Vector3(0, 3.141592653589793, 0)

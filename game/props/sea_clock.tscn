@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 3.4
+radius = 3.01
+
+[node name="Лунные часы" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/seafront.wsp"
+model = "moon_base"
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("Shape_0")
+
+[node name="Луна" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/seafront.wsp"
+model = "moon"
+movement = 2
+position = Vector3(0, 3.28, 0)
+
+[node name="К часам" type="Marker3D" parent="."]
+position = Vector3(0, 0, 5)
+script = ExtResource("3")
+kind = 0
+key = "moon"
+chart_position = Vector2(50, 74)
+caption = "Лунные часы"
+symbol = "stars"

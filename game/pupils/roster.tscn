@@ -1,0 +1,713 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/pupils/pupil_roster.gd" id="1"]
+[ext_resource type="Script" path="res://game/pupils/pupil_card.gd" id="2"]
+
+[node name="Roster" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Златокрыл" type="Node3D" parent="."]
+position = Vector3(-13.5, 0, 0)
+
+[node name="Альт" type="Marker3D" parent="Златокрыл"]
+position = Vector3(-3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+resident = 7
+hero = 1
+stature = 0.86
+hobby = "workshop1"
+friend = NodePath("../Рома")
+lessons = 1
+
+[node name="Рома" type="Marker3D" parent="Златокрыл"]
+position = Vector3(-1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+hero = 1
+stature = 0.86
+pace = 1.62
+friend = NodePath("../Альт")
+hobby = "workshop1"
+line = "Альт свистит грифону, а я ловлю воробьёв, которые прилетают вместо него."
+question = "Чему учишься у Альта?"
+reply = "Терпению! Он свистел сто раз, и на сто первый прилетела ворона. Очень вежливая."
+
+[node name="Злата" type="Marker3D" parent="Златокрыл"]
+position = Vector3(-0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+hair = 2
+stature = 0.84
+pace = 1.55
+friend = NodePath("../Кира")
+hobby = "workshop0"
+line = "Пишу письмо своей метле. Она стоит в шкафу и, наверное, скучает."
+question = "Метла умеет читать?"
+reply = "Нет, но ей нравится, как шуршит бумага."
+
+[node name="Кира" type="Marker3D" parent="Златокрыл"]
+position = Vector3(0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+style = 1
+hair = 4
+stature = 0.88
+pace = 1.58
+friend = NodePath("../Злата")
+hobby = "workshop5"
+line = "Я заведу часы так, чтобы перемена длилась вдвое дольше. Никому не говори!"
+question = "А вдруг заметят?"
+reply = "Тогда скажу, что это ветер подтолкнул стрелку."
+
+[node name="Степан" type="Marker3D" parent="Златокрыл"]
+position = Vector3(1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+hero = 1
+style = 1
+hair = 1
+stature = 0.9
+pace = 1.42
+friend = NodePath("../Варя")
+hobby = "workshop3"
+line = "Чемпион не бегает по лестницам. Чемпион летит! Но пока пешком."
+question = "Какой у тебя рекорд?"
+reply = "Три кольца подряд. Четвёртое я тоже почти поймал. Лбом."
+
+[node name="Варя" type="Marker3D" parent="Златокрыл"]
+position = Vector3(3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+hair = 3
+stature = 0.8
+pace = 1.6
+friend = NodePath("../Степан")
+hobby = "workshop7"
+line = "Булочки с корицей надо есть на высоте. Так вкус долетает до самых ушей."
+question = "А крошки?"
+reply = "Крошки достаются совам. У нас уговор."
+
+[node name="Ян" type="Marker3D" parent="Златокрыл"]
+position = Vector3(-3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+course = 1
+resident = 9
+hero = 1
+stature = 0.83
+hobby = "workshop0"
+lessons = 1
+friend = NodePath("../Дана")
+
+[node name="Дана" type="Marker3D" parent="Златокрыл"]
+position = Vector3(-1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+course = 1
+style = 1
+hair = 5
+stature = 0.85
+pace = 1.7
+friend = NodePath("../Ян")
+hobby = "workshop1"
+line = "Ян считает прыжки, а я считаю, сколько раз он сбился."
+question = "И сколько?"
+reply = "Шестнадцать. Или семнадцать. Ой, теперь и я сбилась!"
+
+[node name="Глеб" type="Marker3D" parent="Златокрыл"]
+position = Vector3(-0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+course = 1
+hero = 1
+hair = 3
+stature = 0.89
+pace = 1.5
+friend = NodePath("../Алиса")
+hobby = "workshop5"
+line = "Собираю механическую птицу. Летать не хочет, зато отлично ворчит."
+question = "Что ей мешает?"
+reply = "Наверное, характер. Он у неё от моего будильника."
+
+[node name="Алиса" type="Marker3D" parent="Златокрыл"]
+position = Vector3(0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+course = 1
+stature = 0.87
+pace = 1.52
+friend = NodePath("../Глеб")
+hobby = "workshop2"
+line = "Если петь на лету, песня остаётся висеть в воздухе. Потом её можно собрать."
+question = "Споёшь что-нибудь?"
+reply = "Ля-а-а! Всё, теперь осторожно, не задень вон ту ноту."
+
+[node name="Костя" type="Marker3D" parent="Златокрыл"]
+position = Vector3(1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+course = 1
+hero = 1
+style = 1
+hair = 1
+stature = 0.83
+pace = 1.64
+friend = NodePath("../Юна")
+hobby = "workshop0"
+line = "Договорился с совой: я ношу её письма, она мои тетрадки. Она уже две потеряла."
+question = "А домашнее задание?"
+reply = "Вот как раз его она и потеряла. Честное слово!"
+
+[node name="Юна" type="Marker3D" parent="Златокрыл"]
+position = Vector3(3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+course = 1
+style = 1
+hair = 2
+stature = 0.82
+pace = 1.48
+friend = NodePath("../Костя")
+hobby = "workshop4"
+line = "В зимнем саду есть лист размером с парус. Хочу на нём прокатиться!"
+question = "Лист не против?"
+reply = "Я его спросила. Он кивнул. Правда, был сквозняк."
+
+[node name="Лунолесье" type="Node3D" parent="."]
+position = Vector3(-4.5, 0, 0)
+
+[node name="Соня" type="Marker3D" parent="Лунолесье"]
+position = Vector3(-3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+resident = 13
+stature = 0.79
+hobby = "workshop2"
+friend = NodePath("../Марта")
+lessons = 1
+
+[node name="Марта" type="Marker3D" parent="Лунолесье"]
+position = Vector3(-1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+hair = 2
+stature = 0.82
+pace = 1.5
+friend = NodePath("../Соня")
+hobby = "workshop2"
+line = "Соня собирает звуки, а я ношу для них коробочку. Слышишь, там что-то гудит?"
+question = "Что в коробочке?"
+reply = "Скрип калитки, два чиха и один очень красивый «бульк»."
+
+[node name="Гриша" type="Marker3D" parent="Лунолесье"]
+position = Vector3(-0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+hero = 1
+stature = 0.87
+pace = 1.44
+friend = NodePath("../Макар")
+hobby = "workshop4"
+line = "Мой папоротник вырос на два пальца. Я показываю ему по утрам пример."
+question = "Какой пример?"
+reply = "Встаю на цыпочки и тянусь. Он повторяет!"
+
+[node name="Макар" type="Marker3D" parent="Лунолесье"]
+position = Vector3(0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+hero = 1
+style = 1
+hair = 1
+stature = 0.9
+pace = 1.4
+friend = NodePath("../Гриша")
+hobby = "workshop7"
+line = "В пекарне тесто дышит. Если приложить ухо, оно рассказывает про печку."
+question = "Что оно говорит?"
+reply = "«Пых». Это значит «скоро»."
+
+[node name="Оля" type="Marker3D" parent="Лунолесье"]
+position = Vector3(1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+style = 1
+hair = 3
+stature = 0.8
+pace = 1.55
+friend = NodePath("../Лёня")
+hobby = "workshop6"
+line = "Нашла в архиве сухой цветок. Ему сто лет, а пахнет, как вчера."
+question = "Кто его прислал?"
+reply = "На конверте написано: «Не скажу». Теперь мне ещё интереснее!"
+
+[node name="Лёня" type="Marker3D" parent="Лунолесье"]
+position = Vector3(3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+hero = 1
+hair = 5
+stature = 0.81
+pace = 1.58
+friend = NodePath("../Оля")
+hobby = "workshop0"
+line = "Кормлю сов по расписанию. Они сами его составили, там одни обеды."
+question = "А сон?"
+reply = "Сон у них между обедом и обедом."
+
+[node name="Лея" type="Marker3D" parent="Лунолесье"]
+position = Vector3(-3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+course = 1
+resident = 8
+stature = 0.8
+hobby = "workshop4"
+lessons = 2
+friend = NodePath("../Захар")
+
+[node name="Захар" type="Marker3D" parent="Лунолесье"]
+position = Vector3(-1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+course = 1
+hero = 1
+style = 1
+hair = 5
+stature = 0.86
+pace = 1.6
+friend = NodePath("../Лея")
+hobby = "workshop4"
+line = "Лея узнаёт всех по запаху. Я для неё «варенье и мокрый шарф»."
+question = "А я чем пахну?"
+reply = "Снегом и приключениями. Это Лея так сказала!"
+
+[node name="Рада" type="Marker3D" parent="Лунолесье"]
+position = Vector3(-0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+course = 1
+stature = 0.88
+pace = 1.46
+friend = NodePath("../Ефим")
+hobby = "workshop3"
+line = "Завариваю чай из лепестков. Один глоток — и вспоминаешь лето."
+question = "Можно попробовать?"
+reply = "Конечно! Только не удивляйся, если захочется босиком по траве."
+
+[node name="Ефим" type="Marker3D" parent="Лунолесье"]
+position = Vector3(0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+course = 1
+hero = 1
+hair = 1
+stature = 0.84
+pace = 1.5
+friend = NodePath("../Рада")
+hobby = "workshop1"
+line = "Рисую карту муравьиных дорог. У них движение живее, чем в галерее на перемене!"
+question = "Муравьи не путаются?"
+reply = "Никогда. У них правая сторона. Как у нас в коридоре."
+
+[node name="Стеша" type="Marker3D" parent="Лунолесье"]
+position = Vector3(1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+course = 1
+style = 1
+hair = 2
+stature = 0.83
+pace = 1.62
+friend = NodePath("../Боря")
+hobby = "workshop2"
+line = "Тихонько подпеваю флейте. Она стесняется играть одна."
+question = "Она живая?"
+reply = "Немножко. Деревья ведь помнят, что были живыми."
+
+[node name="Боря" type="Marker3D" parent="Лунолесье"]
+position = Vector3(3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 1
+course = 1
+hero = 1
+style = 1
+hair = 3
+stature = 0.89
+pace = 1.38
+friend = NodePath("../Стеша")
+hobby = "workshop7"
+line = "Ёжик в моей шапке спит третий день. Хожу без шапки. Что поделать!"
+question = "Как его зовут?"
+reply = "Шапка. Чтобы не путаться."
+
+[node name="Звездочёт" type="Node3D" parent="."]
+position = Vector3(4.5, 0, 0)
+
+[node name="Тая" type="Marker3D" parent="Звездочёт"]
+position = Vector3(-3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+resident = 12
+stature = 0.83
+hobby = "workshop4"
+friend = NodePath("../Платон")
+lessons = 1
+
+[node name="Платон" type="Marker3D" parent="Звездочёт"]
+position = Vector3(-1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+hero = 1
+stature = 0.86
+pace = 1.46
+friend = NodePath("../Тая")
+hobby = "workshop1"
+line = "Тая разговаривает с Луной, а я записываю ответы. Почерк у Луны ужасный."
+question = "Что она ответила?"
+reply = "Что ей нравится, когда ей машут. Помаши вечером!"
+
+[node name="Вера" type="Marker3D" parent="Звездочёт"]
+position = Vector3(-0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+hair = 4
+stature = 0.85
+pace = 1.5
+friend = NodePath("../Тимур")
+hobby = "workshop6"
+line = "Разбираю старые предсказания. Одно сбылось! «В среду будет среда»."
+question = "А про меня есть?"
+reply = "Есть! «Кто-то спросит про предсказание». Видишь, как точно?"
+
+[node name="Тимур" type="Marker3D" parent="Звездочёт"]
+position = Vector3(0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+hero = 1
+style = 1
+hair = 2
+stature = 0.88
+pace = 1.54
+friend = NodePath("../Вера")
+hobby = "workshop5"
+line = "Часы спешат, звёзды опаздывают, а я ровно посередине."
+question = "Кому верить?"
+reply = "Животу. Он всегда знает, когда обед."
+
+[node name="Инга" type="Marker3D" parent="Звездочёт"]
+position = Vector3(1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+style = 1
+hair = 3
+stature = 0.87
+pace = 1.48
+friend = NodePath("../Илья")
+hobby = "workshop2"
+line = "Каждая звезда звучит. Полярная поёт «до», она у нас самая серьёзная."
+question = "А Солнце?"
+reply = "Солнце — это барабан! Бум, и утро."
+
+[node name="Илья" type="Marker3D" parent="Звездочёт"]
+position = Vector3(3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+hero = 1
+hair = 1
+stature = 0.79
+pace = 1.66
+friend = NodePath("../Инга")
+hobby = "workshop7"
+line = "Пеку печенье в форме созвездий. Большая Медведица уже съедена."
+question = "Кто её съел?"
+reply = "Гончие Псы. То есть я и ещё двое."
+
+[node name="Ника" type="Marker3D" parent="Звездочёт"]
+position = Vector3(-3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+course = 1
+resident = 6
+stature = 0.88
+hobby = "workshop5"
+friend = NodePath("../Эля")
+
+[node name="Эля" type="Marker3D" parent="Звездочёт"]
+position = Vector3(-1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+course = 1
+hair = 1
+stature = 0.83
+pace = 1.5
+friend = NodePath("../Ника")
+hobby = "workshop1"
+line = "Ника считает звёзды во дворе, а я держу для неё пальцы. Своих ей не хватает!"
+question = "Сколько насчитали?"
+reply = "Двадцать пальцев и одну звезду. Мы ещё в начале пути."
+
+[node name="Денис" type="Marker3D" parent="Звездочёт"]
+position = Vector3(-0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+course = 1
+hero = 1
+hair = 2
+stature = 0.9
+pace = 1.44
+friend = NodePath("../Нина")
+hobby = "workshop6"
+line = "Кто-то сто лет назад написал: «Скоро буду». Ждём!"
+question = "Кто это был?"
+reply = "Подпись смазалась. Дракон, дядя или Дания. Склоняюсь к дяде."
+
+[node name="Нина" type="Marker3D" parent="Звездочёт"]
+position = Vector3(0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+course = 1
+style = 1
+stature = 0.84
+pace = 1.56
+friend = NodePath("../Денис")
+hobby = "workshop3"
+line = "В чашке у меня вчера плавала целая галактика. Потом я размешала сахар."
+question = "И что стало?"
+reply = "Стало сладко. Наверное, там теперь все счастливы."
+
+[node name="Юра" type="Marker3D" parent="Звездочёт"]
+position = Vector3(1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+course = 1
+hero = 1
+style = 1
+hair = 4
+stature = 0.82
+pace = 1.6
+friend = NodePath("../Олег")
+hobby = "workshop0"
+line = "Совы видят в темноте. Прошу одну посветить мне глазами, а она моргает."
+question = "Зачем тебе свет?"
+reply = "Дочитать! Там герой уже три страницы падает с лестницы."
+
+[node name="Олег" type="Marker3D" parent="Звездочёт"]
+position = Vector3(3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 2
+course = 1
+hero = 1
+hair = 3
+stature = 0.86
+pace = 1.42
+friend = NodePath("../Юра")
+hobby = "workshop5"
+line = "Сплю на лекциях только одним глазом. Второй записывает."
+question = "И получается?"
+reply = "Не очень. Утром глаза поспорили, кто сегодня дежурный."
+
+[node name="Мореглас" type="Node3D" parent="."]
+position = Vector3(13.5, 0, 0)
+
+[node name="Эмма" type="Marker3D" parent="Мореглас"]
+position = Vector3(-3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+resident = 10
+stature = 0.88
+hobby = "workshop3"
+lessons = 2
+friend = NodePath("../Лота")
+
+[node name="Лота" type="Marker3D" parent="Мореглас"]
+position = Vector3(-1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+style = 1
+hair = 1
+stature = 0.83
+pace = 1.52
+friend = NodePath("../Эмма")
+hobby = "workshop2"
+line = "Эмма танцует, а я ей считаю: и раз, и два, и плюх!"
+question = "Почему «плюх»?"
+reply = "Потому что «три» у нас всегда в сугробе."
+
+[node name="Никита" type="Marker3D" parent="Мореглас"]
+position = Vector3(-0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+hero = 1
+hair = 2
+stature = 0.87
+pace = 1.5
+friend = NodePath("../Мила")
+hobby = "workshop7"
+line = "Рыбное печенье придумал я. То есть печенье в форме рыбок! Не пугайся."
+question = "Вкусно?"
+reply = "Хвостики лучше всего. Они хрустят, как первый лёд."
+
+[node name="Мила" type="Marker3D" parent="Мореглас"]
+position = Vector3(0.65, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+stature = 0.81
+pace = 1.58
+friend = NodePath("../Никита")
+hobby = "workshop3"
+line = "Пузырьки в чае поднимаются парами. Я думаю, они дружат."
+question = "А кто останется один?"
+reply = "Последний ждёт ложку. Тогда у всех начинается карусель!"
+
+[node name="Паша" type="Marker3D" parent="Мореглас"]
+position = Vector3(1.95, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+hero = 1
+style = 1
+hair = 3
+stature = 0.89
+pace = 1.46
+friend = NodePath("../Тома")
+hobby = "workshop5"
+line = "Починил водяные часы. Теперь в них живёт головастик и следит за временем."
+question = "Он не опаздывает?"
+reply = "Только весной. Весной у него дела."
+
+[node name="Тома" type="Marker3D" parent="Мореглас"]
+position = Vector3(3.25, 0, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+style = 1
+hair = 4
+stature = 0.86
+pace = 1.54
+friend = NodePath("../Паша")
+hobby = "workshop6"
+line = "Нашла письмо в бутылке. А внутри ещё бутылка. А в ней…"
+question = "Что в ней?"
+reply = "Записка: «Продолжение следует». Вот ведь хитрецы!"
+
+[node name="Филипп" type="Marker3D" parent="Мореглас"]
+position = Vector3(-3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+course = 1
+resident = 11
+hero = 1
+stature = 0.78
+hobby = "workshop6"
+friend = NodePath("../Сеня")
+
+[node name="Сеня" type="Marker3D" parent="Мореглас"]
+position = Vector3(-1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+course = 1
+hero = 1
+style = 1
+hair = 1
+stature = 0.8
+pace = 1.4
+friend = NodePath("../Филипп")
+hobby = "workshop6"
+line = "Филипп ищет сбежавшую книгу, а я караулю дверь. Книги боятся щекотки."
+question = "Поймали кого-нибудь?"
+reply = "Одну. Она оказалась тетрадкой по чарам, моей же."
+
+[node name="Ксюша" type="Marker3D" parent="Мореглас"]
+position = Vector3(-0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+course = 1
+hair = 3
+stature = 0.85
+pace = 1.55
+friend = NodePath("../Вадим")
+hobby = "workshop1"
+line = "На моей карте озеро каждый день чуть-чуть другое. Наверное, оно ворочается во сне."
+question = "Карта не врёт?"
+reply = "Карта мечтает. Это другое!"
+
+[node name="Вадим" type="Marker3D" parent="Мореглас"]
+position = Vector3(0.65, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+course = 1
+hero = 1
+stature = 0.88
+pace = 1.6
+friend = NodePath("../Ксюша")
+hobby = "workshop0"
+line = "Отправил письмо самому себе. Хочу проверить, рад ли я буду."
+question = "И что внутри?"
+reply = "Секрет! Даже от меня. Я заклеил и забыл."
+
+[node name="Дарина" type="Marker3D" parent="Мореглас"]
+position = Vector3(1.95, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+course = 1
+style = 1
+hair = 4
+stature = 0.87
+pace = 1.48
+friend = NodePath("../Стас")
+hobby = "workshop4"
+line = "Фонтан в зимнем саду знает три песни. Четвёртую учим вместе."
+question = "О чём она?"
+reply = "О капле, которая хотела стать морем. И стала! В самом конце."
+
+[node name="Стас" type="Marker3D" parent="Мореглас"]
+position = Vector3(3.25, 0, 1.8)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("2")
+house = 3
+course = 1
+hero = 1
+style = 1
+hair = 2
+stature = 0.84
+pace = 1.5
+friend = NodePath("../Дарина")
+hobby = "workshop2"
+line = "Играю на стаканах с водой. Чем меньше воды, тем громче мне хочется пить."
+question = "Сыграешь?"
+reply = "Дзынь! Это был вальс. Очень короткий."

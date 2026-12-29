@@ -1,0 +1,323 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="3"]
+[ext_resource type="Script" path="res://game/nursery/shapes/stem_mesh.gd" id="4"]
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_1"]
+script = ExtResource("2")
+around = 24
+along = 14
+profile = PackedVector2Array(0, 0.07, 0.36, 0.07, 0.405, 0.11, 0.37, 0.2, 0.24, 0.32, 0, 0.355)
+
+[sub_resource type="TorusMesh" id="TorusMesh_2"]
+inner_radius = 0.355
+outer_radius = 0.43
+rings = 24
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radial_segments = 6
+rings = 4
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_4"]
+radial_segments = 16
+rings = 5
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_5"]
+radial_segments = 16
+rings = 10
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_6"]
+script = ExtResource("4")
+around = 10
+along = 4
+path = PackedVector3Array(0, 0.12, 0.2, 0, 0.15, 0.32)
+radii = PackedFloat32Array(0.085, 0.08)
+rounding = 0
+
+[sub_resource type="SphereMesh" id="SphereMesh_7"]
+radial_segments = 10
+rings = 5
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_8"]
+script = ExtResource("4")
+around = 6
+along = 5
+path = PackedVector3Array(0, 0.08, -0.36, 0, 0.07, -0.48)
+radii = PackedFloat32Array(0.04, 0.012)
+
+[sub_resource type="SphereMesh" id="SphereMesh_9"]
+radial_segments = 10
+rings = 4
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_10"]
+radial_segments = 10
+rings = 6
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_11"]
+radial_segments = 8
+rings = 4
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_12"]
+script = ExtResource("4")
+around = 6
+along = 8
+path = PackedVector3Array(-0.0361, 0.1668, 0.4946, -0.0181, 0.1511, 0.4929, 0, 0.1459, 0.492, 0.0181, 0.1511, 0.4929, 0.0361, 0.1668, 0.4946)
+radii = PackedFloat32Array(0.0066, 0.0095, 0.0066)
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_13"]
+script = ExtResource("4")
+around = 6
+along = 8
+path = PackedVector3Array(-0.095, 0.219, 0.4705, -0.0769, 0.2347, 0.4789, -0.0589, 0.2399, 0.4862, -0.0408, 0.2347, 0.494, -0.0228, 0.219, 0.5009)
+radii = PackedFloat32Array(0.0081, 0.0104, 0.0081)
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_14"]
+script = ExtResource("4")
+around = 6
+along = 8
+path = PackedVector3Array(0.0228, 0.219, 0.5009, 0.0408, 0.2347, 0.494, 0.0589, 0.2399, 0.4862, 0.0769, 0.2347, 0.4789, 0.095, 0.219, 0.4705)
+radii = PackedFloat32Array(0.0081, 0.0104, 0.0081)
+
+[node name="Turtle" type="Node3D"]
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("1")
+palette = PackedColorArray(0.498, 0.8157, 0.4157, 1)
+
+[node name="Shell" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_1")
+swatch = 0
+
+[node name="Rim" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0, 0.105, 0)
+scale = Vector3(1, 1.1, 1)
+mesh = SubResource("TorusMesh_2")
+tint = Color(1, 0.8863, 0.6275, 1)
+shade = Color(0.851, 0.6039, 0.3216, 1)
+
+[node name="Plate" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0, 0.352, 0)
+scale = Vector3(0.11, 0.018, 0.11)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Plate2" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0.2165, 0.298, 0.125)
+rotation = Vector3(0, -0.5236, -0.6807)
+scale = Vector3(0.088, 0.022, 0.088)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Plate3" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0, 0.298, 0.25)
+rotation = Vector3(0, -1.5708, -0.6807)
+scale = Vector3(0.088, 0.022, 0.088)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Plate4" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(-0.2165, 0.298, 0.125)
+rotation = Vector3(0, -2.618, -0.6807)
+scale = Vector3(0.088, 0.022, 0.088)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Plate5" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(-0.2165, 0.298, -0.125)
+rotation = Vector3(0, -3.6652, -0.6807)
+scale = Vector3(0.088, 0.022, 0.088)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Plate6" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0, 0.298, -0.25)
+rotation = Vector3(0, -4.7124, -0.6807)
+scale = Vector3(0.088, 0.022, 0.088)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Plate7" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0.2165, 0.298, -0.125)
+rotation = Vector3(0, -5.7596, -0.6807)
+scale = Vector3(0.088, 0.022, 0.088)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 0.9529, 0.8118, 1)
+
+[node name="Under" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0, 0.06, 0)
+scale = Vector3(0.34, 0.05, 0.34)
+mesh = SubResource("SphereMesh_4")
+tint = Color(1, 0.8863, 0.6275, 1)
+shade = Color(0.851, 0.6039, 0.3216, 1)
+
+[node name="Head" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0, 0.2, 0.36)
+scale = Vector3(0.15, 0.14, 0.14)
+mesh = SubResource("SphereMesh_5")
+tint = Color(0.749, 0.9098, 0.5412, 1)
+shade = Color(0.4353, 0.7098, 0.4157, 1)
+
+[node name="Neck" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_6")
+tint = Color(0.6627, 0.8627, 0.502, 1)
+shade = Color(0.4353, 0.7098, 0.4157, 1)
+
+[node name="Foot" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(-0.27, 0.05, -0.22)
+rotation = Vector3(0, 0.5585, 0)
+scale = Vector3(0.095, 0.05, 0.12)
+mesh = SubResource("SphereMesh_7")
+tint = Color(0.6627, 0.8627, 0.502, 1)
+shade = Color(0.3647, 0.6471, 0.3922, 1)
+
+[node name="Foot2" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(-0.27, 0.05, 0.22)
+rotation = Vector3(0, -0.5585, 0)
+scale = Vector3(0.095, 0.05, 0.12)
+mesh = SubResource("SphereMesh_7")
+tint = Color(0.6627, 0.8627, 0.502, 1)
+shade = Color(0.3647, 0.6471, 0.3922, 1)
+
+[node name="Foot3" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0.27, 0.05, -0.22)
+rotation = Vector3(0, -0.5585, 0)
+scale = Vector3(0.095, 0.05, 0.12)
+mesh = SubResource("SphereMesh_7")
+tint = Color(0.6627, 0.8627, 0.502, 1)
+shade = Color(0.3647, 0.6471, 0.3922, 1)
+
+[node name="Foot4" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0.27, 0.05, 0.22)
+rotation = Vector3(0, 0.5585, 0)
+scale = Vector3(0.095, 0.05, 0.12)
+mesh = SubResource("SphereMesh_7")
+tint = Color(0.6627, 0.8627, 0.502, 1)
+shade = Color(0.3647, 0.6471, 0.3922, 1)
+
+[node name="Tail" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_8")
+tint = Color(0.6627, 0.8627, 0.502, 1)
+
+[node name="Cheek" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(-0.0997, 0.1734, 0.4611)
+rotation = Vector3(0.1969, -0.7099, 0)
+scale = Vector3(0.0304, 0.019, 0.0076)
+mesh = SubResource("SphereMesh_9")
+tint = Color(1, 0.4902, 0.549, 1)
+
+[node name="Cheek2" type="MeshInstance3D" parent="Body"]
+script = ExtResource("3")
+position = Vector3(0.0997, 0.1734, 0.4611)
+rotation = Vector3(0.1969, 0.7099, 0)
+scale = Vector3(0.0304, 0.019, 0.0076)
+mesh = SubResource("SphereMesh_9")
+tint = Color(1, 0.4902, 0.549, 1)
+
+[node name="Awake" type="Node3D" parent="."]
+script = ExtResource("1")
+shadow = false
+
+[node name="Eye" type="MeshInstance3D" parent="Awake"]
+script = ExtResource("3")
+position = Vector3(-0.0589, 0.2285, 0.4856)
+rotation = Vector3(-0.2071, -0.3879, 0)
+scale = Vector3(0.0323, 0.0456, 0.0171)
+mesh = SubResource("SphereMesh_10")
+tint = Color(0.1647, 0.0902, 0.1882, 1)
+
+[node name="Glint" type="MeshInstance3D" parent="Awake"]
+script = ExtResource("3")
+position = Vector3(-0.0494, 0.2456, 0.4993)
+rotation = Vector3(-0.2071, -0.3879, 0)
+scale = Vector3(0.0114, 0.0133, 0.0076)
+mesh = SubResource("SphereMesh_11")
+tint = Color(1, 1, 1, 1)
+glow = 0.9
+
+[node name="Eye2" type="MeshInstance3D" parent="Awake"]
+script = ExtResource("3")
+position = Vector3(0.0589, 0.2285, 0.4856)
+rotation = Vector3(-0.2071, 0.3879, 0)
+scale = Vector3(0.0323, 0.0456, 0.0171)
+mesh = SubResource("SphereMesh_10")
+tint = Color(0.1647, 0.0902, 0.1882, 1)
+
+[node name="Glint2" type="MeshInstance3D" parent="Awake"]
+script = ExtResource("3")
+position = Vector3(0.0684, 0.2456, 0.4912)
+rotation = Vector3(-0.2071, 0.3879, 0)
+scale = Vector3(0.0114, 0.0133, 0.0076)
+mesh = SubResource("SphereMesh_11")
+tint = Color(1, 1, 1, 1)
+glow = 0.9
+
+[node name="Smile" type="MeshInstance3D" parent="Awake"]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_12")
+tint = Color(0.4196, 0.1255, 0.2118, 1)
+
+[node name="Happy" type="Node3D" parent="."]
+script = ExtResource("1")
+shadow = false
+visible = false
+
+[node name="Lid" type="MeshInstance3D" parent="Happy"]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_13")
+tint = Color(0.1647, 0.0902, 0.1882, 1)
+
+[node name="Lid2" type="MeshInstance3D" parent="Happy"]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_14")
+tint = Color(0.1647, 0.0902, 0.1882, 1)
+
+[node name="Mouth" type="MeshInstance3D" parent="Happy"]
+script = ExtResource("3")
+position = Vector3(0, 0.1601, 0.4942)
+rotation = Vector3(0.289, 0, 0)
+scale = Vector3(0.0285, 0.0323, 0.0114)
+mesh = SubResource("SphereMesh_10")
+tint = Color(0.4196, 0.1255, 0.2118, 1)
+
+[node name="Tongue" type="MeshInstance3D" parent="Happy"]
+script = ExtResource("3")
+position = Vector3(0, 0.1449, 0.4925)
+rotation = Vector3(0.4045, 0, 0)
+scale = Vector3(0.0171, 0.0133, 0.0104)
+mesh = SubResource("SphereMesh_11")
+tint = Color(1, 0.4902, 0.549, 1)

@@ -1,0 +1,1092 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="Shape_box0"]
+size = Vector3(33.6, 0.14, 22.7)
+
+[sub_resource type="BoxShape3D" id="Shape_box1"]
+size = Vector3(16.4, 0.14, 2)
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder2"]
+height = 4.4
+radius = 5.35
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder3"]
+height = 2.8
+radius = 6.2
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder4"]
+height = 4.4
+radius = 3.75
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder5"]
+height = 2.8
+radius = 4.3
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder6"]
+height = 4.4
+radius = 3.25
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder7"]
+height = 2.8
+radius = 3.7
+
+[sub_resource type="BoxShape3D" id="Shape_box8"]
+size = Vector3(9.4, 1.3, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_box9"]
+size = Vector3(22.4, 1.3, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_box10"]
+size = Vector3(8.6, 1.3, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_box11"]
+size = Vector3(2, 1.3, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_box12"]
+size = Vector3(6.4, 1.3, 0.36)
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder13"]
+height = 21
+radius = 1.35
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder14"]
+height = 5
+radius = 0.92
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder15"]
+height = 3.2
+radius = 0.16
+
+[sub_resource type="BoxShape3D" id="Shape_box16"]
+size = Vector3(1.5, 1.6, 5.2)
+
+[sub_resource type="BoxShape3D" id="Shape_box17"]
+size = Vector3(2.2, 1.6, 2.2)
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder18"]
+height = 1.2
+radius = 0.55
+
+[sub_resource type="BoxShape3D" id="Shape_box19"]
+size = Vector3(13.4, 1.3, 0.36)
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder20"]
+height = 4
+radius = 1.6
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder21"]
+height = 2
+radius = 0.42
+
+[node name="Висячие сады" type="Node3D"]
+
+[node name="Убранство террасы" type="Node3D" parent="." groups=["rooftop"]]
+
+[node name="Висячие сады" type="Area3D" parent="."]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Висячие сады"
+zone = "terrace"
+required_mask = 256
+priority_order = 12
+headroom = 9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Висячие сады"]
+position = Vector3(0, 0, -3.55)
+shape = SubResource("Shape_box0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Висячие сады"]
+position = Vector3(0, 0, -15.9)
+shape = SubResource("Shape_box1")
+
+[node name="Кровля" type="Node3D" parent="."]
+position = Vector3(0, 0, -4.55)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "roof_centre"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Западная кровля" type="Node3D" parent="."]
+position = Vector3(-12.5, 0, -7.975)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "roof_west"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Восточная кровля" type="Node3D" parent="."]
+position = Vector3(12.5, 0, -7.975)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "roof_east"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Купол тронного зала" type="Node3D" parent="Убранство террасы"]
+position = Vector3(0, -0.05, -10.5)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "dome_throne"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Купол тронного зала"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол тронного зала/Body"]
+position = Vector3(0, 2.2, 0)
+shape = SubResource("Shape_cylinder2")
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Убранство террасы/Купол тронного зала"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол тронного зала/Преграда камеры"]
+position = Vector3(0, 3.6, 0)
+shape = SubResource("Shape_cylinder3")
+
+[node name="Свод · Купол тронного зала" type="Node3D" parent="."]
+position = Vector3(0, -0.54, -10.5)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "vault_throne"
+sun_shadow = false
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Купол галереи" type="Node3D" parent="Убранство террасы"]
+position = Vector3(0, -0.05, 0.6)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "dome_nave"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Купол галереи"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол галереи/Body"]
+position = Vector3(0, 2.2, 0)
+shape = SubResource("Shape_cylinder4")
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Убранство террасы/Купол галереи"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол галереи/Преграда камеры"]
+position = Vector3(0, 3.6, 0)
+shape = SubResource("Shape_cylinder5")
+
+[node name="Свод · Купол галереи" type="Node3D" parent="."]
+position = Vector3(0, -0.54, 0.6)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "vault_nave"
+sun_shadow = false
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Купол крыла1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-12.5, -0.05, 1.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "dome_wing"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Купол крыла1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол крыла1/Body"]
+position = Vector3(0, 2.2, 0)
+shape = SubResource("Shape_cylinder6")
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Убранство террасы/Купол крыла1"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол крыла1/Преграда камеры"]
+position = Vector3(0, 3.6, 0)
+shape = SubResource("Shape_cylinder7")
+
+[node name="Свод · Купол крыла1" type="Node3D" parent="."]
+position = Vector3(-12.5, -0.54, 1.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "vault_wing"
+sun_shadow = false
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Купол звёзд1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-12.5, -0.05, -19.3)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "dome_star"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Свод · Купол звёзд1" type="Node3D" parent="."]
+position = Vector3(-12.5, -0.54, -19.3)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "vault_star"
+sun_shadow = false
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Парапет фасада1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-10.6, -0.05, 7.8)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_front"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет фасада1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет фасада1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box8")
+
+[node name="Парапет крыла1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-16.8, -0.05, -3.7)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_shore"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет крыла1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет крыла1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box9")
+
+[node name="Парапет звёзд1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-12.5, -0.05, -14.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_wing"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет звёзд1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет звёзд1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box10")
+
+[node name="Парапет заднего двора1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-8.2, -0.05, -15.9)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_step"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет заднего двора1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет заднего двора1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box11")
+
+[node name="Парапет купола1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-16.8, -0.05, -19.3)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_wing"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет купола1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет купола1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box10")
+
+[node name="Парапет тыла1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-12.5, -0.05, -23.75)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_wing"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет тыла1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет тыла1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box10")
+
+[node name="Парапет двора1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-8.2, -0.05, -21)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_middle"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет двора1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет двора1/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box12")
+
+[node name="Угловая башня1" type="Node3D" parent="."]
+position = Vector3(-16.8, -8.4, 7.8)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_corner"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Угловая башня1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Угловая башня1/Body"]
+position = Vector3(0, -0.6, 0)
+shape = SubResource("Shape_cylinder13")
+
+[node name="Дальняя башня1" type="Node3D" parent="."]
+position = Vector3(-16.8, -8.4, -23.75)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_corner"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Дальняя башня1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Дальняя башня1/Body"]
+position = Vector3(0, -0.6, 0)
+shape = SubResource("Shape_cylinder13")
+
+[node name="Высокий фонарь1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-8.35, -0.05, -4.1)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "spire_tall"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Высокий фонарь1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Высокий фонарь1/Body"]
+position = Vector3(0, 2.5, 0)
+shape = SubResource("Shape_cylinder14")
+
+[node name="Малый фонарь1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-9.3, -0.05, -23)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "spire_low"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Беседка1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-12.5, -0.04, -10.2)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "pavilion_west"
+clearance = 0.3
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Беседка1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Беседка1/Body"]
+position = Vector3(1.1, 1.6, 1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Убранство террасы/Беседка1/Body"]
+position = Vector3(2.2, 1.6, 0)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Убранство террасы/Беседка1/Body"]
+position = Vector3(1.1, 1.6, -1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Убранство террасы/Беседка1/Body"]
+position = Vector3(-1.1, 1.6, -1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Убранство террасы/Беседка1/Body"]
+position = Vector3(-2.2, 1.6, 0)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Убранство террасы/Беседка1/Body"]
+position = Vector3(-1.1, 1.6, 1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Клумба у парапета1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-15.5, -0.05, -4.2)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "kelp_long"
+clearance = 0.4
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Клумба у парапета1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Клумба у парапета1/Body"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape_box16")
+
+[node name="Клумба у фасада1" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-6.6, -0.05, 5.7)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "kelp_square"
+clearance = 0.4
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Клумба у фасада1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Клумба у фасада1/Body"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape_box17")
+
+[node name="Скамья11" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-14.9, -0.04, 5.4)
+rotation = Vector3(0, 2.2, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_teal"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Скамья11"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Скамья11/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder18")
+
+[node name="Скамья12" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-8.9, -0.04, -13.6)
+rotation = Vector3(0, 2.8, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_teal"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Скамья12"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Скамья12/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder18")
+
+[node name="Скамья13" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-13.9, -0.04, -9.2)
+rotation = Vector3(0, 1.9, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_teal"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Скамья13"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Скамья13/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder18")
+
+[node name="Светоч11" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-3.6, -0.05, -4.05)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "beacon"
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Светоч12" type="Node3D" parent="Убранство террасы"]
+position = Vector3(-9.6, -0.05, -6.4)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "beacon"
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Купол крыла2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(12.5, -0.05, 1.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "dome_wing"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Купол крыла2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол крыла2/Body"]
+position = Vector3(0, 2.2, 0)
+shape = SubResource("Shape_cylinder6")
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Убранство террасы/Купол крыла2"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Купол крыла2/Преграда камеры"]
+position = Vector3(0, 3.6, 0)
+shape = SubResource("Shape_cylinder7")
+
+[node name="Свод · Купол крыла2" type="Node3D" parent="."]
+position = Vector3(12.5, -0.54, 1.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "vault_wing"
+sun_shadow = false
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Купол звёзд2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(12.5, -0.05, -19.3)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "dome_star"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Свод · Купол звёзд2" type="Node3D" parent="."]
+position = Vector3(12.5, -0.54, -19.3)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "vault_star"
+sun_shadow = false
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Парапет фасада2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(10.6, -0.05, 7.8)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_front"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет фасада2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет фасада2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box8")
+
+[node name="Парапет крыла2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(16.8, -0.05, -3.7)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_shore"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет крыла2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет крыла2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box9")
+
+[node name="Парапет звёзд2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(12.5, -0.05, -14.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_wing"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет звёзд2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет звёзд2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box10")
+
+[node name="Парапет заднего двора2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(8.2, -0.05, -15.9)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_step"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет заднего двора2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет заднего двора2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box11")
+
+[node name="Парапет купола2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(16.8, -0.05, -19.3)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_wing"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет купола2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет купола2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box10")
+
+[node name="Парапет тыла2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(12.5, -0.05, -23.75)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_wing"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет тыла2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет тыла2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box10")
+
+[node name="Парапет двора2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(8.2, -0.05, -21)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_middle"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет двора2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет двора2/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box12")
+
+[node name="Угловая башня2" type="Node3D" parent="."]
+position = Vector3(16.8, -8.4, 7.8)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_corner"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Угловая башня2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Угловая башня2/Body"]
+position = Vector3(0, -0.6, 0)
+shape = SubResource("Shape_cylinder13")
+
+[node name="Дальняя башня2" type="Node3D" parent="."]
+position = Vector3(16.8, -8.4, -23.75)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_corner"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Дальняя башня2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Дальняя башня2/Body"]
+position = Vector3(0, -0.6, 0)
+shape = SubResource("Shape_cylinder13")
+
+[node name="Высокий фонарь2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(8.35, -0.05, -4.1)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "spire_tall"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Высокий фонарь2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Высокий фонарь2/Body"]
+position = Vector3(0, 2.5, 0)
+shape = SubResource("Shape_cylinder14")
+
+[node name="Малый фонарь2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(9.3, -0.05, -23)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "spire_low"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Беседка2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(12.5, -0.04, -10.2)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "pavilion_east"
+clearance = 0.3
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Беседка2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Беседка2/Body"]
+position = Vector3(1.1, 1.6, 1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Убранство террасы/Беседка2/Body"]
+position = Vector3(2.2, 1.6, 0)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Убранство террасы/Беседка2/Body"]
+position = Vector3(1.1, 1.6, -1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Убранство террасы/Беседка2/Body"]
+position = Vector3(-1.1, 1.6, -1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Убранство террасы/Беседка2/Body"]
+position = Vector3(-2.2, 1.6, 0)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Убранство террасы/Беседка2/Body"]
+position = Vector3(-1.1, 1.6, 1.90526)
+shape = SubResource("Shape_cylinder15")
+
+[node name="Клумба у парапета2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(15.5, -0.05, -4.2)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "kelp_long"
+clearance = 0.4
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Клумба у парапета2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Клумба у парапета2/Body"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape_box16")
+
+[node name="Клумба у фасада2" type="Node3D" parent="Убранство террасы"]
+position = Vector3(6.6, -0.05, 5.7)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "kelp_square"
+clearance = 0.4
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Клумба у фасада2"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Клумба у фасада2/Body"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape_box17")
+
+[node name="Скамья21" type="Node3D" parent="Убранство террасы"]
+position = Vector3(14.9, -0.04, 5.4)
+rotation = Vector3(0, -2.2, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_rose"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Скамья21"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Скамья21/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder18")
+
+[node name="Скамья22" type="Node3D" parent="Убранство террасы"]
+position = Vector3(8.9, -0.04, -13.6)
+rotation = Vector3(0, -2.8, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_rose"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Скамья22"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Скамья22/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder18")
+
+[node name="Скамья23" type="Node3D" parent="Убранство террасы"]
+position = Vector3(13.9, -0.04, -9.2)
+rotation = Vector3(0, -1.9, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "seat_rose"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Скамья23"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Скамья23/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Shape_cylinder18")
+
+[node name="Светоч21" type="Node3D" parent="Убранство террасы"]
+position = Vector3(3.6, -0.05, -4.05)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "beacon"
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Светоч22" type="Node3D" parent="Убранство террасы"]
+position = Vector3(9.6, -0.05, -6.4)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "beacon"
+visible_within = 46
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Парапет ворот" type="Node3D" parent="Убранство террасы"]
+position = Vector3(0, -0.05, 7.8)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_middle"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет ворот"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет ворот/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box12")
+
+[node name="Парапет трона" type="Node3D" parent="Убранство террасы"]
+position = Vector3(0, -0.05, -16.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "parapet_rear"
+sun_shadow = false
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Парапет трона"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Парапет трона/Body"]
+position = Vector3(0, 0.68, 0)
+shape = SubResource("Shape_box19")
+
+[node name="Герб" type="Node3D" parent="Убранство террасы"]
+position = Vector3(0, 0.9, 7.95)
+scale = Vector3(0.86, 0.86, 0.86)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "crest"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Поющая раковина" type="Area3D" parent="Убранство террасы"]
+position = Vector3(-12.5, 0, -10.2)
+script = ExtResource("3")
+key = "song"
+caption = "Поющая раковина"
+index = 3
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Поющая раковина"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_cylinder20")
+
+[node name="Раковина" type="Node3D" parent="Убранство террасы/Поющая раковина"]
+position = Vector3(0, -0.05, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "singing_shell"
+visible_within = 46
+clearance = 0.36
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Убранство террасы/Поющая раковина/Раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Убранство террасы/Поющая раковина/Раковина/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Shape_cylinder21")
+
+[node name="Стоянка террасы" type="Marker3D" parent="Убранство террасы"]
+position = Vector3(-9.4, 0, 5.2)
+script = ExtResource("4")
+kind = 6
+key = "room_terrace"
+
+[node name="Свет беседки1" type="OmniLight3D" parent="Убранство террасы"]
+position = Vector3(-12.5, 2.6, -10.2)
+light_color = Color(0.55, 0.95, 1, 1)
+omni_range = 6
+light_energy = 1.8
+
+[node name="Свет беседки2" type="OmniLight3D" parent="Убранство террасы"]
+position = Vector3(12.5, 2.6, -10.2)
+light_color = Color(1, 0.7, 0.8, 1)
+omni_range = 6
+light_energy = 1.8

@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="N1"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="N2"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(8.2, 0.12, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(8.2, 5.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(2.4, 5.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.3, 5.2, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(2.4, 5.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(0.3, 5.2, 7.6)
+
+[sub_resource type="CylinderShape3D" id="Shape_18"]
+height = 4.6
+radius = 1.03
+
+[sub_resource type="CylinderShape3D" id="Shape_22"]
+height = 2.1
+radius = 0.87
+
+[sub_resource type="CylinderShape3D" id="Shape_26"]
+height = 2.1
+radius = 0.84
+
+[sub_resource type="BoxShape3D" id="NBox_0"]
+size = Vector3(2.3, 4.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="NBox_1"]
+size = Vector3(1.85, 1.4, 0.8)
+
+[sub_resource type="Curve3D" id="NCurve_2"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(2.84159)
+}
+point_count = 1
+
+[node name="Чайная у прилива" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Настил" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Чайная у прилива"
+zone = "tea"
+indoor = true
+priority_order = 7
+headroom = 4.29
+camera_reach = 3.85
+camera_inset = 0.85
+
+[node name="Bounds1" type="CollisionShape3D" parent="Настил"]
+position = Vector3(0, 0.06, 0)
+shape = SubResource("Shape_0")
+
+[node name="Дальняя стена" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_back"
+position = Vector3(0, 2.6, -3.8)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Дальняя стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Дальняя стена/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_3")
+
+[node name="Правый косяк" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_frontR"
+position = Vector3(2.9, 2.6, 3.8)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Правый косяк"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Правый косяк/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_6")
+
+[node name="Правая стена" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_sideR"
+position = Vector3(4.1, 2.6, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Правая стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Правая стена/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="Левый косяк" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_frontL"
+position = Vector3(-2.9, 2.6, 3.8)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Левый косяк"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Левый косяк/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_12")
+
+[node name="Левая стена" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_sideL"
+position = Vector3(-4.1, 2.6, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Левая стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Левая стена/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_15")
+
+[node name="Камин" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_hearth"
+position = Vector3(0, 0, -3.41)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Камин"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Камин/Body"]
+position = Vector3(0, 2.15, 0)
+shape = SubResource("Shape_18")
+
+[node name="Пламя" type="OmniLight3D" parent="Камин"]
+position = Vector3(0, 1.12, 0.97)
+light_color = Color(1, 0.41, 0.14, 1)
+light_energy = 2.1
+omni_range = 5.1
+
+[node name="Чайный столик" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_teapot"
+position = Vector3(-2.4, 0, -1.3)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Чайный столик"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Чайный столик/Body"]
+position = Vector3(0, 1.05, 0)
+shape = SubResource("Shape_22")
+
+[node name="Пирожные" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_pastries"
+position = Vector3(2.47, 0, 0.67)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Пирожные"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Пирожные/Body"]
+position = Vector3(0, 1.05, 0)
+shape = SubResource("Shape_26")
+
+[node name="Крыша" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home0_roof"
+position = Vector3(0, 5.2, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Проём" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3.8)
+script = ExtResource("3")
+kind = 5
+
+[node name="Гость" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, 1.45)
+script = ExtResource("3")
+kind = 6
+key = "tea"
+caption = "Чайная у прилива"
+
+[node name="Свет над столом" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.35, 0)
+light_color = Color(1, 0.73, 0.44, 1)
+light_energy = 1.75
+omni_range = 6.5
+
+[node name="Задник" type="StaticBody3D" parent="Камин"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Камин/Задник"]
+position = Vector3(0, 2.3, -0.2)
+shape = SubResource("NBox_0")
+
+[node name="Прилавок" type="Node3D" parent="."]
+position = Vector3(2.75, 0, -1.95)
+rotation = Vector3(0, -0.95, 0)
+script = ExtResource("N1")
+archive = "res://assets/art/village.wsp"
+model = "cosy"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Прилавок"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Прилавок/Body"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("NBox_1")
+
+[node name="Лампа над прилавком" type="Node3D" parent="."]
+position = Vector3(1.7, 3.2, -1.2)
+script = ExtResource("N1")
+archive = "res://assets/art/village.wsp"
+model = "tea_lamp"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Лампа у входа" type="Node3D" parent="."]
+position = Vector3(-1.8, 3.3, 1.5)
+rotation = Vector3(0, 0.7, 0)
+script = ExtResource("N1")
+archive = "res://assets/art/village.wsp"
+model = "tea_lamp"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Вывеска" type="Node3D" parent="."]
+position = Vector3(1.75, 2.3, 4.02)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+script = ExtResource("N1")
+archive = "res://assets/art/village.wsp"
+model = "sign_tea"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Марта" type="Path3D" parent="."]
+position = Vector3(1.35, 0.06, -1.55)
+script = ExtResource("N2")
+neighbour = 0
+call_name = "Марта"
+curve = SubResource("NCurve_2")
+home = "tea"
+place = "Чайная у прилива"
+reach = 2.6
+face = 0.2
+portrait = 1.18
+greeting = "Добро пожаловать в «Чайную у прилива»!"
+question = "Как ты справляешься одна?"
+answer = "Одной рукой завариваю, двумя наливаю, тремя прибираю. Ещё две всегда свободны для объятий."
+topics = PackedStringArray("Из чего подводный чай?", "Почему вода не попадает в чашку?")
+replies = PackedStringArray("Мята растёт под ледяными окнами, янтарь заваривают солнечным зайчиком, а кораллы сами просятся в чайник.", "Чай гордый! Он знает, что он чай, и с простой водой не смешивается. Главное, его не трясти.")

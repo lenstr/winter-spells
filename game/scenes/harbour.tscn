@@ -1,0 +1,270 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="Arrival"]
+
+[ext_resource type="PackedScene" path="res://game/places/coral_garden.tscn" id="Кораллы"]
+
+[ext_resource type="PackedScene" path="res://game/places/shell_fair.tscn" id="Ярмарка"]
+
+[ext_resource type="PackedScene" path="res://game/places/quay.tscn" id="Набережная"]
+
+[ext_resource type="Script" path="res://game/authoring/campus.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/arrival_station.tscn" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/batched_scenery.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/town_house.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/town_lamp.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/sea_clock.tscn" id="8"]
+[ext_resource type="Script" path="res://game/authoring/tide.gd" id="9"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="10"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(104, 0.09, 36.98)
+
+[node name="Лунная Гавань" type="Node3D"]
+script = ExtResource("1")
+position = Vector3(1800, 0, 0)
+
+[node name="Станция" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0, 0)
+model = "station_harbour"
+
+[node name="Огни" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/terminals.wsp"
+model = "garlands_harbour"
+brightness = 0.38
+halo_size = 0.93
+
+[node name="Площадь" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/seafront.wsp"
+model = "ground_autumn"
+variants = PackedStringArray("ground_autumn", "ground_winter", "ground_spring", "ground_summer")
+
+[node name="Настил" type="Area3D" parent="Площадь"]
+script = ExtResource("4")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лунная Гавань"
+zone = "town"
+can_fly = true
+headroom = 70
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадь/Настил"]
+position = Vector3(0, 0, -6.5)
+shape = SubResource("Shape_0")
+
+[node name="Дальний берег" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/seafront.wsp"
+model = "ridge"
+
+[node name="Дома" type="Node3D" parent="."]
+
+[node name="Фонари" type="Node3D" parent="."]
+
+[node name="Переулки" type="Node3D" parent="."]
+
+[node name="Ограды" type="Node3D" parent="."]
+
+[node name="Окрестности" type="Node3D" parent="."]
+script = ExtResource("5")
+patch_size = 72
+draw_distance = 213
+
+[node name="Арка" type="Node3D" parent="Ограды"]
+script = ExtResource("3")
+archive = "res://assets/art/seafront.wsp"
+model = "road_gate_autumn"
+position = Vector3(-53, 0, -21)
+rotation = Vector3(0, 1.5708, 0)
+variants = PackedStringArray("road_gate_autumn", "road_gate_winter", "road_gate_spring", "road_gate_summer")
+
+[node name="Дом2" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-20.07, 0, -14.5)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_0_autumn"
+variants = PackedStringArray("house_0_autumn", "house_0_winter", "house_0_spring", "house_0_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом3" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-19.3735, 0, -7.9)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_1_autumn"
+variants = PackedStringArray("house_1_autumn", "house_1_winter", "house_1_spring", "house_1_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом4" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-20.05606, 0, -1.3)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_2_autumn"
+variants = PackedStringArray("house_2_autumn", "house_2_winter", "house_2_spring", "house_2_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом5" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-19.4011, 0, 5.3)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_3_autumn"
+variants = PackedStringArray("house_3_autumn", "house_3_winter", "house_3_spring", "house_3_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом6" instance=ExtResource("6") parent="Дома"]
+position = Vector3(-20.01535, 0, 11.9)
+rotation = Vector3(0, 1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_4_autumn"
+variants = PackedStringArray("house_4_autumn", "house_4_winter", "house_4_spring", "house_4_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Фонарь7" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, -17.2)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь8" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, -9.07)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь9" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, -0.94)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь10" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, 7.19)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь11" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(-17.84, 0, 15.32)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Дом12" instance=ExtResource("6") parent="Дома"]
+position = Vector3(20.07, 0, -14.5)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_1_autumn"
+variants = PackedStringArray("house_1_autumn", "house_1_winter", "house_1_spring", "house_1_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом13" instance=ExtResource("6") parent="Дома"]
+position = Vector3(19.3735, 0, -7.9)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_2_autumn"
+variants = PackedStringArray("house_2_autumn", "house_2_winter", "house_2_spring", "house_2_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом14" instance=ExtResource("6") parent="Дома"]
+position = Vector3(20.05606, 0, -1.3)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_3_autumn"
+variants = PackedStringArray("house_3_autumn", "house_3_winter", "house_3_spring", "house_3_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом15" instance=ExtResource("6") parent="Дома"]
+position = Vector3(19.4011, 0, 5.3)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_4_autumn"
+variants = PackedStringArray("house_4_autumn", "house_4_winter", "house_4_spring", "house_4_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Дом16" instance=ExtResource("6") parent="Дома"]
+position = Vector3(20.01535, 0, 11.9)
+rotation = Vector3(0, -1.5708, 0)
+archive = "res://assets/art/seafront.wsp"
+model = "house_5_autumn"
+variants = PackedStringArray("house_5_autumn", "house_5_winter", "house_5_spring", "house_5_summer")
+scale = Vector3(0.94, 1, 1)
+
+[node name="Фонарь17" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, -17.2)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь18" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, -9.07)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь19" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, -0.94)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь20" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, 7.19)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Фонарь21" instance=ExtResource("7") parent="Фонари"]
+position = Vector3(17.84, 0, 15.32)
+archive = "res://assets/art/seafront.wsp"
+
+[node name="Часы" instance=ExtResource("8") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Море" type="Node3D" parent="."]
+script = ExtResource("9")
+archive = "res://assets/art/seafront.wsp"
+model = "ocean"
+position = Vector3(0, -0.47, -99)
+rotation = Vector3(-1.570796327, 0, 0)
+scale = Vector3(360, 198, 1)
+
+[node name="Парусник1" type="Node3D" parent="."]
+script = ExtResource("10")
+archive = "res://assets/art/seafront.wsp"
+model = "sail0"
+movement = 4
+position = Vector3(-31, -0.34, -33)
+rotation = Vector3(0, -0.4, 0)
+phase = 0
+scale = Vector3(1.07, 1.07, 1.07)
+
+[node name="Парусник2" type="Node3D" parent="."]
+script = ExtResource("10")
+archive = "res://assets/art/seafront.wsp"
+model = "sail1"
+movement = 4
+position = Vector3(-42, -0.34, -71)
+rotation = Vector3(0, 0.12, 0)
+phase = 1
+scale = Vector3(1.64, 1.64, 1.64)
+
+[node name="Парусник3" type="Node3D" parent="."]
+script = ExtResource("10")
+archive = "res://assets/art/seafront.wsp"
+model = "sail2"
+movement = 4
+position = Vector3(38, -0.34, -77)
+rotation = Vector3(0, 0.64, 0)
+phase = 2
+scale = Vector3(0.91, 0.91, 0.91)
+
+[node name="Набережная" parent="." instance=ExtResource("Набережная")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+
+[node name="Ярмарка" parent="." instance=ExtResource("Ярмарка")]
+position = Vector3(-38, 0, -7)
+rotation = Vector3(0, 0, 0)
+
+[node name="Кораллы" parent="." instance=ExtResource("Кораллы")]
+position = Vector3(38, 0, -7)
+rotation = Vector3(0, 0, 0)
+
+[node name="Площадка для посадки" type="Marker3D" parent="."]
+position = Vector3(8, 0, 4)
+script = ExtResource("Arrival")
+kind = 6
+key = "landing"
+
+[node name="Конец тракта" type="Marker3D" parent="."]
+position = Vector3(5, 0, 4.6)
+script = ExtResource("Arrival")
+kind = 6
+key = "walk_arrival"

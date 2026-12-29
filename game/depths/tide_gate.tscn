@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/royal_gate.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(4.4, 11, 0.32)
+
+[node name="Ворота прилива" type="Node3D"]
+script = ExtResource("1")
+kind = 0
+half_width = 2.2
+
+[node name="Наличник" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "door0"
+position = Vector3(0, -3.84, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+unlock_mask = 1
+
+[node name="Body" type="StaticBody3D" parent="Наличник"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Наличник/Body"]
+position = Vector3(0, -1.1600000000000001, 0)
+shape = SubResource("Shape_0")
+
+[node name="Ось прохода" type="Marker3D" parent="."]
+position = Vector3(0, -6.6, 0)
+script = ExtResource("3")
+kind = 5
+
+[node name="Левая створка" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "left0"
+position = Vector3(-1.1, -3.84, 0)
+
+[node name="Правая створка" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "right0"
+position = Vector3(1.1, -3.84, 0)

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/academy/spell_seal.gd" id="1"]
+[ext_resource type="Shader" path="res://game/shaders/spell_seal.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/crests/icon-shield.svg" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="Plane"]
+size = Vector2(3, 3.6)
+
+[node name="Печать" type="Node3D"]
+script = ExtResource("1")
+opening = 3.0
+swing_seconds = 1.4
+preview_open = 0.0
+
+[node name="Veil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.8, 0)
+cast_shadow = 0
+material_override = SubResource("Veil")
+mesh = SubResource("Plane")
+
+[node name="Sign" type="Sprite3D" parent="."]
+position = Vector3(0, 1.7, 0.06)
+pixel_size = 0.013
+double_sided = true
+texture = ExtResource("3")

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 21.4
+radius = 5.4
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 17.4
+radius = 5.91
+
+[node name="Мельница" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/farming.wsp"
+model = "mill0"
+variants = PackedStringArray("mill0", "mill0_winter", "mill0", "mill0")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 10.7, 0)
+shape = SubResource("Shape_0")
+
+[node name="Галерея" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Галерея"]
+position = Vector3(0, 12.7, 0)
+shape = SubResource("Shape_4")
+
+[node name="Тропинка" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/farming.wsp"
+model = "shadow_north"
+
+[node name="Паруса" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/farming.wsp"
+model = "wheel"
+position = Vector3(-6.02843, 13.6, 2.48363)
+rotation = Vector3(0, -1.18, 0)
+movement = 14
+
+[node name="Зона пролёта" type="Marker3D" parent="."]
+script = ExtResource("3")
+footprint = Vector2(7.5, 6.7)
+clearance = 30

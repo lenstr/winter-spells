@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="2"]
+
+[node name="Пшеница" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/farmplants.wsp"
+model = "grain_autumn"
+variants = PackedStringArray("grain_autumn", "grain_winter", "grain_spring", "grain_summer")
+
+[node name="Посев" type="Marker3D" parent="."]
+script = ExtResource("2")
+footprint = Vector2(8.93, 7)
+landing_margin = 1.29
+clearance = 2

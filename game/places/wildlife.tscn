@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/props/hare.tscn" id="hare"]
+[ext_resource type="Script" path="res://game/authoring/owl_patrol.gd" id="patrol"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="area"]
+
+[sub_resource type="Curve3D" id="route"]
+closed = true
+bake_interval = 0.25
+_data = {
+"points": PackedVector3Array(-5.3020277, 0.17351656, 3.1760795, 5.277147, -0.1727023, -3.161175, -22, 16.4, 28, -3.0782068, 1.4971385, 4.1703134, 2.6930494, -1.3098108, -3.648507, -6.43, 12.85, 18.33, -2.4756567, 0.43375215, 2.594072, 1.979188, -0.3467674, -2.073856, -3.2, 8.2, 5.21, -1.7465897, -0.7830593, -1.081549, 2.250217, 1.0088537, 1.3934126, 5.42, 9.3, 2.4, -2.1221201, -0.8202551, -4.1302447, 2.2102234, 0.8543094, 4.301719, 6.56, 14.4, 16.63, -4.109857, 1.4152569, -3.2828503, 4.325747, -1.4896001, 3.4552975, 18.86, 14.1, 27.54, -0.6315507, 1.576495, -3.4920714, 0.45165944, -1.1274453, 2.497388, 31.87, 5.26, 36.73, 2.6531992, 0.07816088, -1.3873454, -3.7818558, -0.111410104, 1.9775147, 27.54, 3.98, 44.88, 6.042047, 0.011804395, 1.4370012, -5.9913096, -0.011705269, -1.424934, 8.82, 5.77, 42.71, 4.8687196, -0.40739933, 0.017273791, -3.6148736, 0.30248144, -0.012825255, -8.57, 3.94, 36.33, 2.4845455, -1.2690511, -1.8478853, -2.6089985, 1.332619, 1.9404474, -17.88, 6.53, 39.78, 2.7667398, -1.2255446, -0.28067917, -3.4956458, 1.548418, 0.35462496, -23.66, 11.87, 47.91, -0.1663156, -0.74522305, 3.288139, 0.16988635, 0.7612228, -3.3587344, -38.17, 13.86, 37.34),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 13
+
+[sub_resource type="BoxShape3D" id="boundary"]
+size = Vector3(110, 12, 56)
+
+[node name="Обитатели долины" type="Node3D"]
+
+[node name="Совы" type="Path3D" parent="."]
+script = ExtResource("patrol")
+curve = SubResource("route")
+
+[node name="Луг" type="Area3D" parent="."]
+script = ExtResource("area")
+key = "hare_meadow"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Границы" type="CollisionShape3D" parent="Луг"]
+position = Vector3(0, 0, 50)
+shape = SubResource("boundary")
+
+[node name="Норы" type="Node3D" parent="."]
+
+[node name="Заяц1" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(-13.84, 0, 37.12)
+coat = 0
+pattern = 730
+height = 1.07607
+
+[node name="Заяц2" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(-14.14, 0, 39.98)
+coat = 1
+pattern = 1281
+height = 1.14441
+
+[node name="Заяц3" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(7.95, 0, 35.6)
+coat = 2
+pattern = 1832
+height = 1.21274
+
+[node name="Заяц4" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(5.3, 0, 25.9)
+coat = 3
+pattern = 2383
+height = 0.96107
+
+[node name="Заяц5" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(-1.81, 0, 54.1)
+coat = 4
+pattern = 2934
+height = 1.02941
+
+[node name="Заяц6" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(12.35, 0, 50.43)
+coat = 5
+pattern = 3485
+height = 1.09774
+
+[node name="Заяц7" parent="Норы" instance=ExtResource("hare")]
+position = Vector3(-29.87, 0, 29.3)
+coat = 6
+pattern = 4036
+height = 1.16607

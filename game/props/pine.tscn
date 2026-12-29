@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 4
+radius = 0.68
+
+[node name="Pine" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/canopy.wsp"
+model = "spruce"
+variants = PackedStringArray("spruce", "spruceWinter", "spruce", "spruce")
+hide_at_banquet = true
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Shape_0")
+
+[node name="Тень под хвоей" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(3.55, 3.34)
+strength = 0.81

@@ -1,0 +1,1409 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/places/silence.tscn" id="chime"]
+
+[ext_resource type="Script" path="res://game/authoring/batched_scenery.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/woodland_tree.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/road_lamp.tscn" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="4"]
+
+[ext_resource type="PackedScene" path="res://game/props/beacon.tscn" id="beacon"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://game/props/motes.tscn" id="dust"]
+[ext_resource type="PackedScene" path="res://game/props/stone_bed.tscn" id="bed"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 2.4
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 3
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_8"]
+height = 3.6
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_12"]
+height = 2.4
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_16"]
+height = 3
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_20"]
+height = 3.6
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_24"]
+height = 2.4
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_28"]
+height = 3
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_32"]
+height = 3.6
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_36"]
+height = 2.4
+radius = 0.83
+
+[sub_resource type="CylinderShape3D" id="Shape_40"]
+height = 5.670000000000001
+radius = 2.1
+
+[sub_resource type="CylinderShape3D" id="Shape_44"]
+height = 4.32
+radius = 1.6
+
+[sub_resource type="CylinderShape3D" id="Shape_48"]
+height = 4.59
+radius = 1.7
+
+[sub_resource type="CylinderShape3D" id="Shape_52"]
+height = 5.13
+radius = 1.9
+
+[sub_resource type="CylinderShape3D" id="Shape_56"]
+height = 2.9700000000000006
+radius = 1.1
+
+[sub_resource type="CylinderShape3D" id="Shape_60"]
+height = 2.4840000000000004
+radius = 0.92
+
+[sub_resource type="CylinderShape3D" id="Shape_64"]
+height = 3.75
+radius = 0.22
+
+[sub_resource type="CylinderShape3D" id="Shape_68"]
+height = 3.75
+radius = 0.22
+
+[sub_resource type="CylinderShape3D" id="Shape_72"]
+height = 3.75
+radius = 0.22
+
+[node name="ValleyRoads" type="Node3D"]
+
+[node name="Treeline" type="Node3D" parent="."]
+script = ExtResource("1")
+patch_size = 54
+draw_distance = 226
+
+[node name="Maple001" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(62.94421, -0.04, 35.40371)
+rotation = Vector3(0, 2.48335, 0)
+scale = Vector3(0.80761, 0.80761, 0.80761)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple002" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-55.03633, -0.04, 29.12752)
+rotation = Vector3(0, 4.9133, 0)
+scale = Vector3(1.171, 1.171, 1.171)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple003" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-42.00792, -0.04, -15.18843)
+rotation = Vector3(0, 4.93013, 0)
+scale = Vector3(0.5502, 0.5502, 0.5502)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple004" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(61.67859, -0.04, 9.91063)
+rotation = Vector3(0, 3.61591, 0)
+scale = Vector3(1.0913, 1.0913, 1.0913)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple005" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-41.36154, -0.04, 4.53392)
+rotation = Vector3(0, 0.46962, 0)
+scale = Vector3(0.95166, 0.95166, 0.95166)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir006" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-33.04181, -0.04, 64.86999)
+rotation = Vector3(0, 5.59291, 0)
+scale = Vector3(0.50724, 0.50724, 0.50724)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple007" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(44.66868, -0.04, 29.70863)
+rotation = Vector3(0, 0.06764, 0)
+scale = Vector3(0.81402, 0.81402, 0.81402)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple008" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-53.2455, -0.04, 52.46903)
+rotation = Vector3(0, 4.84827, 0)
+scale = Vector3(0.50206, 0.50206, 0.50206)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir009" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-39.49969, -0.04, 65.41353)
+rotation = Vector3(0, 3.80489, 0)
+scale = Vector3(1.02726, 1.02726, 1.02726)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple010" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-56.24349, -0.04, 67.96122)
+rotation = Vector3(0, 4.97617, 0)
+scale = Vector3(1.37341, 1.37341, 1.37341)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple011" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-64.11728, -0.04, 10.17003)
+rotation = Vector3(0, 2.82366, 0)
+scale = Vector3(0.84418, 0.84418, 0.84418)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Fir012" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-41.63763, -0.04, 0.20647)
+rotation = Vector3(0, 3.55644, 0)
+scale = Vector3(1.08195, 1.08195, 1.08195)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple013" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(66.81738, -0.04, 73.28067)
+rotation = Vector3(0, 6.04918, 0)
+scale = Vector3(1.05138, 1.05138, 1.05138)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Fir014" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-65.76662, -0.04, 70.1608)
+rotation = Vector3(0, 4.58696, 0)
+scale = Vector3(0.96615, 0.96615, 0.96615)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple015" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(57.72404, -0.04, -33.29514)
+rotation = Vector3(0, 0.9362, 0)
+scale = Vector3(0.54086, 0.54086, 0.54086)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir016" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-37.14456, -0.04, 46.47308)
+rotation = Vector3(0, 3.58521, 0)
+scale = Vector3(0.85339, 0.85339, 0.85339)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple017" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-67.36678, -0.04, -4.89335)
+rotation = Vector3(0, 5.86908, 0)
+scale = Vector3(0.90653, 0.90653, 0.90653)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple018" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-40.54306, -0.04, 73.69835)
+rotation = Vector3(0, 3.23194, 0)
+scale = Vector3(0.81912, 0.81912, 0.81912)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple019" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-64.21147, -0.04, 33.18704)
+rotation = Vector3(0, 6.23909, 0)
+scale = Vector3(0.50503, 0.50503, 0.50503)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir020" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(43.78662, -0.04, 69.81122)
+rotation = Vector3(0, 0.60743, 0)
+scale = Vector3(0.74026, 0.74026, 0.74026)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir021" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-58.36687, -0.04, 17.41837)
+rotation = Vector3(0, 3.37271, 0)
+scale = Vector3(1.23672, 1.23672, 1.23672)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple022" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(66.98842, -0.04, -0.45239)
+rotation = Vector3(0, 3.56694, 0)
+scale = Vector3(1.23711, 1.23711, 1.23711)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple023" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-55.15873, -0.04, 8.00761)
+rotation = Vector3(0, 4.89182, 0)
+scale = Vector3(1.17489, 1.17489, 1.17489)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple024" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-4.30536, -0.04, 39.69381)
+rotation = Vector3(0, 5.0151, 0)
+scale = Vector3(1.25562, 1.25562, 1.25562)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Fir025" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-41.80756, -0.04, 11.72099)
+rotation = Vector3(0, 6.05469, 0)
+scale = Vector3(0.92342, 0.92342, 0.92342)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple026" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(59.87434, -0.04, -45.68154)
+rotation = Vector3(0, 1.96609, 0)
+scale = Vector3(0.84093, 0.84093, 0.84093)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple027" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(62.52407, -0.04, 3.6793)
+rotation = Vector3(0, 2.78345, 0)
+scale = Vector3(1.00413, 1.00413, 1.00413)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir028" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(63.5443, -0.04, -15.84732)
+rotation = Vector3(0, 3.0815, 0)
+scale = Vector3(1.28689, 1.28689, 1.28689)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple029" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-51.96357, -0.04, 23.79753)
+rotation = Vector3(0, 3.7408, 0)
+scale = Vector3(1.15614, 1.15614, 1.15614)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple030" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(14.34387, -0.04, 24.96901)
+rotation = Vector3(0, 3.72537, 0)
+scale = Vector3(1.0159, 1.0159, 1.0159)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple031" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(64.83841, -0.04, -49.60281)
+rotation = Vector3(0, 5.65014, 0)
+scale = Vector3(0.79887, 0.79887, 0.79887)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir032" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(60.05885, -0.04, -11.71911)
+rotation = Vector3(0, 2.05026, 0)
+scale = Vector3(1.05094, 1.05094, 1.05094)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple033" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-67.871, -0.04, -42.00663)
+rotation = Vector3(0, 0.82355, 0)
+scale = Vector3(1.29821, 1.29821, 1.29821)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir034" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-42.89886, -0.04, 64.57863)
+rotation = Vector3(0, 1.54377, 0)
+scale = Vector3(0.51389, 0.51389, 0.51389)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple035" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-62.23113, -0.04, -4.94334)
+rotation = Vector3(0, 0.04792, 0)
+scale = Vector3(1.46933, 1.46933, 1.46933)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple036" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-64.98236, -0.04, 22.70327)
+rotation = Vector3(0, 0.82971, 0)
+scale = Vector3(1.43914, 1.43914, 1.43914)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple037" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-62.3287, -0.04, -34.6577)
+rotation = Vector3(0, 5.67184, 0)
+scale = Vector3(1.44891, 1.44891, 1.44891)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple038" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(41.57825, -0.04, -10.7191)
+rotation = Vector3(0, 0.51015, 0)
+scale = Vector3(0.63308, 0.63308, 0.63308)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple039" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-64.53759, -0.04, -32.56141)
+rotation = Vector3(0, 0.60134, 0)
+scale = Vector3(0.49032, 0.49032, 0.49032)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple040" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-65.91215, -0.04, 45.61215)
+rotation = Vector3(0, 4.43793, 0)
+scale = Vector3(0.53898, 0.53898, 0.53898)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir041" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-11.15222, -0.04, 70.19712)
+rotation = Vector3(0, 3.14126, 0)
+scale = Vector3(0.72244, 0.72244, 0.72244)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir042" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(66.54979, -0.04, 61.54107)
+rotation = Vector3(0, 5.33286, 0)
+scale = Vector3(0.828, 0.828, 0.828)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir043" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-39.51993, -0.04, -29.46011)
+rotation = Vector3(0, 2.81447, 0)
+scale = Vector3(1.29683, 1.29683, 1.29683)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple044" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(57.22178, -0.04, 71.65203)
+rotation = Vector3(0, 0.93253, 0)
+scale = Vector3(0.78065, 0.78065, 0.78065)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple045" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-65.5657, -0.04, 68.10955)
+rotation = Vector3(0, 3.02483, 0)
+scale = Vector3(0.82485, 0.82485, 0.82485)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple046" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-55.58547, -0.04, 23.69775)
+rotation = Vector3(0, 3.11818, 0)
+scale = Vector3(0.98091, 0.98091, 0.98091)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple047" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(58.36811, -0.04, -42.80878)
+rotation = Vector3(0, 3.88579, 0)
+scale = Vector3(1.464, 1.464, 1.464)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple048" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(2.70331, -0.04, 72.95506)
+rotation = Vector3(0, 1.72784, 0)
+scale = Vector3(0.46648, 0.46648, 0.46648)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple049" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-39.99, -0.04, 68.22839)
+rotation = Vector3(0, 4.45242, 0)
+scale = Vector3(0.79879, 0.79879, 0.79879)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple050" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(46.42895, -0.04, 49.13021)
+rotation = Vector3(0, 5.0696, 0)
+scale = Vector3(0.97352, 0.97352, 0.97352)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple051" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(66.11736, -0.04, -14.16066)
+rotation = Vector3(0, 5.02096, 0)
+scale = Vector3(0.94964, 0.94964, 0.94964)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir052" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-60.40981, -0.04, 35.32175)
+rotation = Vector3(0, 5.00414, 0)
+scale = Vector3(1.12511, 1.12511, 1.12511)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple053" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-52.88832, -0.04, 8.3074)
+rotation = Vector3(0, 2.13245, 0)
+scale = Vector3(0.58154, 0.58154, 0.58154)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir054" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-66.75317, -0.04, -1.88512)
+rotation = Vector3(0, 3.96186, 0)
+scale = Vector3(1.18785, 1.18785, 1.18785)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple055" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(39.66275, -0.04, -21.76557)
+rotation = Vector3(0, 0.51473, 0)
+scale = Vector3(1.177, 1.177, 1.177)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple056" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(44.85513, -0.04, 17.27588)
+rotation = Vector3(0, 3.33211, 0)
+scale = Vector3(0.86165, 0.86165, 0.86165)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple057" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(59.04099, -0.04, 14.42001)
+rotation = Vector3(0, 2.31107, 0)
+scale = Vector3(1.30462, 1.30462, 1.30462)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple058" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(61.82626, -0.04, 61.5756)
+rotation = Vector3(0, 5.98593, 0)
+scale = Vector3(0.97356, 0.97356, 0.97356)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple059" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-59.86287, -0.04, 56.86565)
+rotation = Vector3(0, 0.10837, 0)
+scale = Vector3(1.08937, 1.08937, 1.08937)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple060" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-58.36185, -0.04, -44.81046)
+rotation = Vector3(0, 0.26873, 0)
+scale = Vector3(1.28896, 1.28896, 1.28896)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir061" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(64.14008, -0.04, -41.47684)
+rotation = Vector3(0, 1.45733, 0)
+scale = Vector3(1.07661, 1.07661, 1.07661)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir062" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-47.09161, -0.04, -13.68779)
+rotation = Vector3(0, 2.53102, 0)
+scale = Vector3(0.78379, 0.78379, 0.78379)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir063" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-14.66888, -0.04, 72.47433)
+rotation = Vector3(0, 3.16476, 0)
+scale = Vector3(0.79871, 0.79871, 0.79871)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple064" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(57.23493, -0.04, 61.80438)
+rotation = Vector3(0, 0.41485, 0)
+scale = Vector3(1.36331, 1.36331, 1.36331)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Fir065" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-33.13136, -0.04, 63.08664)
+rotation = Vector3(0, 3.86807, 0)
+scale = Vector3(0.54175, 0.54175, 0.54175)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple066" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-20.23384, -0.04, 23.81425)
+rotation = Vector3(0, 3.60836, 0)
+scale = Vector3(1.13989, 1.13989, 1.13989)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple067" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(59.17094, -0.04, -49.8926)
+rotation = Vector3(0, 0.163, 0)
+scale = Vector3(0.54286, 0.54286, 0.54286)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir068" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-67.4274, -0.04, 2.61085)
+rotation = Vector3(0, 0.22494, 0)
+scale = Vector3(1.27347, 1.27347, 1.27347)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple069" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(52.07534, -0.04, 61.93959)
+rotation = Vector3(0, 3.08529, 0)
+scale = Vector3(0.47467, 0.47467, 0.47467)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple070" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-38.41713, -0.04, 18.44881)
+rotation = Vector3(0, 0.80823, 0)
+scale = Vector3(0.80519, 0.80519, 0.80519)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple071" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-23.33958, -0.04, 68.62985)
+rotation = Vector3(0, 2.58601, 0)
+scale = Vector3(1.30663, 1.30663, 1.30663)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir072" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(9.39863, -0.04, 71.27156)
+rotation = Vector3(0, 5.93979, 0)
+scale = Vector3(0.55266, 0.55266, 0.55266)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir073" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-60.11743, -0.04, -18.37308)
+rotation = Vector3(0, 0.75759, 0)
+scale = Vector3(0.72328, 0.72328, 0.72328)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir074" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-5.16087, -0.04, 73.48644)
+rotation = Vector3(0, 4.8966, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple075" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-50.08319, -0.04, 46.38314)
+rotation = Vector3(0, 4.23632, 0)
+scale = Vector3(0.74672, 0.74672, 0.74672)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple076" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-62.21624, -0.04, 17.91558)
+rotation = Vector3(0, 2.29437, 0)
+scale = Vector3(0.64694, 0.64694, 0.64694)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple077" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-60.34775, -0.04, -11.65445)
+rotation = Vector3(0, 2.83512, 0)
+scale = Vector3(1.2227, 1.2227, 1.2227)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple078" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-53.89858, -0.04, 33.5415)
+rotation = Vector3(0, 1.53259, 0)
+scale = Vector3(1.12338, 1.12338, 1.12338)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir079" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-18.99528, -0.04, 26.11209)
+rotation = Vector3(0, 5.12641, 0)
+scale = Vector3(0.67502, 0.67502, 0.67502)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir080" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-25.56752, -0.04, 65.20727)
+rotation = Vector3(0, 1.4669, 0)
+scale = Vector3(1.20971, 1.20971, 1.20971)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple081" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-61.11426, -0.04, 62.50203)
+rotation = Vector3(0, 4.74398, 0)
+scale = Vector3(0.5733, 0.5733, 0.5733)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir082" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-43.41099, -0.04, 58.94794)
+rotation = Vector3(0, 6.05253, 0)
+scale = Vector3(1.26791, 1.26791, 1.26791)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir083" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-56.09466, -0.04, 10.41719)
+rotation = Vector3(0, 1.53276, 0)
+scale = Vector3(1.03251, 1.03251, 1.03251)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple084" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-18.70635, -0.04, 54.97834)
+rotation = Vector3(0, 0.41392, 0)
+scale = Vector3(0.81809, 0.81809, 0.81809)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple085" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(58.23922, -0.04, 9.5963)
+rotation = Vector3(0, 5.55387, 0)
+scale = Vector3(0.60246, 0.60246, 0.60246)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple086" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-61.84398, -0.04, 43.7553)
+rotation = Vector3(0, 2.79301, 0)
+scale = Vector3(0.57972, 0.57972, 0.57972)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple087" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-55.0146, -0.04, 17.37124)
+rotation = Vector3(0, 2.93796, 0)
+scale = Vector3(0.63767, 0.63767, 0.63767)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple088" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(49.16664, -0.04, 59.77469)
+rotation = Vector3(0, 6.23854, 0)
+scale = Vector3(1.06464, 1.06464, 1.06464)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple089" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-17.90476, -0.04, 22.76778)
+rotation = Vector3(0, 0.655, 0)
+scale = Vector3(0.61183, 0.61183, 0.61183)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Maple090" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-44.45415, -0.04, 9.4216)
+rotation = Vector3(0, 2.41847, 0)
+scale = Vector3(0.79478, 0.79478, 0.79478)
+variants = PackedStringArray("tree2_autumn", "fir_winter", "tree2_spring", "tree2_summer")
+
+[node name="Fir091" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(38.42379, -0.04, 3.64757)
+rotation = Vector3(0, 0.69187, 0)
+scale = Vector3(0.87387, 0.87387, 0.87387)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple092" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(35.77678, -0.04, 76.69484)
+rotation = Vector3(0, 5.92997, 0)
+scale = Vector3(0.89913, 0.89913, 0.89913)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple093" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(57.90101, -0.04, 79.47164)
+rotation = Vector3(0, 2.78792, 0)
+scale = Vector3(0.62049, 0.62049, 0.62049)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir094" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(47.17445, -0.04, 81.08469)
+rotation = Vector3(0, 3.18629, 0)
+scale = Vector3(0.76927, 0.76927, 0.76927)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir095" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-9.0781, -0.04, 88.25619)
+rotation = Vector3(0, 3.72723, 0)
+scale = Vector3(1.10587, 1.10587, 1.10587)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Fir096" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-33.19308, -0.04, 86.41269)
+rotation = Vector3(0, 2.43276, 0)
+scale = Vector3(0.94641, 0.94641, 0.94641)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple097" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-24.44853, -0.04, 81.7297)
+rotation = Vector3(0, 2.09572, 0)
+scale = Vector3(0.83941, 0.83941, 0.83941)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple098" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-15.15612, -0.04, 84.85378)
+rotation = Vector3(0, 0.88565, 0)
+scale = Vector3(0.607, 0.607, 0.607)
+variants = PackedStringArray("tree0_autumn", "fir_winter", "tree0_spring", "tree0_summer")
+
+[node name="Maple099" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(33.91465, -0.04, 81.96886)
+rotation = Vector3(0, 3.2349, 0)
+scale = Vector3(1.17013, 1.17013, 1.17013)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Fir100" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-46.74197, -0.04, 80.69358)
+rotation = Vector3(0, 1.6064, 0)
+scale = Vector3(1.19805, 1.19805, 1.19805)
+variants = PackedStringArray("fir", "fir_winter", "fir", "fir")
+
+[node name="Maple101" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-41.83195, -0.04, 83.98993)
+rotation = Vector3(0, 0.86076, 0)
+scale = Vector3(0.89453, 0.89453, 0.89453)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple102" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-58.48514, -0.04, 77.64098)
+rotation = Vector3(0, 3.89982, 0)
+scale = Vector3(0.98252, 0.98252, 0.98252)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Maple103" instance=ExtResource("2") parent="Treeline"]
+position = Vector3(-30.5534, -0.04, 76.83414)
+rotation = Vector3(0, 1.31197, 0)
+scale = Vector3(1.10277, 1.10277, 1.10277)
+variants = PackedStringArray("tree1_autumn", "fir_winter", "tree1_spring", "tree1_summer")
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Crystals" type="Node3D" parent="."]
+position = Vector3(-52, 0, -25)
+
+[node name="Искры" parent="Crystals" instance=ExtResource("dust")]
+radius = 7.0
+arrangement = 331855
+
+[node name="StandingStones" type="Node3D" parent="."]
+position = Vector3(0, 0, 63)
+
+[node name="Искры" parent="StandingStones" instance=ExtResource("dust")]
+radius = 6.0
+arrangement = 331856
+
+[node name="Post1" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(3.66172, 0, 38.74496)
+
+[node name="Post2" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-1.42875, 0, 46.97601)
+
+[node name="Post3" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-2.7627, 0, 36.67952)
+
+[node name="Post4" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-12.41687, 0, 35.85293)
+
+[node name="Post5" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(8.27549, 0, 40.9133)
+
+[node name="Post6" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-20.17343, 0, 28.13301)
+
+[node name="Post7" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-29.8594, 0, 31.93599)
+
+[node name="Post8" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-37.86613, 0, 26.4206)
+
+[node name="Post9" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-48.0502, 0, 25.16535)
+
+[node name="Post10" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-46.50239, 0, 15.37272)
+
+[node name="Post11" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-51.193, 0, 6.66226)
+
+[node name="Post12" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-49.8258, 0, -3.14951)
+
+[node name="Post13" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-57.46821, 0, -10.29928)
+
+[node name="Post14" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(8.76013, 0, 32.28638)
+
+[node name="Post15" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(18.57838, 0, 30.90922)
+
+[node name="Post16" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(25.78981, 0, 24.05406)
+
+[node name="Post17" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(35.41342, 0, 27.88999)
+
+[node name="Post18" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(42.49234, 0, 20.63731)
+
+[node name="Post19" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(52.30399, 0, 18.73291)
+
+[node name="Post20" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(52.00436, 0, 8.70557)
+
+[node name="Post21" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(55.97865, 0, -0.32101)
+
+[node name="Post22" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(47.81481, 0, -7.04526)
+
+[node name="Post23" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-51.61656, 0, 33.62382)
+
+[node name="Post24" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-45.1667, 0, 41.49356)
+
+[node name="Post25" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-44.73678, 0, 51.71379)
+
+[node name="Post26" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-34.7528, 0, 52.38333)
+
+[node name="Post27" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-27.34637, 0, 59.15125)
+
+[node name="Post28" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-17.29383, 0, 58.48758)
+
+[node name="Post29" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(-10.78339, 0, 66.63035)
+
+[node name="Post30" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(49.2406, 0, 32.00557)
+
+[node name="Post31" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(56.32876, 0, 39.54747)
+
+[node name="Post32" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(50.7034, 0, 47.40938)
+
+[node name="Post33" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(48.54552, 0, 57.29056)
+
+[node name="Post34" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(38.5878, 0, 57.8956)
+
+[node name="Post35" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(30.78897, 0, 64.36458)
+
+[node name="Post36" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(22.72272, 0, 58.49645)
+
+[node name="Post37" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(13.5264, 0, 61.54601)
+
+[node name="Post38" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(5.35365, 0, 45.92702)
+
+[node name="Post39" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(16.65606, 0, 57.20081)
+
+[node name="Post40" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(18.43906, 0, 67.18506)
+
+[node name="Post41" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(26.39394, 0, 73.53034)
+
+[node name="Post42" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(22.99808, 0, 83.0963)
+
+[node name="Post43" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(59.89191, 0, 22.44)
+
+[node name="Post44" instance=ExtResource("3") parent="Lanterns"]
+position = Vector3(68.8108, 0, 17.56)
+
+[node name="Column1" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone0"
+position = Vector3(2.10132, 0, 6.46718)
+rotation = Vector3(0, -2.82743, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column1/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Shape_0")
+
+[node name="Column2" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone1"
+position = Vector3(5.50132, 0, 3.99694)
+rotation = Vector3(0, -2.19911, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column2/Body"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_4")
+
+[node name="Column3" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone2"
+position = Vector3(6.8, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column3/Body"]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("Shape_8")
+
+[node name="Column4" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone0"
+position = Vector3(5.50132, 0, -3.99694)
+rotation = Vector3(0, -0.94248, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column4/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Shape_12")
+
+[node name="Column5" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone1"
+position = Vector3(2.10132, 0, -6.46718)
+rotation = Vector3(0, -0.31416, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column5/Body"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_16")
+
+[node name="Column6" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone2"
+position = Vector3(-2.10132, 0, -6.46718)
+rotation = Vector3(0, 0.31416, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column6"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column6/Body"]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("Shape_20")
+
+[node name="Column7" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone0"
+position = Vector3(-5.50132, 0, -3.99694)
+rotation = Vector3(0, 0.94248, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column7"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column7/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Shape_24")
+
+[node name="Column8" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone1"
+position = Vector3(-6.8, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column8"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column8/Body"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_28")
+
+[node name="Column9" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone2"
+position = Vector3(-5.50132, 0, 3.99694)
+rotation = Vector3(0, 2.19911, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column9"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column9/Body"]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("Shape_32")
+
+[node name="Column10" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "stone0"
+position = Vector3(-2.10132, 0, 6.46718)
+rotation = Vector3(0, 2.82743, 0)
+
+[node name="Body" type="StaticBody3D" parent="StandingStones/Column10"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="StandingStones/Column10/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Shape_36")
+
+[node name="Zodiac" type="Node3D" parent="StandingStones"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "circle"
+
+[node name="Compass" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "compass"
+position = Vector3(0, 0, 34)
+
+[node name="Cluster1" type="Node3D" parent="Crystals"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "crystal-56"
+position = Vector3(-4, 0, -5)
+
+[node name="Body" type="StaticBody3D" parent="Crystals/Cluster1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Crystals/Cluster1/Body"]
+position = Vector3(0, 2.8350000000000004, 0)
+shape = SubResource("Shape_40")
+
+[node name="Cluster2" type="Node3D" parent="Crystals"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "crystal-51"
+position = Vector3(1, 0, -7)
+
+[node name="Body" type="StaticBody3D" parent="Crystals/Cluster2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Crystals/Cluster2/Body"]
+position = Vector3(0, 2.16, 0)
+shape = SubResource("Shape_44")
+
+[node name="Cluster3" type="Node3D" parent="Crystals"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "crystal-47"
+position = Vector3(5, 0, -3)
+
+[node name="Body" type="StaticBody3D" parent="Crystals/Cluster3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Crystals/Cluster3/Body"]
+position = Vector3(0, 2.295, 0)
+shape = SubResource("Shape_48")
+
+[node name="Cluster4" type="Node3D" parent="Crystals"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "crystal-59"
+position = Vector3(-7, 0, 2)
+
+[node name="Body" type="StaticBody3D" parent="Crystals/Cluster4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Crystals/Cluster4/Body"]
+position = Vector3(0, 2.565, 0)
+shape = SubResource("Shape_52")
+
+[node name="Cluster5" type="Node3D" parent="Crystals"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "crystal-55"
+position = Vector3(-3, 0, 5)
+
+[node name="Body" type="StaticBody3D" parent="Crystals/Cluster5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Crystals/Cluster5/Body"]
+position = Vector3(0, 1.4850000000000003, 0)
+shape = SubResource("Shape_56")
+
+[node name="Cluster6" type="Node3D" parent="Crystals"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "crystal-46"
+position = Vector3(6, 0, 4)
+
+[node name="Body" type="StaticBody3D" parent="Crystals/Cluster6"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Crystals/Cluster6/Body"]
+position = Vector3(0, 1.2420000000000002, 0)
+shape = SubResource("Shape_60")
+
+[node name="Direction1" type="Node3D" parent="Signs"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "sign79"
+position = Vector3(-3.72, 0, 79)
+halo_size = 1.99
+
+[node name="Body" type="StaticBody3D" parent="Signs/Direction1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Signs/Direction1/Body"]
+position = Vector3(0, 1.875, 0)
+shape = SubResource("Shape_64")
+
+[node name="Direction2" type="Node3D" parent="Signs"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "sign242.8"
+position = Vector3(-3.72, 3.12978, 242.8)
+halo_size = 1.99
+
+[node name="Body" type="StaticBody3D" parent="Signs/Direction2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Signs/Direction2/Body"]
+position = Vector3(0, 1.875, 0)
+shape = SubResource("Shape_68")
+
+[node name="Direction3" type="Node3D" parent="Signs"]
+script = ExtResource("4")
+archive = "res://assets/art/roadside.wsp"
+model = "sign135.4"
+position = Vector3(6.22, 0, 135.4)
+halo_size = 1.99
+
+[node name="Body" type="StaticBody3D" parent="Signs/Direction3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Signs/Direction3/Body"]
+position = Vector3(0, 1.875, 0)
+shape = SubResource("Shape_72")
+
+[node name="Horizon" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/hills.wsp"
+model = "horizon"
+
+[node name="Mountains" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/hills.wsp"
+model = "treeline_autumn"
+variants = PackedStringArray("treeline_autumn", "treeline_winter", "treeline_spring", "treeline_summer")
+
+[node name="Heather" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/verge.wsp"
+model = "flowers_autumn"
+variants = PackedStringArray("flowers_autumn", "", "flowers_spring", "flowers_summer")
+
+[node name="CircleStar" parent="StandingStones" instance=ExtResource("beacon")]
+
+[node name="CrystalStar" parent="Crystals" instance=ExtResource("beacon")]
+index = 1
+
+[node name="BellsTale" parent="StandingStones" instance=ExtResource("chime")]
+position = Vector3(0, 0, 1.1)
+
+[node name="Сияние созвездий" type="Marker3D" parent="StandingStones/Zodiac"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(7.4, 7.4)
+strength = 0.41
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column1"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column1"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column2"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column2"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column3"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column3"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column4"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column4"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column5"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column5"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column6"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column6"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column7"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column7"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column8"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column8"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column9"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column9"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Сияние знака" type="Marker3D" parent="StandingStones/Column10"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.8, 3.8)
+strength = 0.36
+
+[node name="Тень камня" type="Marker3D" parent="StandingStones/Column10"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2, 2)
+strength = 1
+
+[node name="Перелив" type="Marker3D" parent="Crystals/Cluster1"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(7.14, 7.14)
+strength = 0.96
+
+[node name="Тень кристалла" type="Marker3D" parent="Crystals/Cluster1"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(4.2, 4.2)
+strength = 0.73
+
+[node name="Перелив" type="Marker3D" parent="Crystals/Cluster2"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(5.44, 5.44)
+strength = 0.96
+
+[node name="Тень кристалла" type="Marker3D" parent="Crystals/Cluster2"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(3.2, 3.2)
+strength = 0.73
+
+[node name="Перелив" type="Marker3D" parent="Crystals/Cluster3"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(5.78, 5.78)
+strength = 0.96
+
+[node name="Тень кристалла" type="Marker3D" parent="Crystals/Cluster3"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(3.4, 3.4)
+strength = 0.73
+
+[node name="Перелив" type="Marker3D" parent="Crystals/Cluster4"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(6.46, 6.46)
+strength = 0.96
+
+[node name="Тень кристалла" type="Marker3D" parent="Crystals/Cluster4"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(3.8, 3.8)
+strength = 0.73
+
+[node name="Перелив" type="Marker3D" parent="Crystals/Cluster5"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.74, 3.74)
+strength = 0.96
+
+[node name="Тень кристалла" type="Marker3D" parent="Crystals/Cluster5"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2.2, 2.2)
+strength = 0.73
+
+[node name="Перелив" type="Marker3D" parent="Crystals/Cluster6"]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(3.128, 3.128)
+strength = 0.96
+
+[node name="Тень кристалла" type="Marker3D" parent="Crystals/Cluster6"]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(1.84, 1.84)
+strength = 0.73
+
+[node name="Цветы у подножия" parent="StandingStones/Column1" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column2" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column3" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column4" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column5" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column6" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column7" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column8" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column9" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="StandingStones/Column10" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="Crystals/Cluster1" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="Crystals/Cluster2" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="Crystals/Cluster3" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="Crystals/Cluster4" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="Crystals/Cluster5" instance=ExtResource("bed")]
+
+[node name="Цветы у подножия" parent="Crystals/Cluster6" instance=ExtResource("bed")]

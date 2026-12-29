@@ -1,0 +1,412 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="4"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3.1, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(3.1, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(3.8, 1.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(2.88, 0.1, 1.54)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(3.1, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(3.1, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(3.8, 1.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(2.88, 0.1, 1.54)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(4.1, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(4.1, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(3.8, 1.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(2.88, 0.1, 1.54)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(12, 6.5, 0.28)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(9.2, 0.1, 11.2)
+
+[sub_resource type="CylinderShape3D" id="Shape_42"]
+height = 3.9362
+radius = 1.25
+
+[sub_resource type="CylinderShape3D" id="Shape_46"]
+height = 4.034
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="Shape_50"]
+height = 4.034
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="Shape_54"]
+height = 2.13572
+radius = 0.82
+
+[sub_resource type="CylinderShape3D" id="Shape_58"]
+height = 1.80721
+radius = 0.67
+
+[node name="Atlas" type="Node3D"]
+
+[node name="Base" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "base1"
+
+[node name="Roof" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "roof1"
+
+[node name="SouthWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "south1"
+position = Vector3(0, 0, 6)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="Body" type="StaticBody3D" parent="SouthWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="SouthWall/Body"]
+position = Vector3(-3.45, 3.25, -0.11)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="SouthWall/Body"]
+position = Vector3(3.45, 3.25, -0.11)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="SouthWall/Body"]
+position = Vector3(0, 4.87, -0.11)
+shape = SubResource("Shape_6")
+
+[node name="Threshold" type="Marker3D" parent="SouthWall"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 5
+key = "workshop1south"
+
+[node name="Approach" type="Area3D" parent="SouthWall"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская карт"
+zone = "workshop1"
+indoor = true
+priority_order = 9
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="SouthWall/Approach"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="NorthWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "north1"
+position = Vector3(0, 0, -6)
+
+[node name="Body" type="StaticBody3D" parent="NorthWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="NorthWall/Body"]
+position = Vector3(-3.45, 3.25, -0.11)
+shape = SubResource("Shape_12")
+
+[node name="Bounds2" type="CollisionShape3D" parent="NorthWall/Body"]
+position = Vector3(3.45, 3.25, -0.11)
+shape = SubResource("Shape_15")
+
+[node name="Bounds3" type="CollisionShape3D" parent="NorthWall/Body"]
+position = Vector3(0, 4.87, -0.11)
+shape = SubResource("Shape_18")
+
+[node name="Threshold" type="Marker3D" parent="NorthWall"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 5
+key = "workshop1north"
+
+[node name="Approach" type="Area3D" parent="NorthWall"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская карт"
+zone = "workshop1"
+indoor = true
+priority_order = 9
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="NorthWall/Approach"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_21")
+
+[node name="WestWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "west1"
+position = Vector3(-5, 0, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="WestWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="WestWall/Body"]
+position = Vector3(-3.95, 3.25, -0.11)
+shape = SubResource("Shape_24")
+
+[node name="Bounds2" type="CollisionShape3D" parent="WestWall/Body"]
+position = Vector3(3.95, 3.25, -0.11)
+shape = SubResource("Shape_27")
+
+[node name="Bounds3" type="CollisionShape3D" parent="WestWall/Body"]
+position = Vector3(0, 4.87, -0.11)
+shape = SubResource("Shape_30")
+
+[node name="Threshold" type="Marker3D" parent="WestWall"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 5
+key = "workshop1west"
+
+[node name="Approach" type="Area3D" parent="WestWall"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская карт"
+zone = "workshop1"
+indoor = true
+priority_order = 9
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="WestWall/Approach"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_33")
+
+[node name="EastWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "east1"
+position = Vector3(5, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="EastWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="EastWall/Body"]
+position = Vector3(0, 3.25, -0.1)
+shape = SubResource("Shape_36")
+
+[node name="Interior" type="Node3D" parent="."]
+script = ExtResource("4")
+key = "workshop1"
+visible_distance = 23.6
+warm_distance = 8
+
+[node name="Lining" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "lining1"
+
+[node name="RoomFloor" type="Area3D" parent="Interior"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская карт"
+zone = "workshop1"
+indoor = true
+priority_order = 7
+headroom = 6.11
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/RoomFloor"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_39")
+
+[node name="Arrival" type="Marker3D" parent="Interior"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0.726464972822642, 0)
+script = ExtResource("2")
+kind = 6
+key = "class6"
+index = 6
+caption = "Мастерская карт"
+
+[node name="LampLeft" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop1.wsp"
+model = "LampLeft"
+position = Vector3(-3.54, 4.08, 0.135)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="LampRight" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop1.wsp"
+model = "LampRight"
+position = Vector3(3.54, 4.08, 0.135)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Globe" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop1.wsp"
+model = "Globe"
+position = Vector3(-3.11, 0, -3.5)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Globe"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Globe/Body"]
+position = Vector3(0, 1.9681, 0)
+shape = SubResource("Shape_42")
+
+[node name="Focus" type="Marker3D" parent="Interior/Globe"]
+position = Vector3(0, 2.27, 0)
+script = ExtResource("2")
+radius = 3.05
+kind = 4
+key = "workshop1"
+caption = "Раскрутить глобус"
+index = 1
+
+[node name="ChartTable" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop1.wsp"
+model = "ChartTable"
+position = Vector3(3.53, 0, -3.31)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/ChartTable"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/ChartTable/Body"]
+position = Vector3(0, 2.017, -0.66)
+shape = SubResource("Shape_46")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/ChartTable/Body"]
+position = Vector3(0, 2.017, 0.66)
+shape = SubResource("Shape_50")
+
+[node name="Armillary" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop1.wsp"
+model = "Armillary"
+position = Vector3(-3.54, 0, 3.86)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Armillary"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Armillary/Body"]
+position = Vector3(0, 1.06786, 0)
+shape = SubResource("Shape_54")
+
+[node name="Seat" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop1.wsp"
+model = "Seat"
+position = Vector3(3.78, 0, 4.12)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Seat"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Seat/Body"]
+position = Vector3(0, 0.903605, 0)
+shape = SubResource("Shape_58")
+
+[node name="CeilingLight" type="OmniLight3D" parent="Interior"]
+position = Vector3(0, 4.62, 0)
+light_color = Color(1, 0.756, 0.56, 1)
+light_energy = 2.05
+omni_range = 8
+
+[node name="Pupils" type="Node3D" parent="Interior"]
+script = ExtResource("pupil_venue")
+key = "workshop1"
+kind = 2
+where = "в Мастерской карт"
+whither = "в Мастерскую карт"
+doors = PackedVector3Array(0, 0, -6, 0, 0, 6, -5, 0, 0)
+lines = PackedStringArray("Рисуем карту всех сквозняков замка. Пока нашли семнадцать.", "Глобус показывает, где сейчас идёт снег. Подставь ладонь к полюсу!", "Эта дорожка на карте появилась утром. Её никто не рисовал. Честно!", "Раскрашиваю озеро. Синего ушло столько, что рыбам хватит.")
+chatter = PackedStringArray("Тут север?|Был утром. Переехал.", "А где на карте мы?|Вот эта точка. Она машет!", "Дай линейку.|Осторожно, она удлиняется.")
+
+[node name="Chart1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(1.95, 0, -2.55)
+rotation = Vector3(0, -1.474, 0)
+script = ExtResource("pupil_spot")
+task = "write"
+circle = 1
+
+[node name="Chart2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(1.95, 0, -4.05)
+rotation = Vector3(0, -1.667, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+circle = 1
+
+[node name="Globe" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-1.35, 0, -2.7)
+rotation = Vector3(0, 1.144, 0)
+script = ExtResource("pupil_spot")
+task = "inspect"
+
+[node name="Sphere" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-2.0, 0, 3.1)
+rotation = Vector3(0, 2.029, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"
+line = "Если повернуть вот это кольцо, на башне скрипнет флюгер. Совпадение? Не думаю!"
+
+[node name="Rolls" type="Marker3D" parent="Interior/Seat"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0.783, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "read"
+access = Vector3(0, 0, -1.2)
+venue = "workshop1"

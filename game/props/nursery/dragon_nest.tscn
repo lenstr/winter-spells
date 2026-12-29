@@ -1,0 +1,338 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="3"]
+[ext_resource type="Script" path="res://game/nursery/shapes/stem_mesh.gd" id="4"]
+[ext_resource type="Script" path="res://game/nursery/shapes/petal_mesh.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/star_bell.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/dragon.tscn" id="7"]
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_1"]
+script = ExtResource("2")
+around = 36
+along = 8
+profile = PackedVector2Array(0, 0, 0.9, 0, 0.93, 0.015, 0.88, 0.03, 0, 0.032)
+
+[sub_resource type="TorusMesh" id="TorusMesh_2"]
+inner_radius = 0.85
+outer_radius = 0.9
+rings = 36
+ring_segments = 6
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_3"]
+script = ExtResource("2")
+around = 30
+along = 6
+profile = PackedVector2Array(0, -0.012, 0.025, -0.009, 0.046, -0.0036, 0.05, 0, 0.046, 0.0036, 0.025, 0.009, 0, 0.012)
+lobes = 5
+lobe_depth = 0.52
+pointed = true
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_4"]
+script = ExtResource("2")
+around = 48
+along = 12
+profile = PackedVector2Array(0.38, 0.09, 0.42, 0.03, 0.5, 0.06, 0.53, 0.11, 0.47, 0.15, 0.4, 0.14, 0.38, 0.09)
+lobes = 16
+lobe_depth = 0.05
+twist = 0.5
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_5"]
+script = ExtResource("2")
+around = 48
+along = 12
+profile = PackedVector2Array(0.42, 0.17, 0.46, 0.11, 0.54, 0.14, 0.57, 0.19, 0.51, 0.23, 0.44, 0.22, 0.42, 0.17)
+lobes = 16
+lobe_depth = 0.05
+twist = 0.5
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_6"]
+script = ExtResource("2")
+around = 48
+along = 12
+profile = PackedVector2Array(0.4, 0.245, 0.44, 0.185, 0.52, 0.215, 0.55, 0.265, 0.49, 0.305, 0.42, 0.295, 0.4, 0.245)
+lobes = 16
+lobe_depth = 0.05
+twist = 0.5
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_7"]
+script = ExtResource("2")
+around = 24
+along = 8
+profile = PackedVector2Array(0, 0.05, 0.4, 0.08, 0.42, 0.13, 0.3, 0.19, 0, 0.2)
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_8"]
+script = ExtResource("2")
+around = 40
+along = 14
+profile = PackedVector2Array(0, 0.1, 0.24, 0.12, 0.4, 0.3, 0.43, 0.5, 0.41, 0.5, 0.36, 0.3, 0, 0.15)
+lobes = 8
+lobe_depth = 0.03
+pointed = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_9"]
+radial_segments = 10
+rings = 4
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_10"]
+script = ExtResource("4")
+around = 8
+along = 36
+path = PackedVector3Array(-0.62, 0.02, -0.45, -0.6, 0.8, -0.45, -0.35, 1.27, -0.45, 0, 1.42, -0.45, 0.35, 1.27, -0.45, 0.6, 0.8, -0.45, 0.62, 0.02, -0.45)
+radii = PackedFloat32Array(0.035, 0.035, 0.035)
+
+[sub_resource type="PrimitiveMesh" id="petal_mesh_11"]
+script = ExtResource("5")
+around = 10
+along = 8
+length = 0.2
+width = 0.13
+thickness = 0.03
+fullness = 1
+point = 0.6
+curl = 0.05
+cup = 0
+
+[node name="DragonNest" type="Node3D"]
+
+[node name="Base" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Mat" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_1")
+tint = Color(0.3569, 0.1647, 0.3882, 1)
+
+[node name="Hem" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0, 0.027, 0)
+mesh = SubResource("TorusMesh_2")
+tint = Color(0.9137, 0.6588, 0.2353, 1)
+gilding = 0.7
+
+[node name="Star" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.75, 0.034, 0)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star2" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.6495, 0.034, 0.375)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star3" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.375, 0.034, 0.6495)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star4" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0, 0.034, 0.75)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star5" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.375, 0.034, 0.6495)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star6" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.6495, 0.034, 0.375)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star7" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.75, 0.034, 0)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star8" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.6495, 0.034, -0.375)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star9" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.375, 0.034, -0.6495)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star10" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0, 0.034, -0.75)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star11" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.375, 0.034, -0.6495)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Star12" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.6495, 0.034, -0.375)
+mesh = SubResource("turned_mesh_3")
+tint = Color(1, 0.898, 0.5412, 1)
+glow = 0.95
+
+[node name="Straw" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_4")
+tint = Color(0.851, 0.6275, 0.3608, 1)
+shade = Color(0.5412, 0.3333, 0.2078, 1)
+
+[node name="Straw2" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_5")
+tint = Color(0.9098, 0.7098, 0.4314, 1)
+shade = Color(0.5412, 0.3333, 0.2078, 1)
+
+[node name="Straw3" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_6")
+tint = Color(0.8118, 0.5765, 0.3137, 1)
+shade = Color(0.5412, 0.3333, 0.2078, 1)
+
+[node name="Cushion" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+mesh = SubResource("turned_mesh_7")
+tint = Color(1, 0.6157, 0.6902, 1)
+shade = Color(0.7882, 0.3412, 0.498, 1)
+
+[node name="Shell" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0, 0.06, -0.1)
+mesh = SubResource("turned_mesh_8")
+tint = Color(1, 0.9569, 0.8627, 1)
+shade = Color(0.851, 0.7216, 0.7882, 1)
+
+[node name="Speck" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.3064, 0.48, 0.1571)
+rotation = Vector3(0, 0.8727, 0)
+scale = Vector3(0.05, 0.05, 0.012)
+mesh = SubResource("SphereMesh_9")
+tint = Color(0.5608, 0.8784, 0.8157, 1)
+
+[node name="Speck2" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.3064, 0.44, 0.1571)
+rotation = Vector3(0, -0.8727, 0)
+scale = Vector3(0.045, 0.045, 0.012)
+mesh = SubResource("SphereMesh_9")
+tint = Color(0.5608, 0.8784, 0.8157, 1)
+
+[node name="Speck3" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.3477, 0.38, -0.2265)
+rotation = Vector3(0, 1.9199, 0)
+scale = Vector3(0.04, 0.04, 0.012)
+mesh = SubResource("SphereMesh_9")
+tint = Color(0.5608, 0.8784, 0.8157, 1)
+
+[node name="Speck4" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.3759, 0.46, -0.2368)
+rotation = Vector3(0, -1.9199, 0)
+scale = Vector3(0.05, 0.05, 0.012)
+mesh = SubResource("SphereMesh_9")
+tint = Color(0.5608, 0.8784, 0.8157, 1)
+
+[node name="Speck5" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.0322, 0.36, 0.2686)
+rotation = Vector3(0, -0.0873, 0)
+scale = Vector3(0.04, 0.04, 0.012)
+mesh = SubResource("SphereMesh_9")
+tint = Color(0.5608, 0.8784, 0.8157, 1)
+
+[node name="Arch" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+mesh = SubResource("stem_mesh_10")
+tint = Color(0.5412, 0.2902, 0.2275, 1)
+shade = Color(0.3569, 0.1647, 0.2275, 1)
+
+[node name="Leaf" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.6, 0.6, -0.43)
+rotation = Vector3(0.2618, 0, 1.0472)
+mesh = SubResource("petal_mesh_11")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1843, 0.502, 0.3765, 1)
+
+[node name="Leaf2" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.52, 1.05, -0.43)
+rotation = Vector3(0.2618, 0, 0.3491)
+mesh = SubResource("petal_mesh_11")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1843, 0.502, 0.3765, 1)
+
+[node name="Leaf3" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.6, 0.7, -0.43)
+rotation = Vector3(0.2618, 0, -1.0472)
+mesh = SubResource("petal_mesh_11")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1843, 0.502, 0.3765, 1)
+
+[node name="Leaf4" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.5, 1.1, -0.43)
+rotation = Vector3(0.2618, 0, -0.3491)
+mesh = SubResource("petal_mesh_11")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1843, 0.502, 0.3765, 1)
+
+[node name="Leaf5" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(-0.2, 1.38, -0.43)
+rotation = Vector3(0.2618, 0, 1.2217)
+mesh = SubResource("petal_mesh_11")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1843, 0.502, 0.3765, 1)
+
+[node name="Leaf6" type="MeshInstance3D" parent="Base"]
+script = ExtResource("3")
+position = Vector3(0.22, 1.39, -0.43)
+rotation = Vector3(0.2618, 0, -1.2217)
+mesh = SubResource("petal_mesh_11")
+tint = Color(0.498, 0.8157, 0.4784, 1)
+shade = Color(0.1843, 0.502, 0.3765, 1)
+
+[node name="Star1" parent="." instance=ExtResource("6")]
+position = Vector3(-0.36, 1.02, -0.42)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Star2" parent="." instance=ExtResource("6")]
+position = Vector3(0, 1.14, -0.42)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Star3" parent="." instance=ExtResource("6")]
+position = Vector3(0.36, 1.02, -0.42)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Dragon" parent="." instance=ExtResource("7")]
+position = Vector3(0, 0.17, 0)

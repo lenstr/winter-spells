@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/stage.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://game/scenes/lighting.tscn" id="2_light"]
+[ext_resource type="PackedScene" path="res://game/scenes/weather.tscn" id="3_air"]
+
+[node name="School" type="Node3D"]
+script = ExtResource("1_stage")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 56.0
+near = 0.065
+far = 380.0
+
+[node name="Light" parent="." instance=ExtResource("2_light")]
+
+[node name="Погода" parent="." instance=ExtResource("3_air")]

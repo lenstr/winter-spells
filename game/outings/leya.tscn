@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/outing.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/walk_stop.gd" id="2"]
+
+[node name="Лея" type="Node3D"]
+script = ExtResource("1")
+speed = 1.48
+gesture = "inspect"
+question = "Что у тебя в кармане?"
+reply = "Пустая баночка. Хочу поймать в неё запах дождя и открыть зимой."
+curfew = 540
+route_color = Color(0.59, 0.93, 0.79, 1)
+seasonal_route = false
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 2.1, 0)
+script = ExtResource("2")
+kind = 3
+index = 8
+radius = 3.35
+caption = "Лея"
+key = "pupil"
+wait_seconds = 6
+line = "У меня нос как у лисёнка. Могу дойти до дома лесничего с закрытыми глазами!"
+
+[node name="Stop2" type="Marker3D" parent="."]
+position = Vector3(-11.13, 0, 8.92)
+rotation = Vector3(0, 1.84, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 13
+line = "Чуешь мяту? У Руна закипело зелье. Загляни в домик, он разрешает колдовать у котла."
+evening = true
+evening_line = "В доме лесничего светло, из трубы тянет дымком и мятой."
+
+[node name="Stop3" type="Marker3D" parent="."]
+position = Vector3(-19.93, 0, 0.13)
+rotation = Vector3(0, 1.5, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 4
+line = "После зельеварни даже шнурки пахнут мятой. За мной уже полдороги кто-то шуршит."
+
+[node name="Stop4" type="Marker3D" parent="."]
+position = Vector3(-36.53, 0, -2.47)
+rotation = Vector3(0, 0.98, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 7
+line = "Если растереть в ладонях сосновую иголку, целый лес поместится в кулачке."
+
+[node name="Stop5" type="Marker3D" parent="."]
+position = Vector3(-46.53, 0, -24.22)
+rotation = Vector3(0, 0.32, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 3
+line = "За поворотом поляна кристаллов. Спорим, там пахнет снегом даже в июле?"
+
+[node name="Stop6" type="Marker3D" parent="."]
+position = Vector3(-49.53, 0, -54.62)
+rotation = Vector3(0, -0.42, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 18
+line = "А у кристаллов совсем нет запаха. Зато посмотри, сколько в них маленьких радуг!"

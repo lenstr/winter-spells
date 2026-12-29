@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/friendship/moon_mirror.gd" id="mirror"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="piece"]
+
+[sub_resource type="CylinderShape3D" id="Base"]
+height = 1.0
+radius = 0.42
+
+[node name="MoonMirror" type="Node3D"]
+script = ExtResource("mirror")
+
+[node name="Подставка" type="Node3D" parent="."]
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "mirror_stand"
+
+[node name="Body" type="StaticBody3D" parent="Подставка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Подставка/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Base")
+
+[node name="Зеркало" type="Node3D" parent="."]
+position = Vector3(0, 1.57, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "mirror_disc"
+flight_margin = 0.0

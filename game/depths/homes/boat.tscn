@@ -1,0 +1,317 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/reef_home.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="5"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(2.21, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2.18, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(2.19, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(2.17, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(2.2, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(0.44, 3.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(3.6, 1.8, 1.1)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(9.5, 0.12, 7.5)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(2.6, 2.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(1.9, 1.1, 0.95)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(3.7, 1.7, 0.7)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_11"]
+height = 1.4
+radius = 0.72
+
+[sub_resource type="Curve3D" id="Curve_12"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(3.26159)
+}
+point_count = 1
+
+[node name="Почта «Старый баркас»" type="Node3D"]
+script = ExtResource("1")
+key = "boat"
+caption = "Почта «Старый баркас»"
+reveal = 24
+roof = 5.5
+girth = 6
+
+[node name="Раковина" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+exterior = true
+
+[node name="Стены" type="StaticBody3D" parent="Раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Стена1" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(2.45064, 2.4, 3.50686)
+rotation = Vector3(0, 0.38091, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена2" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.12389, 2.4, 2.42071)
+rotation = Vector3(0, 0.77339, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена3" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(5.09299, 2.4, 0.7307)
+rotation = Vector3(0, 1.32548, 0)
+shape = SubResource("Box_2")
+
+[node name="Стена4" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.95458, 2.4, -1.17999)
+rotation = Vector3(0, 1.96467, 0)
+shape = SubResource("Box_3")
+
+[node name="Стена5" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.76722, 2.4, -2.7387)
+rotation = Vector3(0, 2.47404, 0)
+shape = SubResource("Box_4")
+
+[node name="Стена6" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.98888, 2.4, -3.674)
+rotation = Vector3(0, 2.84078, 0)
+shape = SubResource("Box_4")
+
+[node name="Стена7" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(0, 2.4, -3.97674)
+rotation = Vector3(0, -3.14159, 0)
+shape = SubResource("Box_2")
+
+[node name="Стена8" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.98888, 2.4, -3.674)
+rotation = Vector3(0, -2.84078, 0)
+shape = SubResource("Box_4")
+
+[node name="Стена9" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.76722, 2.4, -2.7387)
+rotation = Vector3(0, -2.47404, 0)
+shape = SubResource("Box_4")
+
+[node name="Стена10" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.95458, 2.4, -1.17999)
+rotation = Vector3(0, -1.96467, 0)
+shape = SubResource("Box_3")
+
+[node name="Стена11" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-5.09299, 2.4, 0.7307)
+rotation = Vector3(0, -1.32548, 0)
+shape = SubResource("Box_2")
+
+[node name="Стена12" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.12389, 2.4, 2.42071)
+rotation = Vector3(0, -0.77339, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена13" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-2.45064, 2.4, 3.50686)
+rotation = Vector3(0, -0.38091, 0)
+shape = SubResource("Box_0")
+
+[node name="КосякЛ" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.72, 1.9, 4.25)
+shape = SubResource("Box_5")
+
+[node name="КосякП" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.72, 1.9, 4.25)
+shape = SubResource("Box_5")
+
+[node name="Притолока" type="StaticBody3D" parent="Раковина"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Раковина/Притолока"]
+position = Vector3(0, 4.35, 4.4)
+shape = SubResource("Box_6")
+
+[node name="Настил" type="Area3D" parent="."]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Почта «Старый баркас»"
+zone = "boat"
+indoor = true
+priority_order = 7
+headroom = 4.25
+camera_reach = 3.85
+camera_inset = 0.55
+
+[node name="Bounds1" type="CollisionShape3D" parent="Настил"]
+position = Vector3(0, 0.06, 0)
+shape = SubResource("Box_7")
+
+[node name="Проём" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3.9)
+script = ExtResource("4")
+kind = 5
+
+[node name="Гость" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, 1)
+script = ExtResource("4")
+kind = 6
+key = "boat"
+caption = "Почта «Старый баркас»"
+
+[node name="Вывеска" type="Node3D" parent="."]
+position = Vector3(2.25, 2.3, 4.45)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "sign_post"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Комната" type="Node3D" parent="."]
+
+[node name="Отделка" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat_room"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Ячейки для писем" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, -3.35)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat_letters"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Ячейки для писем"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Ячейки для писем/Body"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("Box_8")
+
+[node name="Стол почтмейстера" type="Node3D" parent="Комната"]
+position = Vector3(-2.55, 0, -1.75)
+rotation = Vector3(0, 0.6, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat_desk"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Стол почтмейстера"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Стол почтмейстера/Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("Box_9")
+
+[node name="Гамак" type="Node3D" parent="Комната"]
+position = Vector3(4, 0, -0.2)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat_hammock"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Гамак"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Гамак/Body"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("Box_10")
+
+[node name="Глобус озера" type="Node3D" parent="Комната"]
+position = Vector3(-3.6, 0, 1.35)
+rotation = Vector3(0, 0.9, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat_globe"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Глобус озера"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Глобус озера/Body"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("Cylinder_11")
+
+[node name="Штурвал" type="Node3D" parent="Комната"]
+position = Vector3(2.35, 2.35, -3.02)
+rotation = Vector3(0, -0.42, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "boat_wheel"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Каютный фонарь" type="OmniLight3D" parent="Комната"]
+position = Vector3(-1.4, 3, 0)
+light_color = Color(1, 0.75294, 0.43922, 1)
+light_energy = 2
+omni_range = 6.4
+
+[node name="Свет у гамака" type="OmniLight3D" parent="Комната"]
+position = Vector3(2.6, 2.8, 0)
+light_color = Color(1, 0.6902, 0.38039, 1)
+light_energy = 1.7
+omni_range = 5.4
+
+[node name="Панцирь" type="Path3D" parent="."]
+position = Vector3(0.75, 0.06, -1.45)
+scale = Vector3(0.86, 0.86, 0.86)
+script = ExtResource("5")
+neighbour = 6
+call_name = "Панцирь"
+curve = SubResource("Curve_12")
+home = "boat"
+place = "Почта «Старый баркас»"
+reach = 2.6
+portrait = 0.95
+greeting = "Добро пожаловать на почту! Присаживайся, спешить здесь некому."
+question = "Давно ты работаешь на почте?"
+answer = "Двести лет. Первое письмо я ещё не довёз, но адресат обещал подождать. Он тоже черепаха."
+topics = PackedStringArray("Куда плывёт твой корабль?", "Кому пишут чаще всего?")
+replies = PackedStringArray("Уже никуда. Сто лет назад он лёг на дно отдохнуть. Я постелил ковёр, повесил гамак, и ему понравилось.", "Королю Нерею. Малыши просят разрешить бегать по дворцу наперегонки. Он отвечает каждому и каждый раз пишет «можно».")

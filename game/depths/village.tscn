@@ -1,0 +1,1314 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/depths/tea.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/depths/stargazer.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/depths/homes/snail.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/depths/homes/boat.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/depths/homes/nautilus.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/depths/homes/workshop.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/depths/homes/garden.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/depths/homes/bell.tscn" id="8"]
+[ext_resource type="Script" path="res://game/authoring/reef_lantern.gd" id="9"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="10"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="11"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="12"]
+[ext_resource type="Script" path="res://game/authoring/reef_critter.gd" id="13"]
+[ext_resource type="Script" path="res://game/authoring/hiding_place.gd" id="14"]
+
+[sub_resource type="CylinderShape3D" id="Cylinder_0"]
+height = 2.4
+radius = 0.24
+
+[sub_resource type="CylinderShape3D" id="Cylinder_1"]
+height = 6.3
+radius = 0.26
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(1.9, 2, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(1.9, 0.9, 1)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_4"]
+height = 2.1
+radius = 0.1
+
+[sub_resource type="Curve3D" id="Curve_5"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(-0.9)
+}
+point_count = 1
+
+[sub_resource type="Curve3D" id="Curve_6"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0.08333, -0.06667, 0.2, -0.08333, 0.06667, -0.2, 0, 0, 0, -0.25, -0.09167, 0.15, 0.25, 0.09167, -0.15, 0.5, 0.4, -0.7, -0.23333, 0.04167, -0.13333, 0.23333, -0.04167, 0.13333, 1.5, 0.55, -0.9, 0.08333, 0.09167, -0.23333, -0.08333, -0.09167, 0.23333, 1.9, 0.15, 0.1, 0.31667, 0.025, 0.01667, -0.31667, -0.025, -0.01667, 1, 0, 0.5, 0.08333, -0.06667, 0.2, -0.08333, 0.06667, -0.2, 0, 0, 0),
+"tilts": PackedFloat32Array(0.5, 1.2, 3.14159, -1.4, -0.9, 0.5)
+}
+point_count = 6
+
+[sub_resource type="CylinderShape3D" id="Cylinder_7"]
+height = 3.4
+radius = 1.55
+
+[sub_resource type="CylinderShape3D" id="Cylinder_8"]
+height = 2.4
+radius = 0.14
+
+[sub_resource type="Curve3D" id="Curve_9"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, -0.26269, 0, 0, 0.26269, 1.3, 0, 0, 0.325, 0, -0.13135, -0.325, 0, 0.13135, 0.65, 0, 0.78808, 0.325, 0, 0.13135, -0.325, 0, -0.13135, -0.65, 0, 0.78808, 0, 0, 0.26269, 0, 0, -0.26269, -1.3, 0, 0, -0.325, 0, 0.13135, 0.325, 0, -0.13135, -0.65, 0, -0.78808, -0.325, 0, -0.13135, 0.325, 0, 0.13135, 0.65, 0, -0.78808, 0, 0, -0.26269, 0, 0, 0.26269, 1.3, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve_10"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, -0.18187, 0, 0, 0.18187, 0.9, 0, 0, 0.225, 0, -0.09093, -0.225, 0, 0.09093, 0.45, 0, 0.5456, 0.225, 0, 0.09093, -0.225, 0, -0.09093, -0.45, 0, 0.5456, 0, 0, 0.18187, 0, 0, -0.18187, -0.9, 0, 0, -0.225, 0, 0.09093, 0.225, 0, -0.09093, -0.45, 0, -0.5456, -0.225, 0, -0.09093, 0.225, 0, 0.09093, 0.45, 0, -0.5456, 0, 0, -0.18187, 0, 0, 0.18187, 0.9, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve_11"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, -0.16166, 0, 0, 0.16166, 0.8, 0, 0, 0.2, 0, -0.08083, -0.2, 0, 0.08083, 0.4, 0, 0.48497, 0.2, 0, 0.08083, -0.2, 0, -0.08083, -0.4, 0, 0.48497, 0, 0, 0.16166, 0, 0, -0.16166, -0.8, 0, 0, -0.2, 0, 0.08083, 0.2, 0, -0.08083, -0.4, 0, -0.48497, -0.2, 0, -0.08083, 0.2, 0, 0.08083, 0.4, 0, -0.48497, 0, 0, -0.16166, 0, 0, 0.16166, 0.8, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve_12"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(-2.5)
+}
+point_count = 1
+
+[sub_resource type="Curve3D" id="Curve_13"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.08333, -0.52188, 0, 0.08333, 0.52188, 2.54629, 0, 0, 0.42438, 0, -0.36903, -0.42438, 0, 0.36903, 1.8005, 0.25, 1.56565, 0.60017, 0.08333, 0, -0.60017, -0.08333, 0, 0, 0, 2.21417, 0.42438, 0, 0.36903, -0.42438, 0, -0.36903, -1.8005, -0.25, 1.56565, 0, -0.08333, 0.52188, 0, 0.08333, -0.52188, -2.54629, 0, 0, -0.42438, 0, 0.36903, 0.42438, 0, -0.36903, -1.8005, 0.25, -1.56565, -0.60017, 0.08333, 0, 0.60017, -0.08333, 0, 0, 0, -2.21417, -0.42438, 0, -0.36903, 0.42438, 0, 0.36903, 1.8005, -0.25, -1.56565, 0, -0.08333, -0.52188, 0, 0.08333, 0.52188, 2.54629, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_14"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.04503, -0.60414, 0, 0.04503, 0.60414, 2.94762, 0.21037, 0, 0.49127, 0.07012, -0.42719, -0.49127, -0.07012, 0.42719, 2.08428, 0.13508, 1.81242, 0.69476, 0.04503, 0, -0.69476, -0.04503, 0, 0, -0.21037, 2.56315, 0.49127, -0.07012, 0.42719, -0.49127, 0.07012, -0.42719, -2.08428, -0.13508, 1.81242, 0, -0.04503, 0.60414, 0, 0.04503, -0.60414, -2.94762, 0.21037, 0, -0.49127, 0.07012, 0.42719, 0.49127, -0.07012, -0.42719, -2.08428, 0.13508, -1.81242, -0.69476, 0.04503, 0, 0.69476, -0.04503, 0, 0, -0.21037, -2.56315, -0.49127, -0.07012, -0.42719, 0.49127, 0.07012, 0.42719, 2.08428, -0.13508, -1.81242, 0, -0.04503, -0.60414, 0, 0.04503, 0.60414, 2.94762, 0.21037, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_15"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0.03468, -0.52642, 0, -0.03468, 0.52642, 2.56843, 0.22732, 0, 0.42807, 0.07577, -0.37224, -0.42807, -0.07577, 0.37224, 1.81616, -0.10404, 1.57927, 0.60539, -0.03468, 0, -0.60539, 0.03468, 0, 0, -0.22732, 2.23342, 0.42807, -0.07577, 0.37224, -0.42807, 0.07577, -0.37224, -1.81616, 0.10404, 1.57927, 0, 0.03468, 0.52642, 0, -0.03468, -0.52642, -2.56843, 0.22732, 0, -0.42807, 0.07577, 0.37224, 0.42807, -0.07577, -0.37224, -1.81616, -0.10404, -1.57927, -0.60539, -0.03468, 0, 0.60539, 0.03468, 0, 0, -0.22732, -2.23342, -0.42807, -0.07577, -0.37224, 0.42807, 0.07577, 0.37224, 1.81616, 0.10404, -1.57927, 0, 0.03468, -0.52642, 0, -0.03468, 0.52642, 2.56843, 0.22732, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_16"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0.0825, -0.64884, 0, -0.0825, 0.64884, 3.16574, 0.03528, 0, 0.52762, 0.01176, -0.4588, -0.52762, -0.01176, 0.4588, 2.23851, -0.2475, 1.94653, 0.74617, -0.0825, 0, -0.74617, 0.0825, 0, 0, -0.03528, 2.75282, 0.52762, -0.01176, 0.4588, -0.52762, 0.01176, -0.4588, -2.23851, 0.2475, 1.94653, 0, 0.0825, 0.64884, 0, -0.0825, -0.64884, -3.16574, 0.03528, 0, -0.52762, 0.01176, 0.4588, 0.52762, -0.01176, -0.4588, -2.23851, -0.2475, -1.94653, -0.74617, -0.0825, 0, 0.74617, 0.0825, 0, 0, -0.03528, -2.75282, -0.52762, -0.01176, -0.4588, 0.52762, 0.01176, 0.4588, 2.23851, 0.2475, -1.94653, 0, 0.0825, -0.64884, 0, -0.0825, 0.64884, 3.16574, 0.03528, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_17"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0.05447, -0.60608, 0, -0.05447, 0.60608, 2.95708, -0.1892, 0, 0.49285, -0.06307, -0.42856, -0.49285, 0.06307, 0.42856, 2.09097, -0.16341, 1.81824, 0.69699, -0.05447, 0, -0.69699, 0.05447, 0, 0, 0.1892, 2.57137, 0.49285, 0.06307, 0.42856, -0.49285, -0.06307, -0.42856, -2.09097, 0.16341, 1.81824, 0, 0.05447, 0.60608, 0, -0.05447, -0.60608, -2.95708, -0.1892, 0, -0.49285, -0.06307, 0.42856, 0.49285, 0.06307, -0.42856, -2.09097, -0.16341, -1.81824, -0.69699, -0.05447, 0, 0.69699, 0.05447, 0, 0, 0.1892, -2.57137, -0.49285, 0.06307, -0.42856, 0.49285, -0.06307, 0.42856, 2.09097, 0.16341, -1.81824, 0, 0.05447, -0.60608, 0, -0.05447, 0.60608, 2.95708, -0.1892, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_18"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.02364, -0.61383, 0, 0.02364, 0.61383, 2.99491, -0.23973, 0, 0.49915, -0.07991, -0.43405, -0.49915, 0.07991, 0.43405, 2.11772, 0.07092, 1.8415, 0.70591, 0.02364, 0, -0.70591, -0.02364, 0, 0, 0.23973, 2.60427, 0.49915, 0.07991, 0.43405, -0.49915, -0.07991, -0.43405, -2.11772, -0.07092, 1.8415, 0, -0.02364, 0.61383, 0, 0.02364, -0.61383, -2.99491, -0.23973, 0, -0.49915, -0.07991, 0.43405, 0.49915, 0.07991, -0.43405, -2.11772, 0.07092, -1.8415, -0.70591, 0.02364, 0, 0.70591, -0.02364, 0, 0, 0.23973, -2.60427, -0.49915, 0.07991, -0.43405, 0.49915, -0.07991, 0.43405, 2.11772, -0.07092, -1.8415, 0, -0.02364, -0.61383, 0, 0.02364, 0.61383, 2.99491, -0.23973, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_19"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.08001, -0.53531, 0, 0.08001, 0.53531, 2.61181, -0.06985, 0, 0.4353, -0.02328, -0.37852, -0.4353, 0.02328, 0.37852, 1.84683, 0.24004, 1.60594, 0.61561, 0.08001, 0, -0.61561, -0.08001, 0, 0, 0.06985, 2.27114, 0.4353, 0.02328, 0.37852, -0.4353, -0.02328, -0.37852, -1.84683, -0.24004, 1.60594, 0, -0.08001, 0.53531, 0, 0.08001, -0.53531, -2.61181, -0.06985, 0, -0.4353, -0.02328, 0.37852, 0.4353, 0.02328, -0.37852, -1.84683, 0.24004, -1.60594, -0.61561, 0.08001, 0, 0.61561, -0.08001, 0, 0, 0.06985, -2.27114, -0.4353, 0.02328, -0.37852, 0.4353, -0.02328, 0.37852, 1.84683, -0.24004, -1.60594, 0, -0.08001, -0.53531, 0, 0.08001, 0.53531, 2.61181, -0.06985, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_20"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.06283, -0.62389, 0, 0.06283, 0.62389, 3.04398, 0.16425, 0, 0.50733, 0.05475, -0.44116, -0.50733, -0.05475, 0.44116, 2.15242, 0.18848, 1.87167, 0.71747, 0.06283, 0, -0.71747, -0.06283, 0, 0, -0.16425, 2.64694, 0.50733, -0.05475, 0.44116, -0.50733, 0.05475, -0.44116, -2.15242, -0.18848, 1.87167, 0, -0.06283, 0.62389, 0, 0.06283, -0.62389, -3.04398, 0.16425, 0, -0.50733, 0.05475, 0.44116, 0.50733, -0.05475, -0.44116, -2.15242, 0.18848, -1.87167, -0.71747, 0.06283, 0, 0.71747, -0.06283, 0, 0, -0.16425, -2.64694, -0.50733, -0.05475, -0.44116, 0.50733, 0.05475, 0.44116, 2.15242, -0.18848, -1.87167, 0, -0.06283, -0.62389, 0, 0.06283, 0.62389, 3.04398, 0.16425, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_21"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0.01213, -0.55519, 0, -0.01213, 0.55519, 2.70879, 0.24734, 0, 0.45146, 0.08245, -0.39258, -0.45146, -0.08245, 0.39258, 1.9154, -0.03638, 1.66557, 0.63847, -0.01213, 0, -0.63847, 0.01213, 0, 0, -0.24734, 2.35547, 0.45146, -0.08245, 0.39258, -0.45146, 0.08245, -0.39258, -1.9154, 0.03638, 1.66557, 0, 0.01213, 0.55519, 0, -0.01213, -0.55519, -2.70879, 0.24734, 0, -0.45146, 0.08245, 0.39258, 0.45146, -0.08245, -0.39258, -1.9154, -0.03638, -1.66557, -0.63847, -0.01213, 0, 0.63847, 0.01213, 0, 0, -0.24734, -2.35547, -0.45146, -0.08245, -0.39258, 0.45146, 0.08245, 0.39258, 1.9154, 0.03638, -1.66557, 0, 0.01213, -0.55519, 0, -0.01213, 0.55519, 2.70879, 0.24734, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_22"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.3, -1.22565, 0, 0.3, 1.22565, 7.6, 0, 0, 1.26667, 0, -0.86667, -1.26667, 0, 0.86667, 5.37401, 0.9, 3.67696, 1.79134, 0.3, 0, -1.79134, -0.3, 0, 0, 0, 5.2, 1.26667, 0, 0.86667, -1.26667, 0, -0.86667, -5.37401, -0.9, 3.67696, 0, -0.3, 1.22565, 0, 0.3, -1.22565, -7.6, 0, 0, -1.26667, 0, 0.86667, 1.26667, 0, -0.86667, -5.37401, 0.9, -3.67696, -1.79134, 0.3, 0, 1.79134, -0.3, 0, 0, 0, -5.2, -1.26667, 0, -0.86667, 1.26667, 0, 0.86667, 5.37401, -0.9, -3.67696, 0, -0.3, -1.22565, 0, 0.3, 1.22565, 7.6, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_23"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.26667, 1.64992, 0, 0.26667, -1.64992, 5.6, 0, 0, 0.93333, 0, 1.16667, -0.93333, 0, -1.16667, 3.9598, 0.8, -4.94975, 1.31993, 0.26667, 0, -1.31993, -0.26667, 0, 0, 0, -7, 0.93333, 0, -1.16667, -0.93333, 0, 1.16667, -3.9598, -0.8, -4.94975, 0, -0.26667, -1.64992, 0, 0.26667, 1.64992, -5.6, 0, 0, -0.93333, 0, -1.16667, 0.93333, 0, 1.16667, -3.9598, 0.8, 4.94975, -1.31993, 0.26667, 0, 1.31993, -0.26667, 0, 0, 0, 7, -0.93333, 0, 1.16667, 0.93333, 0, -1.16667, 3.9598, -0.8, 4.94975, 0, -0.26667, 1.64992, 0, 0.26667, -1.64992, 5.6, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve_24"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(-0.18333, -0.01667, 0.16667, 0.18333, 0.01667, -0.16667, 0.9, 0, 1.8, 0.01667, -0.01667, 0.61667, -0.01667, 0.01667, -0.61667, 0.2, 0.3, 0.2, 0.15, 0.06667, 0.23333, -0.15, -0.06667, -0.23333, 0.8, 0.1, -1.9, 0.28333, -0.01667, -0.51667, -0.28333, 0.01667, 0.51667, -0.7, -0.1, -1.2, -0.26667, -0.01667, -0.5, 0.26667, 0.01667, 0.5, -0.9, 0.2, 1.2, -0.18333, -0.01667, 0.16667, 0.18333, 0.01667, -0.16667, 0.9, 0, 1.8),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve_25"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0.25, -0.01667, -0.28333, -0.25, 0.01667, 0.28333, 1, 0, 1, 0.35, -0.01667, 0.3, -0.35, 0.01667, -0.3, -0.8, 0.3, 0.7, -0.25, 0.01667, 0.28333, 0.25, -0.01667, -0.28333, -1.1, 0.1, -0.8, -0.35, 0.01667, -0.3, 0.35, -0.01667, 0.3, 0.7, 0.2, -1, 0.25, -0.01667, -0.28333, -0.25, 0.01667, 0.28333, 1, 0, 1),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve_26"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(-0.05, -0.01667, -0.38333, 0.05, 0.01667, 0.38333, 1.6, 0, 0, 0.43333, -0.01667, -0.15, -0.43333, 0.01667, 0.15, 0.6, 0.3, 1.2, 0.35, 0.08333, 0.25, -0.35, -0.08333, -0.25, -1, 0.1, 0.9, -0.21667, -0.01667, 0.33333, 0.21667, 0.01667, -0.33333, -1.5, -0.2, -0.3, -0.51667, -0.03333, -0.05, 0.51667, 0.03333, 0.05, 0.3, 0.2, -1.1, -0.05, -0.01667, -0.38333, 0.05, 0.01667, 0.38333, 1.6, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve_27"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, -0.01667, -0.38333, 0, 0.01667, 0.38333, 1.5, 0, 0.2, 0.43333, -0.03333, -0.1, -0.43333, 0.03333, 0.1, 0.4, 0.2, 1.3, 0.3, 0.05, 0.28333, -0.3, -0.05, -0.28333, -1.1, 0.2, 0.8, -0.25, 0.01667, 0.3, 0.25, -0.01667, -0.3, -1.4, -0.1, -0.4, -0.48333, -0.01667, -0.1, 0.48333, 0.01667, 0.1, 0.4, 0.1, -1, 0, -0.01667, -0.38333, 0, 0.01667, 0.38333, 1.5, 0, 0.2),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve_28"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0.31667, -0.1, 0.11667, -0.31667, 0.1, -0.11667, 0, 0, 2.6, 0.05, -0.01667, 0.81667, -0.05, 0.01667, -0.81667, -0.9, 0.4, 0.6, -0.3, 0.03333, 0.33333, 0.3, -0.03333, -0.33333, -0.3, 0.1, -2.3, -0.21667, 0.05, -0.6, 0.21667, -0.05, 0.6, 0.9, 0.2, -1.4, 0.15, 0.03333, -0.66667, -0.15, -0.03333, 0.66667, 1, -0.2, 1.3, 0.31667, -0.1, 0.11667, -0.31667, 0.1, -0.11667, 0, 0, 2.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve_29"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0.31667, -0.05, 0.08333, -0.31667, 0.05, -0.08333, 0, 0, 2.4, 0.06667, -0.03333, 0.75, -0.06667, 0.03333, -0.75, -0.8, 0.3, 0.7, -0.26667, 0.03333, 0.36667, 0.26667, -0.03333, -0.36667, -0.4, 0.2, -2.1, -0.25, 0.03333, -0.55, 0.25, -0.03333, 0.55, 0.8, 0.1, -1.5, 0.13333, 0.01667, -0.65, -0.13333, -0.01667, 0.65, 1.1, 0, 1.2, 0.31667, -0.05, 0.08333, -0.31667, 0.05, -0.08333, 0, 0, 2.4),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve_30"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, -0.20207, 0, 0, 0.20207, 0.9, 0, 0, 0.225, 0, -0.10104, -0.225, 0, 0.10104, 0.45, 0, 0.60622, 0.225, 0, 0.10104, -0.225, 0, -0.10104, -0.45, 0, 0.60622, 0, 0, 0.20207, 0, 0, -0.20207, -0.9, 0, 0, -0.225, 0, 0.10104, 0.225, 0, -0.10104, -0.45, 0, -0.60622, -0.225, 0, -0.10104, 0.225, 0, 0.10104, 0.45, 0, -0.60622, 0, 0, -0.20207, 0, 0, 0.20207, 0.9, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[node name="Деревня жемчужных раковин" type="Node3D"]
+
+[node name="Чайная у прилива" parent="." instance=ExtResource("1")]
+position = Vector3(-13.8, -10.5, 13.7)
+
+[node name="Дом звездочёта" parent="." instance=ExtResource("2")]
+position = Vector3(13.8, -10.5, 13.7)
+
+[node name="Улиткин дом" parent="." instance=ExtResource("3")]
+position = Vector3(-27.2, -10.5, 2.9)
+rotation = Vector3(0, 1.3, 0)
+
+[node name="Почта «Старый баркас»" parent="." instance=ExtResource("4")]
+position = Vector3(-27, -10.5, -9.9)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Дом рака-отшельника" parent="." instance=ExtResource("5")]
+position = Vector3(-22.3, -10.5, 24.2)
+rotation = Vector3(0, 1.72, 0)
+
+[node name="Мастерская колокольчиков" parent="." instance=ExtResource("6")]
+position = Vector3(26.8, -10.5, 10.2)
+rotation = Vector3(0, -1.2, 0)
+
+[node name="Сад анемонов" parent="." instance=ExtResource("7")]
+position = Vector3(28, -10.5, -2.6)
+rotation = Vector3(0, -1.45, 0)
+
+[node name="Дом под колоколом" parent="." instance=ExtResource("8")]
+position = Vector3(0, -10.5, 34.8)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Улица" type="Node3D" parent="."]
+
+[node name="Фонарь1" type="Node3D" parent="Улица"]
+position = Vector3(-5.2, -10.5, 28)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 0
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь1/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь1"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь2" type="Node3D" parent="Улица"]
+position = Vector3(-11, -10.5, 20.9)
+rotation = Vector3(0, 2.66, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 1
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь2/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь2"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь3" type="Node3D" parent="Улица"]
+position = Vector3(-20.6, -10.5, 11.5)
+rotation = Vector3(0, 2.08, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 2
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь3/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь3"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь4" type="Node3D" parent="Улица"]
+position = Vector3(-20.2, -10.5, -3.6)
+rotation = Vector3(0, 1.39, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 3
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь4/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь4"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь5" type="Node3D" parent="Улица"]
+position = Vector3(-20.2, -10.5, -18.4)
+rotation = Vector3(0, 0.83, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 4
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь5/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь5"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь6" type="Node3D" parent="Улица"]
+position = Vector3(-8.9, -10.5, -30.5)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 5
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь6"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь6/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь6"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь7" type="Node3D" parent="Улица"]
+position = Vector3(8.9, -10.5, -30.5)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 6
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь7"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь7/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь7"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь8" type="Node3D" parent="Улица"]
+position = Vector3(20.2, -10.5, -18.4)
+rotation = Vector3(0, -0.83, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 7
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь8"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь8/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь8"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь9" type="Node3D" parent="Улица"]
+position = Vector3(20.6, -10.5, 3.6)
+rotation = Vector3(0, -1.74, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 8
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь9"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь9/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь9"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Фонарь10" type="Node3D" parent="Улица"]
+position = Vector3(21.2, -10.5, 16.7)
+rotation = Vector3(0, -2.24, 0)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "lantern"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+index = 9
+
+[node name="Body" type="StaticBody3D" parent="Улица/Фонарь10"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улица/Фонарь10/Body"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("Cylinder_0")
+
+[node name="Свет" type="OmniLight3D" parent="Улица/Фонарь10"]
+position = Vector3(0, 2.15, 0)
+light_color = Color(1, 0.77, 0.44, 1)
+light_energy = 1.9
+omni_range = 6
+
+[node name="Камни1" type="Node3D" parent="Улица"]
+position = Vector3(-0.01, -10.44, 28.65)
+rotation = Vector3(0, -0.21, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни2" type="Node3D" parent="Улица"]
+position = Vector3(-7.65, -10.44, 22.64)
+rotation = Vector3(0, 1.76, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни3" type="Node3D" parent="Улица"]
+position = Vector3(-11.37, -10.44, 22.77)
+rotation = Vector3(0, -1.2, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни4" type="Node3D" parent="Улица"]
+position = Vector3(-14.88, -10.44, 23.33)
+rotation = Vector3(0, -1.44, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни5" type="Node3D" parent="Улица"]
+position = Vector3(-14.48, -10.44, 18.82)
+rotation = Vector3(0, 1.28, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни6" type="Node3D" parent="Улица"]
+position = Vector3(-17.72, -10.44, 17.28)
+rotation = Vector3(0, -2.21, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни7" type="Node3D" parent="Улица"]
+position = Vector3(-18.61, -10.44, 14)
+rotation = Vector3(0, 0.62, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни8" type="Node3D" parent="Улица"]
+position = Vector3(-19.95, -10.44, 10.85)
+rotation = Vector3(0, -2.52, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни9" type="Node3D" parent="Улица"]
+position = Vector3(-20.71, -10.44, 7.42)
+rotation = Vector3(0, -2.97, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни10" type="Node3D" parent="Улица"]
+position = Vector3(-19.26, -10.44, 2.39)
+rotation = Vector3(0, 0.04, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни11" type="Node3D" parent="Улица"]
+position = Vector3(-19.29, -10.44, -0.96)
+rotation = Vector3(0, -0.07, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни12" type="Node3D" parent="Улица"]
+position = Vector3(-19.32, -10.44, -4.63)
+rotation = Vector3(0, 0.12, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни13" type="Node3D" parent="Улица"]
+position = Vector3(-20.7, -10.44, -7.91)
+rotation = Vector3(0, -3.07, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни14" type="Node3D" parent="Улица"]
+position = Vector3(14.22, -10.44, 18.65)
+rotation = Vector3(0, 4.79, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни15" type="Node3D" parent="Улица"]
+position = Vector3(17.7, -10.44, 17.43)
+rotation = Vector3(0, 2.54, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни16" type="Node3D" parent="Улица"]
+position = Vector3(18.95, -10.44, 14.32)
+rotation = Vector3(0, 5.78, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни17" type="Node3D" parent="Улица"]
+position = Vector3(19.69, -10.44, 5.8)
+rotation = Vector3(0, 6.07, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни18" type="Node3D" parent="Улица"]
+position = Vector3(19.73, -10.44, 2.36)
+rotation = Vector3(0, 6.09, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Камни19" type="Node3D" parent="Улица"]
+position = Vector3(21.02, -10.44, -0.65)
+rotation = Vector3(0, 2.14, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "stones2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Площадь" type="Node3D" parent="."]
+
+[node name="Мачта1" type="Node3D" parent="Площадь"]
+position = Vector3(-4.6, -10.5, 22.4)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "mast"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Площадь/Мачта1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадь/Мачта1/Body"]
+position = Vector3(0, 3.15, 0)
+shape = SubResource("Cylinder_1")
+
+[node name="Мачта2" type="Node3D" parent="Площадь"]
+position = Vector3(4.6, -10.5, 22.4)
+rotation = Vector3(0, 0.4, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "mast"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Площадь/Мачта2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадь/Мачта2/Body"]
+position = Vector3(0, 3.15, 0)
+shape = SubResource("Cylinder_1")
+
+[node name="Шнур" type="Node3D" parent="Площадь"]
+position = Vector3(0, -10.5, 22.4)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "cord"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Фонарик1" type="Node3D" parent="Площадь"]
+position = Vector3(-3.29, -4.87, 22.4)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "paper0"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+index = 0
+swinging = true
+glow_size = 1.7
+tint = Color(1, 0.61569, 0.41961, 1)
+
+[node name="Фонарик2" type="Node3D" parent="Площадь"]
+position = Vector3(-1.97, -5.2, 22.4)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "paper1"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+index = 1
+swinging = true
+glow_size = 1.7
+tint = Color(1, 0.84706, 0.41961, 1)
+
+[node name="Фонарик3" type="Node3D" parent="Площадь"]
+position = Vector3(-0.66, -5.36, 22.4)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "paper2"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+index = 2
+swinging = true
+glow_size = 1.7
+tint = Color(0.56078, 0.94118, 0.70588, 1)
+
+[node name="Фонарик4" type="Node3D" parent="Площадь"]
+position = Vector3(0.66, -5.36, 22.4)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "paper3"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+index = 3
+swinging = true
+glow_size = 1.7
+tint = Color(0.49804, 0.83922, 1, 1)
+
+[node name="Фонарик5" type="Node3D" parent="Площадь"]
+position = Vector3(1.97, -5.2, 22.4)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "paper4"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+index = 4
+swinging = true
+glow_size = 1.7
+tint = Color(0.76471, 0.64314, 1, 1)
+
+[node name="Фонарик6" type="Node3D" parent="Площадь"]
+position = Vector3(3.29, -4.87, 22.4)
+script = ExtResource("9")
+archive = "res://assets/art/village.wsp"
+model = "paper5"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+index = 5
+swinging = true
+glow_size = 1.7
+tint = Color(1, 0.60392, 0.78431, 1)
+
+[node name="Доска объявлений" type="Node3D" parent="Площадь"]
+position = Vector3(6, -10.5, 24.9)
+rotation = Vector3(0, -0.75, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "board"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Площадь/Доска объявлений"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадь/Доска объявлений/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Box_2")
+
+[node name="Новости" type="Marker3D" parent="Площадь"]
+position = Vector3(5.05, -10.44, 25.85)
+script = ExtResource("11")
+kind = 4
+key = "village_board"
+caption = "Доска объявлений"
+radius = 1.7
+
+[node name="Скамья-раковина1" type="Node3D" parent="Площадь"]
+position = Vector3(-6.4, -10.5, 24.6)
+rotation = Vector3(0, 1.1, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "clam_seat"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Площадь/Скамья-раковина1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадь/Скамья-раковина1/Body"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("Box_3")
+
+[node name="Дворы" type="Node3D" parent="."]
+
+[node name="Бельё близнецов" type="Node3D" parent="Дворы"]
+position = Vector3(-23.6, -10.5, 9.2)
+rotation = Vector3(0, 0.5, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "washing"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Дворы/Бельё близнецов"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Столб1" type="CollisionShape3D" parent="Дворы/Бельё близнецов/Body"]
+position = Vector3(-1.7, 1.05, 0)
+shape = SubResource("Cylinder_4")
+
+[node name="Столб2" type="CollisionShape3D" parent="Дворы/Бельё близнецов/Body"]
+position = Vector3(1.7, 1.05, 0)
+shape = SubResource("Cylinder_4")
+
+[node name="Бусинка" type="Path3D" parent="Дворы"]
+position = Vector3(-20.9, -9.35, 8.7)
+script = ExtResource("12")
+neighbour = 3
+call_name = "Бусинка"
+curve = SubResource("Curve_5")
+home = "snail"
+place = "Двор Улиткиного дома"
+reach = 2.6
+portrait = 0.86
+greeting = "Мы с Капом играем в прятки с коньками!"
+question = "Почему коньки прячутся?"
+answer = "Потому что их ищут! Если никто не ищет, это называется просто сидеть в траве."
+topics = PackedStringArray("Кто старше, ты или Кап?", "А где ваш дом?")
+replies = PackedStringArray("Я! На целых четыре пузырька. Мама считала.", "Вот же он, в улитке! Заходи, у мамы всегда что-нибудь булькает. Только не садись на мою кровать, там коллекция камушков.")
+
+[node name="Кап" type="Path3D" parent="Дворы"]
+position = Vector3(-21.9, -9.35, 7.4)
+script = ExtResource("12")
+neighbour = 4
+call_name = "Кап"
+curve = SubResource("Curve_6")
+speed = 1.1
+dwell = 2.8
+home = "snail"
+place = "Двор Улиткиного дома"
+reach = 2.3
+portrait = 0.86
+greeting = "Привет! Я умею не дышать до ста, если считать через десять. Поиграешь с нами в прятки?"
+question = "Чем ты занимаешься?"
+answer = "Коплю пузыри! Самого большого я назвал Борисом. Он улетел к вам наверх. Не попадался тебе?"
+topics = PackedStringArray("Ты боишься темноты?", "Что в деревне самое вкусное?")
+replies = PackedStringArray("Кто сказал? Бусинка сказала? Я просто люблю, когда светло. Особенно ночью.", "Пирожное с жемчужинкой у Марты! Главное, не проглотить жемчужинку. В прошлый раз я проглотил и потом весь день светился.")
+
+[node name="Улиткина поляна" type="Node3D" parent="."]
+
+[node name="Скамья-раковина2" type="Node3D" parent="Улиткина поляна"]
+position = Vector3(-21, -10.5, -27.2)
+rotation = Vector3(0, -2.5, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "clam_seat"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Улиткина поляна/Скамья-раковина2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Улиткина поляна/Скамья-раковина2/Body"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("Box_3")
+
+[node name="Детская горка" type="Node3D" parent="Улиткина поляна"]
+position = Vector3(-26, -10.5, -24.8)
+rotation = Vector3(0, 3.5, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "playground"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Улиткина поляна/Детская горка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Ракушка" type="CollisionShape3D" parent="Улиткина поляна/Детская горка/Body"]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("Cylinder_7")
+
+[node name="Левая опора" type="CollisionShape3D" parent="Улиткина поляна/Детская горка/Body"]
+position = Vector3(-3.85, 1.2, 0.5)
+shape = SubResource("Cylinder_8")
+
+[node name="Правая опора" type="CollisionShape3D" parent="Улиткина поляна/Детская горка/Body"]
+position = Vector3(-1.5, 1.2, 0.45)
+shape = SubResource("Cylinder_8")
+
+[node name="Улитка1" type="Path3D" parent="Улиткина поляна"]
+position = Vector3(-21.6, -10.44, -23.6)
+script = ExtResource("13")
+species = 8
+speed = 0.16
+phase = 0
+start = 0
+magnitude = 1.2
+shy = 1.5
+curve = SubResource("Curve_9")
+
+[node name="Улитка2" type="Path3D" parent="Улиткина поляна"]
+position = Vector3(-20.2, -10.44, -23)
+script = ExtResource("13")
+species = 8
+speed = 0.16
+phase = 7
+start = 0.3
+magnitude = 0.85
+shy = 1.5
+curve = SubResource("Curve_10")
+
+[node name="Улитка3" type="Path3D" parent="Улиткина поляна"]
+position = Vector3(-23.6, -10.44, -19.9)
+script = ExtResource("13")
+species = 8
+speed = 0.16
+phase = 13
+start = 0.6
+magnitude = 0.7
+shy = 1.5
+curve = SubResource("Curve_11")
+
+[node name="Рыбье пастбище" type="Node3D" parent="."]
+
+[node name="Скамья-раковина3" type="Node3D" parent="Рыбье пастбище"]
+position = Vector3(25.4, -10.5, -23)
+rotation = Vector3(0, -2.5, 0)
+script = ExtResource("10")
+archive = "res://assets/art/village.wsp"
+model = "clam_seat"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Рыбье пастбище/Скамья-раковина3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Рыбье пастбище/Скамья-раковина3/Body"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("Box_3")
+
+[node name="Невод" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.6, -8.88, -21.6)
+script = ExtResource("12")
+neighbour = 10
+call_name = "Невод"
+curve = SubResource("Curve_12")
+place = "Рыбье пастбище"
+reach = 2.7
+greeting = "Сорок один… сорок два… сорок… хр-р… А? Кто здесь? Ну вот, опять сбился! Здравствуй, путник."
+question = "Ты считаешь всех рыбок?"
+answer = "Каждый день! И каждый день засыпаю на сорок третьей. А они плавают вокруг и ждут, пока я проснусь."
+topics = PackedStringArray("Зачем рыбкам пастух?", "Здесь не бывает опасно?")
+replies = PackedStringArray("Чтобы было к кому вернуться. Плавать они и сами умеют.", "Акула живёт дальше, за лунной пещерой. Сюда не суётся. От моих рыбок у неё голова кругом.")
+
+[node name="Рыбка1" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -8.52366, -22)
+script = ExtResource("13")
+species = 6
+variety = 0
+speed = 1.18
+phase = 0
+start = 0
+magnitude = 1.25
+shy = 1
+curve = SubResource("Curve_13")
+
+[node name="Рыбка2" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -9.24171, -22)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1.05
+phase = 3
+start = 0.111
+magnitude = 1.37
+shy = 1
+curve = SubResource("Curve_14")
+
+[node name="Рыбка3" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -8.9885, -22)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1.4
+phase = 6
+start = 0.222
+magnitude = 1.19
+shy = 1
+curve = SubResource("Curve_15")
+
+[node name="Рыбка4" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -8.62547, -22)
+script = ExtResource("13")
+species = 6
+variety = 0
+speed = 1.27
+phase = 9
+start = 0.333
+magnitude = 1.03
+shy = 1
+curve = SubResource("Curve_16")
+
+[node name="Рыбка5" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -8.03793, -22)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1.23
+phase = 12
+start = 0.444
+magnitude = 1.32
+shy = 1
+curve = SubResource("Curve_17")
+
+[node name="Рыбка6" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -9.24395, -22)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1.32
+phase = 15
+start = 0.556
+magnitude = 1.25
+shy = 1
+curve = SubResource("Curve_18")
+
+[node name="Рыбка7" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -9.29348, -22)
+script = ExtResource("13")
+species = 6
+variety = 0
+speed = 1.35
+phase = 18
+start = 0.667
+magnitude = 1.19
+shy = 1
+curve = SubResource("Curve_19")
+
+[node name="Рыбка8" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -8.02178, -22)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1.3
+phase = 21
+start = 0.778
+magnitude = 1.41
+shy = 1
+curve = SubResource("Curve_20")
+
+[node name="Рыбка9" type="Path3D" parent="Рыбье пастбище"]
+position = Vector3(22.4, -8.13864, -22)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1.21
+phase = 24
+start = 0.889
+magnitude = 1.42
+shy = 1
+curve = SubResource("Curve_21")
+
+[node name="Вольная вода" type="Node3D" parent="."]
+
+[node name="Скат над площадью" type="Path3D" parent="Вольная вода"]
+position = Vector3(0, -5, 24)
+script = ExtResource("13")
+species = 9
+speed = 1.3
+magnitude = 0.9
+shy = 0
+visible_distance = 46
+curve = SubResource("Curve_22")
+
+[node name="Скат у пастбища" type="Path3D" parent="Вольная вода"]
+position = Vector3(23.5, -4.6, -20)
+script = ExtResource("13")
+species = 9
+speed = 1.15
+phase = 11
+magnitude = 0.75
+shy = 0
+visible_distance = 46
+curve = SubResource("Curve_23")
+
+[node name="Рыба-ёж у баркаса" type="Path3D" parent="Вольная вода"]
+position = Vector3(-19.6, -9.09, -9)
+script = ExtResource("13")
+species = 7
+speed = 0.45
+phase = 5
+magnitude = 1.15
+shy = 2
+curve = SubResource("Curve_24")
+
+[node name="Рыба-ёж у площади" type="Path3D" parent="Вольная вода"]
+position = Vector3(9.7, -9.24, 21.2)
+script = ExtResource("13")
+species = 7
+speed = 0.4
+phase = 1
+magnitude = 1
+shy = 2
+curve = SubResource("Curve_25")
+
+[node name="Пара у чайной1" type="Path3D" parent="Вольная вода"]
+position = Vector3(-10.6, -8.74, 19.6)
+script = ExtResource("13")
+species = 6
+variety = 0
+speed = 0.8
+phase = 2
+magnitude = 1.2
+shy = 1.4
+curve = SubResource("Curve_26")
+
+[node name="Пара у чайной2" type="Path3D" parent="Вольная вода"]
+position = Vector3(-10.4, -8.99, 19.5)
+script = ExtResource("13")
+species = 6
+variety = 0
+speed = 0.8
+phase = 8
+start = 0.12
+magnitude = 1
+shy = 1.4
+curve = SubResource("Curve_27")
+
+[node name="Синие соседки1" type="Path3D" parent="Вольная вода"]
+position = Vector3(20, -8.54, 8.6)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1
+phase = 4
+magnitude = 1.2
+shy = 1.4
+curve = SubResource("Curve_28")
+
+[node name="Синие соседки2" type="Path3D" parent="Вольная вода"]
+position = Vector3(20.2, -8.84, 8.4)
+script = ExtResource("13")
+species = 6
+variety = 1
+speed = 1
+phase = 14
+start = 0.1
+magnitude = 1
+shy = 1.4
+curve = SubResource("Curve_29")
+
+[node name="Улитка-путешественница" type="Path3D" parent="Вольная вода"]
+position = Vector3(5, -10.44, 28.2)
+script = ExtResource("13")
+species = 8
+speed = 0.15
+phase = 4
+magnitude = 0.8
+shy = 1.5
+curve = SubResource("Curve_30")
+
+[node name="Укромные места" type="Node3D" parent="."]
+
+[node name="За чайной" type="Marker3D" parent="Укромные места"]
+position = Vector3(-13.6, -10.44, 8.4)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("14")
+riddle = "греется за чайной, где пахнет мятой"
+peek = Vector3(0, 0.55, 0)
+
+[node name="У поющей арки" type="Marker3D" parent="Укромные места"]
+position = Vector3(-31.6, -10.44, 17.4)
+rotation = Vector3(0, 1.2, 0)
+script = ExtResource("14")
+riddle = "слушает, как поёт каменная арка"
+peek = Vector3(0, 0.6, 0)
+
+[node name="В саду Мирты" type="Marker3D" parent="Укромные места"]
+position = Vector3(30.9, -10.24, -0.2)
+script = ExtResource("14")
+riddle = "притворяется цветком у Мирты"
+peek = Vector3(0, 0.55, 0)
+
+[node name="За скамьёй пастуха" type="Marker3D" parent="Укромные места"]
+position = Vector3(26.2, -10.44, -24)
+rotation = Vector3(0, 0.6, 0)
+script = ExtResource("14")
+riddle = "пасёт рыбок вместе с Неводом"
+peek = Vector3(0, 0.7, 0)
+
+[node name="У якорной цепи" type="Marker3D" parent="Укромные места"]
+position = Vector3(-6.6, -10.44, 35.6)
+script = ExtResource("14")
+riddle = "катается на якорной цепи у Фитиля"
+peek = Vector3(0, 0.6, 0)
+
+[node name="За мастерской" type="Marker3D" parent="Укромные места"]
+position = Vector3(31.9, -10.44, 12.4)
+rotation = Vector3(0, -1.2, 0)
+script = ExtResource("14")
+riddle = "подслушивает, как звенит мастерская"
+peek = Vector3(0, 0.6, 0)
+
+[node name="На детской горке" type="Marker3D" parent="Укромные места"]
+position = Vector3(-27, -10.44, -27)
+rotation = Vector3(0, 0.8, 0)
+script = ExtResource("14")
+riddle = "катается с горки на поляне"
+peek = Vector3(0, 0.7, 0)
+
+[node name="За домом звездочёта" type="Marker3D" parent="Укромные места"]
+position = Vector3(13.6, -10.44, 8.4)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("14")
+riddle = "считает звёзды позади дома Астера"
+peek = Vector3(0, 0.55, 0)
+
+[node name="У баркаса" type="Marker3D" parent="Укромные места"]
+position = Vector3(-24, -10.44, -16.9)
+rotation = Vector3(0, 0.3, 0)
+script = ExtResource("14")
+riddle = "играет в капитана у старого баркаса"
+peek = Vector3(0, 0.6, 0)

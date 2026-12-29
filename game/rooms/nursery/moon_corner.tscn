@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/play_spot.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/moon_drum.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/star_bell.tscn" id="3"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="4"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
+height = 1.2
+radius = 0.74
+
+[node name="MoonCorner" type="Node3D"]
+script = ExtResource("1")
+game = "moon"
+greeting = "Луна-батут · Прыгай! Каждый прыжок будит звезду"
+touch_radius = 0.6
+view_rise = 0.0
+
+[node name="Drum" parent="." instance=ExtResource("2")]
+
+[node name="Stars" type="Node3D" parent="."]
+
+[node name="Star1" parent="Stars" instance=ExtResource("3")]
+position = Vector3(0, 4.42, 0.62)
+
+[node name="Star2" parent="Stars" instance=ExtResource("3")]
+position = Vector3(-0.5897, 4.54, 0.1916)
+
+[node name="Star3" parent="Stars" instance=ExtResource("3")]
+position = Vector3(-0.3644, 4.42, -0.5016)
+
+[node name="Star4" parent="Stars" instance=ExtResource("3")]
+position = Vector3(0.3644, 4.54, -0.5016)
+
+[node name="Star5" parent="Stars" instance=ExtResource("3")]
+position = Vector3(0.5897, 4.42, 0.1916)
+
+[node name="Reach" type="Area3D" parent="."]
+script = ExtResource("4")
+key = "moon"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Reach"]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("CylinderShape3D_1")

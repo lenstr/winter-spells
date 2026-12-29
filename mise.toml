@@ -1,13 +1,14 @@
 [tools]
 bun = "1.4.5"
-pitchfork = "2.39.0"
 
-[tasks.build]
-run = "bun run build"
-
-[tasks.check]
-run = "bun run check && bun test"
+[tasks.import]
+run = "tools/godot --headless --import"
 
 [tasks.play]
-depends = ["build"]
-run = "open dist/WinterSpells.html"
+run = "tools/godot"
+
+[tasks.check]
+run = "tools/check"
+
+[tasks.build]
+run = "tools/export"

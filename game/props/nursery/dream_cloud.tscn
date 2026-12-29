@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radial_segments = 14
+rings = 8
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radial_segments = 10
+rings = 5
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radial_segments = 8
+rings = 4
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_4"]
+script = ExtResource("3")
+around = 30
+along = 6
+profile = PackedVector2Array(0, -0.06, 0.1, -0.045, 0.184, -0.018, 0.2, 0, 0.184, 0.018, 0.1, 0.045, 0, 0.06)
+lobes = 5
+lobe_depth = 0.52
+pointed = true
+
+[node name="DreamCloud" type="Node3D"]
+
+[node name="Cloud" type="Node3D" parent="."]
+script = ExtResource("1")
+shadow = false
+
+[node name="Puff" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(-0.24, 0, 0)
+scale = Vector3(0.15, 0.15, 0.15)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Puff2" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(-0.09, 0.1, -0.02)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Puff3" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(0.1, 0.11, -0.02)
+scale = Vector3(0.175, 0.175, 0.175)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Puff4" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(0.25, 0.01, 0)
+scale = Vector3(0.15, 0.15, 0.15)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Puff5" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(0.08, -0.09, -0.01)
+scale = Vector3(0.16, 0.16, 0.16)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Puff6" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(-0.1, -0.09, -0.01)
+scale = Vector3(0.155, 0.155, 0.155)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Puff7" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(0, 0.01, -0.06)
+scale = Vector3(0.22, 0.22, 0.22)
+mesh = SubResource("SphereMesh_1")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Bubble" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(-0.3, -0.26, 0.02)
+scale = Vector3(0.055, 0.055, 0.055)
+mesh = SubResource("SphereMesh_2")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Bubble2" type="MeshInstance3D" parent="Cloud"]
+script = ExtResource("2")
+position = Vector3(-0.4, -0.38, 0.03)
+scale = Vector3(0.034, 0.034, 0.034)
+mesh = SubResource("SphereMesh_3")
+tint = Color(1, 1, 1, 1)
+shade = Color(0.8353, 0.7804, 0.949, 1)
+
+[node name="Wish" type="Node3D" parent="."]
+script = ExtResource("1")
+position = Vector3(0, 0.01, 0.15)
+palette = PackedColorArray(1, 0.6078, 0.2392, 1)
+shadow = false
+
+[node name="Paint" type="MeshInstance3D" parent="Wish"]
+script = ExtResource("2")
+position = Vector3(0, 0, 0.01)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("turned_mesh_4")
+swatch = 0
+glow = 0.95

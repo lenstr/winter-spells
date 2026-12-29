@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="tower"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="CylinderShape3D" id="Stone"]
+height = 13.4
+radius = 2.13
+
+[sub_resource type="CylinderShape3D" id="Spire"]
+height = 4.1
+radius = 1.89
+
+[sub_resource type="CylinderShape3D" id="Tip"]
+height = 3.37
+radius = 0.79
+
+[node name="Надвратная башня" type="Node3D"]
+script = ExtResource("tower")
+archive = "res://assets/art/stonework.wsp"
+model = "southTurret"
+flight_margin = 4.7
+
+[node name="Стены" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Кладка" type="CollisionShape3D" parent="Стены"]
+position = Vector3(0, 6.7, 0)
+shape = SubResource("Stone")
+
+[node name="Кровля" type="CollisionShape3D" parent="Стены"]
+position = Vector3(0, 15.45, 0)
+shape = SubResource("Spire")
+
+[node name="Шпиль" type="CollisionShape3D" parent="Стены"]
+position = Vector3(0, 19.185, 0)
+shape = SubResource("Tip")
+
+[node name="Свет из окон" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, -0.7)
+radii = Vector2(5.1, 5.1)
+strength = 0.66
+
+[node name="Тень основания" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(2.27, 2.27)
+strength = 0.93

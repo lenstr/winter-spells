@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+dest="${1:-build/profile}"
+if [[ $# -gt 0 ]]; then
+    shift
+fi
+for target in native web; do
+    for people in 1 2; do
+        params=(--profile "$@")
+        if [[ "$people" == 2 ]]; then
+            params+=(--duo)
+        fi
+        folder="$dest/$target-$people"
+        mkdir -p "$folder"
+        WINTER_RESULTS="$folder" bun "tools/qa/$target.ts" "${params[@]}" 2>&1 | tee "$folder/profile.log"
+    done
+done

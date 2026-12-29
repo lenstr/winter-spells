@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(0.62, 7, 12.4)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(0.62, 7, 12.4)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(11.58, 4.4, 1.24)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(11.58, 4.4, 1.24)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(8.35, 0.1, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(16.3, 0.1, 7.35)
+
+[node name="Stairs" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "stairs"
+halo_size = 1.76
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(-3.75, 2, -6)
+rotation = Vector3(0, -0.066, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(3.75, 2, -6)
+rotation = Vector3(0, 0.066, 0)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(-8.92, 1.6, -11.68)
+shape = SubResource("Shape_6")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Body"]
+position = Vector3(8.92, 1.6, -11.68)
+shape = SubResource("Shape_9")
+
+[node name="Steps" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+priority_order = 4
+rise = 4
+tread_count = 28
+tread_offset = 0.008
+
+[node name="Bounds1" type="CollisionShape3D" parent="Steps"]
+position = Vector3(0, 2, -6)
+shape = SubResource("Shape_12")
+
+[node name="Landing" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+priority_order = 3
+
+[node name="Bounds1" type="CollisionShape3D" parent="Landing"]
+position = Vector3(0, 4, -15.58)
+shape = SubResource("Shape_15")
+
+[node name="Holly" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/furniture.wsp"
+model = "handrail"
+
+[node name="Огни лестницы" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(3.46, 2.6)
+strength = 0.72
+from_fixtures = true
+
+[node name="Тени столбиков" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(0.97, 1.18)
+strength = 0.94
+from_fixtures = true

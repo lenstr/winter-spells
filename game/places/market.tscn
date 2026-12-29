@@ -1,0 +1,196 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/market_stall.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/handcart.tscn" id="5"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="6"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="7"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(21.6, 0.12, 47.41)
+
+[sub_resource type="CylinderShape3D" id="Shape_3"]
+height = 5.6
+radius = 0.46
+
+[sub_resource type="CylinderShape3D" id="Shape_7"]
+height = 5.6
+radius = 0.46
+
+[sub_resource type="BoxShape3D" id="Shape_11"]
+size = Vector3(0.4, 1.15, 7)
+
+[node name="Цветочный рынок" type="Node3D"]
+
+[node name="К палаткам" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("1")
+kind = 0
+key = "market"
+chart_position = Vector2(17.8, 77)
+caption = "Цветочный рынок"
+symbol = "spring"
+
+[node name="Торговый ряд" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Цветочный рынок"
+priority_order = 4
+zone = "market"
+can_fly = true
+
+[node name="Bounds1" type="CollisionShape3D" parent="Торговый ряд"]
+position = Vector3(0, 0, -12.63)
+shape = SubResource("Shape_0")
+
+[node name="Флора Мак" type="Marker3D" parent="."]
+position = Vector3(-2.14, 0, -1.02)
+rotation = Vector3(0, -2.06, 0)
+script = ExtResource("3")
+identity = 1
+full_name = "Флора Мак"
+occupation = "Цветочница"
+stature = 0.99
+adult = true
+lines = PackedStringArray("Заходи на рынок! Первая лавка с букетами — моя. Я научила ромашки поворачиваться к улыбке.", "Звёздный мёд собирают по ночам. Представляешь, какие у пчёл крошечные фонарики?", "Дойди до конца ряда и посмотри вверх. Там над Цветогорьем плывут воздушные шары!")
+evening_at = 542
+evening_gesture = "inspect"
+evening_line = "Уложила цветы в корзинки. Только колокольчики всё переговариваются."
+evening_target = NodePath("../Тележка1")
+target_height = 1.21
+
+[node name="Букеты" instance=ExtResource("4") parent="."]
+position = Vector3(-5.1, 0, -5.4)
+rotation = Vector3(0, 1.5708, 0)
+model = "booth0_autumn"
+variants = PackedStringArray("booth0_autumn", "booth0_winter", "booth0_spring", "booth0_summer")
+
+[node name="Лунные зелья" instance=ExtResource("4") parent="."]
+position = Vector3(5.1, 0, -6.4)
+rotation = Vector3(0, -1.5708, 0)
+model = "booth1_autumn"
+variants = PackedStringArray("booth1_autumn", "booth1_winter", "booth1_spring", "booth1_summer")
+
+[node name="Звёздный мёд" instance=ExtResource("4") parent="."]
+position = Vector3(-6.2, 0, -16.3)
+rotation = Vector3(0, 1.5708, 0)
+model = "booth2_autumn"
+variants = PackedStringArray("booth2_autumn", "booth2_winter", "booth2_spring", "booth2_summer")
+
+[node name="Пирожные" instance=ExtResource("4") parent="."]
+position = Vector3(6.2, 0, -16)
+rotation = Vector3(0, -1.5708, 0)
+model = "booth3_autumn"
+variants = PackedStringArray("booth3_autumn", "booth3_winter", "booth3_spring", "booth3_summer")
+
+[node name="Подарки" instance=ExtResource("4") parent="."]
+position = Vector3(-5.15, 0, -27.5)
+rotation = Vector3(0, 1.5708, 0)
+model = "booth4_autumn"
+variants = PackedStringArray("booth4_autumn", "booth4_winter", "booth4_spring", "booth4_summer")
+
+[node name="Шляпы" instance=ExtResource("4") parent="."]
+position = Vector3(5.15, 0, -27.9)
+rotation = Vector3(0, -1.5708, 0)
+model = "booth5_autumn"
+variants = PackedStringArray("booth5_autumn", "booth5_winter", "booth5_spring", "booth5_summer")
+
+[node name="Тележка1" instance=ExtResource("5") parent="."]
+position = Vector3(-5.3, 0, 7.7)
+rotation = Vector3(0, 3.14159, 0)
+model = "cart0_autumn"
+variants = PackedStringArray("cart0_autumn", "cart0_winter", "cart0_spring", "cart0_summer")
+
+[node name="Тележка2" instance=ExtResource("5") parent="."]
+position = Vector3(5.8, 0, 8.52)
+rotation = Vector3(0, 3.14159, 0)
+model = "cart1_autumn"
+variants = PackedStringArray("cart1_autumn", "cart1_winter", "cart1_spring", "cart1_summer")
+
+[node name="Тележка3" instance=ExtResource("5") parent="."]
+position = Vector3(-8.4, 0, -10.95)
+model = "cart2_autumn"
+variants = PackedStringArray("cart2_autumn", "cart2_winter", "cart2_spring", "cart2_summer")
+
+[node name="Тележка4" instance=ExtResource("5") parent="."]
+position = Vector3(8.5, 0, -21.85)
+model = "cart3_autumn"
+variants = PackedStringArray("cart3_autumn", "cart3_winter", "cart3_spring", "cart3_summer")
+
+[node name="Тележка5" instance=ExtResource("5") parent="."]
+position = Vector3(-5.6, 0, -34.2)
+model = "cart4_autumn"
+variants = PackedStringArray("cart4_autumn", "cart4_winter", "cart4_spring", "cart4_summer")
+
+[node name="Тележка6" instance=ExtResource("5") parent="."]
+position = Vector3(5.6, 0, -34.2)
+model = "cart5_autumn"
+variants = PackedStringArray("cart5_autumn", "cart5_winter", "cart5_spring", "cart5_summer")
+
+[node name="Воздушные шарики" type="Node3D" parent="Тележка1"]
+script = ExtResource("6")
+archive = "res://assets/art/festival.wsp"
+model = "bunch"
+position = Vector3(0.63, 1.32, -0.09)
+movement = 10
+
+[node name="Украшения1" type="Node3D" parent="."]
+script = ExtResource("7")
+archive = "res://assets/art/festival.wsp"
+model = "festoon0_autumn"
+variants = PackedStringArray("festoon0_autumn", "festoon0_winter", "festoon0_spring", "festoon0_summer")
+position = Vector3(0, 0, -5.9)
+brightness = 0.27
+halo_size = 0.69
+
+[node name="Украшения2" type="Node3D" parent="."]
+script = ExtResource("7")
+archive = "res://assets/art/festival.wsp"
+model = "festoon1_autumn"
+variants = PackedStringArray("festoon1_autumn", "festoon1_winter", "festoon1_spring", "festoon1_summer")
+position = Vector3(0, 0, -16.15)
+brightness = 0.27
+halo_size = 0.69
+
+[node name="Украшения3" type="Node3D" parent="."]
+script = ExtResource("7")
+archive = "res://assets/art/festival.wsp"
+model = "festoon2_autumn"
+variants = PackedStringArray("festoon2_autumn", "festoon2_winter", "festoon2_spring", "festoon2_summer")
+position = Vector3(0, 0, -27.7)
+brightness = 0.27
+halo_size = 0.69
+
+[node name="Вывеска" type="Node3D" parent="."]
+script = ExtResource("7")
+archive = "res://assets/art/festival.wsp"
+model = "market_sign_autumn"
+variants = PackedStringArray("market_sign_autumn", "market_sign_winter", "market_sign_spring", "market_sign_summer")
+position = Vector3(9.25, 0, 2)
+brightness = 0.76
+halo_size = 1.63
+
+[node name="Body" type="StaticBody3D" parent="Вывеска"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вывеска/Body"]
+position = Vector3(0, 2.8, -3.5)
+shape = SubResource("Shape_3")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Вывеска/Body"]
+position = Vector3(0, 2.8, 3.5)
+shape = SubResource("Shape_7")
+
+[node name="Свод" type="StaticBody3D" parent="Вывеска"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вывеска/Свод"]
+position = Vector3(0, 4.88, 0)
+shape = SubResource("Shape_11")

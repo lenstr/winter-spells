@@ -1,0 +1,381 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/water_resident.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(8.8, 0.12, 2.071)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(9.180000000000001, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(9.56, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(9.940000000000001, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(10.32, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(10.700000000000001, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(11.080000000000002, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(11.46, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(11.84, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(12.22, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(12.600000000000001, 0.12, 0.378002)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(0.46, 10, 2.26)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_42"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_48"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_51"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_54"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_57"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_60"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_63"]
+size = Vector3(0.46, 10, 2.26)
+
+[sub_resource type="BoxShape3D" id="Shape_66"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_69"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_72"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_75"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_78"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_81"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_84"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_87"]
+size = Vector3(0.46, 10, 0.378)
+
+[sub_resource type="BoxShape3D" id="Shape_90"]
+size = Vector3(0.46, 10, 0.378)
+
+[node name="Парадная лестница" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "landing1"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Площадка" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Ворота прилива"
+zone = "landing"
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадка"]
+position = Vector3(0, 0.08, 1.0355)
+shape = SubResource("Shape_0")
+
+[node name="Марш1" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш1"]
+position = Vector3(0, -0.112, 2.26)
+shape = SubResource("Shape_3")
+
+[node name="Марш2" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш2"]
+position = Vector3(0, -0.496, 2.638)
+shape = SubResource("Shape_6")
+
+[node name="Марш3" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш3"]
+position = Vector3(0, -0.88, 3.016)
+shape = SubResource("Shape_9")
+
+[node name="Марш4" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш4"]
+position = Vector3(0, -1.2640000000000002, 3.3939999999999997)
+shape = SubResource("Shape_12")
+
+[node name="Марш5" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш5"]
+position = Vector3(0, -1.6480000000000001, 3.772)
+shape = SubResource("Shape_15")
+
+[node name="Марш6" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш6"]
+position = Vector3(0, -2.032, 4.15)
+shape = SubResource("Shape_18")
+
+[node name="Марш7" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш7"]
+position = Vector3(0, -2.4160000000000004, 4.528)
+shape = SubResource("Shape_21")
+
+[node name="Марш8" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш8"]
+position = Vector3(0, -2.8000000000000003, 4.906)
+shape = SubResource("Shape_24")
+
+[node name="Марш9" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш9"]
+position = Vector3(0, -3.184, 5.284)
+shape = SubResource("Shape_27")
+
+[node name="Марш10" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "К воротам прилива"
+zone = "steps"
+rise = 0.384
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш10"]
+position = Vector3(0, -3.568, 5.662)
+shape = SubResource("Shape_30")
+
+[node name="Перила" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-4.4, 0, 1.13)
+shape = SubResource("Shape_33")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-4.590000000000001, 0, 2.449)
+shape = SubResource("Shape_36")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-4.78, 0, 2.827)
+shape = SubResource("Shape_39")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-4.970000000000001, 0, 3.205)
+shape = SubResource("Shape_42")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-5.16, 0, 3.5829999999999997)
+shape = SubResource("Shape_45")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-5.3500000000000005, 0, 3.961)
+shape = SubResource("Shape_48")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-5.540000000000001, 0, 4.339)
+shape = SubResource("Shape_51")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-5.73, 0, 4.717)
+shape = SubResource("Shape_54")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-5.92, 0, 5.095)
+shape = SubResource("Shape_57")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-6.11, 0, 5.473)
+shape = SubResource("Shape_60")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Перила"]
+position = Vector3(4.4, 0, 1.13)
+shape = SubResource("Shape_63")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Перила"]
+position = Vector3(4.590000000000001, 0, 2.449)
+shape = SubResource("Shape_66")
+
+[node name="Bounds13" type="CollisionShape3D" parent="Перила"]
+position = Vector3(4.78, 0, 2.827)
+shape = SubResource("Shape_69")
+
+[node name="Bounds14" type="CollisionShape3D" parent="Перила"]
+position = Vector3(4.970000000000001, 0, 3.205)
+shape = SubResource("Shape_72")
+
+[node name="Bounds15" type="CollisionShape3D" parent="Перила"]
+position = Vector3(5.16, 0, 3.5829999999999997)
+shape = SubResource("Shape_75")
+
+[node name="Bounds16" type="CollisionShape3D" parent="Перила"]
+position = Vector3(5.3500000000000005, 0, 3.961)
+shape = SubResource("Shape_78")
+
+[node name="Bounds17" type="CollisionShape3D" parent="Перила"]
+position = Vector3(5.540000000000001, 0, 4.339)
+shape = SubResource("Shape_81")
+
+[node name="Bounds18" type="CollisionShape3D" parent="Перила"]
+position = Vector3(5.73, 0, 4.717)
+shape = SubResource("Shape_84")
+
+[node name="Bounds19" type="CollisionShape3D" parent="Перила"]
+position = Vector3(5.92, 0, 5.095)
+shape = SubResource("Shape_87")
+
+[node name="Bounds20" type="CollisionShape3D" parent="Перила"]
+position = Vector3(6.11, 0, 5.473)
+shape = SubResource("Shape_90")
+
+[node name="Страж Риф" type="Path3D" parent="."]
+position = Vector3(-2.7, 2.18, 2.25)
+script = ExtResource("3")
+role = 4
+call_name = "Страж Риф"
+place = "Ворота прилива"
+greeting = "Стой! Это же амулет воды… Отдать честь! Ворота, расступитесь перед гостем озера!"
+question = "Как найти короля?"
+answer = "Зажги две звезды под ногами. Слева за библиотекой ищи обсерваторию, справа за сокровищницей — бальный зал. Дозорного обойди со спины или отвлеки колоколом!"
+
+[node name="Страж Бриз" type="Path3D" parent="."]
+position = Vector3(2.7, 2.18, 2.25)
+script = ExtResource("3")
+role = 5
+call_name = "Страж Бриз"
+place = "Ворота прилива"
+greeting = "Добро пожаловать! Слышишь шёпот моря под сводами? Это волны рассказывают нам новости с берега."
+question = "Что внутри дворца?"
+answer = "Под левой аркой можно сыграть на арфе, под правой — позвать рыбок. А наверху, за дверью-раковиной, есть тайный ход прямо над дозором. Туда ведут лестницы и пузырьки!"
+
+[node name="У подножия" type="Marker3D" parent="."]
+position = Vector3(0, -3.76, 6.6)
+script = ExtResource("4")
+kind = 6
+key = "steps"

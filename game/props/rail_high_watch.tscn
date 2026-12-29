@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="2"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 24.56
+radius = 2.15
+
+[node name="Дозорная башня" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/railway.wsp"
+model = "high_watch"
+clearance = 0.31
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 12.28, 0)
+shape = SubResource("Shape_0")
+
+[node name="Шпиль" type="Marker3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0, 0, 0)
+footprint = Vector2(0, 0)
+landing_margin = 10
+clearance = 37.86
+slope = 0.74

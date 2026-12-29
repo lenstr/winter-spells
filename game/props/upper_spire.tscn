@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 4.42
+radius = 3
+
+[node name="UpperSpire" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "outerWest"
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 10.44, 0)
+shape = SubResource("Shape_0")

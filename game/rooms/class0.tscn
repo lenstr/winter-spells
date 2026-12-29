@@ -1,0 +1,478 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(10.36, 0.1, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2.46, 0.1, 1.44)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(10.18, 0.1, 4.73)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(3.85, 4.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(3.85, 4.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(11, 1.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(11, 5.8, 0.2)
+
+[sub_resource type="CylinderShape3D" id="Shape_21"]
+height = 1.54
+radius = 0.53
+
+[sub_resource type="BoxShape3D" id="Shape_25"]
+size = Vector3(12, 5.8, 0.26)
+
+[sub_resource type="BoxShape3D" id="Shape_28"]
+size = Vector3(12, 5.8, 0.26)
+
+[sub_resource type="BoxShape3D" id="Shape_31"]
+size = Vector3(2.46, 1.04, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_34"]
+size = Vector3(2.12, 0.6, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_37"]
+size = Vector3(2.46, 1.04, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_40"]
+size = Vector3(2.12, 0.6, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_43"]
+size = Vector3(2.46, 1.04, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_46"]
+size = Vector3(2.12, 0.6, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_49"]
+size = Vector3(2.46, 1.04, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_52"]
+size = Vector3(2.12, 0.6, 0.43)
+
+[sub_resource type="BoxShape3D" id="Shape_55"]
+size = Vector3(3.72, 1, 0.96)
+
+[sub_resource type="BoxShape3D" id="Shape_58"]
+size = Vector3(3.72, 1, 0.96)
+
+[sub_resource type="CylinderShape3D" id="Shape_61"]
+height = 2.6
+radius = 1.26
+
+[node name="Herbology" type="Node3D"]
+script = ExtResource("1")
+key = "class0"
+visible_distance = 14
+warm_distance = 6
+
+[node name="Studio" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "structure"
+
+[node name="Hall" type="Area3D" parent="Studio"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Травология"
+zone = "class0"
+indoor = true
+priority_order = 8
+headroom = 5.34
+
+[node name="Bounds1" type="CollisionShape3D" parent="Studio/Hall"]
+position = Vector3(0, 0, -4.23)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Studio/Hall"]
+position = Vector3(0, 0, -0.23)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Studio/Hall"]
+position = Vector3(0, 0, -9.41)
+shape = SubResource("Shape_6")
+
+[node name="Body" type="StaticBody3D" parent="Studio"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Studio/Body"]
+position = Vector3(3.54, 2.2, 0.08)
+shape = SubResource("Shape_9")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Studio/Body"]
+position = Vector3(-3.54, 2.2, 0.08)
+shape = SubResource("Shape_12")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Studio/Body"]
+position = Vector3(0, 5.09, 0.08)
+shape = SubResource("Shape_15")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Studio/Body"]
+position = Vector3(0, 2.9, -12.1)
+shape = SubResource("Shape_18")
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, -6.85)
+script = ExtResource("4")
+kind = 6
+key = "class0"
+caption = "Травология"
+index = 0
+
+[node name="Professor" type="Marker3D" parent="."]
+position = Vector3(1.72, 0, -9.4)
+rotation = Vector3(0, 3.141592653589793, 0)
+script = ExtResource("4")
+kind = 3
+key = "teacher0"
+index = 15
+caption = "Профессор Липа"
+radius = 3.78
+
+[node name="TutorSpace" type="StaticBody3D" parent="Professor"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Professor/TutorSpace"]
+position = Vector3(0, 0.77, 0)
+shape = SubResource("Shape_21")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Window1" type="Node3D" parent="Studio"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "window"
+position = Vector3(-5.5, 0, -6)
+rotation = Vector3(0, 1.5708, 0)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Studio/Window1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Studio/Window1/Body"]
+position = Vector3(0, 2.9, -0.11)
+shape = SubResource("Shape_25")
+
+[node name="Board1" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "board-1"
+position = Vector3(-3.34, 2.46, -11.882)
+halo_size = 1.38
+
+[node name="Light1" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "light"
+position = Vector3(-4.88, 3.571, -3.982)
+rotation = Vector3(0, 1.5708, 0)
+halo_size = 1.38
+
+[node name="Light2" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "light"
+position = Vector3(-4.88, 3.571, -8.018)
+rotation = Vector3(0, 1.5708, 0)
+halo_size = 1.38
+
+[node name="Window2" type="Node3D" parent="Studio"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "window"
+position = Vector3(5.5, 0, -6)
+rotation = Vector3(0, -1.5708, 0)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Studio/Window2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Studio/Window2/Body"]
+position = Vector3(0, 2.9, -0.11)
+shape = SubResource("Shape_28")
+
+[node name="Board2" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "board1"
+position = Vector3(3.34, 2.46, -11.882)
+halo_size = 1.38
+
+[node name="Light3" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "light"
+position = Vector3(4.88, 3.571, -3.982)
+rotation = Vector3(0, -1.5708, 0)
+halo_size = 1.38
+
+[node name="Light4" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "light"
+position = Vector3(4.88, 3.571, -8.018)
+rotation = Vector3(0, -1.5708, 0)
+halo_size = 1.38
+
+[node name="Student1" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "student-1"
+position = Vector3(-3.683, 0, -4.272)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Student1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Student1/Body"]
+position = Vector3(0, 0.52, 0)
+shape = SubResource("Shape_31")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Student1/Body"]
+position = Vector3(0, 0.29, 0.96)
+shape = SubResource("Shape_34")
+
+[node name="Mandrake" type="Node3D" parent="Furniture/Student1"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "display-1"
+position = Vector3(-0.681, 0.94, 0)
+
+[node name="Student2" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "student-1"
+position = Vector3(-3.683, 0, -7.51)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Student2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Student2/Body"]
+position = Vector3(0, 0.52, 0)
+shape = SubResource("Shape_37")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Student2/Body"]
+position = Vector3(0, 0.29, 0.96)
+shape = SubResource("Shape_40")
+
+[node name="Mandrake" type="Node3D" parent="Furniture/Student2"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "display-1"
+position = Vector3(-0.681, 0.94, 0)
+
+[node name="Student3" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "student1"
+position = Vector3(3.683, 0, -4.272)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Student3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Student3/Body"]
+position = Vector3(0, 0.52, 0)
+shape = SubResource("Shape_43")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Student3/Body"]
+position = Vector3(0, 0.29, 0.96)
+shape = SubResource("Shape_46")
+
+[node name="Mandrake" type="Node3D" parent="Furniture/Student3"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "display1"
+position = Vector3(0.681, 0.94, 0)
+
+[node name="Student4" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "student1"
+position = Vector3(3.683, 0, -7.51)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Student4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Student4/Body"]
+position = Vector3(0, 0.52, 0)
+shape = SubResource("Shape_49")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Furniture/Student4/Body"]
+position = Vector3(0, 0.29, 0.96)
+shape = SubResource("Shape_52")
+
+[node name="Mandrake" type="Node3D" parent="Furniture/Student4"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "display1"
+position = Vector3(0.681, 0.94, 0)
+
+[node name="Counter1" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "counter-1"
+position = Vector3(-3.46, 0, -11.363)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Counter1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Counter1/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Shape_55")
+
+[node name="Counter2" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "counter1"
+position = Vector3(3.46, 0, -11.363)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Counter2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Counter2/Body"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("Shape_58")
+
+[node name="Exhibit1" type="Node3D" parent="Furniture"]
+script = ExtResource("2")
+archive = "res://assets/art/class0.wsp"
+model = "exhibit"
+position = Vector3(0, 0, -10.76)
+halo_size = 1.38
+
+[node name="Body" type="StaticBody3D" parent="Furniture/Exhibit1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Furniture/Exhibit1/Body"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("Shape_61")
+
+[node name="Sunlight" type="OmniLight3D" parent="."]
+position = Vector3(0, 4.4, -5.7)
+light_color = Color(1, 0.782, 0.631, 1)
+light_energy = 2.08
+omni_range = 9.75
+
+[node name="LessonLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.36, -9.68)
+light_color = Color(0.0000, 0.0000, 0.0000, 1)
+light_energy = 1.86
+omni_range = 5.7
+
+[node name="Facade" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/stonework.wsp"
+model = "classFacade0"
+exterior = true
+
+[node name="Pupils" type="Node3D" parent="."]
+script = ExtResource("pupil_venue")
+key = "class0"
+kind = 0
+where = "на травологии"
+whither = "на травологию"
+doors = PackedVector3Array(0, 0, 0)
+lines = PackedStringArray("Тс-с! Мандрагора просыпается от громких слов. Шепчи мне на ухо.", "Рисую листок в тетради. Главное, не перепутать прожилки с тропинками на карте.", "Профессор Липа обещает, что к концу урока росток чихнёт. Не хочу пропустить!", "Садись рядом, тут свободно. У меня как раз есть запасное перо.")
+chatter = PackedStringArray("Твой росток шевельнулся!|Нет, это я чихаю.", "Сколько у мандрагоры листьев?|Пять. И один стесняется.", "Поделишься чернилами?|Только не лей на корешок!")
+
+[node name="Desk1" type="Marker3D" parent="Pupils"]
+position = Vector3(-4.213, 0, -3.332)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 1
+access = Vector3(0, 0, 0.98)
+
+[node name="Desk2" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.153, 0, -3.332)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 1
+access = Vector3(1.12, 0, 0.0)
+
+[node name="Desk3" type="Marker3D" parent="Pupils"]
+position = Vector3(-4.213, 0, -6.57)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 2
+access = Vector3(0, 0, 0.98)
+
+[node name="Desk4" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.153, 0, -6.57)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 2
+access = Vector3(1.12, 0, 0.0)
+
+[node name="Desk5" type="Marker3D" parent="Pupils"]
+position = Vector3(3.153, 0, -3.332)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 3
+access = Vector3(-1.12, 0, 0.0)
+
+[node name="Desk6" type="Marker3D" parent="Pupils"]
+position = Vector3(4.213, 0, -3.332)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 3
+access = Vector3(0, 0, 0.98)
+
+[node name="Desk7" type="Marker3D" parent="Pupils"]
+position = Vector3(3.153, 0, -6.57)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 4
+access = Vector3(-1.12, 0, 0.0)
+
+[node name="Desk8" type="Marker3D" parent="Pupils"]
+position = Vector3(4.213, 0, -6.57)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "write"
+circle = 4
+access = Vector3(0, 0, 0.98)
+
+[node name="Assistant" type="Marker3D" parent="Pupils"]
+position = Vector3(-1.9, 0, -9.5)
+rotation = Vector3(0, -0.985, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+line = "Держу лейку для профессора. Росток просит капельку, а не целое озеро."

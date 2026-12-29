@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(0.16, 4.8, 4.51)
+
+[node name="Перегородка" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/express.wsp"
+model = "divider"
+camera_margin = 0.09
+
+[node name="Корпус" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Корпус"]
+position = Vector3(0, 2.4, 1.77)
+shape = SubResource("Shape_0")

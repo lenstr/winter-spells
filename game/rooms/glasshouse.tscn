@@ -1,0 +1,386 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/rooms/nursery/mushroom_band.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/rooms/nursery/caterpillar_corner.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/rooms/nursery/dragon_corner.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/rooms/nursery/turtle_corner.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/rooms/nursery/moon_corner.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/pointer.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/halo.tscn" id="13"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="GameExtent"]
+size = Vector3(11.84, 5, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(11.3, 0.1, 8.46)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2.76, 0.1, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(11.86, 0.34, 3.57)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(4.35, 6.3, 0.26)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(4.35, 6.3, 0.26)
+
+[node name="FireflyConservatory" type="Node3D"]
+script = ExtResource("1")
+key = "class4"
+visible_distance = 21
+warm_distance = 6
+
+[node name="Glasshouse" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "house"
+
+[node name="Garden" type="Area3D" parent="Glasshouse"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Сад светлячков"
+zone = "class4"
+indoor = true
+priority_order = 8
+headroom = 5.95
+camera_lift = 0.45
+camera_shoulder = 1.6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Glasshouse/Garden"]
+position = Vector3(0, 0, 1.88)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Glasshouse/Garden"]
+position = Vector3(0, 0, 6.45)
+shape = SubResource("Shape_3")
+
+[node name="Body" type="StaticBody3D" parent="Glasshouse"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Glasshouse/Body"]
+position = Vector3(0, 0.17, -4.32)
+shape = SubResource("Shape_6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Glasshouse/Body"]
+position = Vector3(-3.97, 3.15, 6.45)
+shape = SubResource("Shape_9")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Glasshouse/Body"]
+position = Vector3(3.97, 3.15, 6.45)
+shape = SubResource("Shape_12")
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0.6)
+script = ExtResource("4")
+kind = 6
+key = "class4"
+caption = "Сад светлячков"
+index = 4
+
+[node name="Threshold" type="Marker3D" parent="."]
+position = Vector3(0, 0, 6.45)
+script = ExtResource("4")
+kind = 5
+key = "playroom"
+
+[node name="Rainbow" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "rainbow"
+position = Vector3(0, 0.96, -5.75)
+visible = false
+
+[node name="Flowerbed" type="Node3D" parent="."]
+
+[node name="Flower1" type="Node3D" parent="Flowerbed"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "stem"
+position = Vector3(-3.94, 0, -3.804)
+
+[node name="Blossom" type="Node3D" parent="Flowerbed/Flower1"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "flower0"
+position = Vector3(0, 1.696, 0)
+scale = Vector3(0.168, 0.168, 0.168)
+
+[node name="Bug" type="Node3D" parent="Flowerbed/Flower1"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "bug0"
+position = Vector3(0, 3.12, 0.04)
+
+[node name="Left" type="Node3D" parent="Flowerbed/Flower1/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "left"
+position = Vector3(-0.18, 0.05, -0.13)
+
+[node name="Right" type="Node3D" parent="Flowerbed/Flower1/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "right"
+position = Vector3(0.18, 0.05, -0.13)
+
+[node name="Target" type="Marker3D" parent="Flowerbed/Flower1/Bug"]
+position = Vector3(0, 0, 0)
+script = ExtResource("4")
+kind = 4
+key = "firefly"
+index = 0
+caption = "Светлячок"
+
+[node name="Flower2" type="Node3D" parent="Flowerbed"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "stem"
+position = Vector3(-1.97, 0, -4.132)
+
+[node name="Blossom" type="Node3D" parent="Flowerbed/Flower2"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "flower1"
+position = Vector3(0, 1.696, 0)
+scale = Vector3(0.168, 0.168, 0.168)
+
+[node name="Bug" type="Node3D" parent="Flowerbed/Flower2"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "bug1"
+position = Vector3(0, 3.62, 0.04)
+
+[node name="Left" type="Node3D" parent="Flowerbed/Flower2/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "left"
+position = Vector3(-0.18, 0.05, -0.13)
+
+[node name="Right" type="Node3D" parent="Flowerbed/Flower2/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "right"
+position = Vector3(0.18, 0.05, -0.13)
+
+[node name="Target" type="Marker3D" parent="Flowerbed/Flower2/Bug"]
+position = Vector3(0, 0, 0)
+script = ExtResource("4")
+kind = 4
+key = "firefly"
+index = 1
+caption = "Светлячок"
+
+[node name="Flower3" type="Node3D" parent="Flowerbed"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "stem"
+position = Vector3(0, 0, -4.46)
+
+[node name="Blossom" type="Node3D" parent="Flowerbed/Flower3"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "flower2"
+position = Vector3(0, 1.696, 0)
+scale = Vector3(0.168, 0.168, 0.168)
+
+[node name="Bug" type="Node3D" parent="Flowerbed/Flower3"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "bug2"
+position = Vector3(0, 3.12, 0.04)
+
+[node name="Left" type="Node3D" parent="Flowerbed/Flower3/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "left"
+position = Vector3(-0.18, 0.05, -0.13)
+
+[node name="Right" type="Node3D" parent="Flowerbed/Flower3/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "right"
+position = Vector3(0.18, 0.05, -0.13)
+
+[node name="Target" type="Marker3D" parent="Flowerbed/Flower3/Bug"]
+position = Vector3(0, 0, 0)
+script = ExtResource("4")
+kind = 4
+key = "firefly"
+index = 2
+caption = "Светлячок"
+
+[node name="Flower4" type="Node3D" parent="Flowerbed"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "stem"
+position = Vector3(1.97, 0, -4.132)
+
+[node name="Blossom" type="Node3D" parent="Flowerbed/Flower4"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "flower3"
+position = Vector3(0, 1.696, 0)
+scale = Vector3(0.168, 0.168, 0.168)
+
+[node name="Bug" type="Node3D" parent="Flowerbed/Flower4"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "bug3"
+position = Vector3(0, 3.62, 0.04)
+
+[node name="Left" type="Node3D" parent="Flowerbed/Flower4/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "left"
+position = Vector3(-0.18, 0.05, -0.13)
+
+[node name="Right" type="Node3D" parent="Flowerbed/Flower4/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "right"
+position = Vector3(0.18, 0.05, -0.13)
+
+[node name="Target" type="Marker3D" parent="Flowerbed/Flower4/Bug"]
+position = Vector3(0, 0, 0)
+script = ExtResource("4")
+kind = 4
+key = "firefly"
+index = 3
+caption = "Светлячок"
+
+[node name="Flower5" type="Node3D" parent="Flowerbed"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "stem"
+position = Vector3(3.94, 0, -3.804)
+
+[node name="Blossom" type="Node3D" parent="Flowerbed/Flower5"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "flower4"
+position = Vector3(0, 1.696, 0)
+scale = Vector3(0.168, 0.168, 0.168)
+
+[node name="Bug" type="Node3D" parent="Flowerbed/Flower5"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "bug4"
+position = Vector3(0, 3.12, 0.04)
+
+[node name="Left" type="Node3D" parent="Flowerbed/Flower5/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "left"
+position = Vector3(-0.18, 0.05, -0.13)
+
+[node name="Right" type="Node3D" parent="Flowerbed/Flower5/Bug"]
+script = ExtResource("2")
+archive = "res://assets/art/glasshouse.wsp"
+model = "right"
+position = Vector3(0.18, 0.05, -0.13)
+
+[node name="Target" type="Marker3D" parent="Flowerbed/Flower5/Bug"]
+position = Vector3(0, 0, 0)
+script = ExtResource("4")
+kind = 4
+key = "firefly"
+index = 4
+caption = "Светлячок"
+
+[node name="GardenLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 4.9, -1.8)
+light_color = Color(0.85, 0.73, 1, 1)
+light_energy = 2.75
+omni_range = 10
+
+[node name="FireflyActivity" type="Area3D" parent="."]
+script = ExtResource("6")
+key = "catch"
+caption = "Поймать светлячка"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Reach" type="CollisionShape3D" parent="FireflyActivity"]
+position = Vector3(0, 1, 1)
+shape = SubResource("GameExtent")
+
+[node name="Facade" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/stonework.wsp"
+model = "gardenRoof"
+exterior = true
+
+[node name="MushroomBand" parent="." instance=ExtResource("7")]
+position = Vector3(-4.75, 0, 1.2)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="CaterpillarCorner" parent="." instance=ExtResource("8")]
+position = Vector3(4.9, 0, 0.95)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="DragonCorner" parent="." instance=ExtResource("9")]
+
+[node name="TurtleCorner" parent="." instance=ExtResource("10")]
+position = Vector3(4.1, 0, 4.5)
+rotation = Vector3(0, -2.2253, 0)
+
+[node name="MoonCorner" parent="." instance=ExtResource("11")]
+position = Vector3(0, 0, 1.4)
+
+[node name="Pointer" parent="." instance=ExtResource("12")]
+visible = false
+
+[node name="Halo" parent="." instance=ExtResource("13")]
+visible = false
+
+[node name="Pupils" type="Node3D" parent="."]
+script = ExtResource("pupil_venue")
+key = "garden"
+kind = 4
+where = "в саду светлячков"
+whither = "в сад светлячков"
+lines = PackedStringArray("Светлячки днём спят в бутонах. Если постучать, один выглянет и ворчит.", "Тут тепло и тихо. Готовлюсь к травологии прямо среди трав.", "Не топай! Они ещё маленькие и пугаются каблуков.")
+chatter = PackedStringArray("Он сел мне на нос!|Не дыши. Нет, дыши!", "Сколько их?|Все. И ещё один.")
+
+[node name="Bed1" type="Marker3D" parent="Pupils"]
+position = Vector3(-3.6, 0, -0.6)
+rotation = Vector3(0, -0.322, 0)
+script = ExtResource("pupil_spot")
+task = "inspect"
+circle = 1
+
+[node name="Bed2" type="Marker3D" parent="Pupils"]
+position = Vector3(-2.05, 0, -0.46)
+rotation = Vector3(0, 0.745, 0)
+script = ExtResource("pupil_spot")
+task = "chat"
+circle = 1
+
+[node name="Bed3" type="Marker3D" parent="Pupils"]
+position = Vector3(3.5, 0, -0.7)
+rotation = Vector3(0, -0.034, 0)
+script = ExtResource("pupil_spot")
+pose = 2
+task = "read"
+
+[node name="Window" type="Marker3D" parent="Pupils"]
+position = Vector3(3.55, 0, 2.82)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"

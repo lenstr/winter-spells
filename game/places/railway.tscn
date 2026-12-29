@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/rail_bridge.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/rail_span.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/rail_pier.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/rail_high_watch.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/rail_watch.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/rail_tunnel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/places/station.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/express_train.tscn" id="8"]
+
+[node name="Виадук" type="Node3D"]
+script = ExtResource("1")
+key = "railway"
+visible_distance = 286
+warm_distance = 19
+piers = NodePath("Опоры")
+stop_marker = NodePath("Станция/Остановка")
+boarding = NodePath("Станция/Платформа/Посадка")
+train_node = NodePath("Поезд")
+arch = ExtResource("2")
+
+[node name="Опоры" type="Node3D" parent="."]
+
+[node name="Опора01" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-118.5749194, 0, -36.6795209)
+rotation = Vector3(0, -0.6, 0)
+
+[node name="Опора02" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-108.4827421, 0, -30.1903933)
+rotation = Vector3(0, -0.5428571, 0)
+
+[node name="Опора03" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-98.0364317, 0, -24.2882393)
+rotation = Vector3(0, -0.4857143, 0)
+
+[node name="Опора04" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-87.2700895, 0, -18.9923261)
+rotation = Vector3(0, -0.4285714, 0)
+
+[node name="Опора05" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-76.2188613, 0, -14.3199418)
+rotation = Vector3(0, -0.3714286, 0)
+
+[node name="Опора06" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-64.9188229, 0, -10.2863389)
+rotation = Vector3(0, -0.3142857, 0)
+
+[node name="Опора07" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-53.4068623, 0, -6.9046848)
+rotation = Vector3(0, -0.2571429, 0)
+
+[node name="Опора08" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-41.7205595, 0, -4.1860187)
+rotation = Vector3(0, -0.2, 0)
+
+[node name="Опора09" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-29.8980633, 0, -2.1392153)
+rotation = Vector3(0, -0.1428571, 0)
+
+[node name="Опора10" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-17.9779673, 0, -0.7709564)
+rotation = Vector3(0, -0.0857143, 0)
+
+[node name="Опора11" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(-5.9991837, 0, -0.0857085)
+rotation = Vector3(0, -0.0285714, 0)
+span = "arch_west"
+
+[node name="Опора12" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(5.9991837, 0, -0.0857085)
+rotation = Vector3(0, 0.0285714, 0)
+span = "arch_station"
+
+[node name="Опора13" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(17.9779673, 0, -0.7709564)
+rotation = Vector3(0, 0.0857143, 0)
+span = "arch_east"
+
+[node name="Опора14" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(29.8980633, 0, -2.1392153)
+rotation = Vector3(0, 0.1428571, 0)
+
+[node name="Опора15" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(41.7205595, 0, -4.1860187)
+rotation = Vector3(0, 0.2, 0)
+
+[node name="Опора16" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(53.4068623, 0, -6.9046848)
+rotation = Vector3(0, 0.2571429, 0)
+
+[node name="Опора17" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(64.9188229, 0, -10.2863389)
+rotation = Vector3(0, 0.3142857, 0)
+
+[node name="Опора18" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(76.2188613, 0, -14.3199418)
+rotation = Vector3(0, 0.3714286, 0)
+
+[node name="Опора19" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(87.2700895, 0, -18.9923261)
+rotation = Vector3(0, 0.4285714, 0)
+
+[node name="Опора20" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(98.0364317, 0, -24.2882393)
+rotation = Vector3(0, 0.4857143, 0)
+
+[node name="Опора21" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(108.4827421, 0, -30.1903933)
+rotation = Vector3(0, 0.5428571, 0)
+
+[node name="Опора22" instance=ExtResource("3") parent="Опоры"]
+position = Vector3(118.5749194, 0, -36.6795209)
+rotation = Vector3(0, 0.6, 0)
+
+[node name="Башни" type="Node3D" parent="."]
+
+[node name="Башня5" instance=ExtResource("4") parent="Башни"]
+position = Vector3(-74.6509305, 0, -18.3453601)
+rotation = Vector3(0, -0.3714286, 0)
+
+[node name="Башня9" instance=ExtResource("5") parent="Башни"]
+position = Vector3(-29.2830174, 0, -6.4152086)
+rotation = Vector3(0, -0.1428571, 0)
+
+[node name="Башня14" instance=ExtResource("5") parent="Башни"]
+position = Vector3(29.2830174, 0, -6.4152086)
+rotation = Vector3(0, 0.1428571, 0)
+
+[node name="Башня18" instance=ExtResource("4") parent="Башни"]
+position = Vector3(74.6509305, 0, -18.3453601)
+rotation = Vector3(0, 0.3714286, 0)
+
+[node name="Западный портал" instance=ExtResource("6") parent="."]
+position = Vector3(-109.0473213, 0, -30.5322265)
+rotation = Vector3(0, 1.0247963, 0)
+
+[node name="Восточный портал" instance=ExtResource("6") parent="."]
+position = Vector3(109.0473213, 0, -30.5322265)
+rotation = Vector3(0, -1.0247963, 0)
+
+[node name="Станция" instance=ExtResource("7") parent="."]
+position = Vector3(25.5, 0, -12.5)
+
+[node name="Поезд" instance=ExtResource("8") parent="."]
+position = Vector3(0, 0, 0)

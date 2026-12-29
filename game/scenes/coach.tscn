@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/campus.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/coach_partition.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/rooms/compartment_1.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/rooms/compartment_2.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/rooms/compartment_3.tscn" id="9"]
+[ext_resource type="Script" path="res://game/authoring/passing_scenery.gd" id="10"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(19.5, 4.8, 0.14)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(19.5, 4.8, 0.19)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.21, 4.8, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.21, 4.8, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(20, 0.17, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(18.62, 0.1, 2.47)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(5.6, 4, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(5.6, 4, 3.3)
+
+[node name="Спальный вагон" type="Node3D"]
+position = Vector3(600, 0, 0)
+script = ExtResource("1")
+
+[node name="Вагон" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/express.wsp"
+model = "coach"
+halo_size = 1.84
+brightness = 0.74
+
+[node name="Стены" type="StaticBody3D" parent="Вагон"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вагон/Стены"]
+position = Vector3(0, 2.4, -3.96)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Вагон/Стены"]
+position = Vector3(0, 2.4, 4.05)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Вагон/Стены"]
+position = Vector3(9.85, 2.4, 0)
+shape = SubResource("Shape_6")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Вагон/Стены"]
+position = Vector3(-9.85, 2.4, 0)
+shape = SubResource("Shape_9")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Вагон/Стены"]
+position = Vector3(0, 4.86, 0)
+shape = SubResource("Shape_12")
+
+[node name="Коридор" type="Node3D" parent="Вагон"]
+script = ExtResource("2")
+archive = "res://assets/art/express.wsp"
+model = "vestibule"
+brightness = 0.72
+halo_size = 1.42
+
+[node name="Пол" type="Area3D" parent="Вагон/Коридор"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный экспресс"
+zone = "coach"
+indoor = true
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вагон/Коридор/Пол"]
+position = Vector3(0, 0, -2.085)
+shape = SubResource("Shape_15")
+
+[node name="Вход" type="Marker3D" parent="Вагон/Коридор"]
+position = Vector3(0, 0, -1.45)
+rotation = Vector3(0, 3.141592653589793, 0)
+script = ExtResource("4")
+kind = 6
+key = "coach_in"
+caption = "В вагон"
+
+[node name="Выход" type="Marker3D" parent="Вагон/Коридор"]
+position = Vector3(0, 0, -3)
+script = ExtResource("4")
+kind = 6
+key = "coach_exit"
+caption = "К выходу"
+
+[node name="Дверь" type="Area3D" parent="Вагон/Коридор"]
+script = ExtResource("5")
+key = "train_exit"
+index = 0
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вагон/Коридор/Дверь"]
+position = Vector3(0, 1, -3.27)
+shape = SubResource("Shape_18")
+
+[node name="Прибытие" type="Area3D" parent="Вагон/Коридор"]
+script = ExtResource("5")
+key = "train_arrived"
+index = 0
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вагон/Коридор/Прибытие"]
+position = Vector3(0, 1, -2.4)
+shape = SubResource("Shape_21")
+
+[node name="Стена1" instance=ExtResource("6") parent="Вагон"]
+position = Vector3(-9, 0, 0)
+
+[node name="Купе1" instance=ExtResource("7") parent="Вагон"]
+position = Vector3(-6, 0, 0)
+
+[node name="Стена2" instance=ExtResource("6") parent="Вагон"]
+position = Vector3(-3, 0, 0)
+
+[node name="Купе2" instance=ExtResource("8") parent="Вагон"]
+position = Vector3(0, 0, 0)
+
+[node name="Стена3" instance=ExtResource("6") parent="Вагон"]
+position = Vector3(3, 0, 0)
+
+[node name="Купе3" instance=ExtResource("9") parent="Вагон"]
+position = Vector3(6, 0, 0)
+
+[node name="Стена4" instance=ExtResource("6") parent="Вагон"]
+position = Vector3(9, 0, 0)
+
+[node name="За окном" type="Node3D" parent="."]
+script = ExtResource("10")
+tile_width = 48
+
+[node name="Лес" type="Node3D" parent="За окном"]
+script = ExtResource("2")
+archive = "res://assets/art/express.wsp"
+model = "trees_autumn"
+variants = PackedStringArray("trees_autumn", "trees_winter", "trees_spring", "trees_summer")
+
+[node name="Горы" type="Node3D" parent="За окном"]
+script = ExtResource("2")
+archive = "res://assets/art/express.wsp"
+model = "mountains"

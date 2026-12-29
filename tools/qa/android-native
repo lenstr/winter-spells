@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Install a local APK and leave the playable build open after measurements.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+app=dev.lenstr.winterspells
+game=dist/android/WinterSpells.apk
+output="${WINTER_RESULTS:-build/apk}"
+mkdir -p "$output"
+test -s "$game"
+adb get-state
+
+launch() {
+    adb shell am force-stop "$app"
+    adb install --no-incremental -r "$1"
+    local result
+    result="$(adb shell am start -W -a android.intent.action.MAIN \
+        -c android.intent.category.LAUNCHER -p "$app")"
+    printf '%s\n' "$result"
+    # Samsung sometimes returns UNKNOWN during package replacement and
+    # leaves a cached process with no foreground activity or Godot engine.
+    if [[ "$result" == *"LaunchState: UNKNOWN"* ]]; then
+        if ! adb shell dumpsys window | grep 'mCurrentFocus=' | grep -F "$app/" > /dev/null; then
+            adb shell am start -W -a android.intent.action.MAIN \
+                -c android.intent.category.LAUNCHER -p "$app"
+        fi
+    fi
+}
+
+capture_game() {
+    local name="$1"
+    if ! adb shell dumpsys window | grep 'mCurrentFocus=' | grep -F "$app/" > /dev/null; then
+        echo "Game is not in the foreground. Skipping capture." >&2
+        return 1
+    fi
+    adb exec-out screencap -p > "$output/$name.png"
+    test -s "$output/$name.png"
+}
+
+measure() {
+    local probe="$1" pid log frame previous=""
+    log="$output/$probe.log"
+    launch "build/apk/$probe.apk"
+    # Package replacement can return from the launcher before Godot starts.
+    for ((attempt = 0; attempt < 40; attempt++)); do
+        pid="$(adb shell pidof "$app" | tr -d '\r' || true)"
+        if [[ "$pid" =~ ^[0-9]+$ ]]; then
+            break
+        fi
+        sleep 0.25
+    done
+    [[ "$pid" =~ ^[0-9]+$ ]]
+    local limit=180 photos=true
+    case "$probe" in
+        story|adventures|chambers|practical)
+            limit=900
+            ;;
+        comparison|circuit)
+            photos=false
+            ;;
+    esac
+    local deadline=$((SECONDS + limit))
+    while ((SECONDS < deadline)); do
+        adb logcat -d --pid="$pid" -v raw godot:I '*:S' > "$log"
+        if ! adb shell pidof "$app" > /dev/null; then
+            # The probe may have completed just after the previous snapshot.
+            adb logcat -d --pid="$pid" -v raw godot:I '*:S' > "$log"
+        elif ! grep -q '^WINTER_RESULT ' "$log"; then
+            if [[ "$photos" == true ]]; then
+                frame="$(awk '/^FRAME [a-zA-Z0-9_]+$/ { name=$2 } END { print name }' "$log")"
+                if [[ -n "$frame" && "$frame" != "$previous" ]]; then
+                    capture_game "$frame"
+                    previous="$frame"
+                fi
+                sleep 0.2
+                continue
+            fi
+            sleep 1
+            continue
+        fi
+        grep -E '^(READY|MEASURE|WINTER_RESULT) ' "$log"
+        if grep -E 'SCRIPT ERROR:|ERROR:|^FAIL ' "$log"; then
+            return 1
+        fi
+        grep -q '^WINTER_RESULT {"failures":0}' "$log"
+        return
+    done
+    echo "No result in $limit seconds. See $log." >&2
+    return 1
+}
+
+for probe in "$@"; do
+    case "$probe" in
+        comparison|circuit|scenery|dive|story|adventures|chambers|practical)
+            test -s "build/apk/$probe.apk"
+            ;;
+        *)
+            echo "Use comparison, circuit, scenery, dive, story, adventures, chambers or practical" >&2
+            exit 2
+            ;;
+    esac
+done
+trap 'launch "$game"' EXIT
+for probe in "$@"; do
+    measure "$probe"
+done
+trap - EXIT
+launch "$game"

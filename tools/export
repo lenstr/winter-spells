@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+mkdir -p dist/{macos,web} build
+touch dist/.gdignore build/.gdignore
+
+run_godot() {
+    local log="$1"
+    shift
+    tools/godot --headless "$@" 2>&1 | tee "$log"
+    if grep -Eq 'SCRIPT ERROR:|ERROR:|Export failed' "$log"; then
+        exit 1
+    fi
+}
+
+run_godot build/import.log --import
+# Binary parent scenes can retain old child properties after a nested
+# scene changes. Godot only checks the parent's own timestamp and hash.
+for cache in .godot/exported/*/file_cache; do
+    if [[ -f "$cache" ]]; then
+        rm "$cache"
+    fi
+done
+if [[ $# -eq 0 ]]; then
+    set -- macOS Web
+fi
+for target in "$@"; do
+    if [[ "$target" == Web || "$target" == Android* ]]; then
+        bun tools/art/phone.ts
+    fi
+    if [[ "$target" == Android* ]]; then
+        mkdir -p build/apk dist/android
+        # Local test builds use the editor's standard Android debug identity.
+        # Respect an explicitly configured release key.
+        if [[ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" && "$(uname -s)" == Darwin ]]; then
+            debug_key="$HOME/Library/Application Support/Godot/keystores/debug.keystore"
+            if [[ -f "$debug_key" ]]; then
+                export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$debug_key"
+                export GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey
+                export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+            fi
+        fi
+    fi
+    if [[ "$target" == Web ]]; then
+        if [[ -z "${WINTER_WEB_TEMPLATE+x}" && -f build/web-release.zip ]]; then
+            export WINTER_WEB_TEMPLATE="$PWD/build/web-release.zip"
+        fi
+        if [[ -z "${WINTER_WEB_TEMPLATE:-}" ]]; then
+            export WINTER_WEB_TEMPLATE="$PWD/.github/web_nothreads_release.zip"
+        fi
+        printf 'Web template: %s\n' "${WINTER_WEB_TEMPLATE:-Godot stock}"
+    fi
+    run_godot "build/export-$target.log" --export-release "$target"
+    if [[ "$target" == Web ]]; then
+        if [[ -n "${WINTER_WEB_TEMPLATE:-}" ]]; then
+            # Keep Godot's project export and replace only the matched runtime.
+            for asset in js wasm audio.worklet.js audio.position.worklet.js; do
+                unzip -p "$WINTER_WEB_TEMPLATE" "godot.$asset" >"dist/web/index.$asset"
+                test -s "dist/web/index.$asset"
+            done
+        fi
+        cp docs/transfer.html dist/web/transfer.html
+        cp docs/Godot-*.txt dist/web/
+        run_godot build/icons.log --script tools/web/icons.gd -- "$PWD/dist/web"
+        bun tools/web/build.ts
+    elif [[ "$target" == macOS ]]; then
+        cp docs/transfer.html dist/macos/transfer.html
+    fi
+    if [[ "$target" == macOS && "$(uname -s)" == Darwin ]]; then
+        codesign --verify --deep --strict dist/macos/WinterSpells.app
+    fi
+done

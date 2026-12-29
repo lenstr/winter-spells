@@ -1,0 +1,535 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/trials/trial_room.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/trials/enchanted_prop.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/varnish.gd" id="finish"]
+[ext_resource type="PackedScene" path="res://game/props/motes.tscn" id="motes"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="CylinderShape3D" id="Shape_9"]
+height = 1.32
+radius = 0.54
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_16"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_19"]
+size = Vector3(4.27, 5.29, 0.9)
+
+[sub_resource type="BoxShape3D" id="Shape_22"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="CylinderShape3D" id="Shape_25"]
+height = 1.32
+radius = 0.54
+
+[sub_resource type="BoxShape3D" id="Shape_29"]
+size = Vector3(1.02, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_32"]
+size = Vector3(1.02, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_35"]
+size = Vector3(5.2, 4, 0.71)
+
+[sub_resource type="BoxShape3D" id="Shape_38"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="CylinderShape3D" id="Shape_41"]
+height = 1.32
+radius = 0.54
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_48"]
+size = Vector3(4.27, 5.29, 0.9)
+
+[sub_resource type="BoxShape3D" id="Shape_51"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="CylinderShape3D" id="Shape_54"]
+height = 1.94
+radius = 0.49
+
+[sub_resource type="BoxShape3D" id="Shape_58"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="CylinderShape3D" id="Shape_61"]
+height = 1.32
+radius = 0.54
+
+[sub_resource type="BoxShape3D" id="Shape_65"]
+size = Vector3(4.96, 1, 0.42)
+
+[sub_resource type="CylinderShape3D" id="Shape_68"]
+height = 2.2
+radius = 0.57
+
+[sub_resource type="CylinderShape3D" id="Shape_72"]
+height = 2.2
+radius = 0.57
+
+[node name="Chimes" type="Node3D"]
+script = ExtResource("1")
+key = "bells"
+visible_distance = 20.8
+warm_distance = 4.85
+
+[node name="Dome" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "roof"
+
+[node name="Паркет" type="Node3D" parent="."]
+script = ExtResource("finish")
+archive = "res://assets/art/bells.wsp"
+model = "floor"
+roughness = 0.46
+sheen = 0.54
+reflection = 1.91
+
+[node name="Золотой круг" instance=ExtResource("motes") parent="Паркет"]
+position = Vector3(0, 0.034, 1.29)
+flight = 2
+count = 248
+height = 2.348
+radius = 3.13
+diameter = 0.102
+arrangement = 5180
+tint = Color(1, 0.772, 0.37, 0.94)
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Vault0" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch0"
+position = Vector3(0, 0, -9.4)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault0"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault0/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_0")
+
+[node name="Vault1" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch1"
+position = Vector3(-4.7000002, 0, -8.1406387)
+rotation = Vector3(0, 0.5235988, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault1/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_3")
+
+[node name="Vault2" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch2"
+position = Vector3(-8.140639, 0, -4.6999996)
+rotation = Vector3(0, 1.0471976, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault2/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_6")
+
+[node name="Plinth" type="Node3D" parent="Architecture/Vault2"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "pedestal"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault2/Plinth"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault2/Plinth/Body"]
+position = Vector3(0, 0.66, 1.12)
+shape = SubResource("Shape_9")
+
+[node name="Vault3" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch3"
+position = Vector3(-9.4, 0, -3e-7)
+rotation = Vector3(0, 1.5707963, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault3/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_13")
+
+[node name="Vault4" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch4"
+position = Vector3(-8.1406388, 0, 4.7)
+rotation = Vector3(0, 2.0943951, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault4/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_16")
+
+[node name="Bookcase" type="Node3D" parent="Architecture/Vault4"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "library4"
+halo_size = 0.71
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault4/Bookcase"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault4/Bookcase/Body"]
+position = Vector3(0, 2.64, 0.39)
+shape = SubResource("Shape_19")
+
+[node name="Vault5" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch5"
+position = Vector3(-4.6999998, 0, 8.1406389)
+rotation = Vector3(0, 2.6179939, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault5/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_22")
+
+[node name="Plinth" type="Node3D" parent="Architecture/Vault5"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "pedestal"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault5/Plinth"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault5/Plinth/Body"]
+position = Vector3(0, 0.66, 1.12)
+shape = SubResource("Shape_25")
+
+[node name="SouthArch" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch6"
+position = Vector3(4e-7, 0, 9.4)
+rotation = Vector3(0, 3.1415927, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/SouthArch"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/SouthArch/Body"]
+position = Vector3(-2.08, 2, 0)
+shape = SubResource("Shape_29")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Architecture/SouthArch/Body"]
+position = Vector3(2.08, 2, 0)
+shape = SubResource("Shape_32")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Architecture/SouthArch/Body"]
+position = Vector3(0, 6.15, 0)
+shape = SubResource("Shape_35")
+
+[node name="Doorway" type="Marker3D" parent="Architecture/SouthArch"]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+key = "bells_out"
+
+[node name="Vault7" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch7"
+position = Vector3(4.6999998, 0, 8.1406389)
+rotation = Vector3(0, 3.6651914, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault7"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault7/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_38")
+
+[node name="Plinth" type="Node3D" parent="Architecture/Vault7"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "pedestal"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault7/Plinth"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault7/Plinth/Body"]
+position = Vector3(0, 0.66, 1.12)
+shape = SubResource("Shape_41")
+
+[node name="Vault8" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch8"
+position = Vector3(8.1406388, 0, 4.7)
+rotation = Vector3(0, 4.1887902, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault8"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault8/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_45")
+
+[node name="Bookcase" type="Node3D" parent="Architecture/Vault8"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "library8"
+halo_size = 0.71
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault8/Bookcase"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault8/Bookcase/Body"]
+position = Vector3(0, 2.64, 0.39)
+shape = SubResource("Shape_48")
+
+[node name="Vault9" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch9"
+position = Vector3(9.4, 0, -2e-7)
+rotation = Vector3(0, 4.712389, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault9"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault9/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_51")
+
+[node name="Telescope" type="Node3D" parent="Architecture/Vault9"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "telescope"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault9/Telescope"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault9/Telescope/Body"]
+position = Vector3(0, 0.97, 1.17)
+shape = SubResource("Shape_54")
+
+[node name="Vault10" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch10"
+position = Vector3(8.1406386, 0, -4.7000004)
+rotation = Vector3(0, 5.2359878, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault10"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault10/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_58")
+
+[node name="Plinth" type="Node3D" parent="Architecture/Vault10"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "pedestal"
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault10/Plinth"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault10/Plinth/Body"]
+position = Vector3(0, 0.66, 1.12)
+shape = SubResource("Shape_61")
+
+[node name="Vault11" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "arch11"
+position = Vector3(4.7000003, 0, -8.1406386)
+rotation = Vector3(0, 5.7595865, 0)
+halo_size = 0.73
+brightness = 0.76
+
+[node name="Body" type="StaticBody3D" parent="Architecture/Vault11"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Vault11/Body"]
+position = Vector3(0, 0.49, 0)
+shape = SubResource("Shape_65")
+
+[node name="Mechanism" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "instrument"
+halo_size = 0.53
+brightness = 0.67
+position = Vector3(0, 0, -3)
+
+[node name="RiddleCamera" type="Marker3D" parent="Mechanism"]
+position = Vector3(0, 2.38, 8.7)
+
+[node name="Body" type="StaticBody3D" parent="Mechanism"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Mechanism/Body"]
+position = Vector3(-4.35, 1.1, 0)
+shape = SubResource("Shape_68")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Mechanism/Body"]
+position = Vector3(4.35, 1.1, 0)
+shape = SubResource("Shape_72")
+
+[node name="Bell1" type="Node3D" parent="Mechanism"]
+position = Vector3(-2.7, 4.53, 0)
+script = ExtResource("4")
+motion = 1
+index = 0
+radius = 1.24
+color = Color(0.1058824, 0.6470588, 1, 1)
+
+[node name="Body" type="Node3D" parent="Mechanism/Bell1"]
+
+[node name="Bronze" type="Node3D" parent="Mechanism/Bell1/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "bell0"
+position = Vector3(0, -1.241244, 0)
+scale = Vector3(0.972, 0.972, 0.972)
+
+[node name="Clapper" type="Node3D" parent="Mechanism/Bell1/Body/Bronze"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "clapper"
+
+[node name="Bell2" type="Node3D" parent="Mechanism"]
+position = Vector3(0, 4.53, 0)
+script = ExtResource("4")
+motion = 1
+index = 1
+radius = 1.24
+color = Color(1, 0.7176471, 0.1058824, 1)
+
+[node name="Body" type="Node3D" parent="Mechanism/Bell2"]
+
+[node name="Bronze" type="Node3D" parent="Mechanism/Bell2/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "bell1"
+position = Vector3(0, -1.505583, 0)
+scale = Vector3(1.179, 1.179, 1.179)
+
+[node name="Clapper" type="Node3D" parent="Mechanism/Bell2/Body/Bronze"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "clapper"
+
+[node name="Bell3" type="Node3D" parent="Mechanism"]
+position = Vector3(2.7, 4.53, 0)
+script = ExtResource("4")
+motion = 1
+index = 2
+radius = 1.24
+color = Color(1, 0.1137255, 0.3254902, 1)
+
+[node name="Body" type="Node3D" parent="Mechanism/Bell3"]
+
+[node name="Bronze" type="Node3D" parent="Mechanism/Bell3/Body"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "bell2"
+position = Vector3(0, -1.241244, 0)
+scale = Vector3(0.972, 0.972, 0.972)
+
+[node name="Clapper" type="Node3D" parent="Mechanism/Bell3/Body/Bronze"]
+script = ExtResource("2")
+archive = "res://assets/art/bells.wsp"
+model = "clapper"
+
+[node name="LanternGlow1" type="OmniLight3D" parent="."]
+position = Vector3(0, 4.8, 2.58)
+light_color = Color(1, 0.743, 0.489, 1)
+light_energy = 1.87
+omni_range = 11
+omni_attenuation = 1.37
+
+[node name="LanternGlow2" type="OmniLight3D" parent="."]
+position = Vector3(-5.4, 3.8, -1.7)
+light_color = Color(1, 0.743, 0.489, 1)
+light_energy = 1.39
+omni_range = 7
+omni_attenuation = 1.37
+
+[node name="LanternGlow3" type="OmniLight3D" parent="."]
+position = Vector3(5.4, 3.8, -1.7)
+light_color = Color(1, 0.743, 0.489, 1)
+light_energy = 1.39
+omni_range = 7
+omni_attenuation = 1.37

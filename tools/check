@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+mkdir -p build
+touch build/.gdignore
+
+check_godot() {
+    local output
+    output="$(tools/godot --headless --quit-after 600 "$@" 2>&1)" || {
+        printf '%s\n' "$output"
+        return 1
+    }
+    if grep -Eq 'SCRIPT ERROR:|ERROR:|WARNING:' <<< "$output"; then
+        printf '%s\n' "$output"
+        return 1
+    fi
+    if [[ "$*" != *"--check-only"* ]] && [[ "$*" != *"--import"* ]]; then
+        printf '%s\n' "$output"
+    fi
+}
+
+check_godot --import
+check_godot --script game/main.gd --check-only
+for source in tests/*.gd; do
+    check_godot --script "$source"
+done
+bun test tools/art/geometry.test.ts
+bun tools/art/check.ts
+bun tools/art/textures.ts --check

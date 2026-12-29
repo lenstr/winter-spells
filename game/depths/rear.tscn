@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3.8, 0.12, 1.35)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(3.8, 0.12, 4.2)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.46, 10, 5.55)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.46, 10, 5.55)
+
+[node name="Спуск к пещере" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "rear"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Площадка" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Спуск к пещере"
+zone = "rear"
+priority_order = 7
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадка"]
+position = Vector3(0, -6.6, -17.575)
+shape = SubResource("Shape_0")
+
+[node name="Ступени" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Спуск к пещере"
+zone = "rear"
+priority_order = 7
+rise = -3.84
+
+[node name="Bounds1" type="CollisionShape3D" parent="Ступени"]
+position = Vector3(0, -8.52, -20.35)
+shape = SubResource("Shape_3")
+
+[node name="Перила" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Перила"]
+position = Vector3(-1.9, -6.68, -19.675)
+shape = SubResource("Shape_6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Перила"]
+position = Vector3(1.9, -6.68, -19.675)
+shape = SubResource("Shape_9")
+
+[node name="Нижняя ступень" type="Marker3D" parent="."]
+position = Vector3(0, -10.44, -22.79)
+script = ExtResource("3")
+kind = 6
+key = "exit"

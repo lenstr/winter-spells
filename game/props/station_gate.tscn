@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/doorway.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/walk_layer.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="6"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 3.8
+radius = 2.52
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(4.94, 3.92, 4.67)
+
+[sub_resource type="BoxShape3D" id="Shape_7"]
+size = Vector3(1.28, 4.18, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(1.28, 4.18, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(5, 1.05, 0.69)
+
+[sub_resource type="BoxShape3D" id="Shape_16"]
+size = Vector3(4.59, 1, 0.37)
+
+[sub_resource type="BoxShape3D" id="Shape_19"]
+size = Vector3(0.44, 1, 4.15)
+
+[sub_resource type="BoxShape3D" id="Shape_22"]
+size = Vector3(1.88, 0.1, 6.35)
+
+[sub_resource type="CylinderShape3D" id="Shape_25"]
+height = 0.18
+radius = 2.63
+
+[sub_resource type="BoxShape3D" id="Shape_29"]
+size = Vector3(5.43, 0.1, 2.58)
+
+[node name="Вокзал" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/railway.wsp"
+model = "entrance"
+opening = 2.5
+sliding = true
+approach_distance = 0
+slide_offset = 1.25
+swing_seconds = 0.645
+halo_size = 1.7
+brightness = 0.89
+preview_open = 0
+
+[node name="LeftHinge" type="Node3D" parent="."]
+position = Vector3(-0.625, 0, 0.07)
+
+[node name="Створка" type="Node3D" parent="LeftHinge"]
+script = ExtResource("2")
+archive = "res://assets/art/railway.wsp"
+model = "left"
+
+[node name="RightHinge" type="Node3D" parent="."]
+position = Vector3(0.625, 0, 0.07)
+
+[node name="Створка" type="Node3D" parent="RightHinge"]
+script = ExtResource("2")
+archive = "res://assets/art/railway.wsp"
+model = "right"
+
+[node name="Подход" type="Marker3D" parent="."]
+position = Vector3(0, 0, -2.1)
+rotation = Vector3(0, 3.141592653589793, 0)
+script = ExtResource("3")
+kind = 0
+caption = "Станция"
+key = "station"
+chart_position = Vector2(51, 85)
+symbol = "express"
+
+[node name="Мостовая" type="Marker3D" parent="."]
+position = Vector3(0, 0, -0.44)
+
+[node name="Ось прохода" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+camera_alignment = Vector2(0.47, 2.1)
+
+[node name="Вход" type="Area3D" parent="."]
+script = ExtResource("4")
+key = "station_gate"
+caption = "Открыть дверь станции"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Вход"]
+position = Vector3(0, 1.05, -2.1)
+shape = SubResource("Shape_0")
+
+[node name="Подножие" type="Node3D" parent="."]
+script = ExtResource("5")
+spaces = 1
+
+[node name="Ограждение" type="StaticBody3D" parent="Подножие"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Подножие/Ограждение"]
+position = Vector3(0, 1.96, 2.345)
+shape = SubResource("Shape_4")
+
+[node name="Стены" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стены"]
+position = Vector3(-1.88, 2.1, 0.03)
+shape = SubResource("Shape_7")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Стены"]
+position = Vector3(1.88, 2.1, 0.03)
+shape = SubResource("Shape_10")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Стены"]
+position = Vector3(0, 4.18, 0)
+shape = SubResource("Shape_13")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Стены"]
+position = Vector3(0, 0.5, 4.55)
+shape = SubResource("Shape_16")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Стены"]
+position = Vector3(2.28, 0.5, 2.43)
+shape = SubResource("Shape_19")
+
+[node name="Внутри" type="Node3D" parent="."]
+script = ExtResource("5")
+spaces = 2
+
+[node name="Порог" type="Area3D" parent="Внутри"]
+script = ExtResource("6")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный мост"
+zone = "station_gate"
+
+[node name="Bounds1" type="CollisionShape3D" parent="Внутри/Порог"]
+position = Vector3(0, 0, -1.8)
+shape = SubResource("Shape_22")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Внутри/Порог"]
+position = Vector3(0, 0, -2.1)
+shape = SubResource("Shape_25")
+
+[node name="Поворот" type="Area3D" parent="Внутри"]
+script = ExtResource("6")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный мост"
+zone = "station_stair"
+
+[node name="Bounds1" type="CollisionShape3D" parent="Внутри/Поворот"]
+position = Vector3(-0.92, 0, 2.5)
+shape = SubResource("Shape_29")
+
+[node name="Назад" type="Marker3D" parent="Внутри"]
+position = Vector3(0, 0, -2.1)
+script = ExtResource("3")
+kind = 6
+key = "station_exit"
+caption = "К выходу"

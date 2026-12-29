@@ -1,0 +1,646 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/quartz.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+
+[node name="Самоцветы" type="Node3D"]
+
+[node name="Кристалл1" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal0"
+position = Vector3(-7.53, -8.22, 1.7)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл2" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal1"
+position = Vector3(-9.95, -8.22, 1.91)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл3" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal2"
+position = Vector3(-12.37, -8.22, 2.12)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл4" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal3"
+position = Vector3(-14.79, -8.22, 2.33)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл5" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal4"
+position = Vector3(-17.21, -8.22, 2.54)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл6" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal5"
+position = Vector3(0, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.7817414978913498, 0.18)
+
+[node name="Кристалл7" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal6"
+position = Vector3(-1.06, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.9060120244574733, 0.18)
+
+[node name="Кристалл8" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal7"
+position = Vector3(-2.12, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.8450611315858084, 0.18)
+
+[node name="Кристалл9" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal8"
+position = Vector3(-3.18, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.9172998649550603, 0.18)
+
+[node name="Кристалл10" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal9"
+position = Vector3(-4.24, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.6424711548814085, 0.18)
+
+[node name="Кристалл11" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal10"
+position = Vector3(-5.3, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.9075078521094285, 0.18)
+
+[node name="Кристалл12" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal11"
+position = Vector3(-5.60297, -8.72, -2)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл13" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal12"
+position = Vector3(-4.15035, 1.18, -2)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл14" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal13"
+position = Vector3(-6.8607, -8.72, -6.48)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл15" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal14"
+position = Vector3(-5.082, 1.18, -6.48)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл16" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal15"
+position = Vector3(-6.8607, -8.72, -10.96)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл17" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal16"
+position = Vector3(-5.082, 1.18, -10.96)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл18" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal17"
+position = Vector3(-4.73159, -8.72, -15.44)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл19" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal18"
+position = Vector3(-3.50489, 1.18, -15.44)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл20" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal19"
+position = Vector3(-8.0352, -8.72, -19.92)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл21" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal20"
+position = Vector3(-5.952, 1.18, -19.92)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл22" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal21"
+position = Vector3(-8.0352, -8.72, -24.4)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл23" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal22"
+position = Vector3(-5.952, 1.18, -24.4)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл24" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal23"
+position = Vector3(-8.0352, -8.72, -28.88)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл25" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal24"
+position = Vector3(-5.952, 1.18, -28.88)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл26" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal25"
+position = Vector3(-8.0352, -8.72, -33.36)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл27" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal26"
+position = Vector3(-5.952, 1.18, -33.36)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл28" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal27"
+position = Vector3(-8.15, -7.91, -32.6)
+light_color = Color(0.9412, 0.4627, 1.0000, 1)
+tip = Vector3(0, 1.4134, 0.18)
+
+[node name="Кристалл29" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal28"
+position = Vector3(7.53, -8.22, 1.7)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл30" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal29"
+position = Vector3(9.95, -8.22, 1.91)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл31" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal30"
+position = Vector3(12.37, -8.22, 2.12)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл32" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal31"
+position = Vector3(14.79, -8.22, 2.33)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл33" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal32"
+position = Vector3(17.21, -8.22, 2.54)
+light_color = Color(0.2706, 1.0000, 0.9255, 1)
+tip = Vector3(0, 2.1608, 0.18)
+
+[node name="Кристалл34" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal33"
+position = Vector3(0, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.6793597760630307, 0.18)
+
+[node name="Кристалл35" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal34"
+position = Vector3(1.06, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.8545612348566762, 0.18)
+
+[node name="Кристалл36" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal35"
+position = Vector3(2.12, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.7859175765829627, 0.18)
+
+[node name="Кристалл37" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal36"
+position = Vector3(3.18, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.8892696685668081, 0.18)
+
+[node name="Кристалл38" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal37"
+position = Vector3(4.24, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.6173902266740333, 0.18)
+
+[node name="Кристалл39" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal38"
+position = Vector3(5.3, 0.42, 0.71)
+light_color = Color(0.5098, 0.9176, 0.9882, 1)
+tip = Vector3(0, -0.9487274935354478, 0.18)
+
+[node name="Кристалл40" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal39"
+position = Vector3(5.60297, -8.72, -2)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл41" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal40"
+position = Vector3(4.15035, 1.18, -2)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл42" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal41"
+position = Vector3(6.8607, -8.72, -6.48)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл43" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal42"
+position = Vector3(5.082, 1.18, -6.48)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл44" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal43"
+position = Vector3(6.8607, -8.72, -10.96)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл45" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal44"
+position = Vector3(5.082, 1.18, -10.96)
+light_color = Color(0.3725, 1.0000, 0.8902, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл46" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal45"
+position = Vector3(4.73159, -8.72, -15.44)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл47" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal46"
+position = Vector3(3.50489, 1.18, -15.44)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл48" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal47"
+position = Vector3(8.0352, -8.72, -19.92)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл49" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal48"
+position = Vector3(5.952, 1.18, -19.92)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл50" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal49"
+position = Vector3(8.0352, -8.72, -24.4)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл51" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal50"
+position = Vector3(5.952, 1.18, -24.4)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл52" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal51"
+position = Vector3(8.0352, -8.72, -28.88)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл53" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal52"
+position = Vector3(5.952, 1.18, -28.88)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл54" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal53"
+position = Vector3(8.0352, -8.72, -33.36)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, 1.9906, 0.18)
+
+[node name="Кристалл55" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal54"
+position = Vector3(5.952, 1.18, -33.36)
+light_color = Color(0.8235, 0.5647, 1.0000, 1)
+tip = Vector3(0, -1.3616000000000001, 0.18)
+
+[node name="Кристалл56" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal55"
+position = Vector3(8.15, -7.91, -32.6)
+light_color = Color(0.9412, 0.4627, 1.0000, 1)
+tip = Vector3(0, 1.4134, 0.18)
+
+[node name="Кристалл57" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal56"
+position = Vector3(0, -8.9, -32.11)
+light_color = Color(1.0000, 0.5255, 0.4392, 1)
+tip = Vector3(0, 1.924, 0.18)
+
+[node name="Кристалл58" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal57"
+position = Vector3(-1.26128, 2.09, -2)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -1.544797049620282, 0.18)
+
+[node name="Кристалл59" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal58"
+position = Vector3(-2.22651, 2.09, -3.47)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -0.8815777025741527, 0.18)
+
+[node name="Кристалл60" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal59"
+position = Vector3(-2.69399, 2.09, -4.94)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -1.1328708467825317, 0.18)
+
+[node name="Кристалл61" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal60"
+position = Vector3(3.43556, 2.09, -6.41)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -0.9751836763949133, 0.18)
+
+[node name="Кристалл62" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal61"
+position = Vector3(0.21764, 2.09, -7.88)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -1.6120380182626657, 0.18)
+
+[node name="Кристалл63" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal62"
+position = Vector3(-1.34489, 2.09, -9.35)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -1.8232422015984542, 0.18)
+
+[node name="Кристалл64" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal63"
+position = Vector3(0.39434, 2.09, -10.82)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -1.1224760318837128, 0.18)
+
+[node name="Кристалл65" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal64"
+position = Vector3(0.3537, 2.09, -12.29)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -0.9537490741022863, 0.18)
+
+[node name="Кристалл66" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal65"
+position = Vector3(1.63597, 2.09, -13.76)
+light_color = Color(0.4000, 0.9098, 0.9725, 1)
+tip = Vector3(0, -1.7311092472533696, 0.18)
+
+[node name="Кристалл67" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal66"
+position = Vector3(-0.63082, 2.09, -15.23)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.1617236539718696, 0.18)
+
+[node name="Кристалл68" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal67"
+position = Vector3(1.24924, 2.09, -16.7)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.5018016159593126, 0.18)
+
+[node name="Кристалл69" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal68"
+position = Vector3(1.07654, 2.09, -18.17)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.346456057803426, 0.18)
+
+[node name="Кристалл70" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal69"
+position = Vector3(4.30468, 2.09, -19.64)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.1053786786395126, 0.18)
+
+[node name="Кристалл71" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal70"
+position = Vector3(2.62077, 2.09, -21.11)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -0.8624117729817518, 0.18)
+
+[node name="Кристалл72" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal71"
+position = Vector3(4.144, 2.09, -22.58)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -0.9160101089275442, 0.18)
+
+[node name="Кристалл73" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal72"
+position = Vector3(-0.38921, 2.09, -24.05)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.3426749438130297, 0.18)
+
+[node name="Кристалл74" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal73"
+position = Vector3(0.45856, 2.09, -25.52)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.581184054272901, 0.18)
+
+[node name="Кристалл75" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal74"
+position = Vector3(-0.32607, 2.09, -26.99)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.7753115795326422, 0.18)
+
+[node name="Кристалл76" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal75"
+position = Vector3(1.56712, 2.09, -28.46)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.3500045236363076, 0.18)
+
+[node name="Кристалл77" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal76"
+position = Vector3(-2.79345, 2.09, -29.93)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.790133934187982, 0.18)
+
+[node name="Кристалл78" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal77"
+position = Vector3(-0.30223, 2.09, -31.4)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.5708430720600302, 0.18)
+
+[node name="Кристалл79" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal78"
+position = Vector3(-2.42246, 2.09, -32.87)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.0552473083962688, 0.18)
+
+[node name="Кристалл80" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "crystal79"
+position = Vector3(-1.58824, 2.09, -34.34)
+light_color = Color(0.7725, 0.4745, 1.0000, 1)
+tip = Vector3(0, -1.558876032113191, 0.18)

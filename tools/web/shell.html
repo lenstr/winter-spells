@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#111a38" />
+    <meta name="winter-release" content="__WINTER_RELEASE__" />
+    <title>Зимние чары</title>
+    __WINTER_LINKS__
+    <style>__WINTER_CSS__</style>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="0" aria-label="Зимние чары" oncontextmenu="return false">
+      Для игры нужен браузер с WebGL 2 и WebAssembly.
+    </canvas>
+    <section id="loading" role="status" aria-live="polite">
+      <div class="brand">
+        <svg width="150" height="144" viewBox="0 0 170 150" fill="none" aria-hidden="true">
+          <g stroke="currentColor">
+            <ellipse cx="85" cy="75" rx="57" ry="57" opacity=".8" />
+            <ellipse cx="85" cy="75" rx="66" ry="66" stroke-dasharray="1 6" />
+            <ellipse cx="85" cy="75" rx="80" ry="20" transform="rotate(-23 85 75)" />
+            <g fill="#ffd495">
+              <circle cx="27" cy="86" r="3" /><circle cx="118" cy="23" r="2" />
+              <circle cx="141" cy="53" r="4" /><circle cx="64" cy="133" r="2" />
+            </g>
+          </g>
+          <g class="star" stroke="#fff1ba" stroke-width="1.5" stroke-linejoin="round">
+            <path fill="#f3a955" d="M85 17 95 56 119 42 105 65 143 75 105 85 119 109 95 94 85 133 75 94 51 109 65 85 27 75 65 65 51 42 75 56Z"/>
+            <path fill="#fff4c2" d="M85 28 91 69 132 75 91 81 85 122 79 81 38 75 79 69Z"/>
+          </g>
+        </svg>
+        <h1>Зимние чары</h1>
+        <div class="bar"><span id="amount"></span></div>
+        <p id="phase">Открываем ворота школы</p>
+        <button type="button" id="retry" hidden>Попробовать снова</button>
+      </div>
+    </section>
+    <aside id="update" hidden aria-label="Обновление игры" role="status">
+      <strong>Новая версия готова</strong>
+      <button type="button" id="later">Позже</button>
+      <button type="button" id="apply">Обновить</button>
+    </aside>
+    <p id="notice" role="status" hidden></p>
+    <script>const GODOT_CONFIG = __WINTER_CONFIG__;</script>
+    __WINTER_ENGINE__
+    <script>__WINTER_BOOT__</script>
+  </body>
+</html>

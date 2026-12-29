@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/shaders/depths.gdshader" id="1"]
+[ext_resource type="Script" path="res://game/authoring/submerged.gd" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("1")
+
+[sub_resource type="CylinderMesh" id="Volume"]
+material = SubResource("Water")
+top_radius = 94.0
+bottom_radius = 94.0
+height = 29.5
+radial_segments = 48
+rings = 1
+
+[sub_resource type="Environment" id="Blue"]
+background_mode = 1
+background_color = Color(0.033, 0.35, 0.53, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.69, 0.896, 1, 1)
+ambient_light_energy = 0.66
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 1
+fog_enabled = true
+fog_mode = 1
+fog_depth_begin = 7.0
+fog_depth_end = 52.0
+fog_depth_curve = 1.05
+fog_light_color = Color(0.031, 0.38, 0.522, 1)
+fog_density = 1.0
+glow_enabled = true
+glow_intensity = 0.63
+glow_strength = 0.85
+glow_bloom = 0.045
+
+[node name="Толща воды" type="Node3D"]
+script = ExtResource("2")
+water = SubResource("Blue")
+
+[node name="Песок и волны" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.25, 0)
+cast_shadow = 0
+mesh = SubResource("Volume")
+
+[node name="Свет сквозь лёд" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.029, 0.983, 0)
+light_color = Color(0.741, 0.937, 1, 1)
+light_energy = 0.49
+shadow_enabled = true
+shadow_bias = 0.052
+shadow_normal_bias = 0.94
+directional_shadow_mode = 1
+directional_shadow_max_distance = 36.0
+directional_shadow_split_1 = 0.41
+
+[node name="Голубой контур" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.355, -2.554, 0)
+light_color = Color(0.363, 0.866, 1, 1)
+light_energy = 0.42

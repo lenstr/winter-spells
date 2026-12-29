@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_mirror"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.88, 0.84, 1)
+ambient_light_energy = 0.56
+reflected_light_source = 1
+
+[node name="Mirror" type="SubViewport"]
+transparent_bg = true
+own_world_3d = true
+size = Vector2i(528, 600)
+msaa_3d = 2
+render_target_update_mode = 4
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_mirror")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 26.0
+near = 0.075
+far = 16.0
+current = true
+
+[node name="Window" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.74, 2.64, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 0.66
+
+[node name="Gold" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, 0.52, 0)
+light_color = Color(1, 0.73, 0.37, 1)
+light_energy = 1.05

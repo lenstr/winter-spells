@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="WindProfile" format=3]
+
+[ext_resource type="Script" path="res://game/authoring/wind_profile.gd" id="1_front"]
+
+[resource]
+script = ExtResource("1_front")
+heading = 35.75
+strength = 1.0

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[node name="WallLamp" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/furniture.wsp"
+model = "sconce"
+halo_size = 2.8
+brightness = 0.85
+
+[node name="Свет от бра" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(3.37, 3.12)
+strength = 0.55
+from_fixtures = true

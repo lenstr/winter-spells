@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+export WINTER_RESULTS="${WINTER_RESULTS:-$PWD/build/dev}"
+mkdir -p "$WINTER_RESULTS"
+log="$WINTER_RESULTS/output.log"
+# Bound failed scenarios without cutting off a long walk on a fast GPU.
+# Use the same frame limit as the release application driver.
+limit=30000
+tools/godot --audio-driver Dummy --resolution 1366x768 --quit-after "$limit" -- --verify "$@" 2>&1 | tee "$log"
+grep -q 'WINTER_RESULT {"failures":0}' "$log"
+if grep -Eq 'SCRIPT ERROR:|ERROR:|WARNING:' "$log"; then
+    exit 1
+fi

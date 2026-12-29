@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/friendship/moon_garden.gd" id="root"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="piece"]
+[ext_resource type="PackedScene" path="res://game/friendship/moon_mirror.tscn" id="mirror"]
+
+[sub_resource type="CylinderShape3D" id="Base"]
+height = 1.2
+radius = 0.5
+
+[node name="MoonGarden" type="Node3D"]
+script = ExtResource("root")
+
+[node name="Лунный камень" type="Node3D" parent="."]
+position = Vector3(16, 0, 33)
+rotation = Vector3(0, 1.806, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "moonstone"
+
+[node name="Body" type="StaticBody3D" parent="Лунный камень"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Лунный камень/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Base")
+
+[node name="Жемчужина" type="Node3D" parent="Лунный камень"]
+position = Vector3(0, 1.5, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "moon_pearl"
+flight_margin = 0.0
+
+[node name="Первое" parent="." instance=ExtResource("mirror")]
+position = Vector3(31, 0, 29.4)
+index = 0
+notches = PackedStringArray("Лунный камень>Остров", "Лунный камень>Третье", "Лунный камень>Второе", "Лунный камень>Ракушка")
+notch = 0
+
+[node name="Второе" parent="." instance=ExtResource("mirror")]
+position = Vector3(47.6, 0, 43.5)
+index = 1
+notches = PackedStringArray("Первое>Ракушка", "Первое>Ива", "Первое>Третье", "Первое>Берег")
+notch = 1
+
+[node name="Третье" parent="." instance=ExtResource("mirror")]
+position = Vector3(31, 0, 55.2)
+index = 2
+notches = PackedStringArray("Второе>Остров", "Второе>Ракушка", "Второе>Роща", "Первое>Ракушка")
+notch = 3
+
+[node name="Кольцо" type="Node3D" parent="."]
+position = Vector3(39.3, 1.62, 49.35)
+rotation = Vector3(0, -0.9568, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "tear"
+flight_margin = 0.0
+
+[node name="Ракушка" type="Node3D" parent="."]
+position = Vector3(14.6, 0, 43.6)
+rotation = Vector3(0, 0.9552, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "shell"
+
+[node name="Body" type="StaticBody3D" parent="Ракушка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Ракушка/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Base")
+
+[node name="Остров" type="Marker3D" parent="."]
+position = Vector3(29, 0, 44)
+
+[node name="Ива" type="Marker3D" parent="."]
+position = Vector3(54, 0, 31)
+
+[node name="Роща" type="Marker3D" parent="."]
+position = Vector3(20, 0, 62)
+
+[node name="Берег" type="Marker3D" parent="."]
+position = Vector3(46, 0, 64)

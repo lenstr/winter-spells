@@ -1,0 +1,1120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="sector"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="piece"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="floor"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="anchor"]
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(2.5166, 14, 0.4)
+
+[sub_resource type="CylinderShape3D" id="Shape2"]
+height = 5.8
+radius = 6.6
+
+[sub_resource type="BoxShape3D" id="Shape3"]
+size = Vector3(1.7022, 7.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape4"]
+size = Vector3(2.6, 4, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape5"]
+size = Vector3(0.34, 14, 2.9)
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(0.4, 4.4, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape7"]
+size = Vector3(2.84, 0.1, 1.38)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(3.2, 0.1, 1.75)
+
+[sub_resource type="BoxShape3D" id="Tread0"]
+size = Vector3(0.712, 0.1, 0.95962)
+
+[sub_resource type="BoxShape3D" id="Tread1"]
+size = Vector3(0.712, 0.1, 1.0527)
+
+[sub_resource type="BoxShape3D" id="Tread2"]
+size = Vector3(0.712, 0.1, 1.1458)
+
+[sub_resource type="BoxShape3D" id="Tread3"]
+size = Vector3(0.712, 0.1, 1.2388)
+
+[sub_resource type="BoxShape3D" id="Shape10"]
+size = Vector3(2.84, 0.1, 1.5)
+
+[node name="OracleStair" type="Node3D"]
+script = ExtResource("sector")
+key = "spiral"
+visible_distance = 26
+warm_distance = 8
+
+[node name="Hall" type="Node3D" parent="."]
+position = Vector3(0, -15, 91.6)
+
+[node name="Shell" type="Node3D" parent="Hall"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "spiral"
+clearance = 0.3
+camera_margin = 0.12
+
+[node name="OuterWall" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(2.8694, 21, -82.4389)
+rotation = Vector3(0, 0.30354, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(5.11191, 21, -83.4742)
+rotation = Vector3(0, 0.56154, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(7.01603, 21, -85.0475)
+rotation = Vector3(0, 0.81955, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(8.45569, 21, -87.0545)
+rotation = Vector3(0, 1.07755, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(9.3356, 21, -89.3625)
+rotation = Vector3(0, 1.33556, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(9.59751, 21, -91.8185)
+rotation = Vector3(0, 1.59356, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(9.22409, 21, -94.2601)
+rotation = Vector3(0, 1.85157, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(8.24004, 21, -96.5256)
+rotation = Vector3(0, 2.10957, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(6.71052, 21, -98.4651)
+rotation = Vector3(0, 2.36758, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(4.73677, 21, -99.95)
+rotation = Vector3(0, 2.62558, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(2.44946, 21, -100.882)
+rotation = Vector3(0, 2.88359, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(0, 21, -101.2)
+rotation = Vector3(0, 3.14159, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds13" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-2.44946, 21, -100.882)
+rotation = Vector3(0, 3.3996, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds14" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-4.73677, 21, -99.95)
+rotation = Vector3(0, 3.6576, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds15" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-6.71052, 21, -98.4651)
+rotation = Vector3(0, 3.91561, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds16" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-8.24004, 21, -96.5256)
+rotation = Vector3(0, 4.17361, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds17" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-9.22409, 21, -94.2601)
+rotation = Vector3(0, 4.43162, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds18" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-9.59751, 21, -91.8185)
+rotation = Vector3(0, 4.68962, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds19" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-9.3356, 21, -89.3625)
+rotation = Vector3(0, 4.94763, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds20" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-8.45569, 21, -87.0545)
+rotation = Vector3(0, 5.20563, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds21" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-7.01603, 21, -85.0475)
+rotation = Vector3(0, 5.46364, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds22" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-5.11191, 21, -83.4742)
+rotation = Vector3(0, 5.72164, 0)
+shape = SubResource("Shape1")
+
+[node name="Bounds23" type="CollisionShape3D" parent="Hall/Shell/OuterWall"]
+position = Vector3(-2.8694, 21, -82.4389)
+rotation = Vector3(0, 5.97965, 0)
+shape = SubResource("Shape1")
+
+[node name="Core" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(0, 17, -91.6)
+shape = SubResource("Shape2")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-4.98786, 23.5, -87.5105)
+rotation = Vector3(0, 5.39914, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-3.78725, 23.5, -86.379)
+rotation = Vector3(0, 5.65563, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-2.33887, 23.5, -85.589)
+rotation = Vector3(0, 5.91211, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-0.73745, 23.5, -85.1923)
+rotation = Vector3(0, 6.1686, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(0.9122, 23.5, -85.2148)
+rotation = Vector3(0, 6.42509, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(2.50218, 23.5, -85.6551)
+rotation = Vector3(0, 6.68158, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(3.92845, 23.5, -86.4844)
+rotation = Vector3(0, 6.93806, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(5.0977, 23.5, -87.6483)
+rotation = Vector3(0, 7.19455, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(5.93342, 23.5, -89.0708)
+rotation = Vector3(0, 7.45104, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(6.38095, 23.5, -90.6587)
+rotation = Vector3(0, 7.70753, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(6.41099, 23.5, -92.3083)
+rotation = Vector3(0, 7.96401, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds13" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(6.02159, 23.5, -93.9115)
+rotation = Vector3(0, 8.2205, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds14" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(5.23822, 23.5, -95.3634)
+rotation = Vector3(0, 8.47699, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds15" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(4.11214, 23.5, -96.5692)
+rotation = Vector3(0, 8.73348, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds16" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(2.71701, 23.5, -97.4498)
+rotation = Vector3(0, 8.98996, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds17" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(1.14412, 23.5, -97.9477)
+rotation = Vector3(0, 9.24645, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds18" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-0.50362, 23.5, -98.0303)
+rotation = Vector3(0, 9.50294, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds19" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-2.11842, 23.5, -97.6922)
+rotation = Vector3(0, 9.75943, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds20" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-3.59461, 23.5, -96.9555)
+rotation = Vector3(0, 10.0159, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds21" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-4.83563, 23.5, -95.8684)
+rotation = Vector3(0, 10.2724, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds22" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-5.76026, 23.5, -94.502)
+rotation = Vector3(0, 10.5289, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds23" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-6.30803, 23.5, -92.9458)
+rotation = Vector3(0, 10.7854, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds24" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-6.44309, 23.5, -91.3015)
+rotation = Vector3(0, 11.0419, 0)
+shape = SubResource("Shape3")
+
+[node name="Bounds25" type="CollisionShape3D" parent="Hall/Shell/Core"]
+position = Vector3(-6.02159, 25.4, -89.2885)
+rotation = Vector3(0, 5.07891, 0)
+shape = SubResource("Shape4")
+
+[node name="Partition" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Partition"]
+position = Vector3(-5.35304, 21, -85.6548)
+rotation = Vector3(0, 5.55015, 0)
+shape = SubResource("Shape5")
+
+[node name="Passage" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Passage"]
+position = Vector3(-1.8, 17.2, -82.05)
+shape = SubResource("Shape6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Passage"]
+position = Vector3(1.8, 17.2, -82.05)
+shape = SubResource("Shape6")
+
+[node name="LowerLanding" type="Area3D" parent="Hall/Shell"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Башня прорицания"
+zone = "spiral"
+indoor = true
+priority_order = 8
+headroom = 5
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(-4.91153, 15, -85.2852)
+rotation = Vector3(0, -2.23184, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(-3.95457, 15, -84.6458)
+rotation = Vector3(0, -2.08785, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(-2.91576, 15, -84.1503)
+rotation = Vector3(0, -1.94386, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(-1.81661, 15, -83.809)
+rotation = Vector3(0, -1.79987, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(-0.67986, 15, -83.6289)
+rotation = Vector3(0, -1.65588, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(0.47097, 15, -83.6139)
+rotation = Vector3(0, -1.51189, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(1.61204, 15, -83.7641)
+rotation = Vector3(0, -1.3679, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(2.71975, 15, -84.0765)
+rotation = Vector3(0, -1.22391, 0)
+shape = SubResource("Shape7")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Hall/Shell/LowerLanding"]
+position = Vector3(0, 15, -82.325)
+shape = SubResource("Shape8")
+
+[node name="Steps" type="Area3D" parent="Hall/Shell"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Винтовая лестница"
+zone = "spiral"
+rise = 0.15625
+tread_count = 1
+indoor = true
+priority_order = 10
+headroom = 5
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.22904, 15.0781, -85.4626)
+rotation = Vector3(0, -1.08647, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.55962, 15.0781, -84.8343)
+rotation = Vector3(0, -1.08647, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.89021, 15.0781, -84.2059)
+rotation = Vector3(0, -1.08647, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.2208, 15.0781, -83.5776)
+rotation = Vector3(0, -1.08647, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.0025, 15.2344, -85.9366)
+rotation = Vector3(0, -0.955568, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.41227, 15.2344, -85.3568)
+rotation = Vector3(0, -0.955568, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.82205, 15.2344, -84.777)
+rotation = Vector3(0, -0.955568, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.23182, 15.2344, -84.1971)
+rotation = Vector3(0, -0.955568, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.70748, 15.3906, -86.5075)
+rotation = Vector3(0, -0.824668, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.18943, 15.3906, -85.9861)
+rotation = Vector3(0, -0.824668, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.67138, 15.3906, -85.4647)
+rotation = Vector3(0, -0.824668, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.15333, 15.3906, -84.9434)
+rotation = Vector3(0, -0.824668, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds13" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.33192, 15.5469, -87.1655)
+rotation = Vector3(0, -0.693768, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds14" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.8778, 15.5469, -86.7115)
+rotation = Vector3(0, -0.693768, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds15" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.42367, 15.5469, -86.2575)
+rotation = Vector3(0, -0.693768, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds16" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.96955, 15.5469, -85.8035)
+rotation = Vector3(0, -0.693768, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds17" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.86512, 15.7031, -87.8994)
+rotation = Vector3(0, -0.562869, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds18" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.46559, 15.7031, -87.5205)
+rotation = Vector3(0, -0.562869, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds19" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.06606, 15.7031, -87.1417)
+rotation = Vector3(0, -0.562869, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds20" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.66652, 15.7031, -86.7628)
+rotation = Vector3(0, -0.562869, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds21" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.29797, 15.8594, -88.6966)
+rotation = Vector3(0, -0.431969, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds22" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.94275, 15.8594, -88.3993)
+rotation = Vector3(0, -0.431969, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds23" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.58754, 15.8594, -88.1021)
+rotation = Vector3(0, -0.431969, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds24" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.23232, 15.8594, -87.8048)
+rotation = Vector3(0, -0.431969, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds25" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.62306, 16.0156, -89.5435)
+rotation = Vector3(0, -0.301069, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds26" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.30113, 16.0156, -89.3329)
+rotation = Vector3(0, -0.301069, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds27" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.97919, 16.0156, -89.1224)
+rotation = Vector3(0, -0.301069, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds28" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.65726, 16.0156, -88.9119)
+rotation = Vector3(0, -0.301069, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds29" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.83483, 16.1719, -90.4256)
+rotation = Vector3(0, -0.17017, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds30" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.53458, 16.1719, -90.3053)
+rotation = Vector3(0, -0.17017, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds31" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.23432, 16.1719, -90.1851)
+rotation = Vector3(0, -0.17017, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds32" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.93407, 16.1719, -90.0648)
+rotation = Vector3(0, -0.17017, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds33" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.92965, 16.3281, -91.3277)
+rotation = Vector3(0, -0.0392699, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds34" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.63911, 16.3281, -91.2999)
+rotation = Vector3(0, -0.0392699, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds35" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.34856, 16.3281, -91.272)
+rotation = Vector3(0, -0.0392699, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds36" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(9.05801, 16.3281, -91.2441)
+rotation = Vector3(0, -0.0392699, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds37" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.90591, 16.4844, -92.2346)
+rotation = Vector3(0, 0.0916298, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds38" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.61293, 16.4844, -92.2995)
+rotation = Vector3(0, 0.0916298, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds39" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.31995, 16.4844, -92.3645)
+rotation = Vector3(0, 0.0916298, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds40" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(9.02697, 16.4844, -92.4295)
+rotation = Vector3(0, 0.0916298, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds41" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.764, 16.6406, -93.1305)
+rotation = Vector3(0, 0.222529, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds42" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.45649, 16.6406, -93.2872)
+rotation = Vector3(0, 0.222529, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds43" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.14899, 16.6406, -93.4439)
+rotation = Vector3(0, 0.222529, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds44" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.84148, 16.6406, -93.6006)
+rotation = Vector3(0, 0.222529, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds45" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.50636, 16.7969, -94.0003)
+rotation = Vector3(0, 0.353429, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds46" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.17247, 16.7969, -94.2461)
+rotation = Vector3(0, 0.353429, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds47" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.83859, 16.7969, -94.4918)
+rotation = Vector3(0, 0.353429, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds48" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.5047, 16.7969, -94.7376)
+rotation = Vector3(0, 0.353429, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds49" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.13739, 16.9531, -94.829)
+rotation = Vector3(0, 0.484329, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds50" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.76573, 16.9531, -95.1596)
+rotation = Vector3(0, 0.484329, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds51" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.39407, 16.9531, -95.4902)
+rotation = Vector3(0, 0.484329, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds52" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(8.02241, 16.9531, -95.8208)
+rotation = Vector3(0, 0.484329, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds53" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.66341, 17.1094, -95.6025)
+rotation = Vector3(0, 0.615229, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds54" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.24322, 17.1094, -96.0123)
+rotation = Vector3(0, 0.615229, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds55" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.82304, 17.1094, -96.422)
+rotation = Vector3(0, 0.615229, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds56" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(7.40286, 17.1094, -96.8318)
+rotation = Vector3(0, 0.615229, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds57" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.09253, 17.2656, -96.3075)
+rotation = Vector3(0, 0.746128, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds58" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.6139, 17.2656, -96.7894)
+rotation = Vector3(0, 0.746128, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds59" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.13526, 17.2656, -97.2714)
+rotation = Vector3(0, 0.746128, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds60" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(6.65663, 17.2656, -97.7533)
+rotation = Vector3(0, 0.746128, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds61" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.43451, 17.4219, -96.9319)
+rotation = Vector3(0, 0.877028, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds62" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.88851, 17.4219, -97.4778)
+rotation = Vector3(0, 0.877028, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds63" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.34251, 17.4219, -98.0237)
+rotation = Vector3(0, 0.877028, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds64" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(5.79651, 17.4219, -98.5696)
+rotation = Vector3(0, 0.877028, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds65" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.70062, 17.5781, -97.4651)
+rotation = Vector3(0, 1.00793, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds66" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.07948, 17.5781, -98.0656)
+rotation = Vector3(0, 1.00793, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds67" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.45835, 17.5781, -98.6661)
+rotation = Vector3(0, 1.00793, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds68" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(4.83722, 17.5781, -99.2665)
+rotation = Vector3(0, 1.00793, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds69" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(2.90341, 17.7344, -97.898)
+rotation = Vector3(0, 1.13883, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds70" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.20065, 17.7344, -98.5428)
+rotation = Vector3(0, 1.13883, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds71" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.4979, 17.7344, -99.1875)
+rotation = Vector3(0, 1.13883, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds72" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(3.79515, 17.7344, -99.8323)
+rotation = Vector3(0, 1.13883, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds73" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(2.05652, 17.8906, -98.2231)
+rotation = Vector3(0, 1.26973, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds74" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(2.26706, 17.8906, -98.9011)
+rotation = Vector3(0, 1.26973, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds75" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(2.4776, 17.8906, -99.5792)
+rotation = Vector3(0, 1.26973, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds76" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(2.68815, 17.8906, -100.257)
+rotation = Vector3(0, 1.26973, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds77" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(1.17444, 18.0469, -98.4348)
+rotation = Vector3(0, 1.40063, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds78" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(1.29468, 18.0469, -99.1346)
+rotation = Vector3(0, 1.40063, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds79" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(1.41492, 18.0469, -99.8343)
+rotation = Vector3(0, 1.40063, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds80" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(1.53515, 18.0469, -100.534)
+rotation = Vector3(0, 1.40063, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds81" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(0.272267, 18.2031, -98.5297)
+rotation = Vector3(0, 1.53153, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds82" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(0.300141, 18.2031, -99.2391)
+rotation = Vector3(0, 1.53153, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds83" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(0.328016, 18.2031, -99.9486)
+rotation = Vector3(0, 1.53153, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds84" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(0.35589, 18.2031, -100.658)
+rotation = Vector3(0, 1.53153, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds85" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-0.634564, 18.3594, -98.5059)
+rotation = Vector3(0, 1.66243, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds86" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-0.69953, 18.3594, -99.2129)
+rotation = Vector3(0, 1.66243, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds87" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-0.764496, 18.3594, -99.92)
+rotation = Vector3(0, 1.66243, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds88" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-0.829462, 18.3594, -100.627)
+rotation = Vector3(0, 1.66243, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds89" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-1.53054, 18.5156, -98.364)
+rotation = Vector3(0, 1.79333, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds90" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-1.68723, 18.5156, -99.0565)
+rotation = Vector3(0, 1.79333, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds91" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-1.84393, 18.5156, -99.749)
+rotation = Vector3(0, 1.79333, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds92" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-2.00062, 18.5156, -100.441)
+rotation = Vector3(0, 1.79333, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds93" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-2.40032, 18.6719, -98.1064)
+rotation = Vector3(0, 1.92423, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds94" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-2.64606, 18.6719, -98.7725)
+rotation = Vector3(0, 1.92423, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds95" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-2.89181, 18.6719, -99.4386)
+rotation = Vector3(0, 1.92423, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds96" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-3.13755, 18.6719, -100.105)
+rotation = Vector3(0, 1.92423, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds97" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-3.22904, 18.8281, -97.7374)
+rotation = Vector3(0, 2.05513, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds98" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-3.55962, 18.8281, -98.3657)
+rotation = Vector3(0, 2.05513, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds99" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-3.89021, 18.8281, -98.9941)
+rotation = Vector3(0, 2.05513, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds100" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-4.2208, 18.8281, -99.6224)
+rotation = Vector3(0, 2.05513, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds101" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-4.0025, 18.9844, -97.2634)
+rotation = Vector3(0, 2.18602, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds102" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-4.41227, 18.9844, -97.8432)
+rotation = Vector3(0, 2.18602, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds103" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-4.82205, 18.9844, -98.423)
+rotation = Vector3(0, 2.18602, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds104" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-5.23182, 18.9844, -99.0029)
+rotation = Vector3(0, 2.18602, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds105" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-4.70748, 19.1406, -96.6925)
+rotation = Vector3(0, 2.31692, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds106" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-5.18943, 19.1406, -97.2139)
+rotation = Vector3(0, 2.31692, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds107" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-5.67138, 19.1406, -97.7353)
+rotation = Vector3(0, 2.31692, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds108" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.15333, 19.1406, -98.2566)
+rotation = Vector3(0, 2.31692, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds109" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-5.33192, 19.2969, -96.0345)
+rotation = Vector3(0, 2.44782, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds110" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-5.8778, 19.2969, -96.4885)
+rotation = Vector3(0, 2.44782, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds111" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.42367, 19.2969, -96.9425)
+rotation = Vector3(0, 2.44782, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds112" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.96955, 19.2969, -97.3965)
+rotation = Vector3(0, 2.44782, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds113" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-5.86512, 19.4531, -95.3006)
+rotation = Vector3(0, 2.57872, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds114" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.46559, 19.4531, -95.6795)
+rotation = Vector3(0, 2.57872, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds115" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-7.06606, 19.4531, -96.0583)
+rotation = Vector3(0, 2.57872, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds116" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-7.66652, 19.4531, -96.4372)
+rotation = Vector3(0, 2.57872, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds117" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.29797, 19.6094, -94.5034)
+rotation = Vector3(0, 2.70962, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds118" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.94275, 19.6094, -94.8007)
+rotation = Vector3(0, 2.70962, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds119" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-7.58754, 19.6094, -95.0979)
+rotation = Vector3(0, 2.70962, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds120" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-8.23232, 19.6094, -95.3952)
+rotation = Vector3(0, 2.70962, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds121" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.62306, 19.7656, -93.6565)
+rotation = Vector3(0, 2.84052, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds122" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-7.30113, 19.7656, -93.8671)
+rotation = Vector3(0, 2.84052, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds123" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-7.97919, 19.7656, -94.0776)
+rotation = Vector3(0, 2.84052, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds124" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-8.65726, 19.7656, -94.2881)
+rotation = Vector3(0, 2.84052, 0)
+shape = SubResource("Tread3")
+
+[node name="Bounds125" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-6.83483, 19.9219, -92.7744)
+rotation = Vector3(0, 2.97142, 0)
+shape = SubResource("Tread0")
+
+[node name="Bounds126" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-7.53458, 19.9219, -92.8947)
+rotation = Vector3(0, 2.97142, 0)
+shape = SubResource("Tread1")
+
+[node name="Bounds127" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-8.23432, 19.9219, -93.0149)
+rotation = Vector3(0, 2.97142, 0)
+shape = SubResource("Tread2")
+
+[node name="Bounds128" type="CollisionShape3D" parent="Hall/Shell/Steps"]
+position = Vector3(-8.93407, 19.9219, -93.1352)
+rotation = Vector3(0, 2.97142, 0)
+shape = SubResource("Tread3")
+
+[node name="UpperLanding" type="Area3D" parent="Hall/Shell"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Пятый этаж"
+zone = "spiral"
+indoor = true
+priority_order = 9
+headroom = 5
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/UpperLanding"]
+position = Vector3(-7.99726, 20, -91.8094)
+rotation = Vector3(0, 3.11541, 0)
+shape = SubResource("Shape10")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/UpperLanding"]
+position = Vector3(-7.93156, 20, -90.5558)
+rotation = Vector3(0, 3.27249, 0)
+shape = SubResource("Shape10")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/UpperLanding"]
+position = Vector3(-7.67056, 20, -89.3279)
+rotation = Vector3(0, 3.42957, 0)
+shape = SubResource("Shape10")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/UpperLanding"]
+position = Vector3(-7.22068, 20, -88.1559)
+rotation = Vector3(0, 3.58665, 0)
+shape = SubResource("Shape10")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Shell/UpperLanding"]
+position = Vector3(-6.59301, 20, -87.0687)
+rotation = Vector3(0, 3.74373, 0)
+shape = SubResource("Shape10")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Shell/UpperLanding"]
+position = Vector3(-5.80299, 20, -86.0932)
+rotation = Vector3(0, 3.90081, 0)
+shape = SubResource("Shape10")
+
+[node name="Door" type="Marker3D" parent="Hall"]
+position = Vector3(-6.16163, 20, -89.2348)
+rotation = Vector3(0, 5.07891, 0)
+script = ExtResource("anchor")
+kind = 5
+key = "classroom20"
+approach = Vector2(2.2, 1.6)
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.4, 8)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.8
+omni_range = 8.5
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+position = Vector3(7.51754, 4.35833, 2.73616)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.8
+omni_range = 8.5
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+position = Vector3(5.1423, 5.81667, -6.12836)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.8
+omni_range = 8.5
+
+[node name="Lamp4" type="OmniLight3D" parent="."]
+position = Vector3(-4, 7.275, -6.9282)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.8
+omni_range = 8.5
+
+[node name="Lamp5" type="OmniLight3D" parent="."]
+position = Vector3(-7.72741, 8.4, 2.07055)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.8
+omni_range = 8.5

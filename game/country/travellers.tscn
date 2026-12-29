@@ -1,0 +1,758 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/outing.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/walk_stop.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="3"]
+
+[node name="Путники" type="Node3D"]
+
+[node name="Дуся" type="Node3D" parent="."]
+position = Vector3(75, 0, 18.87)
+script = ExtResource("1")
+question = "От кого письмо?"
+reply = "От моей бабушки! Она научила буквы обниматься, и теперь им тесно на одной строчке."
+speed = 1.65
+gesture = "inspect"
+curfew = 518
+
+[node name="Остановка1" type="Marker3D" parent="Дуся"]
+script = ExtResource("2")
+kind = 6
+key = "hiker0_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 1.57, 0)
+line = "На конверте написано «Самому доброму на перевале». Может, это тебе?"
+wait_seconds = 7
+gesture = "inspect"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Дуся/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 0
+stature = 0.84
+full_name = "Дуся"
+occupation = "Ученица совиной почты"
+adult = false
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Дуся"]
+script = ExtResource("2")
+kind = 6
+key = "hiker0_1"
+show_model = false
+position = Vector3(6, 0, 0.19)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Письмо щекочет мне ладошку. Кажется, там что-то весёлое."
+wait_seconds = 3
+gesture = "inspect"
+keep_direction = false
+
+[node name="Остановка3" type="Marker3D" parent="Дуся"]
+script = ExtResource("2")
+kind = 6
+key = "hiker0_2"
+show_model = false
+position = Vector3(11, 0, -0.44)
+line = "Я читаю у фонарика. На свету у букв вырастают крошечные крылья!"
+wait_seconds = 5
+gesture = "inspect"
+keep_direction = false
+evening = true
+evening_line = "На свету адрес проступил. Вот теперь можно доверить письмо ночной сове."
+evening_gesture = "inspect"
+
+[node name="Остановка4" type="Marker3D" parent="Дуся"]
+script = ExtResource("2")
+kind = 6
+key = "hiker0_3"
+show_model = false
+position = Vector3(14, 0, 0.07)
+rotation = Vector3(0, -1.57, 0)
+line = "Видишь огоньки вдоль дороги? За ними начинаются фермы."
+wait_seconds = 4
+gesture = "inspect"
+keep_direction = false
+
+[node name="Лукьян" type="Node3D" parent="."]
+position = Vector3(134, 0.6582, 22.64096)
+script = ExtResource("1")
+question = "Зачем тебе фонарь?"
+reply = "Здесь ночует маленькое солнце. Утром открываю дверцу, и оно выкатывается из-за гор."
+speed = 1.15
+gesture = "lookout"
+curfew = 544
+
+[node name="Остановка1" type="Marker3D" parent="Лукьян"]
+script = ExtResource("2")
+kind = 6
+key = "hiker1_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Каждому фонарю перед сном я рассказываю сказку. Иначе светит до утра!"
+wait_seconds = 6
+gesture = "lookout"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Лукьян/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 1
+stature = 1.08
+full_name = "Лукьян"
+occupation = "Фонарщик перевала"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Лукьян"]
+script = ExtResource("2")
+kind = 6
+key = "hiker1_1"
+show_model = false
+position = Vector3(11, 0.48295, 0.27313)
+line = "Если огонёк погас, наведи на него палочку. Попробуй!"
+wait_seconds = 2
+gesture = "lookout"
+keep_direction = false
+
+[node name="Остановка3" type="Marker3D" parent="Лукьян"]
+script = ExtResource("2")
+kind = 6
+key = "hiker1_2"
+show_model = false
+position = Vector3(23, 1.06554, 1.05991)
+line = "Мой самый первый фонарь до сих пор горит у поворота."
+wait_seconds = 4
+gesture = "lookout"
+keep_direction = false
+
+[node name="Остановка4" type="Marker3D" parent="Лукьян"]
+script = ExtResource("2")
+kind = 6
+key = "hiker1_3"
+show_model = false
+position = Vector3(32, 1.50248, 2.4275)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Этот просит сказку про белую лошадку. Уже в пятый раз!"
+wait_seconds = 7
+gesture = "lookout"
+keep_direction = false
+evening = true
+evening_line = "Дочитал до волшебной лошадки, а огонёк не спит. Ждёт ещё одну главу."
+evening_gesture = "listen"
+
+[node name="Веня" type="Node3D" parent="."]
+position = Vector3(298, 3.91937, 10.16667)
+script = ExtResource("1")
+question = "Как назовём корабль?"
+reply = "«Гроза луж»! Наш капитан Жук уже принёс свой чемодан."
+speed = 1.53
+gesture = "inspect"
+curfew = 529
+
+[node name="Остановка1" type="Marker3D" parent="Веня"]
+script = ExtResource("2")
+kind = 6
+key = "hiker3_0"
+show_model = false
+position = Vector3(0, 0, 0)
+line = "Сложил кораблик из старой карты. Теперь он сам знает, куда плыть!"
+wait_seconds = 3
+gesture = "inspect"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Веня/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 3
+stature = 0.8
+full_name = "Веня"
+occupation = "Кораблестроитель"
+adult = false
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Веня"]
+script = ExtResource("2")
+kind = 6
+key = "hiker3_1"
+show_model = false
+position = Vector3(6, 0.36838, -10.62916)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Уплыл под мост. Ты тоже видишь белый парус между волнами?"
+wait_seconds = 8
+gesture = "inspect"
+keep_direction = false
+evening = true
+evening_line = "Видишь крошечный огонёк под мостом? Это фонарь на мачте моего кораблика."
+evening_gesture = "lookout"
+
+[node name="Остановка3" type="Marker3D" parent="Веня"]
+script = ExtResource("2")
+kind = 6
+key = "hiker3_2"
+show_model = false
+position = Vector3(11, 0.69087, -20.00418)
+line = "Вот бы самому стать маленьким и прокатиться на листочке!"
+wait_seconds = 4
+gesture = "inspect"
+keep_direction = false
+
+[node name="Тарас" type="Node3D" parent="."]
+position = Vector3(441, 4.98739, -10.79162)
+script = ExtResource("1")
+question = "Кто тебе отвечает?"
+reply = "Вон та гора. Утром я ей звоню, а вечером она возвращает мне эхо."
+speed = 1.09
+gesture = "listen"
+curfew = 548
+
+[node name="Остановка1" type="Marker3D" parent="Тарас"]
+script = ExtResource("2")
+kind = 6
+key = "hiker5_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Проверяю, как звенят доски. По этой можно постучать каблуком!"
+wait_seconds = 4
+gesture = "listen"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Тарас/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 5
+stature = 1.04
+full_name = "Тарас"
+occupation = "Звонарь у моста"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Тарас"]
+script = ExtResource("2")
+kind = 6
+key = "hiker5_1"
+show_model = false
+position = Vector3(5, -0.12636, 6.0608)
+line = "Вода под мостом тоже поёт. Слышишь, как она булькает?"
+wait_seconds = 7
+gesture = "listen"
+keep_direction = false
+evening = true
+evening_line = "Жду вечернего эха. Гора сегодня отвечает мне совсем тихо."
+evening_gesture = "listen"
+
+[node name="Остановка3" type="Marker3D" parent="Тарас"]
+script = ExtResource("2")
+kind = 6
+key = "hiker5_2"
+show_model = false
+position = Vector3(12, -0.30015, 14.75683)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "У моего колокольчика сегодня очень звонкое настроение."
+wait_seconds = 3
+gesture = "listen"
+keep_direction = false
+
+[node name="Остановка4" type="Marker3D" parent="Тарас"]
+script = ExtResource("2")
+kind = 6
+key = "hiker5_3"
+show_model = false
+position = Vector3(18, -0.43824, 21.71478)
+rotation = Vector3(0, -1.57, 0)
+line = "Дальше по дороге пекут булочки. Пойдём на запах!"
+wait_seconds = 5
+gesture = "listen"
+keep_direction = false
+
+[node name="Ида" type="Node3D" parent="."]
+position = Vector3(584, 4.07562, 10.55414)
+script = ExtResource("1")
+question = "Как поймать радугу?"
+reply = "Загляни в каплю на кончике носа. Только не чихай, а то радуга разлетится!"
+speed = 1.12
+gesture = "inspect"
+curfew = 551
+
+[node name="Остановка1" type="Marker3D" parent="Ида"]
+script = ExtResource("2")
+kind = 6
+key = "hiker7_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Я считаю звёзды в реке. Так удобно, даже шею не надо задирать."
+wait_seconds = 5
+gesture = "inspect"
+keep_direction = false
+evening = true
+evening_line = "Каждый раз, когда в реке появляется звезда, я ставлю в альбоме золотую точку."
+evening_gesture = "lookout"
+
+[node name="Житель" type="Marker3D" parent="Ида/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 7
+stature = 0.95
+full_name = "Ида"
+occupation = "Собирательница отражений"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Ида"]
+script = ExtResource("2")
+kind = 6
+key = "hiker7_1"
+show_model = false
+position = Vector3(7, -0.07943, -7.17404)
+line = "Рядом с моим отражением проплыла золотая рыбка!"
+wait_seconds = 8
+gesture = "inspect"
+keep_direction = false
+
+[node name="Остановка3" type="Marker3D" parent="Ида"]
+script = ExtResource("2")
+kind = 6
+key = "hiker7_2"
+show_model = false
+position = Vector3(14, -0.16208, -13.90669)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Если река спрячется в туман, я найду её по прохладному носу."
+wait_seconds = 3
+gesture = "inspect"
+keep_direction = false
+
+[node name="Рита" type="Node3D" parent="."]
+position = Vector3(739, 4.2479, -6.83231)
+script = ExtResource("1")
+question = "Что за заклинание?"
+reply = "«Топ-топ, сапожок!» Скажи два раза, и ноги сами пустятся в пляс."
+speed = 1.56
+gesture = "point"
+curfew = 523
+
+[node name="Остановка1" type="Marker3D" parent="Рита"]
+script = ExtResource("2")
+kind = 6
+key = "hiker9_0"
+show_model = false
+position = Vector3(0, 0, 0)
+line = "Репетирую танец для школьного праздника. Мне нужен зритель!"
+wait_seconds = 5
+gesture = "point"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Рита/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 9
+stature = 0.87
+full_name = "Рита"
+occupation = "Ученица школы чар"
+adult = false
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Рита"]
+script = ExtResource("2")
+kind = 6
+key = "hiker9_1"
+show_model = false
+position = Vector3(5, 0.1511, 4.31231)
+line = "Шаг, ещё шажок, поворот. Ой, теперь не помню, куда шла."
+wait_seconds = 2
+gesture = "point"
+keep_direction = false
+
+[node name="Остановка3" type="Marker3D" parent="Рита"]
+script = ExtResource("2")
+kind = 6
+key = "hiker9_2"
+show_model = false
+position = Vector3(11, 0.33194, 9.48676)
+line = "На мосту так здорово отбивать каблучками ритм! Попробуй со мной."
+wait_seconds = 7
+gesture = "point"
+keep_direction = false
+evening = true
+evening_line = "Показываю звёздам последний поворот. Смотри, они тоже встали в хоровод!"
+evening_gesture = "point"
+
+[node name="Матвей" type="Node3D" parent="."]
+position = Vector3(897, 5.04662, 5.46562)
+script = ExtResource("1")
+question = "Есть письмо для меня?"
+reply = "Есть привет от Дуси с перевала. На полях нарисовано целое семейство сов!"
+speed = 1.4
+gesture = "lookout"
+curfew = 553
+
+[node name="Остановка1" type="Marker3D" parent="Матвей"]
+script = ExtResource("2")
+kind = 6
+key = "hiker11_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Ищу бумажный кораблик с картой на парусе. Веня просил присмотреть."
+wait_seconds = 3
+gesture = "lookout"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Матвей/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 11
+stature = 1.01
+full_name = "Матвей"
+occupation = "Речной почтальон"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Матвей"]
+script = ExtResource("2")
+kind = 6
+key = "hiker11_1"
+show_model = false
+position = Vector3(8, -0.03292, -3.56078)
+line = "Вот откуда видно обе стороны реки. Сюда слетаются почтовые совы."
+wait_seconds = 6
+gesture = "lookout"
+keep_direction = false
+
+[node name="Остановка3" type="Marker3D" parent="Матвей"]
+script = ExtResource("2")
+kind = 6
+key = "hiker11_2"
+show_model = false
+position = Vector3(15, -0.06231, -7.41046)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Фонарь показывает совам, куда нести письма, когда мост скрыт в тумане."
+wait_seconds = 4
+gesture = "lookout"
+keep_direction = false
+evening = true
+evening_line = "Первой прилетает сова с перевала. Узнаю её по белому пёрышку над глазом."
+evening_gesture = "lookout"
+
+[node name="Остановка4" type="Marker3D" parent="Матвей"]
+script = ExtResource("2")
+kind = 6
+key = "hiker11_3"
+show_model = false
+position = Vector3(23, -0.09523, -10.94124)
+rotation = Vector3(0, -1.57, 0)
+line = "До Цветогорья осталась ещё одна мельница. Там передохнём!"
+wait_seconds = 5
+gesture = "lookout"
+keep_direction = false
+
+[node name="Ева" type="Node3D" parent="."]
+position = Vector3(1057, 4.37029, -15.9198)
+script = ExtResource("1")
+question = "Как попасть в Гавань?"
+reply = "Пройди Цветогорье насквозь. От дальних ворот начинается дорога к морю."
+speed = 1.24
+gesture = "point"
+curfew = 544
+
+[node name="Остановка1" type="Marker3D" parent="Ева"]
+script = ExtResource("2")
+kind = 6
+key = "hiker13_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Отсюда в Цветогорье ведёт одна дорога. Даже мой рассеянный брат нашёл!"
+wait_seconds = 4
+gesture = "point"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Ева/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 13
+stature = 1.03
+full_name = "Ева"
+occupation = "Путеводительница"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Ева"]
+script = ExtResource("2")
+kind = 6
+key = "hiker13_1"
+show_model = false
+position = Vector3(11, -0.54613, 1.11572)
+line = "Проверяю стрелку на столбе. Скворцы опять качались на ней, как на качелях."
+wait_seconds = 7
+gesture = "point"
+keep_direction = false
+evening = true
+evening_line = "Проверила указатель в темноте. Белую стрелку видно даже с дальнего поворота."
+evening_gesture = "lookout"
+
+[node name="Остановка3" type="Marker3D" parent="Ева"]
+script = ExtResource("2")
+kind = 6
+key = "hiker13_2"
+show_model = false
+position = Vector3(25, -1.41096, 4.42018)
+rotation = Vector3(0, -1.57, 0)
+line = "Если увидишь воздушные шары, до Цветогорья уже совсем близко."
+wait_seconds = 3
+gesture = "point"
+keep_direction = false
+
+[node name="Поля" type="Node3D" parent="."]
+position = Vector3(1127, 0.32261, -0.88123)
+script = ExtResource("1")
+question = "Где искать бабочек?"
+reply = "В Цветогорье есть сад за аркой. Бабочки там садятся на цветы, как разноцветные бантики."
+speed = 1.43
+gesture = "inspect"
+curfew = 528
+
+[node name="Остановка1" type="Marker3D" parent="Поля"]
+script = ExtResource("2")
+kind = 6
+key = "hiker14_0"
+show_model = false
+position = Vector3(0, 0, 0)
+line = "Считаю семена по дороге домой. Раз, два… ой, одно проросло в кармане!"
+wait_seconds = 4
+gesture = "inspect"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Поля/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 14
+stature = 0.89
+full_name = "Поля"
+occupation = "Садовница"
+adult = false
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Поля"]
+script = ExtResource("2")
+kind = 6
+key = "hiker14_1"
+show_model = false
+position = Vector3(9, -0.24674, 0.91869)
+line = "От этого указателя я уже чувствую запах нашего цветочного рынка."
+wait_seconds = 5
+gesture = "inspect"
+keep_direction = false
+evening = true
+evening_line = "Спрячу семена в карман до утра. А этому ростку придётся отдать варежку."
+evening_gesture = "inspect"
+
+[node name="Остановка3" type="Marker3D" parent="Поля"]
+script = ExtResource("2")
+kind = 6
+key = "hiker14_2"
+show_model = false
+position = Vector3(16, -0.32137, 0.79727)
+rotation = Vector3(0, -1.57, 0)
+line = "Добро пожаловать в Цветогорье! В саду за прудом есть беседка для отдыха."
+wait_seconds = 7
+gesture = "inspect"
+keep_direction = false
+
+[node name="Даня" type="Node3D" parent="."]
+position = Vector3(1259, 0.00426, -2.06481)
+script = ExtResource("1")
+question = "Где полетать на шаре?"
+reply = "В Цветогорье найди Аллею фонарей. Пройди вдоль неё к воздушным шарам!"
+speed = 1.53
+gesture = "lookout"
+curfew = 550
+
+[node name="Остановка1" type="Marker3D" parent="Даня"]
+script = ExtResource("2")
+kind = 6
+key = "hiker15_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Ищу попутный ветер для нашего шара. Ты случайно не с моря?"
+wait_seconds = 5
+gesture = "lookout"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Даня/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 15
+stature = 0.86
+full_name = "Даня"
+occupation = "Ученик воздухоплавателя"
+adult = false
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Даня"]
+script = ExtResource("2")
+kind = 6
+key = "hiker15_1"
+show_model = false
+position = Vector3(6, 0.03315, 0.00813)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Видишь стрелку на Гавань? Туда бы я полетел хоть сейчас!"
+wait_seconds = 3
+gesture = "lookout"
+keep_direction = false
+evening = true
+evening_line = "На закате ветер меняется. Привязал к указателю ленточку, чтобы не пропустить перемену."
+evening_gesture = "point"
+
+[node name="Остановка3" type="Marker3D" parent="Даня"]
+script = ExtResource("2")
+kind = 6
+key = "hiker15_2"
+show_model = false
+position = Vector3(18, 0.18915, 0.87413)
+rotation = Vector3(0, -1.57, 0)
+line = "Если шагать к морю, после моста встретишь мельника и его коровок."
+wait_seconds = 6
+gesture = "lookout"
+keep_direction = false
+
+[node name="Уля" type="Node3D" parent="."]
+position = Vector3(1359, 2.96831, 10.83918)
+script = ExtResource("1")
+question = "Где искать Большой Ковш?"
+reply = "Видишь семь ярких звёздочек? Четыре сложились в чашку, а ещё три вытянулись в ручку."
+speed = 1.17
+gesture = "point"
+curfew = 562
+
+[node name="Остановка1" type="Marker3D" parent="Уля"]
+script = ExtResource("2")
+kind = 6
+key = "hiker16_0"
+show_model = false
+position = Vector3(0, 0, 0)
+line = "Эта крошечная планета помещается на ладони. Я называю её Горошинкой."
+wait_seconds = 4
+gesture = "point"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Уля/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 16
+stature = 0.96
+full_name = "Уля"
+occupation = "Искательница созвездий"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Уля"]
+script = ExtResource("2")
+kind = 6
+key = "hiker16_1"
+show_model = false
+position = Vector3(8, 0.28815, 0.90697)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "С этого моста видны сразу две луны. Одна на небе, вторая в реке!"
+wait_seconds = 8
+gesture = "point"
+keep_direction = false
+evening = true
+evening_line = "Смотри под мост. Если не шевелиться, можно увидеть целое созвездие в реке."
+evening_gesture = "lookout"
+
+[node name="Остановка3" type="Marker3D" parent="Уля"]
+script = ExtResource("2")
+kind = 6
+key = "hiker16_2"
+show_model = false
+position = Vector3(15, 0.5231, 1.55435)
+line = "Ночью совята принимают мою планету за мячик. Поиграют и приносят обратно."
+wait_seconds = 3
+gesture = "point"
+keep_direction = false
+
+[node name="Рая" type="Node3D" parent="."]
+position = Vector3(1726, 3.24759, 8.19313)
+script = ExtResource("1")
+question = "Как увидеть дельфинов?"
+reply = "Поищи длинный причал в Гавани. Там ждёт кораблик, и дельфины часто плывут за ним!"
+speed = 1.1
+gesture = "inspect"
+curfew = 560
+
+[node name="Остановка1" type="Marker3D" parent="Рая"]
+script = ExtResource("2")
+kind = 6
+key = "hiker20_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Здесь начинается последняя глава моей книги о пути от замка до моря."
+wait_seconds = 3
+gesture = "inspect"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Рая/Остановка1"]
+script = ExtResource("3")
+archive = "farmers"
+identity = 20
+stature = 1.02
+full_name = "Рая"
+occupation = "Летописец Гавани"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Рая"]
+script = ExtResource("2")
+kind = 6
+key = "hiker20_1"
+show_model = false
+position = Vector3(4, -0.84642, -7.95671)
+line = "Я записываю имена всех кораблей. Одно меня рассмешило. «Мокрый нос»!"
+wait_seconds = 6
+gesture = "inspect"
+keep_direction = false
+
+[node name="Остановка3" type="Marker3D" parent="Рая"]
+script = ExtResource("2")
+kind = 6
+key = "hiker20_2"
+show_model = false
+position = Vector3(8, -1.79976, -16.67954)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Нора с маяка обещала рассказать мне сказку про ракушку, которая слышит звёзды."
+wait_seconds = 4
+gesture = "inspect"
+keep_direction = false
+evening = true
+evening_line = "Жду последнюю вспышку маяка. Ею и закончу сегодняшнюю страницу."
+evening_gesture = "lookout"
+
+[node name="Остановка4" type="Marker3D" parent="Рая"]
+script = ExtResource("2")
+kind = 6
+key = "hiker20_3"
+show_model = false
+position = Vector3(12, -2.64618, -24.62625)
+rotation = Vector3(0, -1.57, 0)
+line = "Вот и Лунная Гавань! Закрою книгу, а то страницы пропахнут морем."
+wait_seconds = 7
+gesture = "inspect"
+keep_direction = false

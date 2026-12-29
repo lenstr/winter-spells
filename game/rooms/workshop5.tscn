@@ -1,0 +1,395 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="4"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3.1, 7.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(3.1, 7.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(3.8, 1.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(2.88, 0.1, 1.54)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(10, 7.5, 0.28)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(3.1, 7.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(3.1, 7.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(3.8, 1.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(2.88, 0.1, 1.54)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(10, 7.5, 0.28)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(9.2, 0.1, 9.2)
+
+[sub_resource type="CylinderShape3D" id="Shape_33"]
+height = 4.5
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="Shape_37"]
+height = 4.5
+radius = 0.73
+
+[sub_resource type="CylinderShape3D" id="Shape_41"]
+height = 4.5
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="Shape_45"]
+height = 1.912
+radius = 0.66
+
+[sub_resource type="CylinderShape3D" id="Shape_49"]
+height = 1.912
+radius = 0.66
+
+[sub_resource type="CylinderShape3D" id="Shape_53"]
+height = 1.80721
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="Shape_57"]
+height = 2.298
+radius = 0.64
+
+[node name="Workshop" type="Node3D"]
+
+[node name="Base" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "base5"
+
+[node name="Roof" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "roof5"
+
+[node name="SouthWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "south5"
+position = Vector3(0, 0, 5)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="Body" type="StaticBody3D" parent="SouthWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="SouthWall/Body"]
+position = Vector3(-3.45, 3.75, -0.11)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="SouthWall/Body"]
+position = Vector3(3.45, 3.75, -0.11)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="SouthWall/Body"]
+position = Vector3(0, 4.87, -0.11)
+shape = SubResource("Shape_6")
+
+[node name="Threshold" type="Marker3D" parent="SouthWall"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 5
+key = "workshop5south"
+
+[node name="Approach" type="Area3D" parent="SouthWall"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская часов"
+zone = "workshop5"
+indoor = true
+priority_order = 9
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="SouthWall/Approach"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="NorthWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "north5"
+position = Vector3(0, 0, -5)
+
+[node name="Body" type="StaticBody3D" parent="NorthWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="NorthWall/Body"]
+position = Vector3(0, 3.75, -0.1)
+shape = SubResource("Shape_12")
+
+[node name="WestWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "west5"
+position = Vector3(-5, 0, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="WestWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="WestWall/Body"]
+position = Vector3(-3.45, 3.75, -0.11)
+shape = SubResource("Shape_15")
+
+[node name="Bounds2" type="CollisionShape3D" parent="WestWall/Body"]
+position = Vector3(3.45, 3.75, -0.11)
+shape = SubResource("Shape_18")
+
+[node name="Bounds3" type="CollisionShape3D" parent="WestWall/Body"]
+position = Vector3(0, 4.87, -0.11)
+shape = SubResource("Shape_21")
+
+[node name="Threshold" type="Marker3D" parent="WestWall"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 5
+key = "workshop5west"
+
+[node name="Approach" type="Area3D" parent="WestWall"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская часов"
+zone = "workshop5"
+indoor = true
+priority_order = 9
+headroom = 4.15
+
+[node name="Bounds1" type="CollisionShape3D" parent="WestWall/Approach"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_24")
+
+[node name="EastWall" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "east5"
+position = Vector3(5, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="EastWall"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="EastWall/Body"]
+position = Vector3(0, 3.75, -0.1)
+shape = SubResource("Shape_27")
+
+[node name="Interior" type="Node3D" parent="."]
+script = ExtResource("4")
+key = "workshop5"
+visible_distance = 23.6
+warm_distance = 8
+
+[node name="Lining" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "lining5"
+
+[node name="RoomFloor" type="Area3D" parent="Interior"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мастерская часов"
+zone = "workshop5"
+indoor = true
+priority_order = 7
+headroom = 7.11
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/RoomFloor"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_30")
+
+[node name="Arrival" type="Marker3D" parent="Interior"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 6
+key = "class10"
+index = 10
+caption = "Мастерская часов"
+
+[node name="LampLeft" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop5.wsp"
+model = "LampLeft"
+position = Vector3(-3.222, 5.08, 1.166)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="LampRight" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop5.wsp"
+model = "LampRight"
+position = Vector3(3.222, 5.08, 1.166)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Pendulum" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop5.wsp"
+model = "Pendulum"
+position = Vector3(0, 0, -4.41333)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Pendulum"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Pendulum/Body"]
+position = Vector3(-1.29, 2.25, -0.01667)
+shape = SubResource("Shape_33")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/Pendulum/Body"]
+position = Vector3(0, 2.25, 0.03333)
+shape = SubResource("Shape_37")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/Pendulum/Body"]
+position = Vector3(1.29, 2.25, -0.01667)
+shape = SubResource("Shape_41")
+
+[node name="Focus" type="Marker3D" parent="Interior/Pendulum"]
+position = Vector3(0, 1.37, 0.69333)
+script = ExtResource("2")
+radius = 3.05
+kind = 4
+key = "workshop5"
+caption = "Завести часы"
+index = 5
+
+[node name="RepairDesk" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop5.wsp"
+model = "RepairDesk"
+position = Vector3(3.47, 0, 2.96)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/RepairDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/RepairDesk/Body"]
+position = Vector3(0, 0.956, -0.54)
+shape = SubResource("Shape_45")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/RepairDesk/Body"]
+position = Vector3(0, 0.956, 0.54)
+shape = SubResource("Shape_49")
+
+[node name="Chair" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop5.wsp"
+model = "Chair"
+position = Vector3(-3.54, 0, 3.22)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Chair"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Chair/Body"]
+position = Vector3(0, 0.903605, 0)
+shape = SubResource("Shape_53")
+
+[node name="WatchStand" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop5.wsp"
+model = "WatchStand"
+position = Vector3(3.95, 0, -2.9)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/WatchStand"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/WatchStand/Body"]
+position = Vector3(0, 1.149, 0)
+shape = SubResource("Shape_57")
+
+[node name="CeilingLight" type="OmniLight3D" parent="Interior"]
+position = Vector3(0, 4.62, 0)
+light_color = Color(1, 0.756, 0.56, 1)
+light_energy = 2.05
+omni_range = 8
+
+[node name="Pupils" type="Node3D" parent="Interior"]
+script = ExtResource("pupil_venue")
+key = "workshop5"
+kind = 2
+where = "в Мастерской часов"
+whither = "в Мастерскую часов"
+doors = PackedVector3Array(0, 0, 5, -5, 0, 0)
+lines = PackedStringArray("Чиним часы, которые идут назад. Зато на них никогда не опоздаешь!", "Эта шестерёнка лишняя. Или часы лишние. Разбираемся.", "Слушай: тик, тик, так. Одно «так» потерялось. Ищем!", "Кукушка уволилась. Попробуем договориться с совой.")
+chatter = PackedStringArray("Который час?|Смотря на каких.", "Держи пружину!|Держу! Уже не держу…", "Оно тикает!|Это моё сердце.")
+
+[node name="Clock1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-0.9, 0, -2.35)
+rotation = Vector3(0, -0.285, 0)
+script = ExtResource("pupil_spot")
+task = "listen"
+circle = 1
+
+[node name="Clock2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(0.95, 0, -2.35)
+rotation = Vector3(0, 0.307, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+circle = 1
+
+[node name="Bench1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(1.75, 0, 2.35)
+rotation = Vector3(0, -1.601, 0)
+script = ExtResource("pupil_spot")
+task = "write"
+circle = 2
+
+[node name="Bench2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(1.75, 0, 3.6)
+rotation = Vector3(0, -1.51, 0)
+script = ExtResource("pupil_spot")
+task = "inspect"
+circle = 2
+
+[node name="Watch" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(2.35, 0, -2.4)
+rotation = Vector3(0, -1.268, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"
+
+[node name="Rest" type="Marker3D" parent="Interior/Chair"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -0.76, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "read"
+access = Vector3(0, 0, -1.2)
+venue = "workshop5"

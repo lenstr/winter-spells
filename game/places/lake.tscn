@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/meeting.gd" id="Meeting"]
+[ext_resource type="Script" path="res://game/authoring/ice_opening.gd" id="Hole"]
+
+[ext_resource type="Script" path="res://game/authoring/lake_surface.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://game/props/motes.tscn" id="dust"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(10.35, 0.2, 3.6)
+
+[sub_resource type="CylinderShape3D" id="Shape_3"]
+height = 10
+radius = 22
+
+[node name="MoonLake" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/lake.wsp"
+model = "lake_autumn"
+variants = PackedStringArray("lake_autumn", "lake_winter", "lake_spring", "lake_summer")
+pier_bounds = NodePath("Pier/DryArea/Bounds1")
+
+[node name="Огоньки" parent="." instance=ExtResource("dust")]
+
+[node name="Заросли у воды" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/gardens.wsp"
+model = "shore_autumn"
+variants = PackedStringArray("shore_autumn", "", "shore_spring", "shore_summer")
+flight_margin = 0.0
+
+[node name="LilyPads" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lake.wsp"
+model = "lilies"
+variants = PackedStringArray("lilies", "", "lilies", "lilies")
+
+[node name="Snowdrifts" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lake.wsp"
+model = "shore"
+variants = PackedStringArray("", "shore", "", "")
+
+[node name="Pier" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lake.wsp"
+model = "pier"
+position = Vector3(-11.825, 0, -3.25)
+variants = PackedStringArray("pier", "", "pier", "pier")
+halo_size = 0.91
+brightness = 0.62
+
+[node name="DryArea" type="Area3D" parent="Pier"]
+script = ExtResource("3")
+key = "landing_stage"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Pier/DryArea"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_0")
+
+[node name="Arrival" type="Marker3D" parent="Pier"]
+position = Vector3(2.825, 0, 0.75)
+rotation = Vector3(0, -1.86, 0)
+script = ExtResource("4")
+kind = 0
+key = "lake"
+chart_position = Vector2(73, 66)
+caption = "Лунное озеро"
+symbol = "waves"
+
+[node name="Tim" type="Marker3D" parent="Pier"]
+position = Vector3(3.825, 0, -0.75)
+rotation = Vector3(0, 1.33, 0)
+script = ExtResource("4")
+kind = 3
+key = "skater"
+caption = "Тим"
+index = 5
+radius = 3.31
+
+[node name="GameArea" type="Area3D" parent="Pier"]
+script = ExtResource("3")
+key = "lake_game"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Pier/GameArea"]
+position = Vector3(2.825, 0.5, 0.75)
+shape = SubResource("Shape_3")
+
+[node name="Fireflies" type="Marker3D" parent="."]
+position = Vector3(0, 2.14, 0)
+script = ExtResource("4")
+kind = 4
+key = "lake_spirits"
+caption = "Светлячки"
+radius = 3.45
+
+[node name="Эмма на пристани" type="Marker3D" parent="Pier"]
+position = Vector3(4.125, 0, 1.64)
+rotation = Vector3(0, 0.97047, 0)
+script = ExtResource("Meeting")
+kind = 4
+key = "emma"
+index = 10
+radius = 3.8
+climate = 2
+seated = true
+
+[node name="Тумба" type="Node3D" parent="Pier/Эмма на пристани"]
+script = ExtResource("2")
+archive = "res://assets/art/friendship.wsp"
+model = "seat"
+
+[node name="Эмма на льду" type="Marker3D" parent="Pier"]
+position = Vector3(3.425, 0, 3.55)
+rotation = Vector3(0, 0.211093, 0)
+script = ExtResource("Meeting")
+kind = 4
+key = "emma"
+index = 10
+radius = 3.8
+climate = 1
+seated = true
+
+[node name="Тумба" type="Node3D" parent="Pier/Эмма на льду"]
+script = ExtResource("2")
+archive = "res://assets/art/friendship.wsp"
+model = "seat_winter"
+
+[node name="Полынья" type="Node3D" parent="Pier"]
+position = Vector3(7.329815, 0, 2.090389)
+script = ExtResource("Hole")
+archive = "res://assets/art/friendship.wsp"
+model = "pool"
+
+[node name="Кромка" type="Node3D" parent="Pier/Полынья"]
+script = ExtResource("2")
+archive = "res://assets/art/friendship.wsp"
+model = "frost"
+
+[node name="Просвет" type="OmniLight3D" parent="Pier/Полынья"]
+position = Vector3(0, 0.76, 0)
+light_color = Color(0.34, 0.88, 1, 1)
+light_energy = 0.74
+omni_range = 4.65
+
+[node name="Отсвет воды" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 1
+radii = Vector2(20, 17)
+strength = 0.58
+
+[node name="Блики от мостков" type="Marker3D" parent="Pier"]
+script = ExtResource("pool")
+radii = Vector2(2.26, 2.44)
+strength = 0.41
+from_fixtures = true
+
+[node name="Край тропы" type="Marker3D" parent="."]
+position = Vector3(-13, 0, 0)

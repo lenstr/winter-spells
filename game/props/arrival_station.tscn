@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/express_train.tscn" id="5"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(38.1, 0.1, 4.94)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(122, 4.6, 3.2)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(9.2, 4.4, 5)
+
+[node name="Перрон" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/terminals.wsp"
+model = "station_flowers"
+brightness = 0.54
+halo_size = 0.8
+
+[node name="Остров" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Перрон"
+zone = "terminal"
+priority_order = 7
+
+[node name="Bounds1" type="CollisionShape3D" parent="Остров"]
+position = Vector3(0, 0, 14.4)
+shape = SubResource("Shape_0")
+
+[node name="Колея" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колея"]
+position = Vector3(0, 1.9, 18.64)
+shape = SubResource("Shape_3")
+
+[node name="К поезду" type="Marker3D" parent="."]
+position = Vector3(0, 0, 14.5)
+rotation = Vector3(0, 3.141592653589793, 0)
+script = ExtResource("3")
+kind = 0
+key = "platform"
+chart_position = Vector2(50, 90)
+caption = "К поезду"
+symbol = "express"
+
+[node name="Из вагона" type="Marker3D" parent="."]
+position = Vector3(0, 0, 13.12)
+script = ExtResource("3")
+kind = 6
+key = "alight"
+caption = "Перрон"
+
+[node name="Посадка" type="Area3D" parent="."]
+script = ExtResource("4")
+key = "town_board"
+caption = "Войти в поезд"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Посадка"]
+position = Vector3(0, 1.4, 14.5)
+shape = SubResource("Shape_6")
+
+[node name="Экспресс" instance=ExtResource("5") parent="."]
+position = Vector3(0, -0.79, 18.64)

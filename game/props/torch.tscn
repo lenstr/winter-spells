@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/wall_torch.gd" id="1_frame"]
+[ext_resource type="Shader" path="res://game/shaders/torch.gdshader" id="2_flame"]
+[ext_resource type="Shader" path="res://game/shaders/embers.gdshader" id="3_ash"]
+[ext_resource type="Shader" path="res://game/shaders/glint.gdshader" id="4_glow"]
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+metallic = 0.51
+metallic_specular = 0.62
+roughness = 0.39
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("2_flame")
+
+[sub_resource type="ShaderMaterial" id="Embers"]
+shader = ExtResource("3_ash")
+
+[sub_resource type="QuadMesh" id="Billboard"]
+
+[sub_resource type="ShaderMaterial" id="Halo"]
+render_priority = 1
+shader = ExtResource("4_glow")
+shader_parameter/hue = Color(1, 0.51, 0.13, 1)
+shader_parameter/gain = 0.49
+shader_parameter/flare = 0.012
+shader_parameter/flicker = 0.15
+shader_parameter/lens_bias = 0.12
+shader_parameter/softness = 0.5
+shader_parameter/radius_scale = 2.45
+
+[sub_resource type="BoxShape3D" id="BracketBody"]
+size = Vector3(0.22, 1.06, 0.33)
+
+[sub_resource type="CylinderShape3D" id="Bowl"]
+height = 0.44
+radius = 0.214
+
+[node name="Факел" type="Node3D"]
+script = ExtResource("1_frame")
+
+[node name="Bracket" type="MeshInstance3D" parent="."]
+layers = 4
+material_override = SubResource("Brass")
+
+[node name="Wick" type="Node3D" parent="."]
+position = Vector3(0, 0.416, 0.455)
+
+[node name="Flame" type="MeshInstance3D" parent="Wick"]
+layers = 4
+material_override = SubResource("Flame")
+extra_cull_margin = 1.15
+cast_shadow = 0
+
+[node name="Embers" type="MultiMeshInstance3D" parent="Wick"]
+layers = 4
+material_override = SubResource("Embers")
+cast_shadow = 0
+
+[node name="Halo" type="MeshInstance3D" parent="Wick"]
+layers = 4
+position = Vector3(0, 0.21, 0)
+mesh = SubResource("Billboard")
+material_override = SubResource("Halo")
+extra_cull_margin = 1.5
+cast_shadow = 0
+
+[node name="Radiance" type="OmniLight3D" parent="Wick"]
+position = Vector3(0, 0.21, 0)
+light_color = Color(1, 0.67, 0.32, 1)
+light_size = 0.13
+light_energy = 1.87
+light_specular = 0.59
+shadow_enabled = true
+shadow_opacity = 0.79
+shadow_bias = 0.042
+shadow_normal_bias = 0.47
+shadow_blur = 2.5
+omni_range = 6.6
+omni_attenuation = 1.28
+omni_shadow_mode = 1
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Handle" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, -0.12, 0.284)
+shape = SubResource("BracketBody")
+
+[node name="Crown" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.31, 0.455)
+shape = SubResource("Bowl")

@@ -1,0 +1,8 @@
+<svg viewBox="0 0 90 76" aria-hidden="true" width="180" height="152" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="bun2" cx=".42" cy=".27" r=".7">
+          <stop stop-color="#ffe2a5"></stop><stop offset=".7" stop-color="#df882f"></stop><stop offset="1" stop-color="#923d17"></stop>
+        </radialGradient></defs>
+        <ellipse cx="46" cy="63" rx="34" ry="7" fill="#060918" opacity=".55"></ellipse>
+        <path d="M45 19C21 -10 -10 28 45 66C100 28 69 -10 45 19Z" fill="url(#bun2)" stroke="#fdc469" stroke-width="1.8"></path>
+        <path d="M25 25l4 2m-7 7 3 2m3 6 4 1m4 8 3 2" stroke="#fff1d2" stroke-width="3" stroke-linecap="round"></path>
+      </svg>

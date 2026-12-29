@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/district.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/rooms/gallery.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/rooms/class0.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/rooms/class1.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/rooms/class2.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/rooms/class3.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/rooms/glasshouse.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/rooms/keep_centre.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/rooms/keep_west.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/rooms/keep_east.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/rooms/keep_parlour.tscn" id="11"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="12"]
+[ext_resource type="PackedScene" path="res://game/rooms/atrium.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://game/rooms/aurora.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://game/rooms/oracle_stair.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://game/rooms/class18.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://game/rooms/class19.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://game/rooms/class20.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://game/rooms/class21.tscn" id="19"]
+
+[node name="Academy" type="Node3D"]
+script = ExtResource("1")
+position = Vector3(0, 4, -46.96)
+
+[node name="Gallery" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Greenhouse" instance=ExtResource("3") parent="." node_paths=PackedStringArray("visible_from")]
+visible_from = NodePath("../Spells")
+position = Vector3(-11, 5, -23)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Spells" instance=ExtResource("4") parent="." node_paths=PackedStringArray("visible_from")]
+visible_from = NodePath("../Greenhouse")
+position = Vector3(11, 5, -23)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Sky" instance=ExtResource("5") parent="." node_paths=PackedStringArray("visible_from")]
+visible_from = NodePath("../Winds")
+position = Vector3(-11, 10, -39)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Winds" instance=ExtResource("6") parent="." node_paths=PackedStringArray("visible_from")]
+visible_from = NodePath("../Sky")
+position = Vector3(11, 10, -39)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Garden" instance=ExtResource("7") parent="."]
+position = Vector3(0, 10, -58.1)
+
+[node name="Crossing" instance=ExtResource("8") parent="."]
+position = Vector3(0, 8, -8.5)
+
+[node name="WanderingStairs" instance=ExtResource("9") parent="."]
+position = Vector3(-15, 6, -6.5)
+
+[node name="ClockHall" instance=ExtResource("10") parent="."]
+position = Vector3(15, 6, -6.5)
+
+[node name="TapestryRoom" instance=ExtResource("11") parent="."]
+position = Vector3(19.5, 3, 8.85)
+
+[node name="KeepFacade" type="Node3D" parent="."]
+script = ExtResource("12")
+archive = "res://assets/art/keep.wsp"
+model = "exterior"
+exterior = true
+
+[node name="Atrium" instance=ExtResource("13") parent="."]
+position = Vector3(0, 10, -44)
+
+[node name="Aurora" instance=ExtResource("14") parent="."]
+position = Vector3(0, 15, -73.4)
+
+[node name="OracleStair" instance=ExtResource("15") parent="."]
+position = Vector3(0, 15, -91.6)
+
+[node name="Transfiguration" instance=ExtResource("16") parent="."]
+position = Vector3(-14.3, 15, -73.4)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Defence" instance=ExtResource("17") parent="."]
+position = Vector3(14.3, 15, -73.4)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Divination" instance=ExtResource("18") parent="."]
+position = Vector3(0, 20, -91.6)
+rotation = Vector3(0, -1.2042771838760873, 0)
+
+[node name="PotionCellar" instance=ExtResource("19") parent="."]
+position = Vector3(-42.45, -3.9, 12.06)
+
+[node name="SummitFacade" type="Node3D" parent="."]
+script = ExtResource("12")
+archive = "res://assets/art/summit.wsp"
+model = "exterior"
+exterior = true

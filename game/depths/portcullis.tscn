@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/portcullis.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(11.4, 11.5, 1.28)
+
+[node name="Лунная решётка" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/grotto.wsp"
+model = "posts"
+clearance = 0.46
+camera_margin = 0.22
+unlock_mask = 4
+
+[node name="Створка" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/grotto.wsp"
+model = "gate"
+
+[node name="Преграда" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Преграда"]
+position = Vector3(0, -5, 0)
+shape = SubResource("Shape_0")
+
+[node name="Проход" type="Marker3D" parent="."]
+position = Vector3(0, -6, 0)
+script = ExtResource("3")
+kind = 5

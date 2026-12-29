@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 1.37
+radius = 0.83
+
+[node name="Harvest" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/lawns.wsp"
+model = "pumpkins"
+hide_at_banquet = true
+variants = PackedStringArray("pumpkins", "snowman", "dial", "dial")
+halo_size = 1.55
+aim_radius = 0.74
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.69, 0)
+shape = SubResource("Shape_0")
+
+[node name="Пламя сквозь узор" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(2.73, 2.52)
+strength = 0.69
+from_fixtures = true

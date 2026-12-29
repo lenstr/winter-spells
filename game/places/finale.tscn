@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/finale_stage.gd" id="director"]
+
+[node name="Finale" type="Node3D"]
+script = ExtResource("director")
+
+[node name="Players" type="Node3D" parent="."]
+
+[node name="First" type="Marker3D" parent="Players"]
+position = Vector3(-1.84, 0, 10.7)
+rotation = Vector3(0, -0.338, 0)
+
+[node name="Second" type="Marker3D" parent="Players"]
+position = Vector3(1.75, 0, 10.98)
+rotation = Vector3(0, 0.45, 0)
+
+[node name="Visitor" type="Marker3D" parent="Players"]
+position = Vector3(-0.138, 0, 10.054)
+rotation = Vector3(0, -0.059, 0)
+
+[node name="Orbit" type="Marker3D" parent="."]
+position = Vector3(0, 4.36, 5.38)
+
+[node name="Constellation" type="Marker3D" parent="."]
+position = Vector3(0, 12.45, -12.31)
+
+[node name="Overture" type="Node3D" parent="."]
+
+[node name="Start" type="Marker3D" parent="Overture"]
+position = Vector3(-1.85, 1.337, 6.37)
+
+[node name="Face" type="Marker3D" parent="Overture"]
+position = Vector3(-0.141, 1.166, 10.054)
+
+[node name="Approach" type="Marker3D" parent="Overture"]
+position = Vector3(-0.18, 1.487, 7.55)
+
+[node name="Eyes" type="Marker3D" parent="Overture"]
+position = Vector3(-0.141, 1.284, 10.054)
+
+[node name="Reveal" type="Node3D" parent="."]
+
+[node name="First" type="Marker3D" parent="Reveal"]
+position = Vector3(3.369, 0.857, 15.178)
+
+[node name="Group" type="Marker3D" parent="Reveal"]
+position = Vector3(0, 1.357, 9.12)
+
+[node name="Second" type="Marker3D" parent="Reveal"]
+position = Vector3(0, 2.98, 16.651)
+
+[node name="Wands" type="Marker3D" parent="Reveal"]
+position = Vector3(0, 4.835, 3.39)
+
+[node name="Top" type="Marker3D" parent="Reveal"]
+position = Vector3(-2.084, 10.8, 13.911)
+
+[node name="Clock" type="Marker3D" parent="Reveal"]
+position = Vector3(0, 12.148, -12.142)

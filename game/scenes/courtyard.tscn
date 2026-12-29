@@ -1,0 +1,904 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/friendship/kitten_trail.tscn" id="kitten_trail"]
+[ext_resource type="Script" path="res://game/authoring/district.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/staircase.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/clock.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/rotunda.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/belfry.tscn" id="7"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/spire.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/upper_spire.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/props/castle_wall.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/props/gate_tower.tscn" id="turret"]
+[ext_resource type="PackedScene" path="res://game/props/arcade.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://game/props/portal.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://game/props/bench.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://game/props/lantern.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://game/props/pine.tscn" id="16"]
+[ext_resource type="Script" path="res://game/authoring/curtain_wall.gd" id="17"]
+[ext_resource type="PackedScene" path="res://game/props/parapet.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://game/props/southern_arch.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://game/props/sconce.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://game/props/maple.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://game/props/seasonal.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://game/props/gourds.tscn" id="harvest"]
+
+[ext_resource type="PackedScene" path="res://game/rooms/hall.tscn" id="23"]
+
+[ext_resource type="Script" path="res://game/authoring/firework_shell.gd" id="24"]
+
+[ext_resource type="PackedScene" path="res://game/outings/nika.tscn" id="nika"]
+
+[ext_resource type="PackedScene" path="res://game/outings/alt.tscn" id="alt"]
+
+[ext_resource type="PackedScene" path="res://game/outings/filipp.tscn" id="filipp"]
+
+[ext_resource type="PackedScene" path="res://game/props/owls.tscn" id="owls"]
+
+[ext_resource type="PackedScene" path="res://game/props/garden.tscn" id="garden"]
+[ext_resource type="PackedScene" path="res://game/places/finale.tscn" id="finale"]
+[ext_resource type="Script" path="res://game/authoring/sorting_site.gd" id="site"]
+[ext_resource type="PackedScene" path="res://game/places/sorting.tscn" id="banquet"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="star_bounds"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="Constellation"]
+size = Vector3(29.2, 13, 38.2)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(31.7, 0.1, 30.5)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(31.7, 0.1, 3.5)
+
+[sub_resource type="CylinderShape3D" id="Shape_6"]
+height = 0.1
+radius = 8.26
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(62.24, 0.1, 1.9)
+
+[sub_resource type="BoxShape3D" id="Takeoff"]
+size = Vector3(23.2, 0.1, 15.8)
+
+[node name="Courtyard" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Flagstones" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lawns.wsp"
+model = "lawn_autumn"
+variants = PackedStringArray("lawn_autumn", "lawn_winter", "lawn_spring", "lawn_summer")
+
+[node name="Yard" type="Area3D" parent="Flagstones"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Flagstones/Yard"]
+position = Vector3(0, 0, 3.8)
+shape = SubResource("Shape_0")
+
+[node name="OpenSky" type="Area3D" parent="Flagstones"]
+script = ExtResource("3")
+priority_order = 2
+can_fly = true
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Flagstones/OpenSky"]
+position = Vector3(0, 0, 8.9)
+shape = SubResource("Takeoff")
+
+[node name="LandingZone" type="Area3D" parent="Flagstones"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Flagstones/LandingZone"]
+position = Vector3(0, 0, 19.94)
+shape = SubResource("Shape_3")
+
+[node name="Flowers" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lawns.wsp"
+model = "flowers_autumn"
+variants = PackedStringArray("flowers_autumn", "", "flowers_spring", "flowers_summer")
+hide_at_banquet = true
+
+[node name="Drifts" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lawns.wsp"
+model = "banks"
+variants = PackedStringArray("", "banks", "", "")
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Benches" type="Node3D" parent="."]
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="Stars" type="Node3D" parent="."]
+
+[node name="Start" type="Node3D" parent="."]
+
+[node name="Destinations" type="Node3D" parent="."]
+
+[node name="Staircase" instance=ExtResource("4") parent="Architecture"]
+position = Vector3(0, 0, 0)
+
+[node name="ClockTower" instance=ExtResource("5") parent="Architecture"]
+position = Vector3(0, 4, -19.35)
+
+[node name="Observatory" instance=ExtResource("6") parent="Architecture"]
+position = Vector3(-26, 0, 1.5)
+
+[node name="Belfry" instance=ExtResource("7") parent="Architecture"]
+position = Vector3(26, 0, 1.5)
+
+[node name="Terrace" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/stonework.wsp"
+model = "terrace"
+
+[node name="Library" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/stonework.wsp"
+model = "library"
+flight_margin = 6.65
+position = Vector3(0, 4, -37.4)
+
+[node name="ReadingRoom" parent="Architecture/Library" instance=ExtResource("23")]
+
+[node name="Rotunda" type="Area3D" parent="Architecture/Library"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Большой зал"
+zone = "hall"
+camera_shoulder = 1.49
+camera_lift = -0.1
+indoor = true
+headroom = 10
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/Library/Rotunda"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_6")
+
+[node name="Arrival" type="Marker3D" parent="Architecture/Library"]
+position = Vector3(-1.49, 0, 3.54)
+script = ExtResource("8")
+kind = 0
+key = "hall"
+chart_position = Vector2(50, 11)
+caption = "Большой зал"
+symbol = "hall"
+
+[node name="CoveredWalks" type="Node3D" parent="Architecture"]
+script = ExtResource("2")
+archive = "res://assets/art/walks.wsp"
+model = "walks"
+
+[node name="Arcade" type="Area3D" parent="Architecture/CoveredWalks"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+headroom = 3.74
+priority_order = 4
+
+[node name="Bounds1" type="CollisionShape3D" parent="Architecture/CoveredWalks/Arcade"]
+position = Vector3(0, 4, -15.35)
+shape = SubResource("Shape_10")
+
+[node name="InnerWest" instance=ExtResource("9") parent="Architecture"]
+position = Vector3(-5.09, 3.85, -19.91)
+model = "innerWest"
+
+[node name="OuterWest" instance=ExtResource("10") parent="Architecture"]
+position = Vector3(-11.88, 0, -15.3)
+model = "outerWest"
+
+[node name="WestWall" instance=ExtResource("11") parent="Architecture"]
+position = Vector3(-14, 4, -20.49)
+model = "westWall"
+
+[node name="WestArcade" type="Node3D" parent="Architecture"]
+
+[node name="Bay1" instance=ExtResource("12") parent="Architecture/WestArcade"]
+position = Vector3(-14.55, 0, 14.7)
+rotation = Vector3(0, 1.5707963267948966, 0)
+model = "west0"
+
+[node name="Bay2" instance=ExtResource("12") parent="Architecture/WestArcade"]
+position = Vector3(-14.55, 0, 8.1)
+rotation = Vector3(0, 1.5707963267948966, 0)
+model = "west1"
+
+[node name="Passage" instance=ExtResource("13") parent="Architecture/WestArcade"]
+position = Vector3(-14.55, 0, 1.5)
+rotation = Vector3(0, 1.5707963267948966, 0)
+model = "west2"
+
+[node name="Bay4" instance=ExtResource("12") parent="Architecture/WestArcade"]
+position = Vector3(-14.55, 0, -5.1)
+rotation = Vector3(0, 1.5707963267948966, 0)
+model = "west3"
+
+[node name="Bay5" instance=ExtResource("12") parent="Architecture/WestArcade"]
+position = Vector3(-14.55, 0, -10.776)
+rotation = Vector3(0, 1.5707963267948966, 0)
+model = "west4"
+
+[node name="West1" instance=ExtResource("14") parent="Benches"]
+position = Vector3(-12.33, 0, -6.38)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="West2" instance=ExtResource("14") parent="Benches"]
+position = Vector3(-12.33, 0, 6.432)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="West3" instance=ExtResource("14") parent="Benches"]
+position = Vector3(-12.33, 0, 14.55)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="West1" instance=ExtResource("15") parent="Lanterns"]
+position = Vector3(-5.9, 0, 8.5)
+
+[node name="West2" instance=ExtResource("15") parent="Lanterns"]
+position = Vector3(-6, 0, 14)
+
+[node name="GateWest1" instance=ExtResource("16") parent="Trees"]
+position = Vector3(-6.8, 0, 22.31)
+scale = Vector3(1.11, 1.11, 1.11)
+
+[node name="GateWest2" instance=ExtResource("16") parent="Trees"]
+position = Vector3(-10.2, 0, 23.74)
+rotation = Vector3(0, 1.1, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="GateWest3" instance=ExtResource("16") parent="Trees"]
+position = Vector3(-13.6, 0, 22.58)
+rotation = Vector3(0, 2.2, 0)
+scale = Vector3(1.42, 1.42, 1.42)
+
+[node name="GateWest4" instance=ExtResource("16") parent="Trees"]
+position = Vector3(-17, 0, 23.8)
+rotation = Vector3(0, 3.3000000000000003, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="InnerEast" instance=ExtResource("9") parent="Architecture"]
+position = Vector3(5.09, 3.85, -19.91)
+model = "innerEast"
+
+[node name="OuterEast" instance=ExtResource("10") parent="Architecture"]
+position = Vector3(11.88, 0, -15.3)
+model = "outerEast"
+
+[node name="EastWall" instance=ExtResource("11") parent="Architecture"]
+position = Vector3(14, 4, -20.49)
+model = "eastWall"
+
+[node name="EastArcade" type="Node3D" parent="Architecture"]
+
+[node name="Bay1" instance=ExtResource("12") parent="Architecture/EastArcade"]
+position = Vector3(14.55, 0, -10.776)
+rotation = Vector3(0, -1.5707963267948966, 0)
+model = "east0"
+
+[node name="Bay2" instance=ExtResource("12") parent="Architecture/EastArcade"]
+position = Vector3(14.55, 0, -5.1)
+rotation = Vector3(0, -1.5707963267948966, 0)
+model = "east1"
+
+[node name="Passage" instance=ExtResource("13") parent="Architecture/EastArcade"]
+position = Vector3(14.55, 0, 1.5)
+rotation = Vector3(0, -1.5707963267948966, 0)
+model = "east2"
+
+[node name="Threshold" parent="Architecture/EastArcade/Passage" index="2"]
+camera_side = -1.17
+
+[node name="Bay4" instance=ExtResource("12") parent="Architecture/EastArcade"]
+position = Vector3(14.55, 0, 8.1)
+rotation = Vector3(0, -1.5707963267948966, 0)
+model = "east3"
+
+[node name="Bay5" instance=ExtResource("12") parent="Architecture/EastArcade"]
+position = Vector3(14.55, 0, 14.7)
+rotation = Vector3(0, -1.5707963267948966, 0)
+model = "east4"
+
+[node name="East1" instance=ExtResource("14") parent="Benches"]
+position = Vector3(12.33, 0, -6.38)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="East2" instance=ExtResource("14") parent="Benches"]
+position = Vector3(12.33, 0, 6.432)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="East3" instance=ExtResource("14") parent="Benches"]
+position = Vector3(12.33, 0, 14.55)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="East1" instance=ExtResource("15") parent="Lanterns"]
+position = Vector3(5.9, 0, 8.5)
+
+[node name="East2" instance=ExtResource("15") parent="Lanterns"]
+position = Vector3(6, 0, 14)
+
+[node name="GateEast1" instance=ExtResource("16") parent="Trees"]
+position = Vector3(6.8, 0, 22.31)
+scale = Vector3(1.11, 1.11, 1.11)
+
+[node name="GateEast2" instance=ExtResource("16") parent="Trees"]
+position = Vector3(10.2, 0, 23.74)
+rotation = Vector3(0, 1.1, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="GateEast3" instance=ExtResource("16") parent="Trees"]
+position = Vector3(13.6, 0, 22.58)
+rotation = Vector3(0, 2.2, 0)
+scale = Vector3(1.42, 1.42, 1.42)
+
+[node name="GateEast4" instance=ExtResource("16") parent="Trees"]
+position = Vector3(17, 0, 23.8)
+rotation = Vector3(0, 3.3000000000000003, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="SouthWall" type="Node3D" parent="Architecture"]
+position = Vector3(0, 0, 18.86)
+script = ExtResource("17")
+section = ExtResource("18")
+width = 33
+
+[node name="WestTower" parent="Architecture/SouthWall" instance=ExtResource("turret")]
+position = Vector3(-15.46, 0, -0.94)
+
+[node name="EastTower" parent="Architecture/SouthWall" instance=ExtResource("turret")]
+position = Vector3(15.46, 0, -0.94)
+
+[node name="Arch" instance=ExtResource("19") parent="Architecture/SouthWall"]
+position = Vector3(0, 0, 0)
+hide_at_banquet = true
+
+[node name="West12" instance=ExtResource("20") parent="Architecture/SouthWall"]
+position = Vector3(-12, 2.71, 0)
+hide_at_banquet = true
+
+[node name="West6" instance=ExtResource("20") parent="Architecture/SouthWall"]
+position = Vector3(-6, 2.71, 0)
+hide_at_banquet = true
+
+[node name="East6" instance=ExtResource("20") parent="Architecture/SouthWall"]
+position = Vector3(6, 2.71, 0)
+hide_at_banquet = true
+
+[node name="East12" instance=ExtResource("20") parent="Architecture/SouthWall"]
+position = Vector3(12, 2.71, 0)
+hide_at_banquet = true
+
+[node name="LanternTree" instance=ExtResource("21") parent="Trees"]
+position = Vector3(7.85, 0, 4.78)
+variants = PackedStringArray("tree0_autumn", "tree0_winter", "tree0_spring", "tree0_summer")
+hide_at_banquet = true
+
+[node name="NorthWest" instance=ExtResource("21") parent="Trees"]
+position = Vector3(-9, 0, -5)
+variants = PackedStringArray("tree1_autumn", "tree1_winter", "tree1_spring", "tree1_summer")
+hide_at_banquet = false
+
+[node name="NorthEast" instance=ExtResource("21") parent="Trees"]
+position = Vector3(8, 0, -7)
+variants = PackedStringArray("tree2_autumn", "tree2_winter", "tree2_spring", "tree2_summer")
+hide_at_banquet = false
+
+[node name="SouthWest" instance=ExtResource("21") parent="Trees"]
+position = Vector3(-9.74, 0, 10.66)
+variants = PackedStringArray("tree3_autumn", "tree3_winter", "tree3_spring", "tree3_summer")
+hide_at_banquet = true
+
+[node name="SouthEast" instance=ExtResource("21") parent="Trees"]
+position = Vector3(10.23, 0, 12.1)
+variants = PackedStringArray("tree4_autumn", "tree4_winter", "tree4_spring", "tree4_summer")
+hide_at_banquet = true
+
+[node name="SeasonalGift" instance=ExtResource("22") parent="."]
+position = Vector3(4.47, 0, 5.23)
+
+[node name="Урожай" type="Node3D" parent="."]
+
+[node name="Под елью" parent="Урожай" instance=ExtResource("harvest")]
+position = Vector3(7.05, 0, 6.32)
+
+[node name="У лестницы" parent="Урожай" instance=ExtResource("harvest")]
+position = Vector3(-8.04, 0, -4.15)
+model = "gourdsStairs"
+variants = PackedStringArray("gourdsStairs", "", "", "")
+halo_size = 0.94
+aim_radius = 0.4
+
+[node name="Под клёном" parent="Урожай" instance=ExtResource("harvest")]
+position = Vector3(-6.74, 0, 8.86)
+model = "gourdsMaple"
+variants = PackedStringArray("gourdsMaple", "", "", "")
+halo_size = 0.78
+aim_radius = 0.32
+
+[node name="Эстель Вега" type="Marker3D" parent="People"]
+position = Vector3(1.7, 0, 8.5)
+rotation = Vector3(0, 2.2, 0)
+script = ExtResource("8")
+kind = 3
+index = 0
+caption = "Эстель Вега"
+key = "mentor"
+
+[node name="Ника" parent="People" instance=ExtResource("nika")]
+position = Vector3(-7.12, 0, 2.77)
+
+[node name="Альт" parent="People" instance=ExtResource("alt")]
+position = Vector3(7.3, 0, 8.15)
+
+[node name="Феликс Шип" type="Marker3D" parent="People"]
+position = Vector3(-3.42, 0, 8.64)
+rotation = Vector3(0, -2.27, 0)
+script = ExtResource("8")
+kind = 3
+index = 14
+caption = "Феликс Шип"
+key = "felix"
+
+[node name="CastingArea" type="Area3D" parent="Stars"]
+script = ExtResource("star_bounds")
+position = Vector3(0, 3.9, -0.1)
+key = "constellation"
+monitorable = false
+monitoring = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Reach" type="CollisionShape3D" parent="Stars/CastingArea"]
+shape = SubResource("Constellation")
+
+[node name="Star1" type="Marker3D" parent="Stars"]
+position = Vector3(-4.33, 1.31, 5.2)
+script = ExtResource("8")
+kind = 2
+index = 0
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star1"]
+position = Vector3(3.010, -1.310, 2.680)
+
+[node name="Star2" type="Marker3D" parent="Stars"]
+position = Vector3(1.87, 1.62, 2.4)
+script = ExtResource("8")
+kind = 2
+index = 1
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star2"]
+position = Vector3(-2.460, -1.620, 2.930)
+
+[node name="Star3" type="Marker3D" parent="Stars"]
+position = Vector3(-8.26, 1.27, 0.14)
+script = ExtResource("8")
+kind = 2
+index = 2
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star3"]
+position = Vector3(3.781, -1.270, 2.260)
+
+[node name="Star4" type="Marker3D" parent="Stars"]
+position = Vector3(9.47, 1.3, -1.62)
+script = ExtResource("8")
+kind = 2
+index = 3
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star4"]
+position = Vector3(1.150, -1.300, -3.441)
+
+[node name="Star5" type="Marker3D" parent="Stars"]
+position = Vector3(0.32, 3.55, -6.46)
+script = ExtResource("8")
+kind = 2
+index = 4
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star5"]
+position = Vector3(-1.270, -3.550, 3.964)
+
+[node name="Star6" type="Marker3D" parent="Stars"]
+position = Vector3(-6.3, 5.35, -14.05)
+script = ExtResource("8")
+kind = 2
+index = 5
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star6"]
+position = Vector3(5.010, -0.900, -0.450)
+
+[node name="Star7" type="Marker3D" parent="Stars"]
+position = Vector3(7.85, 1.38, 9.21)
+script = ExtResource("8")
+kind = 2
+index = 6
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star7"]
+position = Vector3(-4.430, -1.380, 2.100)
+
+[node name="Star8" type="Marker3D" parent="Stars"]
+position = Vector3(0.92, 1.43, 15.3)
+script = ExtResource("8")
+kind = 2
+index = 7
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star8"]
+position = Vector3(-1.790, -1.430, -3.584)
+
+[node name="Star9" type="Marker3D" parent="Stars"]
+position = Vector3(-10, 1.26, 6.45)
+script = ExtResource("8")
+kind = 2
+index = 8
+radius = 0.51
+
+[node name="Lookout" type="Marker3D" parent="Stars/Star9"]
+position = Vector3(3.293, -1.260, -1.553)
+
+[node name="FirstPlayer" type="Marker3D" parent="Start"]
+position = Vector3(-1.78, 0, 11.02)
+script = ExtResource("8")
+kind = 1
+key = "left"
+
+[node name="SecondPlayer" type="Marker3D" parent="Start"]
+position = Vector3(-0.16, 0, 11.02)
+script = ExtResource("8")
+kind = 1
+key = "right"
+index = 1
+
+[node name="Двор замка" type="Marker3D" parent="Destinations"]
+position = Vector3(-1.78, 0, 11.02)
+script = ExtResource("8")
+kind = 0
+key = "yard"
+chart_position = Vector2(50, 43)
+caption = "Двор замка"
+symbol = "yard"
+
+[node name="Совятня" parent="Destinations" instance=ExtResource("owls")]
+position = Vector3(-29, 4, -15.3)
+
+[node name="Сад" parent="Destinations" instance=ExtResource("garden")]
+position = Vector3(29, 4, -15.3)
+
+[node name="Теодор Лист" type="Marker3D" parent="Architecture/Library"]
+position = Vector3(5.1, 0, 3.36)
+rotation = Vector3(0, 1.07, 0)
+script = ExtResource("8")
+kind = 3
+caption = "Теодор Лист"
+key = "librarian"
+index = 2
+
+[node name="Филипп" parent="Architecture/Library" instance=ExtResource("filipp")]
+position = Vector3(-4.82, 0, 2.82)
+
+[node name="Fireworks" type="Node3D" parent="."]
+
+[node name="Burst1" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-8.7, 12.5, -10.6)
+beat = -0.56
+tint = Color(1.0,0.20392,0.49412, 1)
+
+[node name="Burst2" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(8.35, 12.1, -11.2)
+beat = -0.36
+tint = Color(1.0,0.71373,0.25882, 1)
+
+[node name="Burst3" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-6.68, 11.4, -9.69)
+beat = 0.83
+tint = Color(0.2549,0.79216,1.0, 1)
+
+[node name="Burst4" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(9.71, 13.04, -11.5)
+beat = 1.32
+tint = Color(1.0,0.20392,0.49412, 1)
+
+[node name="Burst5" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-9.5, 13.52, -11.53)
+beat = 2.41
+tint = Color(1.0,0.89412,0.57647, 1)
+
+[node name="Burst6" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(7.3, 11.02, -10.3)
+beat = 2.57
+tint = Color(0.75686,0.47451,1.0, 1)
+
+[node name="Burst7" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-7.52, 12.6, -10.8)
+beat = 3.84
+tint = Color(1.0,0.71373,0.25882, 1)
+
+[node name="Burst8" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(8.1, 13.13, -11.1)
+beat = 4.57
+tint = Color(0.2549,0.79216,1.0, 1)
+
+[node name="Burst9" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-9.24, 11.6, -10.61)
+beat = 5.4
+tint = Color(0.75686,0.47451,1.0, 1)
+
+[node name="Burst10" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(9.46, 11.7, -11.46)
+beat = 5.82
+tint = Color(1.0,0.89412,0.57647, 1)
+
+[node name="Burst11" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-7.48, 13.1, -11.5)
+beat = 6.63
+tint = Color(1.0,0.20392,0.49412, 1)
+
+[node name="Burst12" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(8.6, 12.17, -10.91)
+beat = 7.28
+tint = Color(1.0,0.71373,0.25882, 1)
+
+[node name="Burst13" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-9.35, 12.85, -11.23)
+beat = 8.14
+tint = Color(0.2549,0.79216,1.0, 1)
+
+[node name="Burst14" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(9.76, 13.41, -11.61)
+beat = 8.27
+tint = Color(1.0,0.20392,0.49412, 1)
+
+[node name="Burst15" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(-6.88, 10.9, -9.78)
+beat = 9.05
+tint = Color(1.0,0.71373,0.25882, 1)
+
+[node name="Burst16" type="Marker3D" parent="Fireworks"]
+script = ExtResource("24")
+position = Vector3(6.46, 10.84, -10.48)
+beat = 9.15
+tint = Color(0.2549,0.79216,1.0, 1)
+
+[node name="Finale" parent="." instance=ExtResource("finale")]
+preview_cast = false
+
+[node name="Distribution" type="Marker3D" parent="."]
+script = ExtResource("site")
+setting = ExtResource("banquet")
+
+[node name="Свет гирлянд" type="Marker3D" parent="Trees/LanternTree"]
+script = ExtResource("pool")
+position = Vector3(-0.48, 0, 0.27)
+radii = Vector2(6.3, 6.2)
+strength = 0.91
+seasons = 2
+
+[node name="Огни сводчатой галереи" type="Marker3D" parent="Architecture/CoveredWalks"]
+script = ExtResource("pool")
+radii = Vector2(2.85, 3.08)
+strength = 0.55
+from_fixtures = true
+
+[node name="Свет арки 1" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(0, 0, 8.15)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 2" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(4.075, 0, 7.058)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 3" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(7.058, 0, 4.075)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 4" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(8.15, 0, 0)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 5" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(7.058, 0, -4.075)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 6" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(4.075, 0, -7.058)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 7" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(0, 0, -8.15)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 8" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(-4.075, 0, -7.058)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 9" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(-7.058, 0, -4.075)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 10" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(-8.15, 0, 0)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 11" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(-7.058, 0, 4.075)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[node name="Свет арки 12" type="Marker3D" parent="Architecture/Library"]
+script = ExtResource("pool")
+position = Vector3(-4.075, 0, 7.058)
+radii = Vector2(3.7, 3.63)
+strength = 0.65
+
+[editable path="Architecture/EastArcade/Passage"]
+
+[node name="Следы Рыжика" parent="." instance=ExtResource("kitten_trail")]
+
+[node name="Pupils" type="Node3D" parent="."]
+script = ExtResource("pupil_venue")
+key = "yard"
+kind = 4
+where = "во дворе"
+whither = "во двор"
+lines = PackedStringArray("Перемена! Подышу и побегу дальше.", "Спорим, до фонтана… Ой, у нас же нет фонтана. Тогда до ели!", "Во дворе слышно всё сразу: и часы, и сов, и как кто-то жуёт булку.", "Лови момент! Сейчас солнце как раз между башнями.")
+chatter = PackedStringArray("Догоняй!|Сначала доем.", "Ты слышишь часы?|Нет. В том-то и дело!", "Чья это варежка?|Уже наша.")
+
+[node name="BenchA" type="Marker3D" parent="Benches/West2"]
+position = Vector3(-0.5, 0, 0.08)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "chat"
+circle = 1
+access = Vector3(0, 0, -1.05)
+venue = "yard"
+
+[node name="BenchB" type="Marker3D" parent="Benches/West2"]
+position = Vector3(0.5, 0, 0.08)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "listen"
+circle = 1
+access = Vector3(0, 0, -1.05)
+venue = "yard"
+
+[node name="BenchC" type="Marker3D" parent="Benches/East3"]
+position = Vector3(-0.5, 0, 0.08)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "read"
+circle = 2
+access = Vector3(0, 0, -1.05)
+venue = "yard"
+
+[node name="BenchD" type="Marker3D" parent="Benches/East3"]
+position = Vector3(0.5, 0, 0.08)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "chat"
+circle = 2
+access = Vector3(0, 0, -1.05)
+venue = "yard"
+
+[node name="BenchE" type="Marker3D" parent="Benches/West1"]
+position = Vector3(0.0, 0, 0.08)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "read"
+access = Vector3(0, 0, -1.05)
+venue = "yard"
+
+[node name="Ring1" type="Marker3D" parent="Pupils"]
+position = Vector3(-4.6, 0, 11.9)
+rotation = Vector3(0, 2.678, 0)
+script = ExtResource("pupil_spot")
+task = "chat"
+circle = 3
+
+[node name="Ring2" type="Marker3D" parent="Pupils"]
+position = Vector3(-6.1, 0, 12.3)
+rotation = Vector3(0, -2.182, 0)
+script = ExtResource("pupil_spot")
+task = "listen"
+circle = 3
+
+[node name="Ring3" type="Marker3D" parent="Pupils"]
+position = Vector3(-5.0, 0, 14.1)
+rotation = Vector3(0, 0.227, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+circle = 3
+
+[node name="Tree" type="Marker3D" parent="Pupils"]
+position = Vector3(6.1, 0, 7.4)
+rotation = Vector3(0, -0.579, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"
+line = "На этой ели живёт фонарь. Он зажигается, если назвать его по имени. Имя пока не угадали."
+
+[node name="Spell1" type="Marker3D" parent="Pupils"]
+position = Vector3(4.2, 0, 14.9)
+rotation = Vector3(0, -1.678, 0)
+script = ExtResource("pupil_spot")
+task = "spell"
+circle = 4
+
+[node name="Spell2" type="Marker3D" parent="Pupils"]
+position = Vector3(7.4, 0, 15.4)
+rotation = Vector3(0, 1.429, 0)
+script = ExtResource("pupil_spot")
+task = "spell"
+circle = 4

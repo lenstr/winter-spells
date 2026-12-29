@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(1.68, 4, 1.53)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(1.68, 4, 1.53)
+
+[sub_resource type="CylinderShape3D" id="Shape_6"]
+height = 3.8
+radius = 0.56
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(6.6, 2.95, 1.53)
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(2.34, 0.1, 8.5)
+
+[node name="TowerEntrance" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/arcades.wsp"
+model = "west2"
+halo_size = 2.65
+brightness = 1.22
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(-2.46, 2, -1.56)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(2.46, 2, -1.56)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(-3.3, 1.9, 0)
+shape = SubResource("Shape_6")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 4.85, -1.56)
+shape = SubResource("Shape_10")
+
+[node name="Walkway" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+headroom = 3.2
+priority_order = 3
+
+[node name="Bounds1" type="CollisionShape3D" parent="Walkway"]
+position = Vector3(0, 0, -1.86)
+shape = SubResource("Shape_13")
+
+[node name="Threshold" type="Marker3D" parent="."]
+position = Vector3(0, 0, -1.4)
+script = ExtResource("3")
+kind = 5
+key = "tower"
+camera_alignment = Vector2(3.45, 6.1)
+
+[node name="Свет прохода" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, -0.75)
+radii = Vector2(3.2, 4.7)
+strength = 0.64
+
+[node name="Свет из окон" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, 1.55)
+radii = Vector2(4.88, 6)
+strength = 0.36
+
+[node name="Тень колонны" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(1.55, 1.48)
+strength = 0.88
+from_fixtures = true
+fixture_height = Vector2(3.2, 4.1)
+
+[node name="Подвесные фонари" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, 0.78)
+radii = Vector2(2.12, 3.1)
+strength = 0.38
+from_fixtures = true
+fixture_height = Vector2(0, 4.1)

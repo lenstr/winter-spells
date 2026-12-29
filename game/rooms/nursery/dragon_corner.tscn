@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/play_spot.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/dragon_nest.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/hide_pumpkin.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/hide_hat.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/hide_teapot.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/hide_chest.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/hide_acorn.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/hide_cabbage.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/dragon_tail.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/jack_flower.tscn" id="10"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="11"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
+height = 2.4
+radius = 2.4
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_2"]
+height = 1.2
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3"]
+height = 0.8
+radius = 0.42
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_4"]
+height = 1
+radius = 0.42
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(0.86, 0.8, 0.56)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6"]
+height = 0.9
+radius = 0.4
+
+[node name="DragonCorner" type="Node3D"]
+script = ExtResource("1")
+game = "dragon"
+greeting = "Дракончик · Он хочет поиграть в прятки. Слушай, кто хихикает!"
+touch_radius = 0.36
+
+[node name="Nest" parent="." instance=ExtResource("2")]
+position = Vector3(-4.2, 0, 4.55)
+rotation = Vector3(0, 2.234, 0)
+
+[node name="Hideouts" type="Node3D" parent="."]
+
+[node name="Pumpkin" parent="Hideouts" instance=ExtResource("3")]
+position = Vector3(-2.25, 0, -1.62)
+rotation = Vector3(0, 0.1745, 0)
+
+[node name="Hat" parent="Hideouts" instance=ExtResource("4")]
+position = Vector3(2.35, 0, -1.62)
+rotation = Vector3(0, -0.1745, 0)
+
+[node name="Teapot" parent="Hideouts" instance=ExtResource("5")]
+position = Vector3(-2.3, 0, 5.05)
+rotation = Vector3(0, 2.8798, 0)
+
+[node name="Chest" parent="Hideouts" instance=ExtResource("6")]
+position = Vector3(2.25, 0, 5.1)
+rotation = Vector3(0, -2.9322, 0)
+
+[node name="Acorn" parent="Hideouts" instance=ExtResource("7")]
+position = Vector3(-4.62, 0, -1.72)
+rotation = Vector3(0, 0.6283, 0)
+
+[node name="Cabbage" parent="Hideouts" instance=ExtResource("8")]
+position = Vector3(4.95, 0, -1.62)
+rotation = Vector3(0, -0.733, 0)
+
+[node name="Tail" parent="." instance=ExtResource("9")]
+position = Vector3(-3, 0.4, -1.7)
+visible = false
+
+[node name="Jack" parent="." instance=ExtResource("10")]
+position = Vector3(3, 0.3, -1.7)
+visible = false
+
+[node name="Reach" type="Area3D" parent="."]
+script = ExtResource("11")
+key = "dragon"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Reach"]
+position = Vector3(-4.2, 1, 4.55)
+shape = SubResource("CylinderShape3D_1")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Body"]
+position = Vector3(-4.2, 0.6, 4.55)
+shape = SubResource("CylinderShape3D_2")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(-2.25, 0.4, -1.62)
+shape = SubResource("CylinderShape3D_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(2.35, 0.5, -1.62)
+shape = SubResource("CylinderShape3D_4")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Body"]
+position = Vector3(-2.3, 0.4, 5.05)
+shape = SubResource("CylinderShape3D_3")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Body"]
+position = Vector3(2.25, 0.4, 5.1)
+rotation = Vector3(0, -2.9322, 0)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Body"]
+position = Vector3(-4.62, 0.45, -1.72)
+shape = SubResource("CylinderShape3D_6")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Body"]
+position = Vector3(4.95, 0.45, -1.62)
+shape = SubResource("CylinderShape3D_6")

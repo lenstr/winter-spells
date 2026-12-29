@@ -1,0 +1,694 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="sector"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="piece"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="floor"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="anchor"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+[ext_resource type="PackedScene" path="res://game/academy/spell_seal.tscn" id="seal"]
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(0.41, 10, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(3.74, 5.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape3"]
+size = Vector3(5.3, 10, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape4"]
+size = Vector3(2.9, 5.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape5"]
+size = Vector3(8.78, 10, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape6"]
+size = Vector3(4.24, 5.1, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape7"]
+size = Vector3(0.4, 10, 1.7)
+
+[sub_resource type="BoxShape3D" id="Shape8"]
+size = Vector3(0.4, 6.7, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape9"]
+size = Vector3(0.4, 10, 7)
+
+[sub_resource type="BoxShape3D" id="Shape10"]
+size = Vector3(0.4, 5.8, 3)
+
+[sub_resource type="BoxShape3D" id="Shape11"]
+size = Vector3(21.2, 0.1, 15)
+
+[sub_resource type="BoxShape3D" id="Shape12"]
+size = Vector3(4.24, 0.1, 0.4)
+
+[sub_resource type="CylinderShape3D" id="Shape13"]
+height = 10
+radius = 0.42
+
+[sub_resource type="BoxShape3D" id="Shape14"]
+size = Vector3(0.6, 0.9, 2.6)
+
+[sub_resource type="BoxShape3D" id="Shape15"]
+size = Vector3(2.6, 0.9, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape16"]
+size = Vector3(3.74, 0.1, 1.35)
+
+[sub_resource type="BoxShape3D" id="Shape17"]
+size = Vector3(3.74, 0.1, 12)
+
+[sub_resource type="BoxShape3D" id="Shape18"]
+size = Vector3(3.74, 0.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape19"]
+size = Vector3(0.42, 11.9, 13.6)
+
+[sub_resource type="BoxShape3D" id="Shape20"]
+size = Vector3(5.9, 6.1, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape21"]
+size = Vector3(0.3, 6.1, 5.8)
+
+[sub_resource type="BoxShape3D" id="Shape22"]
+size = Vector3(0.3, 6.1, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape23"]
+size = Vector3(0.3, 2.8, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape24"]
+size = Vector3(0.3, 6.1, 2.1)
+
+[sub_resource type="BoxShape3D" id="Shape25"]
+size = Vector3(5.3, 0.1, 5.2)
+
+[sub_resource type="BoxShape3D" id="Shape26"]
+size = Vector3(0.8, 0.1, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape27"]
+size = Vector3(0.6, 0.9, 2.2)
+
+[sub_resource type="BoxShape3D" id="Exhibit"]
+size = Vector3(0.9, 1.4, 0.9)
+
+[node name="Atrium" type="Node3D"]
+script = ExtResource("sector")
+key = "atrium"
+visible_distance = 44
+warm_distance = 9
+
+[node name="Hall" type="Node3D" parent="."]
+position = Vector3(0, -10, 44)
+
+[node name="Shell" type="Node3D" parent="Hall"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "atrium"
+clearance = 0.34
+camera_margin = 0.14
+
+[node name="Walls" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-10.695, 14.9, -51.2)
+shape = SubResource("Shape1")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-8.62, 17.3, -51.2)
+shape = SubResource("Shape2")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-4.1, 14.9, -51.2)
+shape = SubResource("Shape3")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(0, 17.05, -51.2)
+shape = SubResource("Shape4")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(4.1, 14.9, -51.2)
+shape = SubResource("Shape3")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(8.62, 17.3, -51.2)
+shape = SubResource("Shape2")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(10.695, 14.9, -51.2)
+shape = SubResource("Shape1")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-6.51, 14.9, -36)
+shape = SubResource("Shape5")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(0, 17.35, -36)
+shape = SubResource("Shape6")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(6.51, 14.9, -36)
+shape = SubResource("Shape5")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-10.7, 14.9, -50.55)
+shape = SubResource("Shape7")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-10.7, 16.55, -48.6)
+shape = SubResource("Shape8")
+
+[node name="Bounds13" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-10.7, 14.9, -44)
+shape = SubResource("Shape9")
+
+[node name="Bounds14" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-10.7, 17, -39)
+shape = SubResource("Shape10")
+
+[node name="Bounds15" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(-10.7, 14.9, -36.65)
+shape = SubResource("Shape7")
+
+[node name="Bounds16" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(10.7, 14.9, -50.55)
+shape = SubResource("Shape7")
+
+[node name="Bounds17" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(10.7, 16.55, -48.6)
+shape = SubResource("Shape8")
+
+[node name="Bounds18" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(10.7, 14.9, -44)
+shape = SubResource("Shape9")
+
+[node name="Bounds19" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(10.7, 17, -39)
+shape = SubResource("Shape10")
+
+[node name="Bounds20" type="CollisionShape3D" parent="Hall/Shell/Walls"]
+position = Vector3(10.7, 14.9, -36.65)
+shape = SubResource("Shape7")
+
+[node name="Walk" type="Area3D" parent="Hall/Shell"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный атриум"
+zone = "atrium"
+indoor = true
+priority_order = 7
+headroom = 9.4
+camera_shoulder = 0.42
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Walk"]
+position = Vector3(0, 10, -43.7)
+shape = SubResource("Shape11")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Walk"]
+position = Vector3(0, 10, -36.1)
+shape = SubResource("Shape12")
+
+[node name="Columns" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Columns"]
+position = Vector3(-5.9, 15, -41.6)
+shape = SubResource("Shape13")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Columns"]
+position = Vector3(-5.9, 15, -46.2)
+shape = SubResource("Shape13")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/Columns"]
+position = Vector3(5.9, 15, -41.6)
+shape = SubResource("Shape13")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/Columns"]
+position = Vector3(5.9, 15, -46.2)
+shape = SubResource("Shape13")
+
+[node name="Seats" type="StaticBody3D" parent="Hall/Shell"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/Shell/Seats"]
+position = Vector3(-10.02, 10.45, -44.9)
+shape = SubResource("Shape14")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/Shell/Seats"]
+position = Vector3(10.02, 10.45, -44.9)
+shape = SubResource("Shape14")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/Shell/Seats"]
+position = Vector3(-6.3, 10.45, -36.7)
+shape = SubResource("Shape15")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/Shell/Seats"]
+position = Vector3(6.3, 10.45, -36.7)
+shape = SubResource("Shape15")
+
+[node name="WestFlight" type="Node3D" parent="Hall"]
+
+[node name="Foot" type="Area3D" parent="Hall/WestFlight"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лестница четвёртого этажа"
+zone = "summit_stairs"
+indoor = true
+priority_order = 8
+headroom = 5.9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/WestFlight/Foot"]
+position = Vector3(-8.62, 10, -51.675)
+shape = SubResource("Shape16")
+
+[node name="Steps" type="Area3D" parent="Hall/WestFlight"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лестница четвёртого этажа"
+zone = "summit_stairs"
+rise = 5
+tread_count = 39
+tread_offset = 0
+indoor = true
+priority_order = 10
+headroom = 5.9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/WestFlight/Steps"]
+position = Vector3(-8.62, 12.5, -58.3)
+shape = SubResource("Shape17")
+
+[node name="Head" type="Area3D" parent="Hall/WestFlight"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лестница четвёртого этажа"
+zone = "summit_stairs"
+indoor = true
+priority_order = 8
+headroom = 5.9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/WestFlight/Head"]
+position = Vector3(-8.62, 15, -64.85)
+shape = SubResource("Shape18")
+
+[node name="Rails" type="Node3D" parent="Hall/WestFlight"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = ""
+clearance = 0.3
+camera_margin = 0.1
+
+[node name="Body" type="StaticBody3D" parent="Hall/WestFlight/Rails"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/WestFlight/Rails/Body"]
+position = Vector3(-10.58, 15.45, -58.2)
+shape = SubResource("Shape19")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/WestFlight/Rails/Body"]
+position = Vector3(-6.66, 15.45, -58.2)
+shape = SubResource("Shape19")
+
+[node name="Threshold" type="Marker3D" parent="Hall/WestFlight"]
+position = Vector3(-8.62, 10, -51.1)
+script = ExtResource("anchor")
+kind = 5
+key = "summit_west"
+approach = Vector2(3.4, 3.6)
+
+[node name="NookWest" type="Node3D" parent="Hall"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "nook0"
+clearance = 0.32
+camera_margin = 0.12
+
+[node name="Walls" type="StaticBody3D" parent="Hall/NookWest"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/NookWest/Walls"]
+position = Vector3(-13.75, 12.95, -51.05)
+shape = SubResource("Shape20")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/NookWest/Walls"]
+position = Vector3(-13.75, 12.95, -45.55)
+shape = SubResource("Shape20")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/NookWest/Walls"]
+position = Vector3(-16.55, 12.95, -48.3)
+shape = SubResource("Shape21")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/NookWest/Walls"]
+position = Vector3(-10.95, 12.95, -50.45)
+shape = SubResource("Shape22")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/NookWest/Walls"]
+position = Vector3(-10.95, 14.6, -48.6)
+shape = SubResource("Shape23")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/NookWest/Walls"]
+position = Vector3(-10.95, 12.95, -46.45)
+shape = SubResource("Shape24")
+
+[node name="Walk" type="Area3D" parent="Hall/NookWest"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Комната невидимых картин"
+zone = "nook0"
+indoor = true
+priority_order = 8
+headroom = 4.4
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/NookWest/Walk"]
+position = Vector3(-13.75, 10, -48.3)
+shape = SubResource("Shape25")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/NookWest/Walk"]
+position = Vector3(-10.8, 10, -48.6)
+shape = SubResource("Shape26")
+
+[node name="Seat" type="StaticBody3D" parent="Hall/NookWest"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/NookWest/Seat"]
+position = Vector3(-15.9, 10.45, -48.3)
+shape = SubResource("Shape27")
+
+[node name="Exhibit1" type="CollisionShape3D" parent="Hall/NookWest/Seat"]
+position = Vector3(-15.7, 10.7, -50.25)
+shape = SubResource("Exhibit")
+
+[node name="Exhibit2" type="CollisionShape3D" parent="Hall/NookWest/Seat"]
+position = Vector3(-15.7, 10.7, -46.35)
+shape = SubResource("Exhibit")
+
+[node name="DoorWest" type="Marker3D" parent="Hall"]
+position = Vector3(-11, 10, -39)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("anchor")
+kind = 5
+key = "classroom2"
+
+[node name="SignWest" type="Node3D" parent="Hall"]
+position = Vector3(-10.36, 14.62, -39)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "signStars"
+
+[node name="SignUpWest" type="Node3D" parent="Hall"]
+position = Vector3(-8.62, 15.2, -50.82)
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "signUp"
+
+[node name="EastFlight" type="Node3D" parent="Hall"]
+
+[node name="Foot" type="Area3D" parent="Hall/EastFlight"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лестница четвёртого этажа"
+zone = "summit_stairs"
+indoor = true
+priority_order = 8
+headroom = 5.9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/EastFlight/Foot"]
+position = Vector3(8.62, 10, -51.675)
+shape = SubResource("Shape16")
+
+[node name="Steps" type="Area3D" parent="Hall/EastFlight"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лестница четвёртого этажа"
+zone = "summit_stairs"
+rise = 5
+tread_count = 39
+tread_offset = 0
+indoor = true
+priority_order = 10
+headroom = 5.9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/EastFlight/Steps"]
+position = Vector3(8.62, 12.5, -58.3)
+shape = SubResource("Shape17")
+
+[node name="Head" type="Area3D" parent="Hall/EastFlight"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Лестница четвёртого этажа"
+zone = "summit_stairs"
+indoor = true
+priority_order = 8
+headroom = 5.9
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/EastFlight/Head"]
+position = Vector3(8.62, 15, -64.85)
+shape = SubResource("Shape18")
+
+[node name="Rails" type="Node3D" parent="Hall/EastFlight"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = ""
+clearance = 0.3
+camera_margin = 0.1
+
+[node name="Body" type="StaticBody3D" parent="Hall/EastFlight/Rails"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/EastFlight/Rails/Body"]
+position = Vector3(6.66, 15.45, -58.2)
+shape = SubResource("Shape19")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/EastFlight/Rails/Body"]
+position = Vector3(10.58, 15.45, -58.2)
+shape = SubResource("Shape19")
+
+[node name="Threshold" type="Marker3D" parent="Hall/EastFlight"]
+position = Vector3(8.62, 10, -51.1)
+script = ExtResource("anchor")
+kind = 5
+key = "summit_east"
+approach = Vector2(3.4, 3.6)
+
+[node name="NookEast" type="Node3D" parent="Hall"]
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "nook1"
+clearance = 0.32
+camera_margin = 0.12
+
+[node name="Walls" type="StaticBody3D" parent="Hall/NookEast"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/NookEast/Walls"]
+position = Vector3(13.75, 12.95, -51.05)
+shape = SubResource("Shape20")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/NookEast/Walls"]
+position = Vector3(13.75, 12.95, -45.55)
+shape = SubResource("Shape20")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Hall/NookEast/Walls"]
+position = Vector3(10.95, 12.95, -50.45)
+shape = SubResource("Shape22")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Hall/NookEast/Walls"]
+position = Vector3(10.95, 14.6, -48.6)
+shape = SubResource("Shape23")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Hall/NookEast/Walls"]
+position = Vector3(10.95, 12.95, -46.45)
+shape = SubResource("Shape24")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Hall/NookEast/Walls"]
+position = Vector3(16.55, 12.95, -48.3)
+shape = SubResource("Shape21")
+
+[node name="Walk" type="Area3D" parent="Hall/NookEast"]
+script = ExtResource("floor")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Мышиная библиотека"
+zone = "nook1"
+indoor = true
+priority_order = 8
+headroom = 4.4
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/NookEast/Walk"]
+position = Vector3(13.75, 10, -48.3)
+shape = SubResource("Shape25")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Hall/NookEast/Walk"]
+position = Vector3(10.8, 10, -48.6)
+shape = SubResource("Shape26")
+
+[node name="Seat" type="StaticBody3D" parent="Hall/NookEast"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Hall/NookEast/Seat"]
+position = Vector3(15.9, 10.45, -48.3)
+shape = SubResource("Shape27")
+
+[node name="Exhibit1" type="CollisionShape3D" parent="Hall/NookEast/Seat"]
+position = Vector3(15.7, 10.7, -50.25)
+shape = SubResource("Exhibit")
+
+[node name="Exhibit2" type="CollisionShape3D" parent="Hall/NookEast/Seat"]
+position = Vector3(15.7, 10.7, -46.35)
+shape = SubResource("Exhibit")
+
+[node name="DoorEast" type="Marker3D" parent="Hall"]
+position = Vector3(11, 10, -39)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("anchor")
+kind = 5
+key = "classroom3"
+
+[node name="SignEast" type="Node3D" parent="Hall"]
+position = Vector3(10.36, 14.62, -39)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "signWinds"
+
+[node name="SignUpEast" type="Node3D" parent="Hall"]
+position = Vector3(8.62, 15.2, -50.82)
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "signUp"
+
+[node name="SignGarden" type="Node3D" parent="Hall"]
+position = Vector3(0, 14.75, -50.82)
+script = ExtResource("piece")
+archive = "res://assets/art/summit.wsp"
+model = "signGarden"
+
+[node name="Lantern" type="OmniLight3D" parent="."]
+position = Vector3(0, 6, 0.3)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 2.4
+omni_range = 13
+
+[node name="LampWest" type="OmniLight3D" parent="."]
+position = Vector3(-7.4, 4.2, 4.8)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.9
+omni_range = 9
+
+[node name="FireWest" type="OmniLight3D" parent="."]
+position = Vector3(-7.4, 4.2, -4)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.9
+omni_range = 9
+
+[node name="ClimbWest" type="OmniLight3D" parent="."]
+position = Vector3(-8.62, 7.2, -14)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.7
+omni_range = 10
+
+[node name="LampEast" type="OmniLight3D" parent="."]
+position = Vector3(7.4, 4.2, 4.8)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.9
+omni_range = 9
+
+[node name="FireEast" type="OmniLight3D" parent="."]
+position = Vector3(7.4, 4.2, -4)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.9
+omni_range = 9
+
+[node name="ClimbEast" type="OmniLight3D" parent="."]
+position = Vector3(8.62, 7.2, -14)
+light_color = Color(1, 0.74, 0.55, 1)
+light_energy = 1.7
+omni_range = 10
+
+[node name="Seals" type="Node3D" parent="."]
+
+[node name="Paintings" parent="Seals" instance=ExtResource("seal")]
+room_key = "paintings"
+position = Vector3(-10.9, 0, -4.6)
+rotation = Vector3(0, 1.5707964, 0)
+opening = 2.2
+spell = "vision"
+caption = "Туманная стена"
+clue = "Стена тут будто дышит. За туманом висят картины, которых никто не видит."
+height = 3.2
+
+[node name="Burrow" parent="Seals" instance=ExtResource("seal")]
+room_key = "burrow"
+position = Vector3(10.9, 0, -4.6)
+rotation = Vector3(0, -1.5707964, 0)
+opening = 2.2
+spell = "mouse"
+caption = "Мышиный лаз"
+clue = "За книгами шуршат лапки. Пройдёт только тот, кто умеет стать мышкой."
+height = 3.2
+
+[node name="Pupils" type="Node3D" parent="."]
+script = ExtResource("pupil_venue")
+key = "atrium"
+kind = 4
+where = "в Звёздном атриуме"
+whither = "в Звёздный атриум"
+lines = PackedStringArray("Раньше тут был узкий коридор. Теперь можно крутиться с вытянутыми руками!", "Встань на серебряную розу и загадай этаж. Лестница сама найдётся.")
+chatter = PackedStringArray("На четвёртый этаж налево или направо?|Обе лестницы ведут туда же. Проверяла дважды.")
+
+[node name="Spot1" type="Marker3D" parent="Pupils"]
+position = Vector3(-1, 0, 2.2)
+rotation = Vector3(0, -0.8, 0)
+script = ExtResource("pupil_spot")
+task = "chat"
+circle = 1
+
+[node name="Spot2" type="Marker3D" parent="Pupils"]
+position = Vector3(0.1, 0, 1.4)
+rotation = Vector3(0, 2.34, 0)
+script = ExtResource("pupil_spot")
+task = "listen"
+circle = 1
+
+[node name="Spot3" type="Marker3D" parent="Pupils"]
+position = Vector3(4.2, 0, -4.6)
+rotation = Vector3(0, -0.6, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"

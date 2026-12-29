@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/outing.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/walk_stop.gd" id="2"]
+
+[node name="Ника" type="Node3D"]
+script = ExtResource("1")
+speed = 1.38
+gesture = "point"
+question = "Где прячутся звёзды?"
+reply = "Погляди за деревьями во дворе. А одна взобралась по ступенькам почти до самых часов!"
+curfew = 526
+route_color = Color(0.95, 0.67, 0.47, 1)
+seasonal_route = false
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -2.54, 0)
+script = ExtResource("2")
+kind = 3
+index = 6
+radius = 3.35
+caption = "Ника"
+key = "pupil"
+wait_seconds = 16
+line = "Считаю звёзды. Досчитаю до восьми, моргну — и опять семь. Поможешь?"
+
+[node name="Stop2" type="Marker3D" parent="."]
+position = Vector3(-3.18, 0, -4.47)
+rotation = Vector3(0, -2.31, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 7
+line = "Вот хитрая! Если смотреть от ворот, её совсем не видно за ветками."
+gesture = "lookout"
+
+[node name="Stop3" type="Marker3D" parent="."]
+position = Vector3(-3.01, 0, 5)
+rotation = Vector3(0, -0.1, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 4
+line = "Я дала этой звёздочке имя Пуговка. Она как раз на высоте моего пальто."
+gesture = "inspect"
+
+[node name="Stop4" type="Marker3D" parent="."]
+position = Vector3(-0.25, 0, 13.15)
+rotation = Vector3(0, -0.4, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 11
+line = "Отсюда двор похож на небо. Попробуй соединить звёзды в уме. У меня вышел чайник!"
+
+[node name="Stop5" type="Marker3D" parent="."]
+position = Vector3(1.84, 0, 8.73)
+rotation = Vector3(0, 0.21, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 6
+line = "Хочешь фокус? Погаси фонарь палочкой и посмотри, как ярко засияют звёзды."
+evening = true
+evening_line = "Все огни на месте. Смотри, как у фонаря дрожит тень от ветки!"

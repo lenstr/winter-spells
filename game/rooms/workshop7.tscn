@@ -1,0 +1,348 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/friendship/bakery_corner.tscn" id="corner"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(15, 5.8, 0.24)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(15, 5.8, 0.24)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.25, 5.8, 6.4)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(14.2, 0.1, 5.6000000000000005)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(1.78, 0.1, 2.76)
+
+[sub_resource type="CylinderShape3D" id="Shape_15"]
+height = 3.388
+radius = 0.84
+
+[sub_resource type="CylinderShape3D" id="Shape_19"]
+height = 3.388
+radius = 0.84
+
+[sub_resource type="CylinderShape3D" id="Shape_23"]
+height = 3.388
+radius = 0.84
+
+[sub_resource type="CylinderShape3D" id="Shape_27"]
+height = 3.034
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_31"]
+height = 3.034
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_35"]
+height = 3.034
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_39"]
+height = 2.793
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_43"]
+height = 2.793
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_47"]
+height = 2.793
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_51"]
+height = 1.912
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_55"]
+height = 1.912
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_59"]
+height = 1.912
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="Shape_63"]
+height = 1.59437
+radius = 0.51
+
+[sub_resource type="CylinderShape3D" id="Shape_67"]
+height = 1.59437
+radius = 0.51
+
+[node name="Bakery" type="Node3D"]
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "annex7"
+
+[node name="Body" type="StaticBody3D" parent="Walls"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Walls/Body"]
+position = Vector3(0, 2.9, -3.15)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Walls/Body"]
+position = Vector3(0, 2.9, 3.15)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Walls/Body"]
+position = Vector3(-7.46, 2.9, 0)
+shape = SubResource("Shape_6")
+
+[node name="Interior" type="Node3D" parent="."]
+script = ExtResource("2")
+key = "workshop7"
+visible_distance = 23.6
+warm_distance = 8
+
+[node name="Lining" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "lining7"
+
+[node name="RoomFloor" type="Area3D" parent="Interior"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Пекарня"
+zone = "workshop7"
+indoor = true
+priority_order = 7
+headroom = 6.96
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/RoomFloor"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/RoomFloor"]
+position = Vector3(7.35, 0, -0.9)
+shape = SubResource("Shape_12")
+
+[node name="Arrival" type="Marker3D" parent="Interior"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("4")
+kind = 6
+key = "class12"
+index = 12
+caption = "Пекарня"
+
+[node name="LampLeft" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "LampLeft"
+position = Vector3(-3.65, 4.93, 0)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="LampRight" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "LampRight"
+position = Vector3(3.65, 4.93, 0)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Oven" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "Oven"
+position = Vector3(0, 0, -2.31)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Oven"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Oven/Body"]
+position = Vector3(-1.18, 1.694, 0)
+shape = SubResource("Shape_15")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/Oven/Body"]
+position = Vector3(0, 1.694, 0)
+shape = SubResource("Shape_19")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/Oven/Body"]
+position = Vector3(1.18, 1.694, 0)
+shape = SubResource("Shape_23")
+
+[node name="Focus" type="Marker3D" parent="Interior/Oven"]
+position = Vector3(0, 1.62, 0)
+script = ExtResource("4")
+radius = 3.05
+kind = 4
+key = "workshop7"
+caption = "Испечь печенье"
+index = 7
+
+[node name="BreadWest" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "BreadWest"
+position = Vector3(-4.3, 0, -2.28)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/BreadWest"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/BreadWest/Body"]
+position = Vector3(-1.14, 1.517, 0)
+shape = SubResource("Shape_27")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/BreadWest/Body"]
+position = Vector3(0, 1.517, 0)
+shape = SubResource("Shape_31")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/BreadWest/Body"]
+position = Vector3(1.14, 1.517, 0)
+shape = SubResource("Shape_35")
+
+[node name="BreadEast" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "BreadEast"
+position = Vector3(4.3, 0, -2.28)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/BreadEast"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/BreadEast/Body"]
+position = Vector3(-1.14, 1.3965, 0)
+shape = SubResource("Shape_39")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/BreadEast/Body"]
+position = Vector3(0, 1.3965, 0)
+shape = SubResource("Shape_43")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/BreadEast/Body"]
+position = Vector3(1.14, 1.3965, 0)
+shape = SubResource("Shape_47")
+
+[node name="Counter" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "Counter"
+position = Vector3(0, 0, 2.28)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/Counter"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/Counter/Body"]
+position = Vector3(-1.16, 0.956, 0)
+shape = SubResource("Shape_51")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/Counter/Body"]
+position = Vector3(0, 0.956, 0)
+shape = SubResource("Shape_55")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/Counter/Body"]
+position = Vector3(1.16, 0.956, 0)
+shape = SubResource("Shape_59")
+
+[node name="BasketWest" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "BasketWest"
+position = Vector3(-3.03, 0, 2.23)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/BasketWest"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/BasketWest/Body"]
+position = Vector3(0, 0.797185, 0)
+shape = SubResource("Shape_63")
+
+[node name="BasketEast" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop7.wsp"
+model = "BasketEast"
+position = Vector3(3.03, 0, 2.23)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/BasketEast"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/BasketEast/Body"]
+position = Vector3(0, 0.797185, 0)
+shape = SubResource("Shape_67")
+
+[node name="CeilingLight" type="OmniLight3D" parent="Interior"]
+position = Vector3(0, 4.62, 0)
+light_color = Color(1, 0.756, 0.56, 1)
+light_energy = 2.05
+omni_range = 8
+
+[node name="BakeryCorner" parent="Interior" instance=ExtResource("corner")]
+
+[node name="Pupils" type="Node3D" parent="Interior"]
+script = ExtResource("pupil_venue")
+key = "workshop7"
+kind = 2
+where = "в пекарне"
+whither = "в пекарню"
+doors = PackedVector3Array(7.1, 0, -0.9)
+lines = PackedStringArray("Печенье выходит через три минуты. Одно уже вышло. Само!", "Замешиваю тесто на смешных историях. Так оно лучше поднимается.", "Хлебная полка тёплая, как кошка. Потрогай!", "Эти булочки для гостиной. Ну хорошо, почти все.")
+chatter = PackedStringArray("Пахнет готовым!|Пахнет почти готовым.", "Кто насыпал звёзд?|Это сахар! Наверное.", "Попробуешь?|Я уже дважды.")
+
+[node name="Oven1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-1.55, 0, -0.55)
+rotation = Vector3(0, -0.405, 0)
+script = ExtResource("pupil_spot")
+task = "inspect"
+circle = 1
+
+[node name="Oven2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(1.45, 0, -0.55)
+rotation = Vector3(0, 0.356, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+circle = 1
+
+[node name="Counter1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-1.3, 0, 0.72)
+rotation = Vector3(0, -3.046, 0)
+script = ExtResource("pupil_spot")
+task = "write"
+circle = 2
+
+[node name="Counter2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(1.3, 0, 0.72)
+rotation = Vector3(0, 3.046, 0)
+script = ExtResource("pupil_spot")
+task = "chat"
+circle = 2
+
+[node name="Shelf" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-4.2, 0, -0.65)
+rotation = Vector3(0, 0.061, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"

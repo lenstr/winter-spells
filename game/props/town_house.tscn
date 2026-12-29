@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(7.14, 8.2, 6.17)
+
+[node name="Дом" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/highland.wsp"
+model = "house_0_autumn"
+variants = PackedStringArray("house_0_autumn", "house_0_winter", "house_0_spring", "house_0_summer")
+clearance = 0.38
+halo_size = 1.75
+brightness = 0.71
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 4.1, -3.04)
+shape = SubResource("Shape_0")
+
+[node name="Крыша" type="Marker3D" parent="."]
+script = ExtResource("2")
+position = Vector3(0, 0, -3.04)
+clearance = 17
+footprint = Vector2(7.7, 6.7)
+slope = 1

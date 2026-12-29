@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+if [[ -n "${GODOT:-}" ]]; then
+    editor="$GODOT"
+elif [[ -x /Applications/Godot.app/Contents/MacOS/Godot ]]; then
+    editor=/Applications/Godot.app/Contents/MacOS/Godot
+else
+    editor=godot
+fi
+
+# Godot's ad hoc signing helper uses the same _lipo directory for all
+# universal binaries. Give editor-test and release exports separate scratch
+# directories, even if they run at the same time.
+if [[ " $* " == *" --export-release macOS "* ]]; then
+    temporary="$(mktemp -d "${TMPDIR:-/tmp}/winter-export.XXXXXXXX")"
+    trap 'rm -rf -- "$temporary"' EXIT
+    TMPDIR="$temporary/" "$editor" --path "${WINTER_PROJECT_DIR:-$PWD}" "$@"
+    exit
+fi
+
+exec "$editor" --path "${WINTER_PROJECT_DIR:-$PWD}" "$@"

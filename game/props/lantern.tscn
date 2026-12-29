@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 1.24
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 0.9
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_8"]
+height = 0.34
+radius = 0.16
+
+[node name="Lantern" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/furniture.wsp"
+model = "lantern"
+hide_at_banquet = true
+halo_size = 3.2
+brightness = 1.55
+aim_radius = 0.41
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.65, 0)
+shape = SubResource("Shape_4")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 2.23, 0)
+shape = SubResource("Shape_8")
+
+[node name="Wick" type="Marker3D" parent="."]
+position = Vector3(0, 1.63, 0)
+script = ExtResource("2")
+kind = 4
+key = "lantern"
+caption = "Фонарь"
+radius = 0.45
+
+[node name="Свет у подножия" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(4.5, 4.15)
+strength = 0.92
+from_fixtures = true
+
+[node name="Тень от цоколя" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(1.22, 1.12)
+strength = 1

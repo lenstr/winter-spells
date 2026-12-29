@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="1"]
+
+[node name="Маршрут" type="Node3D"]
+
+[node name="Кольцо1" type="Marker3D" parent="."]
+position = Vector3(0, 27, -4)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 0
+caption = "Вираж 1"
+radius = 4.38
+
+[node name="Кольцо2" type="Marker3D" parent="."]
+position = Vector3(0, 38, -24)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 1
+caption = "Вираж 2"
+radius = 4.38
+
+[node name="Кольцо3" type="Marker3D" parent="."]
+position = Vector3(0, 48, -51)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 2
+caption = "Вираж 3"
+radius = 4.38
+
+[node name="Кольцо4" type="Marker3D" parent="."]
+position = Vector3(-39, 47, -46)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 3
+caption = "Вираж 4"
+radius = 4.38
+
+[node name="Кольцо5" type="Marker3D" parent="."]
+position = Vector3(-54, 30, 1)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 4
+caption = "Вираж 5"
+radius = 4.38
+
+[node name="Кольцо6" type="Marker3D" parent="."]
+position = Vector3(-29, 19, 45)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 5
+caption = "Вираж 6"
+radius = 4.38
+
+[node name="Кольцо7" type="Marker3D" parent="."]
+position = Vector3(8, 19, 61)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 6
+caption = "Вираж 7"
+radius = 4.38
+
+[node name="Кольцо8" type="Marker3D" parent="."]
+position = Vector3(42, 22, 32)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 7
+caption = "Вираж 8"
+radius = 4.38
+
+[node name="Кольцо9" type="Marker3D" parent="."]
+position = Vector3(44, 29, -5)
+script = ExtResource("1")
+kind = 8
+key = "race"
+index = 8
+caption = "Вираж 9"
+radius = 4.38

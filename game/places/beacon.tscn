@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/lighthouse.tscn" id="3"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 0.12
+radius = 5.61
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(5.14, 0.11, 5.48)
+
+[node name="Основание маяка" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "stone"
+brightness = 0.72
+halo_size = 1.51
+
+[node name="Площадка" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Маяк"
+zone = "quay"
+can_fly = true
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Площадка"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_0")
+
+[node name="Башня" instance=ExtResource("3") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Мостки" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "bridge"
+position = Vector3(0, 0, 9)
+brightness = 0.68
+halo_size = 1.82
+
+[node name="Подход" type="Area3D" parent="Мостки"]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Набережная"
+zone = "quay"
+can_fly = true
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Мостки/Подход"]
+position = Vector3(0, 0, -2.61)
+shape = SubResource("Shape_4")

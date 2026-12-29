@@ -1,0 +1,428 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/shoals.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/sea_seed.gd" id="2"]
+
+[node name="Обитатели глубин" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Косяк1" type="Marker3D" parent="."]
+position = Vector3(0, 5.5, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.26172, 14.65288, 9.49502, 0.76872, 0.20884, 18.45668, 9.72389, 0.54024, 0.58098, 17.85211, 8.05475, 0.67683, 0.49541, 16.29850, 9.36839, 0.56756, 0.35289, 14.89157, 8.08071, 0.39761, 0.61353, 18.00787, 9.53933, 0.71747, 0.06334, 19.52536, 8.25025, 0.39793, 0.29693, 15.08886, 9.96588, 0.61634, 0.19231, 15.38931, 9.16564, 0.80968, 0.36309, 18.92528, 9.96034, 0.74032, 0.34392, 18.21581, 8.95172, 0.58982, 0.67466, 18.93304, 9.07826, 0.48659)
+tint = Color(1,0.93,0.88,1)
+
+[node name="Косяк2" type="Marker3D" parent="."]
+position = Vector3(0, 4.2, 0)
+rotation = Vector3(0, 0.8975979010256552, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.45901, 16.92364, 12.97859, 0.48295, 0.18318, 17.58753, 11.90368, 0.56721, 0.03021, 15.58286, 11.70923, 0.42643, 0.41553, 16.32589, 12.95922, 0.36546, 0.07953, 14.25456, 11.67218, 0.75793, 0.16263, 18.32443, 12.74123, 0.65469, 0.41846, 18.70582, 11.55919, 0.46551, 0.41089, 18.15092, 12.88001, 0.75956, 0.35048, 18.99946, 12.44786, 0.80021, 0.47594, 14.29195, 11.42491, 0.55999, 0.09622, 14.95894, 12.14933, 0.73111, 0.29901, 14.55531, 12.25450, 0.57737)
+tint = Color(0.39, 0.94, 1, 1)
+
+[node name="Косяк3" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 1.7951958020513104, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.22098, 32.34423, -1.95123, 0.36291, 0.06575, 32.12967, -2.86002, 0.66350, 0.42484, 35.51516, -1.79584, 0.35604, 0.54755, 31.43322, -2.73050, 0.41181, 0.41520, 35.31723, -2.49140, 0.46918, 0.08539, 31.56485, -2.70951, 0.77128, 0.14193, 33.10293, -1.72441, 0.34441, 0.45612, 30.67904, -2.96957, 0.62270, 0.07486, 30.50453, -2.83657, 0.45471, 0.54134, 36.87414, -2.19146, 0.79755, 0.16392, 30.38722, -1.99182, 0.61412, 0.23871, 34.39547, -2.52804, 0.45928)
+tint = Color(1,0.93,0.88,1)
+
+[node name="Косяк4" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 2.6927937030769655, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.20170, 36.30223, -4.17702, 0.73024, 0.33577, 36.33843, -2.60194, 0.40718, 0.22851, 34.43994, -3.19649, 0.67937, 0.38625, 31.85166, -3.79687, 0.82270, 0.30000, 30.08302, -3.61023, 0.34404, 0.02896, 35.84015, -4.09275, 0.73824, 0.29720, 34.55955, -3.91594, 0.33313, 0.34907, 33.16836, -4.14458, 0.78853, 0.45910, 34.69615, -3.62471, 0.78442, 0.52192, 33.36333, -3.25508, 0.40442, 0.59776, 32.77108, -3.39057, 0.32968, 0.61940, 35.81784, -3.70101, 0.36924)
+tint = Color(0.39, 0.94, 1, 1)
+
+[node name="Косяк5" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.5903916041026207, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.03586, 36.96740, -5.07370, 0.42224, 0.37876, 33.49352, -4.79332, 0.33761, 0.30678, 34.32610, -4.69741, 0.46707, 0.05392, 31.12396, -5.13103, 0.67675, 0.41719, 34.19917, -3.54893, 0.39337, 0.62931, 29.91787, -4.29880, 0.31034, 0.31212, 30.20277, -4.32385, 0.78964, 0.67621, 34.76214, -4.90835, 0.44485, 0.30253, 32.67036, -3.96440, 0.60125, 0.05153, 35.92506, -4.53353, 0.65832, 0.53542, 35.60580, -5.05141, 0.71053, 0.23923, 29.25936, -4.49922, 0.35176)
+tint = Color(1,0.93,0.88,1)
+
+[node name="Косяк6" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 4.487989505128276, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.50636, 30.13649, -5.03008, 0.39934, 0.65406, 34.90536, -5.00394, 0.36292, 0.65462, 32.46647, -5.52946, 0.73416, 0.42791, 34.49414, -5.03621, 0.58264, 0.60071, 30.32960, -5.82570, 0.31366, 0.23868, 34.85060, -5.13467, 0.33367, 0.14646, 31.94262, -5.14902, 0.53876, 0.10156, 34.19661, -5.39194, 0.47202, 0.31764, 33.45831, -5.08449, 0.64524, 0.60287, 34.85414, -5.25226, 0.45076, 0.36896, 32.91863, -5.02647, 0.69882, 0.09641, 30.44841, -4.86284, 0.74637)
+tint = Color(0.39, 0.94, 1, 1)
+
+[node name="Косяк7" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 5.385587406153931, 0)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.27174, 34.70781, -6.06691, 0.59268, 0.10225, 31.61095, -6.35897, 0.76755, 0.52391, 36.50548, -6.07730, 0.76763, 0.54810, 34.18278, -6.34291, 0.56657, 0.64265, 30.73983, -6.13443, 0.49460, 0.49310, 33.91753, -6.50647, 0.63307, 0.41942, 36.54069, -5.38988, 0.47977, 0.25419, 31.68452, -5.89743, 0.81042, 0.53757, 34.19268, -6.23327, 0.43215, 0.17489, 29.17194, -6.87962, 0.41451, 0.51238, 34.08834, -5.70921, 0.43362, 0.11666, 31.08996, -5.64678, 0.59512)
+tint = Color(1,0.93,0.88,1)
+
+[node name="Медуза1" type="Marker3D" parent="."]
+position = Vector3(6.853608163772151, -6.323223004490137, 23.55131443683058)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99,0.54,0.87,1)
+scale = Vector3(0.57904, 0.57904, 0.57904)
+
+[node name="Медуза2" type="Marker3D" parent="."]
+position = Vector3(8.790747388964519, -4.721162211149931, 20.753009942360222)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54,0.99,1,1)
+scale = Vector3(0.62395, 0.62395, 0.62395)
+
+[node name="Медуза3" type="Marker3D" parent="."]
+position = Vector3(8.277008068514988, -6.585838616639375, 20.341470510698855)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84,0.63,1,1)
+scale = Vector3(1.11854, 1.11854, 1.11854)
+
+[node name="Медуза4" type="Marker3D" parent="."]
+position = Vector3(-12.4, -4.4, 27.4)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99,0.54,0.87,1)
+scale = Vector3(1.20963, 1.20963, 1.20963)
+
+[node name="Медуза5" type="Marker3D" parent="."]
+position = Vector3(-9.6, -4.0, 29.2)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54,0.99,1,1)
+scale = Vector3(1.18319, 1.18319, 1.18319)
+
+[node name="Медуза6" type="Marker3D" parent="."]
+position = Vector3(-10.6, -5.2, 26.0)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84,0.63,1,1)
+scale = Vector3(0.7875, 0.7875, 0.7875)
+
+[node name="Медуза7" type="Marker3D" parent="."]
+position = Vector3(28.006383807165548, -2.6005163855850695, -8.586324765346944)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99,0.54,0.87,1)
+scale = Vector3(1.02677, 1.02677, 1.02677)
+
+[node name="Медуза8" type="Marker3D" parent="."]
+position = Vector3(25.054830385139212, -6.881922837346792, -9.314756999723613)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54,0.99,1,1)
+scale = Vector3(0.67298, 0.67298, 0.67298)
+
+[node name="Медуза9" type="Marker3D" parent="."]
+position = Vector3(23.4, -4.6, -8.4)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84,0.63,1,1)
+scale = Vector3(1.0561, 1.0561, 1.0561)
+
+[node name="Медуза10" type="Marker3D" parent="."]
+position = Vector3(-8.832475520903245, -4.8306479446589945, -30.36413103621453)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99,0.54,0.87,1)
+scale = Vector3(0.60538, 0.60538, 0.60538)
+
+[node name="Медуза11" type="Marker3D" parent="."]
+position = Vector3(-10.306464146124199, -5.710388017445802, -29.484677254222333)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54,0.99,1,1)
+scale = Vector3(0.77676, 0.77676, 0.77676)
+
+[node name="Медуза12" type="Marker3D" parent="."]
+position = Vector3(-12.291671006241813, -2.3012717984616753, -30.1726734591648)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84,0.63,1,1)
+scale = Vector3(1.01411, 1.01411, 1.01411)
+
+[node name="Медуза13" type="Marker3D" parent="."]
+position = Vector3(9.457634537247941, -4.40388560667634, -31.546938887797296)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99,0.54,0.87,1)
+scale = Vector3(0.55456, 0.55456, 0.55456)
+
+[node name="Медуза14" type="Marker3D" parent="."]
+position = Vector3(8.67755864164792, -5.200804286450147, -28.768147635273635)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54,0.99,1,1)
+scale = Vector3(0.45035, 0.45035, 0.45035)
+
+[node name="Медуза15" type="Marker3D" parent="."]
+position = Vector3(9.305337377591059, -6.736376363784075, -31.194834514521062)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84,0.63,1,1)
+scale = Vector3(1.0926, 1.0926, 1.0926)
+
+[node name="Жемчужина1" type="Marker3D" parent="."]
+position = Vector3(1.7899999618530273, -9.710000038146973, 23)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина2" type="Marker3D" parent="."]
+position = Vector3(-1.7899999618530273, -9.710000038146973, 23)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина3" type="Marker3D" parent="."]
+position = Vector3(1.7378666400909424, -9.724089622497559, 21.860000610351562)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина4" type="Marker3D" parent="."]
+position = Vector3(-1.7378666400909424, -9.724089622497559, 21.860000610351562)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина5" type="Marker3D" parent="."]
+position = Vector3(1.5957714319229126, -9.764022827148438, 20.719999313354492)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина6" type="Marker3D" parent="."]
+position = Vector3(-1.5957714319229126, -9.764022827148438, 20.719999313354492)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина7" type="Marker3D" parent="."]
+position = Vector3(1.402703046798706, -9.823179244995117, 19.579999923706055)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина8" type="Marker3D" parent="."]
+position = Vector3(-1.402703046798706, -9.823179244995117, 19.579999923706055)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина9" type="Marker3D" parent="."]
+position = Vector3(1.2116369009017944, -9.891755104064941, 18.440000534057617)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина10" type="Marker3D" parent="."]
+position = Vector3(-1.2116369009017944, -9.891755104064941, 18.440000534057617)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина11" type="Marker3D" parent="."]
+position = Vector3(1.0749987363815308, -9.958382606506348, 17.299999237060547)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина12" type="Marker3D" parent="."]
+position = Vector3(-1.0749987363815308, -9.958382606506348, 17.299999237060547)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина13" type="Marker3D" parent="."]
+position = Vector3(1.0302802324295044, -10.012017250061035, 16.15999984741211)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина14" type="Marker3D" parent="."]
+position = Vector3(-1.0302802324295044, -10.012017250061035, 16.15999984741211)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина15" type="Marker3D" parent="."]
+position = Vector3(1.0897514820098877, -10.043768882751465, 15.020000457763672)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина16" type="Marker3D" parent="."]
+position = Vector3(-1.0897514820098877, -10.043768882751465, 15.020000457763672)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина17" type="Marker3D" parent="."]
+position = Vector3(1.2370942831039429, -10.04837417602539, 13.880000114440918)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина18" type="Marker3D" parent="."]
+position = Vector3(-1.2370942831039429, -10.04837417602539, 13.880000114440918)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина19" type="Marker3D" parent="."]
+position = Vector3(1.4318801164627075, -9.099610328674316, 12.739999771118164)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина20" type="Marker3D" parent="."]
+position = Vector3(-1.4318801164627075, -9.099610328674316, 12.739999771118164)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина21" type="Marker3D" parent="."]
+position = Vector3(1.6206622123718262, -7.894164562225342, 11.600000381469727)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина22" type="Marker3D" parent="."]
+position = Vector3(-1.6206622123718262, -7.894164562225342, 11.600000381469727)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина23" type="Marker3D" parent="."]
+position = Vector3(1.7516416311264038, -6.672521114349365, 10.460000038146973)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина24" type="Marker3D" parent="."]
+position = Vector3(-1.7516416311264038, -6.672521114349365, 10.460000038146973)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина25" type="Marker3D" parent="."]
+position = Vector3(1.7888795137405396, -6.0049591064453125, 9.319999694824219)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Жемчужина26" type="Marker3D" parent="."]
+position = Vector3(-1.7888795137405396, -6.0049591064453125, 9.319999694824219)
+script = ExtResource("2")
+species = 2
+tint = Color(0.49,0.99,1,1)
+
+[node name="Рыбки галереи" type="Marker3D" parent="."]
+position = Vector3(0, -1.4, 0.4)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(-0.02380, 2.20000, -0.24621, 0.26657, 0.60277, 2.20000, 0.13573, 0.35042, 1.05061, 2.20000, -0.07810, 0.35706, 1.57529, 2.20000, 0.35933, 0.34585, 2.14786, 2.20000, -0.01667, 0.26481, 2.52997, 2.20000, 0.29549, 0.26680, 3.15093, 2.20000, 0.18285, 0.24952, 3.69686, 2.20000, -0.46369, 0.37870, 4.22821, 2.20000, -0.26254, 0.35620)
+tint = Color(1, 0.93, 0.88, 1)
+
+[node name="Рыбки ротонды" type="Marker3D" parent="."]
+position = Vector3(0, 3.4, -10.5)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.04647, 3.20000, -0.52499, 0.36059, 0.37475, 3.20000, 0.57851, 0.36399, 0.99600, 3.20000, -0.62506, 0.29720, 1.37398, 3.20000, 0.15149, 0.27278, 1.87756, 3.20000, 0.48514, 0.29425, 2.17918, 3.20000, 0.23472, 0.31329, 2.73267, 3.20000, -0.00943, 0.31107, 3.05433, 3.20000, -0.51107, 0.32252, 3.64564, 3.20000, -0.10407, 0.37400)
+tint = Color(0.39, 0.94, 1, 1)
+
+[node name="Рыбки террасы" type="Marker3D" parent="."]
+position = Vector3(0, 11.4, 0.6)
+script = ExtResource("2")
+species = 0
+seeds = PackedVector4Array(0.00796, 6.40000, 0.70856, 0.46378, 0.26437, 6.40000, -0.47790, 0.31643, 0.50792, 6.40000, 0.67997, 0.51865, 0.95027, 6.40000, -0.52507, 0.46513, 1.12553, 6.40000, 0.72251, 0.46386, 1.54992, 6.40000, 0.27449, 0.40460, 1.86968, 6.40000, 0.83868, 0.36044, 2.08748, 6.40000, 0.47347, 0.46999, 2.38212, 6.40000, 0.02002, 0.54191, 2.65519, 6.40000, -0.36155, 0.47153, 2.95539, 6.40000, 0.73592, 0.38143, 3.38492, 6.40000, -0.09230, 0.52128)
+tint = Color(1, 0.93, 0.88, 1)
+
+[node name="Медуза дворца1" type="Marker3D" parent="."]
+position = Vector3(-12.1, 4.7, 1.5)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99, 0.54, 0.87, 1)
+scale = Vector3(0.62, 0.62, 0.62)
+
+[node name="Медуза дворца2" type="Marker3D" parent="."]
+position = Vector3(-9.7, 4.2, -1.3)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54, 0.99, 1, 1)
+scale = Vector3(0.46, 0.46, 0.46)
+
+[node name="Медуза дворца3" type="Marker3D" parent="."]
+position = Vector3(-11.2, 5.2, 4.6)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84, 0.63, 1, 1)
+scale = Vector3(0.52, 0.52, 0.52)
+
+[node name="Медуза дворца4" type="Marker3D" parent="."]
+position = Vector3(-12.6, 3.9, -2.0)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54, 0.99, 1, 1)
+scale = Vector3(0.36, 0.36, 0.36)
+
+[node name="Медуза дворца5" type="Marker3D" parent="."]
+position = Vector3(-14.6, 4.6, 0.4)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99, 0.54, 0.87, 1)
+scale = Vector3(0.5, 0.5, 0.5)
+
+[node name="Медуза дворца6" type="Marker3D" parent="."]
+position = Vector3(-15.3, 3.2, 3.4)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84, 0.63, 1, 1)
+scale = Vector3(0.4, 0.4, 0.4)
+
+[node name="Медуза дворца7" type="Marker3D" parent="."]
+position = Vector3(15.4, 12.6, -3.0)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54, 0.99, 1, 1)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Медуза дворца8" type="Marker3D" parent="."]
+position = Vector3(-15.4, 12.4, -5.2)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99, 0.54, 0.87, 1)
+scale = Vector3(0.66, 0.66, 0.66)
+
+[node name="Медуза дворца9" type="Marker3D" parent="."]
+position = Vector3(6.6, 12.4, 5.7)
+script = ExtResource("2")
+species = 1
+tint = Color(0.84, 0.63, 1, 1)
+scale = Vector3(0.5, 0.5, 0.5)
+
+[node name="Медуза дворца10" type="Marker3D" parent="."]
+position = Vector3(-6.6, 12.2, 5.7)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54, 0.99, 1, 1)
+scale = Vector3(0.46, 0.46, 0.46)
+
+[node name="Медуза дворца11" type="Marker3D" parent="."]
+position = Vector3(3.4, 2.6, -14.4)
+script = ExtResource("2")
+species = 1
+tint = Color(0.99, 0.54, 0.87, 1)
+scale = Vector3(0.5, 0.5, 0.5)
+
+[node name="Медуза дворца12" type="Marker3D" parent="."]
+position = Vector3(-3.4, 3.2, -14.2)
+script = ExtResource("2")
+species = 1
+tint = Color(0.54, 0.99, 1, 1)
+scale = Vector3(0.44, 0.44, 0.44)

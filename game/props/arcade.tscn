@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(6.6, 7.6, 1.53)
+
+[sub_resource type="CylinderShape3D" id="Shape_3"]
+height = 3.8
+radius = 0.56
+
+[node name="CoveredWalk" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/arcades.wsp"
+model = "west1"
+halo_size = 1.35
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 3.8, -1.56)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(-3.3, 1.9, 0)
+shape = SubResource("Shape_3")
+
+[node name="Свет из окон" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, 1.55)
+radii = Vector2(4.88, 6)
+strength = 0.66
+
+[node name="Тень колонны" type="Marker3D" parent="."]
+script = ExtResource("pool")
+tone = 2
+radii = Vector2(1.55, 1.48)
+strength = 0.89
+from_fixtures = true
+fixture_height = Vector2(3.2, 4.1)
+
+[node name="Подвесные фонари" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, 0.78)
+radii = Vector2(2.12, 3.1)
+strength = 0.37
+from_fixtures = true
+fixture_height = Vector2(0, 4.1)

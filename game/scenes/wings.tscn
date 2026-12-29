@@ -1,0 +1,409 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/district.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop0.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop1.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop2.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop3.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop4.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop5.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop6.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/rooms/workshop7.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/rooms/west0.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/rooms/west1.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/rooms/west2.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://game/rooms/west3.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://game/rooms/west4.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://game/rooms/west5.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://game/rooms/west6.tscn" id="16"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="17"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="18"]
+[ext_resource type="PackedScene" path="res://game/rooms/west_secret.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://game/rooms/east0.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://game/rooms/east1.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://game/rooms/east2.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://game/rooms/east3.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://game/rooms/east4.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://game/rooms/east5.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://game/rooms/east6.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://game/rooms/east_secret.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://game/rooms/bridge_grove.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://game/rooms/bridge_star.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://game/rooms/bridge_tide.tscn" id="30"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3.38, 0.1, 3.38)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(1.2, 0.1, 3.14)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(3.14, 0.1, 1.24)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(3.38, 0.1, 3.38)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(1.2, 0.1, 3.14)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(3.14, 0.1, 1.24)
+
+[node name="SideWings" type="Node3D"]
+script = ExtResource("1")
+
+[node name="West" type="Node3D" parent="."]
+
+[node name="East" type="Node3D" parent="."]
+
+[node name="Skyways" type="Node3D" parent="."]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="OwlPost" instance=ExtResource("2") parent="West"]
+position = Vector3(-30, 4, -26)
+
+[node name="Atlas" instance=ExtResource("3") parent="West"]
+position = Vector3(-33, 9, -55)
+
+[node name="Music" instance=ExtResource("4") parent="West"]
+position = Vector3(-33, 9, -77.96)
+
+[node name="TeaRoom" instance=ExtResource("5") parent="East"]
+position = Vector3(30, 4, -26)
+
+[node name="Orangery" instance=ExtResource("6") parent="East"]
+position = Vector3(33, 9, -55)
+
+[node name="Workshop" instance=ExtResource("7") parent="East"]
+position = Vector3(33, 9, -77.96)
+
+[node name="Archive" instance=ExtResource("8") parent="West"]
+position = Vector3(-15.5, 4, -24.1)
+
+[node name="Bakery" instance=ExtResource("9") parent="East"]
+position = Vector3(15.5, 4, -24.1)
+
+[node name="WestGallery0" instance=ExtResource("10") parent="West"]
+position = Vector3(-27.96, 4, -17.04)
+
+[node name="WestGallery1" instance=ExtResource("11") parent="West"]
+position = Vector3(-33, 4, -31)
+
+[node name="WestStair2" instance=ExtResource("12") parent="West"]
+position = Vector3(-33, 4, -35)
+
+[node name="WestGallery3" instance=ExtResource("13") parent="West"]
+position = Vector3(-33, 9, -46)
+
+[node name="WestGallery4" instance=ExtResource("14") parent="West"]
+position = Vector3(-33, 9, -61)
+
+[node name="WestGallery5" instance=ExtResource("15") parent="West"]
+position = Vector3(-7, 9, -72.16)
+
+[node name="WestGallery6" instance=ExtResource("16") parent="West"]
+position = Vector3(-9, 9, -77.96)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="WestCorner" type="Node3D" parent="West"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "westCorner"
+position = Vector3(-7, 9, -77.96)
+
+[node name="Turn" type="Area3D" parent="West/WestCorner"]
+script = ExtResource("18")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Западное крыло"
+zone = "west"
+indoor = true
+priority_order = 7
+headroom = 5.2
+
+[node name="Bounds1" type="CollisionShape3D" parent="West/WestCorner/Turn"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="West/WestCorner/Turn"]
+position = Vector3(-1.86, 0, 0)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="West/WestCorner/Turn"]
+position = Vector3(0, 0, 1.86)
+shape = SubResource("Shape_6")
+
+[node name="WestSecret" instance=ExtResource("19") parent="West"]
+position = Vector3(-40, 9, -66.98)
+
+[node name="EastGallery0" instance=ExtResource("20") parent="East"]
+position = Vector3(27.96, 4, -17.04)
+
+[node name="EastGallery1" instance=ExtResource("21") parent="East"]
+position = Vector3(33, 4, -31)
+
+[node name="EastStair2" instance=ExtResource("22") parent="East"]
+position = Vector3(33, 4, -35)
+
+[node name="EastGallery3" instance=ExtResource("23") parent="East"]
+position = Vector3(33, 9, -46)
+
+[node name="EastGallery4" instance=ExtResource("24") parent="East"]
+position = Vector3(33, 9, -61)
+
+[node name="EastGallery5" instance=ExtResource("25") parent="East"]
+position = Vector3(7, 9, -72.16)
+
+[node name="EastGallery6" instance=ExtResource("26") parent="East"]
+position = Vector3(9, 9, -77.96)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="EastCorner" type="Node3D" parent="East"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "eastCorner"
+position = Vector3(7, 9, -77.96)
+
+[node name="Turn" type="Area3D" parent="East/EastCorner"]
+script = ExtResource("18")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Восточное крыло"
+zone = "east"
+indoor = true
+priority_order = 7
+headroom = 5.2
+
+[node name="Bounds1" type="CollisionShape3D" parent="East/EastCorner/Turn"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="Bounds2" type="CollisionShape3D" parent="East/EastCorner/Turn"]
+position = Vector3(1.86, 0, 0)
+shape = SubResource("Shape_12")
+
+[node name="Bounds3" type="CollisionShape3D" parent="East/EastCorner/Turn"]
+position = Vector3(0, 0, 1.86)
+shape = SubResource("Shape_15")
+
+[node name="EastSecret" instance=ExtResource("27") parent="East"]
+position = Vector3(40, 9, -66.98)
+
+[node name="Bridge_grove" instance=ExtResource("28") parent="Skyways"]
+position = Vector3(38, 9, -55)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Bridge_star" instance=ExtResource("29") parent="Skyways"]
+position = Vector3(-38, 9, -77.96)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Bridge_tide" instance=ExtResource("30") parent="Skyways"]
+position = Vector3(-38, 9, -55)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign0 Западное крыло" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign0"
+position = Vector3(-9.68, 7.29, -15.3)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign1 Почтовый архив" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign1"
+position = Vector3(-23.45, 7.62, -25)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign2 Совиная почта" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign2"
+position = Vector3(-22.55, 7.62, -25)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign3 Западное крыло" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign3"
+position = Vector3(-27.96, 7.54, -16.72)
+
+[node name="sign4 Совиная почта" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign4"
+position = Vector3(-27.96, 7.62, -20.56)
+
+[node name="sign5 К часам и во двор" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign5"
+position = Vector3(-27.96, 7.61, -21.44)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="sign6 Мастерская карт" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign6"
+position = Vector3(-33, 7.62, -30.56)
+
+[node name="sign7 Совиная почта" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign7"
+position = Vector3(-33, 12.62, -49.44)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="sign8 Музыкальная башня" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign8"
+position = Vector3(-33, 12.62, -60.56)
+
+[node name="sign9 Мастерская карт" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign9"
+position = Vector3(-33, 12.62, -73.39999999999999)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="sign10 Учебное крыло" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign10"
+position = Vector3(-28.44, 12.62, -77.96)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign11 Музыкальная башня" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign11"
+position = Vector3(-27.56, 12.62, -77.96)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign12 Звёздная галерея" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign12"
+position = Vector3(-37.52, 12.66, -77.96)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign13 Музыкальная башня" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign13"
+position = Vector3(-38.52, 12.66, -77.96)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign14 Галерея приливов" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign14"
+position = Vector3(-37.52, 12.66, -55)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign15 Мастерская карт" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign15"
+position = Vector3(-38.52, 12.66, -55)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign16 Восточное крыло" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign16"
+position = Vector3(9.68, 7.29, -15.3)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign17 Пекарня" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign17"
+position = Vector3(23.45, 7.62, -25)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign18 Чайная с камином" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign18"
+position = Vector3(22.55, 7.62, -25)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign19 Восточное крыло" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign19"
+position = Vector3(27.96, 7.54, -16.72)
+
+[node name="sign20 Чайная с камином" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign20"
+position = Vector3(27.96, 7.62, -20.56)
+
+[node name="sign21 К часам и во двор" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign21"
+position = Vector3(27.96, 7.61, -21.44)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="sign22 Зимний сад" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign22"
+position = Vector3(33, 7.62, -30.56)
+
+[node name="sign23 Чайная с камином" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign23"
+position = Vector3(33, 12.62, -49.44)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="sign24 Мастерская часов" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign24"
+position = Vector3(33, 12.62, -60.56)
+
+[node name="sign25 Зимний сад" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign25"
+position = Vector3(33, 12.62, -73.39999999999999)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="sign26 Учебное крыло" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign26"
+position = Vector3(28.44, 12.62, -77.96)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="sign27 Мастерская часов" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign27"
+position = Vector3(27.56, 12.62, -77.96)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign28 Липовая галерея" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign28"
+position = Vector3(37.52, 12.66, -55)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="sign29 Зимний сад" type="Node3D" parent="Signs"]
+script = ExtResource("17")
+archive = "res://assets/art/passages.wsp"
+model = "sign29"
+position = Vector3(38.52, 12.66, -55)
+rotation = Vector3(0, 1.5707963267948966, 0)

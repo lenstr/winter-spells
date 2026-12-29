@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 4.7
+radius = 3.15
+
+[node name="MoonRose" type="Area3D"]
+script = ExtResource("1")
+key = "garden"
+caption = "Разбудить цветок"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.31, 0)
+shape = SubResource("Shape_0")
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("2")
+kind = 0
+key = "garden"
+chart_position = Vector2(71, 29)
+caption = "Сад"
+symbol = "heart"
+
+[node name="Magic" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/magic.wsp"
+model = "rose"
+position = Vector3(1.89, 2.51, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)

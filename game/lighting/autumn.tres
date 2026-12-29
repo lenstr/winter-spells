@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SeasonLight" format=3]
+
+[ext_resource type="Script" path="res://game/authoring/season_light.gd" id="1_palette"]
+
+[resource]
+script = ExtResource("1_palette")
+zenith = Color(0.278431, 0.12549, 0.556863, 1)
+horizon = Color(1, 0.396078, 0.196078, 1)
+glow = Color(1, 0.596078, 0.180392, 1)
+elevation = 0.29
+key = Color(1, 0.839216, 0.647059, 1)
+ambient = Color(0.882353, 0.737255, 0.811765, 1)
+bounce = Color(1, 0.631373, 0.254902, 1)
+key_energy = 0.365
+ambient_energy = 0.475
+bounce_energy = 0.196
+shadow_density = 0.62
+haze = Color(0.682353, 0.466667, 0.596078, 1)
+density = 0.0054

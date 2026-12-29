@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sorting_table.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+
+[node name="Feast" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Dishes" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "table0"
+position = Vector3(0, 0, 0)
+
+[node name="Damask" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "cloth0"
+position = Vector3(0, 0, 0)
+
+[node name="Candles" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.57, 0)
+light_color = Color(1, 0.737, 0.39, 1)
+light_energy = 0.49
+omni_range = 3.08
+omni_attenuation = 0.94
+
+[node name="Sign" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "sign0"
+position = Vector3(0, 2.4, 0)
+
+[node name="Bench" type="Node3D" parent="."]
+
+[node name="Hero" type="Marker3D" parent="Bench"]
+position = Vector3(0.96, 0, 0.48)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Behind" type="Marker3D" parent="Bench/Hero"]
+position = Vector3(0, 0, 0.77)
+
+[node name="First" type="Marker3D" parent="Bench"]
+position = Vector3(0.96, 0, -0.48)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Behind" type="Marker3D" parent="Bench/First"]
+position = Vector3(0, 0, 0.77)
+
+[node name="Second" type="Marker3D" parent="Bench"]
+position = Vector3(0.96, 0, 1.46)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Behind" type="Marker3D" parent="Bench/Second"]
+position = Vector3(0, 0, 0.77)
+
+[node name="Third" type="Marker3D" parent="Bench"]
+position = Vector3(0.96, 0, -1.46)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Behind" type="Marker3D" parent="Bench/Third"]
+position = Vector3(0, 0, 0.77)
+
+[node name="Approach" type="Node3D" parent="."]
+
+[node name="Enter" type="Marker3D" parent="Approach"]
+position = Vector3(-4.33, 0, 2.81)
+
+[node name="Pass" type="Marker3D" parent="Approach"]
+position = Vector3(-1.11, 0, 2.9)
+
+[node name="Turn" type="Marker3D" parent="Approach"]
+position = Vector3(1.47, 0, 2.9)

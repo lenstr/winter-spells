@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/country_band.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/country/pasture3.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/grain.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/bale.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/country_mill1.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/cottage3.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/cottage2.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/cottage0.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/garden_lamp.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/props/hedge.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/props/orchard.tscn" id="12"]
+[ext_resource type="Script" path="res://game/authoring/outing.gd" id="13"]
+[ext_resource type="Script" path="res://game/authoring/walk_stop.gd" id="14"]
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="15"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(85.33, 0.08, 42.66)
+
+[node name="Ферма670" type="Node3D"]
+script = ExtResource("1")
+key = "farm3"
+visible_distance = 289
+warm_distance = 76
+half_width = 28
+
+[node name="Двор" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Молочная ферма"
+zone = "farm3"
+can_fly = true
+priority_order = 3
+
+[node name="Bounds1" type="CollisionShape3D" parent="Двор"]
+position = Vector3(0, 0.031, 0)
+shape = SubResource("Shape_0")
+
+[node name="Загон" instance=ExtResource("3") parent="."]
+position = Vector3(-16, 0, 10.2)
+
+[node name="Пшеница" instance=ExtResource("4") parent="."]
+position = Vector3(26, 0, -11)
+
+[node name="Стог1" instance=ExtResource("5") parent="."]
+position = Vector3(7.7, 1.27, 6)
+
+[node name="Стог2" instance=ExtResource("5") parent="."]
+position = Vector3(7.7, 1.27, 9.58)
+
+[node name="Стог3" instance=ExtResource("5") parent="."]
+position = Vector3(7.7, 1.27, 13.16)
+
+[node name="Мельница" instance=ExtResource("6") parent="."]
+position = Vector3(26, 0, 8)
+
+[node name="Дом1" instance=ExtResource("7") parent="."]
+position = Vector3(-32, 0, -11.83501)
+rotation = Vector3(0, 0.04567, 0)
+phase = 9.94141
+
+[node name="Дом2" instance=ExtResource("8") parent="."]
+position = Vector3(-17, 0, -13.16089)
+rotation = Vector3(0, 0.04377, 0)
+phase = 11.05515
+
+[node name="Дом3" instance=ExtResource("9") parent="."]
+position = Vector3(-2, 0, -12.55202)
+rotation = Vector3(0, -0.01139, 0)
+phase = 10.5437
+
+[node name="Фонарь1" instance=ExtResource("10") parent="."]
+position = Vector3(-29.73, 0, -2.14)
+
+[node name="Фонарь2" instance=ExtResource("10") parent="."]
+position = Vector3(-14.73, 0, -2.14)
+
+[node name="Фонарь3" instance=ExtResource("10") parent="."]
+position = Vector3(0.27, 0, -2.14)
+
+[node name="Фонарь4" instance=ExtResource("10") parent="."]
+position = Vector3(-36, 0, 2.32)
+
+[node name="Фонарь5" instance=ExtResource("10") parent="."]
+position = Vector3(36, 0, 2.32)
+
+[node name="Изгородь1" instance=ExtResource("11") parent="."]
+position = Vector3(-35.99, 0, -3.6)
+
+[node name="Изгородь2" instance=ExtResource("11") parent="."]
+position = Vector3(-20.99, 0, -3.6)
+
+[node name="Изгородь3" instance=ExtResource("11") parent="."]
+position = Vector3(-5.99, 0, -3.6)
+
+[node name="Яблоня1" instance=ExtResource("12") parent="."]
+position = Vector3(-24.48, 0, -9.13501)
+scale = Vector3(1.06907, 1.06907, 1.06907)
+
+[node name="Яблоня2" instance=ExtResource("12") parent="."]
+position = Vector3(-9.48, 0, -10.46089)
+rotation = Vector3(0, 2.4, 0)
+scale = Vector3(0.9597, 0.9597, 0.9597)
+
+[node name="Яблоня3" instance=ExtResource("12") parent="."]
+position = Vector3(5.52, 0, -9.85202)
+rotation = Vector3(0, 4.8, 0)
+scale = Vector3(0.95238, 0.95238, 0.95238)
+
+[node name="Яблоня4" instance=ExtResource("12") parent="."]
+position = Vector3(-35.8881, 0, 5)
+rotation = Vector3(0, 7.2, 0)
+scale = Vector3(0.81694, 0.81694, 0.81694)
+
+[node name="Яблоня5" instance=ExtResource("12") parent="."]
+position = Vector3(-36.59305, 0, 11)
+rotation = Vector3(0, 9.6, 0)
+scale = Vector3(0.99121, 0.99121, 0.99121)
+
+[node name="Яблоня6" instance=ExtResource("12") parent="."]
+position = Vector3(-36.62625, 0, 17)
+rotation = Vector3(0, 12, 0)
+scale = Vector3(0.90773, 0.90773, 0.90773)
+
+[node name="Прохор" type="Node3D" parent="."]
+position = Vector3(-3, 0.05, 0.26)
+script = ExtResource("13")
+question = "Откуда в сыре дырки?"
+reply = "Внутри растут пузырьки. Самые круглые я берегу для мышиного праздника!"
+speed = 1.18
+gesture = "lookout"
+curfew = 530
+
+[node name="Остановка1" type="Marker3D" parent="Прохор"]
+script = ExtResource("14")
+kind = 6
+key = "hiker8_0"
+show_model = false
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "У нас сегодня свежий сыр. Видишь золотистый круг под навесом?"
+wait_seconds = 8
+gesture = "lookout"
+keep_direction = false
+
+[node name="Житель" type="Marker3D" parent="Прохор/Остановка1"]
+script = ExtResource("15")
+archive = "farmers"
+identity = 8
+stature = 1.06
+full_name = "Прохор"
+occupation = "Сыровар"
+adult = true
+visible_distance = 75
+reach = 3.1
+
+[node name="Остановка2" type="Marker3D" parent="Прохор"]
+script = ExtResource("14")
+kind = 6
+key = "hiker8_1"
+show_model = false
+position = Vector3(9, 0, -1.59)
+line = "Оставил у окна кусочек для мышонка. Он у меня главный пробовальщик."
+wait_seconds = 3
+gesture = "lookout"
+keep_direction = false
+evening = true
+evening_line = "Положил у окна ломтик сыра. Утром проверю, понравился ли он мышонку."
+evening_gesture = "inspect"
+
+[node name="Остановка3" type="Marker3D" parent="Прохор"]
+script = ExtResource("14")
+kind = 6
+key = "hiker8_2"
+show_model = false
+position = Vector3(19, 0, 0.25)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Надо отнести мельнику гостинец, пока я сам его не съел."
+wait_seconds = 2
+gesture = "lookout"
+keep_direction = false
+
+[node name="Остановка4" type="Marker3D" parent="Прохор"]
+script = ExtResource("14")
+kind = 6
+key = "hiker8_3"
+show_model = false
+position = Vector3(29, 0, 1.24)
+rotation = Vector3(0, 3.141592653589793, 0)
+line = "Мы с мельником обмениваемся завтраками. От меня сыр, от него хлеб!"
+wait_seconds = 6
+gesture = "lookout"
+keep_direction = false

@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(4.24, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(4.24, 4, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(2.85, 7, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(2, 0.1, 11.8)
+
+[node name="ClockTower" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "clock"
+flight_margin = 4.85
+halo_size = 2.35
+brightness = 0.36
+light_color = Color(1, 0.56, 0.227, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(3.47, 2, -4)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(-3.47, 2, -4)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 6.9, -4)
+shape = SubResource("Shape_6")
+
+[node name="Passage" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+headroom = 3.12
+priority_order = 5
+
+[node name="Bounds1" type="CollisionShape3D" parent="Passage"]
+position = Vector3(0, 0, -4)
+shape = SubResource("Shape_9")
+
+[node name="Threshold" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+key = "hall"
+approach = Vector2(4.2, 4.35)
+
+[node name="Hour" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "hour"
+position = Vector3(0, 7.75, 0.81)
+
+[node name="Minute" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "minute"
+position = Vector3(0, 7.75, 0.93)
+
+[node name="Арка" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, 0.4)
+radii = Vector2(4.3, 5.93)
+strength = 0.64
+
+[node name="Блики на камне" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(1.91, 3.45)
+strength = 0.65
+from_fixtures = true

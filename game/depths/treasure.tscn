@@ -1,0 +1,285 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/depths/treasure_attendant.tscn" id="Attendant"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(8.6, 0.14, 11.7)
+
+[sub_resource type="CylinderShape3D" id="Shape_9"]
+height = 4
+radius = 2.14
+
+[sub_resource type="CylinderShape3D" id="Shape_13"]
+height = 12
+radius = 1.17
+
+[sub_resource type="CylinderShape3D" id="Shape_17"]
+height = 12
+radius = 0.91
+
+[sub_resource type="BoxShape3D" id="Shape_box0"]
+size = Vector3(8.6, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box1"]
+size = Vector3(11.7, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box2"]
+size = Vector3(2.1, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box3"]
+size = Vector3(2.5, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box4"]
+size = Vector3(4, 1.95, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box5"]
+size = Vector3(3, 0.14, 7.8)
+
+[sub_resource type="BoxShape3D" id="Shape_box6"]
+size = Vector3(0.2, 11.2, 9.7)
+
+[node name="Жемчужная сокровищница" type="Node3D"]
+
+[node name="Жемчужная сокровищница" type="Area3D" parent="."]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Жемчужная сокровищница"
+zone = "treasure"
+indoor = true
+priority_order = 8
+headroom = 13.4
+exclude_mask = 384
+
+[node name="Bounds1" type="CollisionShape3D" parent="Жемчужная сокровищница"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_0")
+
+[node name="Люстра3" type="Node3D" parent="."]
+position = Vector3(-1.6, 5.35, 0.4)
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "lamp3"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+sun_shadow = false
+visible_within = 34
+
+[node name="Свет" type="OmniLight3D" parent="Люстра3"]
+position = Vector3(0, -0.44, 0)
+light_color = Color(1,0.46,0.32,1)
+omni_range = 6.25
+light_energy = 1.75
+
+[node name="Дождь самоцветов" type="Area3D" parent="."]
+position = Vector3(-1.4, -0.06, -0.6)
+script = ExtResource("3")
+key = "gems"
+caption = "Дождь самоцветов"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Дождь самоцветов"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_9")
+
+[node name="Звезда" type="Node3D" parent="Дождь самоцветов"]
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "rose3"
+position = Vector3(0, 0, 0)
+scale = Vector3(2.14, 0.25, 2.14)
+sun_shadow = false
+visible_within = 34
+
+[node name="Сундук1" type="Node3D" parent="."]
+position = Vector3(-2.3, -0.08, 4.2)
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "chest1"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+sun_shadow = false
+visible_within = 34
+
+[node name="Body" type="StaticBody3D" parent="Сундук1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Сундук1/Body"]
+position = Vector3(0, 1.2799999999999994, 0)
+shape = SubResource("Shape_13")
+
+[node name="Сундук2" type="Node3D" parent="."]
+position = Vector3(-3, -0.08, -4.65)
+script = ExtResource("2")
+archive = "res://assets/art/palace.wsp"
+model = "chest2"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+sun_shadow = false
+visible_within = 34
+
+[node name="Body" type="StaticBody3D" parent="Сундук2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Сундук2/Body"]
+position = Vector3(0, 1.2799999999999994, 0)
+shape = SubResource("Shape_17")
+
+[node name="Возвращение" type="Marker3D" parent="."]
+position = Vector3(-1.4, 0, -0.75)
+script = ExtResource("4")
+kind = 6
+key = "caught_east"
+
+[node name="Хранительница" parent="." instance=ExtResource("Attendant")]
+position = Vector3(-1.3, 3.43, 1.54)
+
+[node name="Фасад" type="Node3D" parent="."]
+position = Vector3(0, 6.6, 5.85)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "low_wing"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Фасад"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Фасад/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box0")
+
+[node name="Береговая стена" type="Node3D" parent="."]
+position = Vector3(4.3, 6.6, 0)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "low_shore"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Береговая стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Береговая стена/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box1")
+
+[node name="Простенок1" type="Node3D" parent="."]
+position = Vector3(-3.25, 6.6, -5.85)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "low_door_near"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Простенок1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Простенок1/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box2")
+
+[node name="Простенок2" type="Node3D" parent="."]
+position = Vector3(3.05, 6.6, -5.85)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "low_door_far"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Простенок2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Простенок2/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box3")
+
+[node name="Проём дозора" type="Node3D" parent="."]
+position = Vector3(-0.2, 6.6, -5.85)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "arch_door"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём дозора"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём дозора/Преграда камеры"]
+position = Vector3(0, -0.475, 0)
+shape = SubResource("Shape_box4")
+
+[node name="Марш" type="Area3D" parent="."]
+script = ExtResource("1")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Жемчужная лестница"
+zone = "palace_stairs"
+exclude_mask = 256
+rise = 7.2
+indoor = true
+priority_order = 11
+headroom = 11
+
+[node name="Bounds1" type="CollisionShape3D" parent="Марш"]
+position = Vector3(2.55, 3.6, 0.05)
+rotation = Vector3(0, 3.14159, 0)
+shape = SubResource("Shape_box5")
+
+[node name="Лестница" type="Node3D" parent="."]
+position = Vector3(2.55, -0.08, 0.05)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "stairs_east"
+sun_shadow = false
+visible_within = 34
+clearance = 0.34
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Лестница"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Лестница/Body"]
+position = Vector3(-1.55, 1.6, 0.95)
+shape = SubResource("Shape_box6")
+
+[node name="Середина марша" type="Marker3D" parent="."]
+position = Vector3(2.5, 3.6, 0.05)
+script = ExtResource("4")
+kind = 6
+key = "stairs_east"

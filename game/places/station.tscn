@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/props/station_gate.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/station_stairs.tscn" id="2"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/walk_layer.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="6"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="7"]
+[ext_resource type="Script" path="res://game/authoring/boarding.gd" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/boarding_mark.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/station_post.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/props/station_bench.tscn" id="11"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2.62, 0.1, 2.58)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(1.51, 0.1, 5.86)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(1.8933333, 0.1, 4.3538298)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(1.8933333, 0.1, 4.3064765)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(1.8933333, 0.1, 4.2425674)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(1.8933333, 0.1, 4.1620873)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(1.8933333, 0.1, 4.0650172)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(1.8933333, 0.1, 3.951334)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(1.8933333, 0.1, 3.8210107)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(1.8933333, 0.1, 3.6740161)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(1.8933333, 0.1, 3.5103151)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(1.8933333, 0.1, 3.3298685)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(1.8933333, 0.1, 3.1326328)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(1.8933333, 0.1, 2.9185603)
+
+[sub_resource type="BoxShape3D" id="Shape_42"]
+size = Vector3(22.94, 4, 4.13)
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(24, 5.4, 0.74)
+
+[node name="Звёздный мост" type="Node3D"]
+
+[node name="Вокзал" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Лестница" instance=ExtResource("2") parent="."]
+position = Vector3(-11.5, 0, 2.5)
+
+[node name="Воздушный коридор" type="Marker3D" parent="."]
+script = ExtResource("3")
+position = Vector3(-10, 0, 3.5)
+footprint = Vector2(33, 18)
+clearance = 28
+slope = 0.6
+landing_margin = 0
+
+[node name="Остановка" type="Marker3D" parent="."]
+position = Vector3(0.1458213, 17.93, 10.9281455)
+rotation = Vector3(0, 0.1224286, 0)
+
+[node name="Переход" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/railway.wsp"
+model = "landing"
+position = Vector3(-22.13, 18.75, 2.5)
+brightness = 1.05
+halo_size = 1.8
+
+[node name="Настил" type="Node3D" parent="Переход"]
+script = ExtResource("5")
+spaces = 2
+
+[node name="Выход" type="Area3D" parent="Переход/Настил"]
+script = ExtResource("6")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный мост"
+zone = "station_stair"
+
+[node name="Bounds1" type="CollisionShape3D" parent="Переход/Настил/Выход"]
+position = Vector3(0.48, 0, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Переход/Настил/Выход"]
+position = Vector3(-0.075, 0, 1.84)
+shape = SubResource("Shape_3")
+
+[node name="Платформа" type="Node3D" parent="."]
+script = ExtResource("4")
+archive = "res://assets/art/railway.wsp"
+model = "platform"
+position = Vector3(-11.75, 18.75, 7.5)
+
+[node name="Перрон" type="Node3D" parent="Платформа"]
+script = ExtResource("5")
+spaces = 2
+
+[node name="Остров" type="Area3D" parent="Платформа/Перрон"]
+script = ExtResource("6")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Звёздный мост"
+zone = "platform"
+priority_order = 5
+
+[node name="Bounds1" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(-10.2783333, 0, 0.7669149)
+shape = SubResource("Shape_6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(-8.415, 0, 0.7432383)
+shape = SubResource("Shape_9")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(-6.5516667, 0, 0.7112837)
+shape = SubResource("Shape_12")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(-4.6883333, 0, 0.6710437)
+shape = SubResource("Shape_15")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(-2.825, 0, 0.6225086)
+shape = SubResource("Shape_18")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(-0.9616667, 0, 0.565667)
+shape = SubResource("Shape_21")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(0.9016667, 0, 0.5005053)
+shape = SubResource("Shape_24")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(2.765, 0, 0.4270081)
+shape = SubResource("Shape_27")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(4.6283333, 0, 0.3451576)
+shape = SubResource("Shape_30")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(6.4916667, 0, 0.2549343)
+shape = SubResource("Shape_33")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(8.355, 0, 0.1563164)
+shape = SubResource("Shape_36")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Платформа/Перрон/Остров"]
+position = Vector3(10.2183333, 0, 0.0492802)
+shape = SubResource("Shape_39")
+
+[node name="Ожидание" type="Area3D" parent="Платформа"]
+script = ExtResource("7")
+key = "wait_train"
+caption = "Дождаться поезда"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Платформа/Ожидание"]
+position = Vector3(0, 0.95, 0.1)
+shape = SubResource("Shape_42")
+
+[node name="У края" type="StaticBody3D" parent="Платформа"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Платформа/У края"]
+position = Vector3(0, 1.6, 3.42)
+rotation = Vector3(0, 0.064, 0)
+shape = SubResource("Shape_45")
+
+[node name="Посадка" type="Node3D" parent="Платформа"]
+position = Vector3(-10.38, 0, 0.56)
+script = ExtResource("8")
+sign = ExtResource("9")
+
+[node name="Навес" type="Node3D" parent="Платформа"]
+script = ExtResource("4")
+archive = "res://assets/art/railway.wsp"
+model = "canopy"
+position = Vector3(2.35, 0, -1.42)
+
+[node name="Стойка1" instance=ExtResource("10") parent="Платформа/Навес"]
+position = Vector3(-8.5, 0, -1.24)
+
+[node name="Скамья1" instance=ExtResource("11") parent="Платформа"]
+position = Vector3(-4.025, 0, -2.3)
+
+[node name="Стойка2" instance=ExtResource("10") parent="Платформа/Навес"]
+position = Vector3(-4.25, 0, -1.24)
+
+[node name="Скамья2" instance=ExtResource("11") parent="Платформа"]
+position = Vector3(0.225, 0, -2.3)
+
+[node name="Стойка3" instance=ExtResource("10") parent="Платформа/Навес"]
+position = Vector3(0, 0, -1.24)
+
+[node name="Скамья3" instance=ExtResource("11") parent="Платформа"]
+position = Vector3(4.475, 0, -2.3)
+
+[node name="Стойка4" instance=ExtResource("10") parent="Платформа/Навес"]
+position = Vector3(4.25, 0, -1.24)
+
+[node name="Скамья4" instance=ExtResource("11") parent="Платформа"]
+position = Vector3(8.725, 0, -2.3)
+
+[node name="Стойка5" instance=ExtResource("10") parent="Платформа/Навес"]
+position = Vector3(8.5, 0, -1.24)
+
+[node name="Часы" type="Node3D" parent="Платформа/Навес"]
+script = ExtResource("4")
+archive = "res://assets/art/railway.wsp"
+model = "clock"
+position = Vector3(-6.375, 0, -1.22)

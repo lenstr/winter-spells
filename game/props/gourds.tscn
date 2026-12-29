@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[node name="Gourds" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/lawns.wsp"
+model = "gourdsTree"
+hide_at_banquet = true
+variants = PackedStringArray("gourdsTree", "", "", "")
+halo_size = 1.15
+aim_radius = 0.51
+
+[node name="Лучи свечи" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(1.75, 1.56)
+strength = 0.58
+from_fixtures = true

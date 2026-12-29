@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/dancing_motes.gd" id="1"]
+
+[node name="Огоньки" type="Node3D"]
+script = ExtResource("1")
+position = Vector3(0, 0.24, 0)

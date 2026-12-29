@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/doorway.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(0.25, 2.986, 0.418)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(0.25, 2.986, 0.418)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(2.526, 1.36, 0.56)
+
+[node name="Porch" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/lodges.wsp"
+model = "arch"
+opening = 2.22
+approach_distance = 2.92
+swing_seconds = 0.34
+sliding = true
+preview_open = 0
+halo_size = 1.55
+brightness = 1.44
+
+[node name="LeftHinge" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lodges.wsp"
+model = "leaf0"
+position = Vector3(-0.555, 0, 0)
+
+[node name="RightHinge" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/lodges.wsp"
+model = "leaf1"
+position = Vector3(0.555, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.193, 1.48, 0.146)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.193, 1.48, 0.146)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 3.57, 0.19)
+shape = SubResource("Shape_6")
+
+[node name="Threshold" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+key = "porch"
+camera_alignment = Vector2(1.16, 3.46)
+
+[node name="Свет из сеней" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(0, 0, 0.71)
+radii = Vector2(5.39, 5.86)
+strength = 0.53
+
+[node name="Фонари" type="Marker3D" parent="."]
+script = ExtResource("pool")
+radii = Vector2(3.63, 3.46)
+strength = 0.66
+from_fixtures = true

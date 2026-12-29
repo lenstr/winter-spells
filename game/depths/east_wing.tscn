@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/depths/treasure.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/depths/east.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/depths/ballroom.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/depths/chart_hall.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/depths/east_passage.tscn" id="6"]
+
+[node name="Восточное крыло" type="Node3D"]
+
+[node name="Цоколь" type="Node3D" parent="."]
+position = Vector3(12.5, -6.6, -7.975)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "ground_east"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Жемчужная сокровищница" parent="." instance=ExtResource("2")]
+position = Vector3(12.5, -6.6, 1.95)
+
+[node name="Восточная галерея" parent="." instance=ExtResource("3")]
+position = Vector3(12.5, -6.6, -9.4)
+
+[node name="Бальный зал" parent="." instance=ExtResource("4")]
+position = Vector3(12.5, -6.6, -19.325)
+
+[node name="Зал карты глубин" parent="." instance=ExtResource("5")]
+position = Vector3(12.5, 0.6, 1.95)
+
+[node name="Тайный ход Жемчужины" parent="." instance=ExtResource("6")]
+position = Vector3(9.8, 0.6, -9.4)

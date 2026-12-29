@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/outing.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/walk_stop.gd" id="2"]
+
+[node name="Филипп" type="Node3D"]
+script = ExtResource("1")
+speed = 1.2
+gesture = "inspect"
+question = "Что читают совы?"
+reply = "Сказки на ночь. Только у них ночь начинается после завтрака."
+curfew = 561
+route_color = Color(0.59, 0.8, 0.63, 1)
+seasonal_route = false
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -0.92, 0)
+script = ExtResource("2")
+kind = 3
+index = 11
+radius = 3.35
+caption = "Филипп"
+key = "pupil"
+wait_seconds = 14
+line = "Тише! Я ищу книжку, которая сбежала из библиотеки. Помаши, если увидишь крылатую обложку."
+
+[node name="Stop2" type="Marker3D" parent="."]
+position = Vector3(-0.48, 0, -4.32)
+rotation = Vector3(0, 1.25, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 8
+line = "Между страницами нашёл пушистое пёрышко. Кто-то читал эту книжку втихомолку."
+evening = true
+evening_line = "Дочитаю до конца страницы и спрячу книгу. Слышишь, как она шелестит?"
+
+[node name="Stop3" type="Marker3D" parent="."]
+position = Vector3(0.81, 0, 3.18)
+rotation = Vector3(0, -2.51, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 5
+line = "Слышишь, как в коридоре шуршит? Точно кто-то перелистывает страницы."
+gesture = "listen"
+
+[node name="Stop4" type="Marker3D" parent="."]
+position = Vector3(1.47, 0, 18.98)
+rotation = Vector3(0, 1.61, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 3
+line = "Из совятни доносится смех. Кажется, я знаю, у кого моя книжка!"
+
+[node name="Stop5" type="Marker3D" parent="."]
+position = Vector3(-19.58, 0, 19.28)
+rotation = Vector3(0, 1.57, 0)
+script = ExtResource("2")
+kind = 7
+wait_seconds = 18
+line = "У сов сегодня чтение вслух. Подожду до конца главы, а то очень уж интересно."

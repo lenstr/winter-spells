@@ -1,0 +1,299 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/reef_home.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="5"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(2.13, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2.16, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.44, 3.8, 1.43)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(3.6, 1.8, 1.13)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_4"]
+height = 0.12
+radius = 4.3
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(1.4, 2, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(2.1, 2, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(2.6, 0.8, 1)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_8"]
+height = 1.2
+radius = 0.4
+
+[sub_resource type="Curve3D" id="Curve_9"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(2.79159)
+}
+point_count = 1
+
+[node name="Дом под колоколом" type="Node3D"]
+script = ExtResource("1")
+key = "bell"
+caption = "Дом под колоколом"
+reveal = 24
+roof = 8
+girth = 5.2
+
+[node name="Раковина" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "bell"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+exterior = true
+
+[node name="Стены" type="StaticBody3D" parent="Раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Стена1" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(2.3416, 2.4, 3.85904)
+rotation = Vector3(0, 0.54539, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена2" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.7424, 2.4, 2.51689)
+rotation = Vector3(0, 0.97874, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена3" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.45718, 2.4, 0.71337)
+rotation = Vector3(0, 1.41209, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена4" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.34099, 2.4, -1.22316)
+rotation = Vector3(0, 1.84544, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена5" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.42905, 2.4, -2.93546)
+rotation = Vector3(0, 2.2788, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена6" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.89545, 2.4, -4.09666)
+rotation = Vector3(0, 2.70824, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена7" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(0, 2.4, -4.51003)
+rotation = Vector3(0, -3.14159, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена8" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.89545, 2.4, -4.09666)
+rotation = Vector3(0, -2.70824, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена9" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.42905, 2.4, -2.93546)
+rotation = Vector3(0, -2.2788, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена10" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.34099, 2.4, -1.22316)
+rotation = Vector3(0, -1.84544, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена11" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.45718, 2.4, 0.71337)
+rotation = Vector3(0, -1.41209, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена12" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.7424, 2.4, 2.51689)
+rotation = Vector3(0, -0.97874, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена13" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-2.3416, 2.4, 3.85904)
+rotation = Vector3(0, -0.54539, 0)
+shape = SubResource("Box_0")
+
+[node name="КосякЛ" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.72, 1.9, 4.435)
+shape = SubResource("Box_2")
+
+[node name="КосякП" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.72, 1.9, 4.435)
+shape = SubResource("Box_2")
+
+[node name="Притолока" type="StaticBody3D" parent="Раковина"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Раковина/Притолока"]
+position = Vector3(0, 4.35, 4.585)
+shape = SubResource("Box_3")
+
+[node name="Настил" type="Area3D" parent="."]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Дом под колоколом"
+zone = "bell"
+indoor = true
+priority_order = 7
+headroom = 4.25
+camera_reach = 3.85
+camera_inset = 0.55
+
+[node name="Bounds1" type="CollisionShape3D" parent="Настил"]
+position = Vector3(0, 0.06, 0)
+shape = SubResource("Cylinder_4")
+
+[node name="Проём" type="Marker3D" parent="."]
+position = Vector3(0, 0, 4.07)
+script = ExtResource("4")
+kind = 5
+
+[node name="Гость" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, 1)
+script = ExtResource("4")
+kind = 6
+key = "bell"
+caption = "Дом под колоколом"
+
+[node name="Вывеска" type="Node3D" parent="."]
+position = Vector3(2.2, 2.35, 4.75)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "sign_lamp"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Комната" type="Node3D" parent="."]
+
+[node name="Отделка" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "bell_room"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Часовой механизм" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, -3.2)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "bell_works"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Часовой механизм"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Часовой механизм/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Box_5")
+
+[node name="Полка с лампами" type="Node3D" parent="Комната"]
+position = Vector3(-3.35, 0, -0.75)
+rotation = Vector3(0, 1.4208, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "bell_shelf"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Полка с лампами"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Полка с лампами/Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Box_6")
+
+[node name="Лежанка" type="Node3D" parent="Комната"]
+position = Vector3(3, 0, -0.95)
+rotation = Vector3(0, -1.35, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "bell_bunk"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Лежанка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Лежанка/Body"]
+position = Vector3(-0.2, 0.4, 0)
+shape = SubResource("Box_7")
+
+[node name="Вахтенный журнал" type="Node3D" parent="Комната"]
+position = Vector3(-1.95, 0, -2.85)
+rotation = Vector3(0, 0.6, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "bell_log"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Вахтенный журнал"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Вахтенный журнал/Body"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("Cylinder_8")
+
+[node name="Свет ламп" type="OmniLight3D" parent="Комната"]
+position = Vector3(-2.3, 2.3, -0.4)
+light_color = Color(1, 0.78039, 0.4549, 1)
+light_energy = 2.1
+omni_range = 5.6
+
+[node name="Свет купола" type="OmniLight3D" parent="Комната"]
+position = Vector3(0.5, 3.3, 0.2)
+light_color = Color(1, 0.87451, 0.67059, 1)
+light_energy = 1.7
+omni_range = 6.6
+
+[node name="Фитиль" type="Path3D" parent="."]
+position = Vector3(1.35, 0.06, -1.75)
+script = ExtResource("5")
+neighbour = 9
+call_name = "Фитиль"
+curve = SubResource("Curve_9")
+home = "bell"
+place = "Дом под колоколом"
+reach = 2.4
+face = 0.14
+portrait = 1.12
+greeting = "Эх, лампа моя старенькая до улицы не достаёт."
+question = "Тебе не страшно в темноте?"
+answer = "Страшно? Дружок, я сам почти темнота, только с лампочкой! Улыбка у меня зубастая, зато характер мягкий."
+topics = PackedStringArray("Зачем над домом колокол?", "Куда ведут фонари?")
+replies = PackedStringArray("В него били, когда озеро было глубже, а корабли глупее. Теперь он зовёт деревню к обеду.", "Вокруг дворца и обратно к тебе. Кто плывёт от огня к огню, тот не заблудится. Проверено на мальках.")

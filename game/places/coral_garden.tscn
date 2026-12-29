@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="citizen"]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 2.82
+radius = 2.78
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 2.82
+radius = 3.52
+
+[sub_resource type="CylinderShape3D" id="Shape_8"]
+height = 2.82
+radius = 2.49
+
+[sub_resource type="CylinderShape3D" id="Shape_12"]
+height = 2.82
+radius = 2.62
+
+[sub_resource type="CylinderShape3D" id="Shape_16"]
+height = 2.82
+radius = 4.59
+
+[node name="Сад кораллов" type="Node3D"]
+
+[node name="Вход" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "coral_gate"
+position = Vector3(1.05, 0, -8.88)
+brightness = 0.48
+halo_size = 1.13
+
+[node name="Риф1" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "reef0"
+position = Vector3(-6.3, 0, -7.8)
+
+[node name="Body" type="StaticBody3D" parent="Риф1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Риф1/Body"]
+position = Vector3(0, 1.41, 0)
+shape = SubResource("Shape_0")
+
+[node name="Искры" type="Node3D" parent="Риф1"]
+script = ExtResource("2")
+archive = "res://assets/art/waterfront.wsp"
+model = "motes0"
+movement = 6
+position = Vector3(0, 0, 0)
+
+[node name="Риф2" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "reef1"
+position = Vector3(8.4, 0, -6.6)
+
+[node name="Body" type="StaticBody3D" parent="Риф2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Риф2/Body"]
+position = Vector3(0, 1.41, 0)
+shape = SubResource("Shape_4")
+
+[node name="Искры" type="Node3D" parent="Риф2"]
+script = ExtResource("2")
+archive = "res://assets/art/waterfront.wsp"
+model = "motes1"
+movement = 6
+position = Vector3(0, 0, 0)
+
+[node name="Риф3" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "reef2"
+position = Vector3(-6.1, 0, 3.8)
+
+[node name="Body" type="StaticBody3D" parent="Риф3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Риф3/Body"]
+position = Vector3(0, 1.41, 0)
+shape = SubResource("Shape_8")
+
+[node name="Искры" type="Node3D" parent="Риф3"]
+script = ExtResource("2")
+archive = "res://assets/art/waterfront.wsp"
+model = "motes2"
+movement = 6
+position = Vector3(0, 0, 0)
+
+[node name="Риф4" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "reef3"
+position = Vector3(9.2, 0, 3.3)
+
+[node name="Body" type="StaticBody3D" parent="Риф4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Риф4/Body"]
+position = Vector3(0, 1.41, 0)
+shape = SubResource("Shape_12")
+
+[node name="Искры" type="Node3D" parent="Риф4"]
+script = ExtResource("2")
+archive = "res://assets/art/waterfront.wsp"
+model = "motes3"
+movement = 6
+position = Vector3(0, 0, 0)
+
+[node name="Риф5" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "reef4"
+position = Vector3(0.2, 0, 10.31)
+
+[node name="Body" type="StaticBody3D" parent="Риф5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Риф5/Body"]
+position = Vector3(0, 1.41, 0)
+shape = SubResource("Shape_16")
+
+[node name="Искры" type="Node3D" parent="Риф5"]
+script = ExtResource("2")
+archive = "res://assets/art/waterfront.wsp"
+model = "motes4"
+movement = 6
+position = Vector3(0, 0, 0)
+
+[node name="Кристаллы" type="Node3D" parent="Риф5"]
+script = ExtResource("2")
+archive = "res://assets/art/waterfront.wsp"
+model = "satellites"
+movement = 7
+position = Vector3(0, 0, 0)
+
+[node name="В сад" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("3")
+kind = 0
+key = "coral"
+chart_position = Vector2(82.2, 69)
+caption = "Сад кораллов"
+symbol = "heart"
+
+[node name="Финн" type="Marker3D" parent="."]
+position = Vector3(2.1, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
+script = ExtResource("citizen")
+identity = 7
+full_name = "Финн"
+occupation = "Садовник кораллов"
+stature = 0.88
+adult = false
+lines = PackedStringArray("Это мой коралловый сад. Его поливает прилив, а я читаю ему сказки.", "Однажды я посадил тут морскую звезду. Наутро она уползла на ярмарку!", "Если увидишь с кораблика дельфинов, помаши им от меня!")
+evening_at = 537
+evening_gesture = "point"
+evening_line = "Когда садится солнце, кристаллы на рифе начинают светиться изнутри."
+evening_target = NodePath("../Риф5/Кристаллы")

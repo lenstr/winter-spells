@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/encounter_zone.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/reef_foe.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(14.7, 14, 10.95)
+
+[node name="Крабий грот" type="Area3D"]
+script = ExtResource("1")
+key = "crabs"
+caption = "Крабий грот"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, -5.0249999999999995)
+shape = SubResource("Shape_0")
+
+[node name="Игрок" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+kind = 6
+key = "crabs"
+caption = "Крабий грот"
+
+[node name="Отступление" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3.35)
+script = ExtResource("2")
+kind = 6
+key = "withdraw_crabs"
+
+[node name="Камера" type="Marker3D" parent="."]
+position = Vector3(2.41, 4.03, 3.95)
+script = ExtResource("2")
+kind = 4
+key = "wide"
+
+[node name="Портретная камера" type="Marker3D" parent="."]
+position = Vector3(0.93, 4.03, 5.12)
+script = ExtResource("2")
+kind = 4
+key = "narrow"
+
+[node name="Центр" type="Marker3D" parent="."]
+position = Vector3(0, 1.72, -6)
+script = ExtResource("2")
+kind = 4
+key = "look"
+
+[node name="Коралл" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/grotto.wsp"
+model = "crab0"
+position = Vector3(-3.54, 1.99, -5.95)
+species = 0
+
+[node name="Янтарь" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/grotto.wsp"
+model = "crab1"
+position = Vector3(0, 2.82, -5.95)
+species = 1
+
+[node name="Сирень" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/grotto.wsp"
+model = "crab2"
+position = Vector3(3.54, 1.99, -5.95)
+species = 2

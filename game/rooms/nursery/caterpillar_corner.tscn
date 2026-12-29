@@ -1,0 +1,359 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/play_spot.gd" id="1"]
+[ext_resource type="Script" path="res://game/nursery/toy_model.gd" id="2"]
+[ext_resource type="Script" path="res://game/nursery/shapes/stem_mesh.gd" id="3"]
+[ext_resource type="Script" path="res://game/nursery/toy_part.gd" id="4"]
+[ext_resource type="Script" path="res://game/nursery/shapes/turned_mesh.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/caterpillar_head.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/caterpillar_segment.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/cocoon.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/paint_pot.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/paint_drop.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/dream_cloud.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/butterfly.tscn" id="12"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="13"]
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_1"]
+script = ExtResource("3")
+around = 14
+along = 16
+path = PackedVector3Array(-1.95, 0.17, -0.02, -0.7, 0.2, 0.02, 0.6, 0.18, -0.02, 1.75, 0.2, 0.02)
+radii = PackedFloat32Array(0.19, 0.2, 0.19, 0.2)
+rounding = 0.02
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radial_segments = 14
+rings = 8
+radius = 1.0
+height = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radial_segments = 14
+rings = 6
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_4"]
+script = ExtResource("3")
+around = 8
+along = 3
+path = PackedVector3Array(-1.75, 0.12, 0.22, -1.75, 0.28, 0.27)
+radii = PackedFloat32Array(0.022, 0.02)
+rounding = 0
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_5"]
+script = ExtResource("5")
+around = 12
+along = 7
+profile = PackedVector2Array(0, 0, 0.06, -0.008, 0.065, 0.013, 0.04, 0.05, 0, 0.06)
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_6"]
+script = ExtResource("3")
+around = 8
+along = 3
+path = PackedVector3Array(1.55, 0.12, 0.2, 1.55, 0.26, 0.25)
+radii = PackedFloat32Array(0.022, 0.02)
+rounding = 0
+
+[sub_resource type="PrimitiveMesh" id="stem_mesh_7"]
+script = ExtResource("3")
+around = 8
+along = 3
+path = PackedVector3Array(0.35, 0.12, 0.23, 0.35, 0.23, 0.28)
+radii = PackedFloat32Array(0.022, 0.02)
+rounding = 0
+
+[sub_resource type="SphereMesh" id="SphereMesh_8"]
+radial_segments = 12
+rings = 6
+radius = 1.0
+height = 2.0
+
+[sub_resource type="PrimitiveMesh" id="turned_mesh_9"]
+script = ExtResource("5")
+around = 40
+along = 8
+profile = PackedVector2Array(0, 0, 0.99, 0, 1, 0.012, 0.97, 0.024, 0, 0.025)
+
+[sub_resource type="TorusMesh" id="TorusMesh_10"]
+inner_radius = 0.925
+outer_radius = 0.965
+rings = 44
+ring_segments = 6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(4.2, 2.4, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
+size = Vector3(3.8, 0.9, 0.56)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_13"]
+height = 0.7
+radius = 0.25
+
+[node name="CaterpillarCorner" type="Node3D"]
+script = ExtResource("1")
+game = "caterpillar"
+greeting = "Гусеница и краски · Смешай две капли и раскрась её в свои цвета"
+touch_radius = 0.27
+
+[node name="Log" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Trunk" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+mesh = SubResource("stem_mesh_1")
+tint = Color(0.7098, 0.4627, 0.2902, 1)
+shade = Color(0.4118, 0.2235, 0.2039, 1)
+
+[node name="Cut" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(-1.95, 0.17, 0)
+scale = Vector3(0.02, 0.17, 0.17)
+mesh = SubResource("SphereMesh_2")
+tint = Color(0.9412, 0.7882, 0.5412, 1)
+
+[node name="Cut2" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(1.75, 0.2, 0)
+scale = Vector3(0.02, 0.17, 0.17)
+mesh = SubResource("SphereMesh_2")
+tint = Color(0.9412, 0.7882, 0.5412, 1)
+
+[node name="Moss" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(-1.5, 0.33, 0.06)
+scale = Vector3(0.24, 0.06, 0.17)
+mesh = SubResource("SphereMesh_3")
+tint = Color(0.3725, 0.7529, 0.4784, 1)
+shade = Color(0.1647, 0.5294, 0.3882, 1)
+
+[node name="Moss2" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(-0.8, 0.33, -0.072)
+scale = Vector3(0.27, 0.06, 0.17)
+mesh = SubResource("SphereMesh_3")
+tint = Color(0.3725, 0.7529, 0.4784, 1)
+shade = Color(0.1647, 0.5294, 0.3882, 1)
+
+[node name="Moss3" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(-0.1, 0.33, 0.054)
+scale = Vector3(0.26, 0.06, 0.17)
+mesh = SubResource("SphereMesh_3")
+tint = Color(0.3725, 0.7529, 0.4784, 1)
+shade = Color(0.1647, 0.5294, 0.3882, 1)
+
+[node name="Moss4" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(0.6, 0.33, -0.06)
+scale = Vector3(0.28, 0.06, 0.17)
+mesh = SubResource("SphereMesh_3")
+tint = Color(0.3725, 0.7529, 0.4784, 1)
+shade = Color(0.1647, 0.5294, 0.3882, 1)
+
+[node name="Moss5" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(1.3, 0.33, 0.048)
+scale = Vector3(0.25, 0.06, 0.17)
+mesh = SubResource("SphereMesh_3")
+tint = Color(0.3725, 0.7529, 0.4784, 1)
+shade = Color(0.1647, 0.5294, 0.3882, 1)
+
+[node name="Stalk" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+mesh = SubResource("stem_mesh_4")
+tint = Color(1, 0.949, 0.851, 1)
+
+[node name="Cap" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(-1.75, 0.28, 0.27)
+mesh = SubResource("turned_mesh_5")
+tint = Color(1, 0.5412, 0.3608, 1)
+shade = Color(0.851, 0.2824, 0.4314, 1)
+
+[node name="Stalk2" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+mesh = SubResource("stem_mesh_6")
+tint = Color(1, 0.949, 0.851, 1)
+
+[node name="Cap2" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(1.55, 0.26, 0.25)
+mesh = SubResource("turned_mesh_5")
+tint = Color(1, 0.5412, 0.3608, 1)
+shade = Color(0.851, 0.2824, 0.4314, 1)
+
+[node name="Stalk3" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+mesh = SubResource("stem_mesh_7")
+tint = Color(1, 0.949, 0.851, 1)
+
+[node name="Cap3" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(0.35, 0.23, 0.28)
+mesh = SubResource("turned_mesh_5")
+tint = Color(1, 0.5412, 0.3608, 1)
+shade = Color(0.851, 0.2824, 0.4314, 1)
+
+[node name="Stone" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(-1.2, 0.03, 0.02)
+scale = Vector3(0.3, 0.1, 0.27)
+mesh = SubResource("SphereMesh_8")
+tint = Color(0.5529, 0.4824, 0.6706, 1)
+shade = Color(0.3098, 0.2471, 0.451, 1)
+
+[node name="Stone2" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(0.95, 0.03, 0.02)
+scale = Vector3(0.3, 0.1, 0.27)
+mesh = SubResource("SphereMesh_8")
+tint = Color(0.5529, 0.4824, 0.6706, 1)
+shade = Color(0.3098, 0.2471, 0.451, 1)
+
+[node name="Mat" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(0, 0, 0.72)
+scale = Vector3(1.42, 1, 0.62)
+mesh = SubResource("turned_mesh_9")
+tint = Color(0.2314, 0.1647, 0.4706, 1)
+
+[node name="Hem" type="MeshInstance3D" parent="Log"]
+script = ExtResource("4")
+position = Vector3(0, 0.022, 0.72)
+scale = Vector3(1.42, 1, 0.62)
+mesh = SubResource("TorusMesh_10")
+tint = Color(0.9137, 0.6588, 0.2353, 1)
+gilding = 0.7
+
+[node name="Caterpillar" type="Node3D" parent="."]
+position = Vector3(0, 0.35, 0)
+
+[node name="Head" parent="Caterpillar" instance=ExtResource("6")]
+position = Vector3(-1.36, 0, 0.04)
+rotation = Vector3(0, 0.2094, 0)
+
+[node name="Segment1" parent="Caterpillar" instance=ExtResource("7")]
+position = Vector3(-0.83, 0, 0.03)
+rotation = Vector3(0, 0.1047, 0)
+scale = Vector3(0.98, 0.98, 0.98)
+
+[node name="Segment2" parent="Caterpillar" instance=ExtResource("7")]
+position = Vector3(-0.33, 0, -0.03)
+rotation = Vector3(0, 0.0524, 0)
+scale = Vector3(0.935, 0.935, 0.935)
+
+[node name="Segment3" parent="Caterpillar" instance=ExtResource("7")]
+position = Vector3(0.17, 0, 0.03)
+scale = Vector3(0.89, 0.89, 0.89)
+
+[node name="Segment4" parent="Caterpillar" instance=ExtResource("7")]
+position = Vector3(0.67, 0, -0.03)
+rotation = Vector3(0, -0.0524, 0)
+scale = Vector3(0.845, 0.845, 0.845)
+
+[node name="Segment5" parent="Caterpillar" instance=ExtResource("7")]
+position = Vector3(1.17, 0, 0.03)
+rotation = Vector3(0, -0.1047, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Cocoon" parent="." instance=ExtResource("8")]
+position = Vector3(0.15, 0.34, 0.02)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Pots" type="Node3D" parent="."]
+
+[node name="Pot1" parent="Pots" instance=ExtResource("9")]
+position = Vector3(-0.86, 0.02, 0.78)
+rotation = Vector3(0, 0.1801, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Pot2" parent="Pots" instance=ExtResource("9")]
+position = Vector3(0, 0.02, 0.9)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Pot3" parent="Pots" instance=ExtResource("9")]
+position = Vector3(0.86, 0.02, 0.78)
+rotation = Vector3(0, -0.1801, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Drops" type="Node3D" parent="."]
+
+[node name="Drop1" parent="Drops" instance=ExtResource("10")]
+position = Vector3(0.3, 1.2, 0.4)
+visible = false
+
+[node name="Drop2" parent="Drops" instance=ExtResource("10")]
+position = Vector3(0.6, 1.2, 0.4)
+visible = false
+
+[node name="Dream" parent="." instance=ExtResource("11")]
+position = Vector3(-1.12, 1.86, 0.02)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Butterflies" type="Node3D" parent="."]
+
+[node name="Butterfly1" parent="Butterflies" instance=ExtResource("12")]
+position = Vector3(0, 2.6, 0)
+visible = false
+
+[node name="Butterfly2" parent="Butterflies" instance=ExtResource("12")]
+position = Vector3(0.4, 2.6, 0)
+visible = false
+
+[node name="Butterfly3" parent="Butterflies" instance=ExtResource("12")]
+position = Vector3(0.8, 2.6, 0)
+visible = false
+
+[node name="Butterfly4" parent="Butterflies" instance=ExtResource("12")]
+position = Vector3(1.2, 2.6, 0)
+visible = false
+
+[node name="Reach" type="Area3D" parent="."]
+script = ExtResource("13")
+key = "caterpillar"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Reach"]
+position = Vector3(0, 1, 1.35)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Body"]
+position = Vector3(-0.1, 0.45, 0)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(-0.86, 0.35, 0.78)
+shape = SubResource("CylinderShape3D_13")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.35, 0.9)
+shape = SubResource("CylinderShape3D_13")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Body"]
+position = Vector3(0.86, 0.35, 0.78)
+shape = SubResource("CylinderShape3D_13")
+
+[node name="Cup" parent="Pots/Pot1"]
+palette = PackedColorArray(1, 0.2941, 0.4, 1, 1, 0.5412, 0.6039, 1)
+
+[node name="Cup" parent="Pots/Pot2"]
+palette = PackedColorArray(1, 0.7725, 0.1804, 1, 1, 0.9098, 0.5412, 1)
+
+[node name="Cup" parent="Pots/Pot3"]
+palette = PackedColorArray(0.2471, 0.5765, 1, 1, 0.5608, 0.7922, 1, 1)
+
+[editable path="Pots/Pot1"]
+
+[editable path="Pots/Pot2"]
+
+[editable path="Pots/Pot3"]

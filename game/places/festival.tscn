@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/festival_tree.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/festival_lantern.tscn" id="4"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/places/hot_air_balloon.tscn" id="7"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(100.5, 0.08, 33.92)
+
+[node name="Праздник фонарей" type="Node3D"]
+
+[node name="К аллее" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("1")
+kind = 0
+key = "lanterns"
+chart_position = Vector2(50, 28)
+caption = "Аллея фонарей"
+symbol = "spark"
+
+[node name="Бульвар" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Праздник фонарей"
+priority_order = 3
+zone = "festival"
+can_fly = true
+
+[node name="Bounds1" type="CollisionShape3D" parent="Бульвар"]
+position = Vector3(0, 0, -11.96)
+shape = SubResource("Shape_0")
+
+[node name="Роща" type="Node3D" parent="."]
+
+[node name="Огни" type="Node3D" parent="."]
+
+[node name="Яблоня1" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-44, 0, -13.02655)
+model = "tree0_autumn"
+variants = PackedStringArray("tree0_autumn", "tree0_winter", "tree0_spring", "tree0_summer")
+
+[node name="Яблоня2" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-44, 0, -23.02655)
+model = "tree1_autumn"
+variants = PackedStringArray("tree1_autumn", "tree1_winter", "tree1_spring", "tree1_summer")
+
+[node name="Яблоня3" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-32, 0, -13.82714)
+model = "tree2_autumn"
+variants = PackedStringArray("tree2_autumn", "tree2_winter", "tree2_spring", "tree2_summer")
+
+[node name="Яблоня4" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-32, 0, -23.82714)
+model = "tree3_autumn"
+variants = PackedStringArray("tree3_autumn", "tree3_winter", "tree3_spring", "tree3_summer")
+
+[node name="Яблоня5" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-21, 0, -14.25498)
+model = "tree4_autumn"
+variants = PackedStringArray("tree4_autumn", "tree4_winter", "tree4_spring", "tree4_summer")
+
+[node name="Яблоня6" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-21, 0, -24.25498)
+model = "tree5_autumn"
+variants = PackedStringArray("tree5_autumn", "tree5_winter", "tree5_spring", "tree5_summer")
+
+[node name="Яблоня7" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-13, 0, -13.63025)
+model = "tree6_autumn"
+variants = PackedStringArray("tree6_autumn", "tree6_winter", "tree6_spring", "tree6_summer")
+
+[node name="Яблоня8" instance=ExtResource("3") parent="Роща"]
+position = Vector3(-13, 0, -23.63025)
+model = "tree7_autumn"
+variants = PackedStringArray("tree7_autumn", "tree7_winter", "tree7_spring", "tree7_summer")
+
+[node name="Яблоня9" instance=ExtResource("3") parent="Роща"]
+position = Vector3(13, 0, -12.36975)
+model = "tree8_autumn"
+variants = PackedStringArray("tree8_autumn", "tree8_winter", "tree8_spring", "tree8_summer")
+
+[node name="Яблоня10" instance=ExtResource("3") parent="Роща"]
+position = Vector3(13, 0, -22.36975)
+model = "tree9_autumn"
+variants = PackedStringArray("tree9_autumn", "tree9_winter", "tree9_spring", "tree9_summer")
+
+[node name="Яблоня11" instance=ExtResource("3") parent="Роща"]
+position = Vector3(21, 0, -11.74502)
+model = "tree10_autumn"
+variants = PackedStringArray("tree10_autumn", "tree10_winter", "tree10_spring", "tree10_summer")
+
+[node name="Яблоня12" instance=ExtResource("3") parent="Роща"]
+position = Vector3(21, 0, -21.74502)
+model = "tree11_autumn"
+variants = PackedStringArray("tree11_autumn", "tree11_winter", "tree11_spring", "tree11_summer")
+
+[node name="Яблоня13" instance=ExtResource("3") parent="Роща"]
+position = Vector3(32, 0, -12.17286)
+model = "tree12_autumn"
+variants = PackedStringArray("tree12_autumn", "tree12_winter", "tree12_spring", "tree12_summer")
+
+[node name="Яблоня14" instance=ExtResource("3") parent="Роща"]
+position = Vector3(32, 0, -22.17286)
+model = "tree13_autumn"
+variants = PackedStringArray("tree13_autumn", "tree13_winter", "tree13_spring", "tree13_summer")
+
+[node name="Яблоня15" instance=ExtResource("3") parent="Роща"]
+position = Vector3(44, 0, -12.97345)
+model = "tree14_autumn"
+variants = PackedStringArray("tree14_autumn", "tree14_winter", "tree14_spring", "tree14_summer")
+
+[node name="Яблоня16" instance=ExtResource("3") parent="Роща"]
+position = Vector3(44, 0, -22.97345)
+model = "tree15_autumn"
+variants = PackedStringArray("tree15_autumn", "tree15_winter", "tree15_spring", "tree15_summer")
+
+[node name="Фонарь1" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-23, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь2" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-23, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь3" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-16, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь4" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-16, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь5" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-9, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь6" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-9, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь7" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-3.6, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь8" instance=ExtResource("4") parent="Огни"]
+position = Vector3(-3.6, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь9" instance=ExtResource("4") parent="Огни"]
+position = Vector3(3.6, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь10" instance=ExtResource("4") parent="Огни"]
+position = Vector3(3.6, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь11" instance=ExtResource("4") parent="Огни"]
+position = Vector3(9, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь12" instance=ExtResource("4") parent="Огни"]
+position = Vector3(9, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь13" instance=ExtResource("4") parent="Огни"]
+position = Vector3(16, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь14" instance=ExtResource("4") parent="Огни"]
+position = Vector3(16, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Фонарь15" instance=ExtResource("4") parent="Огни"]
+position = Vector3(23, 0, 1.65)
+model = "lanterns_autumn"
+variants = PackedStringArray("lanterns_autumn", "lanterns_winter", "lanterns_spring", "lanterns_summer")
+
+[node name="Фонарь16" instance=ExtResource("4") parent="Огни"]
+position = Vector3(23, 0, -5.5)
+model = "pole_autumn"
+variants = PackedStringArray("pole_autumn", "pole_winter", "pole_spring", "pole_summer")
+
+[node name="Шар1" type="Node3D" parent="."]
+script = ExtResource("5")
+archive = "res://assets/art/festival.wsp"
+model = "basket"
+position = Vector3(-23, 8, -11)
+scale = Vector3(0.64, 0.64, 0.64)
+phase = 0
+movement = 11
+
+[node name="Шар2" type="Node3D" parent="."]
+script = ExtResource("5")
+archive = "res://assets/art/festival.wsp"
+model = "basket"
+position = Vector3(32, 3.3, -18)
+scale = Vector3(0.69, 0.69, 0.69)
+phase = 1
+movement = 11
+
+[node name="Шар3" type="Node3D" parent="."]
+script = ExtResource("5")
+archive = "res://assets/art/festival.wsp"
+model = "basket"
+position = Vector3(-44, 15, -29)
+scale = Vector3(0.89, 0.89, 0.89)
+phase = 2
+movement = 11
+
+[node name="Шар4" type="Node3D" parent="."]
+script = ExtResource("5")
+archive = "res://assets/art/festival.wsp"
+model = "basket"
+position = Vector3(16, 13, -35)
+scale = Vector3(0.56, 0.56, 0.56)
+phase = 3
+movement = 11
+
+[node name="Воздушный шар" instance=ExtResource("7") parent="."]
+position = Vector3(0, 0, -19.6)

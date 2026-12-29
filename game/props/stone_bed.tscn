@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/garden_bed.gd" id="bed"]
+
+[node name="Цветы у подножия" type="Node3D"]
+script = ExtResource("bed")
+archive = "res://assets/art/gardens.wsp"
+model = "stone_autumn"
+variants = PackedStringArray("stone_autumn", "", "stone_spring", "stone_summer")
+flight_margin = 0.0

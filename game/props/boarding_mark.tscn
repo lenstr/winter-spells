@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(4.6, 4.2, 3.68)
+
+[node name="Посадка" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/railway.wsp"
+model = "board"
+
+[node name="Порог" type="Area3D" parent="."]
+script = ExtResource("2")
+key = "train_entry"
+caption = "Войти в поезд"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Порог"]
+position = Vector3(0, 0, -0.7)
+shape = SubResource("Shape_0")

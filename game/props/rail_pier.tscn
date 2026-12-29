@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/rail_pier.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2.14, 17, 4.46)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(1.16, 12, 0.78)
+
+[node name="Опора" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/railway.wsp"
+model = "pier"
+clearance = 0.28
+camera_margin = 0.16
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 8.5, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 6, -2.27)
+shape = SubResource("Shape_3")

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/glass_whale.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+
+[node name="Кит" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Тело" type="Node3D" parent="."]
+
+[node name="Корпус" type="Node3D" parent="Тело"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "whale_body"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Хвост" type="Node3D" parent="Тело"]
+position = Vector3(0, 0.02, 2.1)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "whale_tail"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Правый плавник" type="Node3D" parent="Тело"]
+position = Vector3(0.72, -0.28, -0.9)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "whale_fin"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Левый плавник" type="Node3D" parent="Тело"]
+position = Vector3(-0.72, -0.28, -0.9)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("2")
+archive = "res://assets/art/citadel.wsp"
+model = "whale_fin"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Сияние" type="OmniLight3D" parent="."]
+light_color = Color(0.55, 0.97, 1, 1)
+omni_range = 6
+light_energy = 0.35

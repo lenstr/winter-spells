@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/tour_route.gd" id="Tour"]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="4"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 1.74
+radius = 1.75
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 4
+radius = 2.57
+
+[sub_resource type="Curve3D" id="SkyTour"]
+bake_interval = 0.16
+_data = {
+"points": PackedVector3Array(0, -2.87333, 0, 0, 2.87333, 0, 0, 0, 0, 0.62774, -2.82536, -0.70306, -0.75606, 3.40292, 0.84678, 0, 8.62, 0, 2.70695, -2.22088, -2.60017, -3.5471, 2.91017, 3.40719, -5, 18.62, 5.6, 3.81957, -0.66689, -5.84563, -3.96255, 0.69185, 6.06445, -21, 21.62, 19.6, -0.21728, 0.03104, -6.92879, 0.19877, -0.0284, 6.33855, -28, 22.62, 41.6, -4.41814, 0.32458, -3.84971, 4.67036, -0.34311, 4.06948, -21, 21.62, 59.6, -6.99022, -0.13866, 0.53856, 7.34412, 0.14568, -0.56583, 0, 20.62, 64.6, -4.83229, -0.33061, 5.24527, 4.75397, 0.32525, -5.16026, 22, 22.62, 55.6, 0.74507, 0.32105, 7.08349, -0.76392, -0.32917, -7.26264, 29, 22.62, 33.6, 4.65192, 1.17483, 5.36243, -3.87985, -0.97985, -4.47244, 17, 20.62, 12.6, 2.86053, 2.75657, 2.08522, -2.222, -2.14124, -1.61975, 4, 16.62, 2.6, 0.61837, 2.96607, 0.40194, -0.53484, -2.56538, -0.34764, 0, 7.62, 0, 0, 2.54, 0, 0, -2.54, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 13
+
+[node name="Полёт" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/festival.wsp"
+model = "dais_autumn"
+variants = PackedStringArray("dais_autumn", "dais_winter", "dais_spring", "dais_summer")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.87, 0)
+shape = SubResource("Shape_0")
+
+[node name="К шару" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3.6)
+script = ExtResource("2")
+kind = 0
+key = "balloons"
+chart_position = Vector2(50, 11)
+caption = "Воздушные шары"
+symbol = "compass"
+
+[node name="Посадка" type="Area3D" parent="."]
+script = ExtResource("3")
+key = "balloon"
+caption = "Полететь на шаре"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Посадка"]
+position = Vector3(0, 1, 3.6)
+shape = SubResource("Shape_4")
+
+[node name="Маршрут" type="Path3D" parent="."]
+curve = SubResource("SkyTour")
+script = ExtResource("Tour")
+landing_site = NodePath("../К шару")
+boarding_area = NodePath("../Посадка")
+vehicle = NodePath("Корзина")
+shadow = NodePath("../Тень")
+position = Vector3(0, 0.38, 0)
+
+[node name="Корзина" type="Node3D" parent="Маршрут"]
+script = ExtResource("4")
+archive = "res://assets/art/festival.wsp"
+model = "basket"
+movement = 12
+
+[node name="Пассажир" type="Marker3D" parent="Маршрут/Корзина"]
+position = Vector3(0, 0.169, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+
+[node name="Питомец" type="Marker3D" parent="Маршрут/Корзина"]
+position = Vector3(0.79, 0.169, 0)
+
+[node name="Тень" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/festival.wsp"
+model = "shade"
+position = Vector3(0, 0.116, 0)
+rotation = Vector3(-1.570796327, 0, 0)
+scale = Vector3(6.8, 6.8, 1)

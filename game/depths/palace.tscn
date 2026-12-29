@@ -1,0 +1,1242 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/depths/steps.tscn" id="3"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/water_resident.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/depths/tide_gate.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/depths/throne_gate.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/depths/rear_gate.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/depths/rear.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/depths/west_wing.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/depths/east_wing.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://game/depths/upper.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://game/depths/terrace.tscn" id="14"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(16.4, 0.14, 12.6)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(7.2, 0.14, 12.1)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(4.6, 0.14, 12.1)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(4.6, 0.14, 12.1)
+
+[sub_resource type="CylinderShape3D" id="Shape_111"]
+height = 4
+radius = 1.75
+
+[sub_resource type="CylinderShape3D" id="Shape_115"]
+height = 4
+radius = 1.75
+
+[sub_resource type="CylinderShape3D" id="Shape_119"]
+height = 9
+radius = 1.96
+
+[sub_resource type="CylinderShape3D" id="Shape_123"]
+height = 8
+radius = 0.221
+
+[sub_resource type="CylinderShape3D" id="Shape_127"]
+height = 8
+radius = 0.221
+
+[sub_resource type="CylinderShape3D" id="Shape_131"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_135"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_139"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_143"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_147"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_151"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_155"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_159"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_163"]
+height = 8
+radius = 0.37
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder0"]
+height = 17.4
+radius = 0.36
+
+[sub_resource type="BoxShape3D" id="Shape_box1"]
+size = Vector3(6, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box2"]
+size = Vector3(1.1, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box3"]
+size = Vector3(3.05, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box4"]
+size = Vector3(4.45, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box5"]
+size = Vector3(3.15, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box6"]
+size = Vector3(5.55, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box7"]
+size = Vector3(4.6, 2.05, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box8"]
+size = Vector3(3.9, 1.5, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box9"]
+size = Vector3(3.3, 1.48, 0.46)
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder10"]
+height = 11.9
+radius = 0.34
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder11"]
+height = 21
+radius = 1.21
+
+[sub_resource type="CylinderShape3D" id="Shape_cylinder12"]
+height = 23
+radius = 1.41
+
+[sub_resource type="BoxShape3D" id="Shape_box13"]
+size = Vector3(7.6, 12, 0.46)
+
+[sub_resource type="BoxShape3D" id="Shape_box14"]
+size = Vector3(4.4, 1.48, 0.46)
+
+[node name="Жемчужный дворец" type="Node3D"]
+script = ExtResource("1")
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Тронный зал" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Тронный зал"
+zone = "throne"
+indoor = true
+priority_order = 8
+headroom = 13.6
+exclude_mask = 384
+
+[node name="Bounds1" type="CollisionShape3D" parent="Тронный зал"]
+position = Vector3(0, -6.6, -10.6)
+shape = SubResource("Shape_0")
+
+[node name="Жемчужная галерея" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Жемчужная галерея"
+zone = "gallery"
+indoor = true
+priority_order = 8
+headroom = 13.6
+exclude_mask = 384
+
+[node name="Bounds1" type="CollisionShape3D" parent="Жемчужная галерея"]
+position = Vector3(0, -6.6, 1.75)
+shape = SubResource("Shape_3")
+
+[node name="Зал золотой арфы" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Зал золотой арфы"
+zone = "harp"
+indoor = true
+priority_order = 8
+headroom = 6.4
+exclude_mask = 384
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал золотой арфы"]
+position = Vector3(-5.9, -6.6, 1.75)
+shape = SubResource("Shape_6")
+
+[node name="Коралловый сад" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Коралловый сад"
+zone = "coral"
+indoor = true
+priority_order = 8
+headroom = 6.4
+exclude_mask = 384
+
+[node name="Bounds1" type="CollisionShape3D" parent="Коралловый сад"]
+position = Vector3(5.9, -6.6, 1.75)
+shape = SubResource("Shape_9")
+
+[node name="Лестница" instance=ExtResource("3") parent="."]
+position = Vector3(0, -6.68, 7.8)
+
+[node name="Золотая арфа1" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "harp1"
+position = Vector3(-5.9, -3.85, -3.99)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+sun_shadow = false
+visible_within = 34
+
+[node name="Песнь арфы" type="Area3D" parent="."]
+position = Vector3(-5.9, -6.647, 1.23)
+script = ExtResource("4")
+key = "harp"
+caption = "Песнь арфы"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Песнь арфы"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_111")
+
+[node name="Звезда" type="Node3D" parent="Песнь арфы"]
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "harp_star1"
+position = Vector3(0, 0, 0)
+rotation = Vector3(-1.5708, 0, 0)
+scale = Vector3(1, 1, 0.23)
+sun_shadow = false
+visible_within = 34
+
+[node name="Кораллы1" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "coral1"
+position = Vector3(5.9, -3.85, -3.99)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+sun_shadow = false
+visible_within = 34
+
+[node name="Морской вальс" type="Area3D" parent="."]
+position = Vector3(5.9, -6.647, 1.23)
+script = ExtResource("4")
+key = "coral"
+caption = "Морской вальс"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds1" type="CollisionShape3D" parent="Морской вальс"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_115")
+
+[node name="Звезда" type="Node3D" parent="Морской вальс"]
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "coral_star1"
+position = Vector3(0, 0, 0)
+rotation = Vector3(-1.5708, 0, 0)
+scale = Vector3(1, 1, 0.23)
+sun_shadow = false
+visible_within = 34
+
+[node name="Трон Нерея1" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "throne1"
+position = Vector3(0, -5.95, -11.45)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+sun_shadow = false
+visible_within = 34
+
+[node name="Body" type="StaticBody3D" parent="Трон Нерея1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Сиденье" type="StaticBody3D" parent="Трон Нерея1"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Трон Нерея1/Сиденье"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_119")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(-1.155, 0, -0.063)
+shape = SubResource("Shape_123")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(1.155, 0, -0.063)
+shape = SubResource("Shape_127")
+
+[node name="Bounds4" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(-2.4, 0, -0.9397200000000001)
+shape = SubResource("Shape_131")
+
+[node name="Bounds5" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(-1.7999999999999998, 0, -1.07328)
+shape = SubResource("Shape_135")
+
+[node name="Bounds6" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(-1.2, 0, -1.1686800000000002)
+shape = SubResource("Shape_139")
+
+[node name="Bounds7" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(-0.6, 0, -1.2259200000000001)
+shape = SubResource("Shape_143")
+
+[node name="Bounds8" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(0, 0, -1.245)
+shape = SubResource("Shape_147")
+
+[node name="Bounds9" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(0.6, 0, -1.2259200000000001)
+shape = SubResource("Shape_151")
+
+[node name="Bounds10" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(1.2, 0, -1.1686800000000002)
+shape = SubResource("Shape_155")
+
+[node name="Bounds11" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(1.7999999999999998, 0, -1.07328)
+shape = SubResource("Shape_159")
+
+[node name="Bounds12" type="CollisionShape3D" parent="Трон Нерея1/Body"]
+position = Vector3(2.4, 0, -0.9397200000000001)
+shape = SubResource("Shape_163")
+
+[node name="Король Нерей" type="Path3D" parent="Трон Нерея1"]
+position = Vector3(0, 1.45, 0)
+script = ExtResource("5")
+role = 3
+call_name = "Король Нерей"
+place = "Тронный зал"
+greeting = "Добро пожаловать! С берега наше озеро кажется совсем маленьким. А здесь, в глубине, даже башни растут, как кораллы."
+question = "Что посмотреть в озере?"
+answer = "У двух дальних арок живут сёстры Янтарка и Коралла. Загляни к ним в гости. У каждой свой волшебный сад."
+
+[node name="Свет трона" type="OmniLight3D" parent="Трон Нерея1"]
+position = Vector3(0, 3.85, 2.65)
+light_color = Color(1,0.8,0.58,1)
+omni_range = 9
+light_energy = 3.2
+
+[node name="Аудиенция" type="Marker3D" parent="Трон Нерея1"]
+position = Vector3(0, -0.65, 3)
+script = ExtResource("6")
+kind = 6
+key = "king"
+caption = "Король Нерей"
+
+[node name="Ворота прилива" instance=ExtResource("7") parent="."]
+position = Vector3(0, 0, 7.8)
+
+[node name="Ворота Нерея" instance=ExtResource("8") parent="."]
+position = Vector3(0, 0, -4.3)
+
+[node name="Выход к гроту слева" instance=ExtResource("9") parent="."]
+position = Vector3(-5.45, 0, -16.9)
+
+[node name="Спуск1" instance=ExtResource("10") parent="."]
+position = Vector3(-5.45, 0, 0)
+
+[node name="Выход к гроту справа" instance=ExtResource("9") parent="."]
+position = Vector3(5.45, 0, -16.9)
+
+[node name="Спуск2" instance=ExtResource("10") parent="."]
+position = Vector3(5.45, 0, 0)
+
+[node name="Жемчужный свет" type="OmniLight3D" parent="."]
+position = Vector3(0, -2.7, 1.2)
+light_color = Color(1,0.8,0.6,1)
+omni_range = 8
+light_energy = 3.25
+
+[node name="Западное крыло" instance=ExtResource("11") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Восточное крыло" instance=ExtResource("12") parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="Цоколь" type="Node3D" parent="."]
+position = Vector3(0, -6.6, -4.55)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "ground_centre"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Колонна1" type="Node3D" parent="."]
+position = Vector3(2.6, 0, -5.99667)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_throne"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Колонна1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колонна1/Body"]
+position = Vector3(0, -1.9, 0)
+shape = SubResource("Shape_cylinder0")
+
+[node name="Арка1" type="Node3D" parent="."]
+position = Vector3(3.9, 8.2, -8.24834)
+rotation = Vector3(0, 4.18879, 0)
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "arcade1"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Колонна2" type="Node3D" parent="."]
+position = Vector3(5.2, 0, -10.5)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_throne"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Колонна2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колонна2/Body"]
+position = Vector3(0, -1.9, 0)
+shape = SubResource("Shape_cylinder0")
+
+[node name="Арка2" type="Node3D" parent="."]
+position = Vector3(3.9, 8.2, -12.75166)
+rotation = Vector3(0, 5.23599, 0)
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "arcade2"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Колонна3" type="Node3D" parent="."]
+position = Vector3(2.6, 0, -15.00333)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_throne"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Колонна3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колонна3/Body"]
+position = Vector3(0, -1.9, 0)
+shape = SubResource("Shape_cylinder0")
+
+[node name="Арка3" type="Node3D" parent="."]
+position = Vector3(0, 8.2, -15.00333)
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "arcade3"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Колонна4" type="Node3D" parent="."]
+position = Vector3(-2.6, 0, -15.00333)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_throne"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Колонна4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колонна4/Body"]
+position = Vector3(0, -1.9, 0)
+shape = SubResource("Shape_cylinder0")
+
+[node name="Арка4" type="Node3D" parent="."]
+position = Vector3(-3.9, 8.2, -12.75166)
+rotation = Vector3(0, 1.0472, 0)
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "arcade4"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Колонна5" type="Node3D" parent="."]
+position = Vector3(-5.2, 0, -10.5)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_throne"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Колонна5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колонна5/Body"]
+position = Vector3(0, -1.9, 0)
+shape = SubResource("Shape_cylinder0")
+
+[node name="Арка5" type="Node3D" parent="."]
+position = Vector3(-3.9, 8.2, -8.24834)
+rotation = Vector3(0, 2.0944, 0)
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "arcade5"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Колонна6" type="Node3D" parent="."]
+position = Vector3(-2.6, 0, -5.99667)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_throne"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Колонна6"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Колонна6/Body"]
+position = Vector3(0, -1.9, 0)
+shape = SubResource("Shape_cylinder0")
+
+[node name="Арка6" type="Node3D" parent="."]
+position = Vector3(0, 8.2, -5.99667)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("1")
+archive = "res://assets/art/palace.wsp"
+model = "arcade6"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Венец ротонды" type="Node3D" parent="."]
+position = Vector3(0, 0, -10.5)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "throne_ring"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Стена1" type="Node3D" parent="."]
+position = Vector3(-5.2, 0, 7.8)
+rotation = Vector3(0, 3.14159, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_front"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена1/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box1")
+
+[node name="Стена2" type="Node3D" parent="."]
+position = Vector3(-5.2, 0, -4.3)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_seal_west"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена2/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box1")
+
+[node name="Стена3" type="Node3D" parent="."]
+position = Vector3(-7.65, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_corner"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена3/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box2")
+
+[node name="Стена4" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, -2.775)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_aisle_back"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена4/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box3")
+
+[node name="Стена5" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, 5.575)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_aisle_front"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена5"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена5/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box4")
+
+[node name="Стена6" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, -5.875)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_throne_front"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена6"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена6/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box5")
+
+[node name="Стена7" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, -14.125)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_throne_back"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена7"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена7/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box6")
+
+[node name="Проём1" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, 1.05)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "arch_wing"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём1"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём1/Преграда камеры"]
+position = Vector3(0, -0.525, 0)
+shape = SubResource("Shape_box7")
+
+[node name="Проём2" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, -9.4)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "arch_grille"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём2"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём2/Преграда камеры"]
+position = Vector3(0, -0.25, 0)
+shape = SubResource("Shape_box8")
+
+[node name="Проём3" type="Node3D" parent="."]
+position = Vector3(-5.45, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "lintel_rear"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём3"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём3/Преграда камеры"]
+position = Vector3(0, -0.24, 0)
+shape = SubResource("Shape_box9")
+
+[node name="Опора01" type="Node3D" parent="."]
+position = Vector3(-4.6, 0, 4.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_low"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Опора01"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Опора01/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_cylinder10")
+
+[node name="Опора02" type="Node3D" parent="."]
+position = Vector3(-4.6, 0, -1.5)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_low"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Опора02"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Опора02/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_cylinder10")
+
+[node name="Аркада1" type="Node3D" parent="."]
+position = Vector3(-4.6, 0, 1.7)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "gallery_arch"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Башня1" type="Node3D" parent="."]
+position = Vector3(-4.5, 0, 7.8)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_gate"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Башня1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Башня1/Body"]
+position = Vector3(0, -0.6, 0)
+shape = SubResource("Shape_cylinder11")
+
+[node name="Башня3" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_rear"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Башня3"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Башня3/Body"]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("Shape_cylinder12")
+
+[node name="Стена8" type="Node3D" parent="."]
+position = Vector3(5.2, 0, 7.8)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_front"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена8"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена8/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box1")
+
+[node name="Стена9" type="Node3D" parent="."]
+position = Vector3(5.2, 0, -4.3)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_seal_east"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена9"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена9/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box1")
+
+[node name="Стена10" type="Node3D" parent="."]
+position = Vector3(7.65, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_corner"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена10"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена10/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box2")
+
+[node name="Стена11" type="Node3D" parent="."]
+position = Vector3(8.2, 0, -2.775)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_aisle_back"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена11"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена11/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box3")
+
+[node name="Стена12" type="Node3D" parent="."]
+position = Vector3(8.2, 0, 5.575)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_aisle_front"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена12"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена12/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box4")
+
+[node name="Стена13" type="Node3D" parent="."]
+position = Vector3(8.2, 0, -5.875)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_throne_front"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена13"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена13/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box5")
+
+[node name="Стена14" type="Node3D" parent="."]
+position = Vector3(8.2, 0, -14.125)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_throne_back"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена14"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена14/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box6")
+
+[node name="Проём4" type="Node3D" parent="."]
+position = Vector3(8.2, 0, 1.05)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "arch_wing"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём4"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём4/Преграда камеры"]
+position = Vector3(0, -0.525, 0)
+shape = SubResource("Shape_box7")
+
+[node name="Проём5" type="Node3D" parent="."]
+position = Vector3(8.2, 0, -9.4)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "arch_grille"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём5"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём5/Преграда камеры"]
+position = Vector3(0, -0.25, 0)
+shape = SubResource("Shape_box8")
+
+[node name="Проём6" type="Node3D" parent="."]
+position = Vector3(5.45, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "lintel_rear"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём6"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём6/Преграда камеры"]
+position = Vector3(0, -0.24, 0)
+shape = SubResource("Shape_box9")
+
+[node name="Опора21" type="Node3D" parent="."]
+position = Vector3(4.6, 0, 4.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_low"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Опора21"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Опора21/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_cylinder10")
+
+[node name="Опора22" type="Node3D" parent="."]
+position = Vector3(4.6, 0, -1.5)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "column_low"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Опора22"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Опора22/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_cylinder10")
+
+[node name="Аркада2" type="Node3D" parent="."]
+position = Vector3(4.6, 0, 1.7)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "gallery_arch"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Башня2" type="Node3D" parent="."]
+position = Vector3(4.5, 0, 7.8)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_gate"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Башня2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Башня2/Body"]
+position = Vector3(0, -0.6, 0)
+shape = SubResource("Shape_cylinder11")
+
+[node name="Башня4" type="Node3D" parent="."]
+position = Vector3(8.2, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "tower_rear"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Башня4"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Башня4/Body"]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("Shape_cylinder12")
+
+[node name="Стена15" type="Node3D" parent="."]
+position = Vector3(0, 0, -16.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "low_rear"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Стена15"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Стена15/Body"]
+position = Vector3(0, -5.4, 0)
+shape = SubResource("Shape_box13")
+
+[node name="Проём7" type="Node3D" parent="."]
+position = Vector3(0, 0, 7.8)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "lintel_gate"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём7"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём7/Преграда камеры"]
+position = Vector3(0, -0.24, 0)
+shape = SubResource("Shape_box14")
+
+[node name="Проём8" type="Node3D" parent="."]
+position = Vector3(0, 0, -4.3)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "lintel_gate"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Преграда камеры" type="StaticBody3D" parent="Проём8"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Проём8/Преграда камеры"]
+position = Vector3(0, -0.24, 0)
+shape = SubResource("Shape_box14")
+
+[node name="Аркада3" type="Node3D" parent="."]
+position = Vector3(0, 0, 4.9)
+script = ExtResource("1")
+archive = "res://assets/art/citadel.wsp"
+model = "gallery_arch_wide"
+sun_shadow = false
+visible_within = 34
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Свет люстры" type="OmniLight3D" parent="."]
+position = Vector3(0, 5.2, 0.6)
+light_color = Color(1, 0.72, 0.86, 1)
+omni_range = 12
+light_energy = 3.4
+
+[node name="Свет купола" type="OmniLight3D" parent="."]
+position = Vector3(0, 4.6, -10.5)
+light_color = Color(0.62, 0.9, 1, 1)
+omni_range = 12
+light_energy = 2.4
+
+[node name="Верхний ярус" parent="." instance=ExtResource("13")]
+position = Vector3(0, 0.6, 0)
+
+[node name="Висячие сады" parent="." instance=ExtResource("14")]
+position = Vector3(0, 8.4, 0)

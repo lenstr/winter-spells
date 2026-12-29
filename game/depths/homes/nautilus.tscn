@@ -1,0 +1,371 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/reef_home.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/shell_stand.gd" id="5"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="6"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(2.13, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2.16, 4.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.44, 3.8, 1.43)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(3.6, 1.8, 1.13)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_4"]
+height = 0.12
+radius = 4.3
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(1.3, 2.3, 0.4)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_6"]
+height = 1.3
+radius = 0.85
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(1.6, 1.9, 0.5)
+
+[sub_resource type="CylinderShape3D" id="Cylinder_8"]
+height = 1.1
+radius = 0.4
+
+[sub_resource type="Curve3D" id="Curve_9"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(3.14159)
+}
+point_count = 1
+
+[node name="Дом рака-отшельника" type="Node3D"]
+script = ExtResource("1")
+key = "nautilus"
+caption = "Дом рака-отшельника"
+reveal = 24
+roof = 8.4
+girth = 5.2
+
+[node name="Раковина" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "nautilus"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+exterior = true
+
+[node name="Стены" type="StaticBody3D" parent="Раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Стена1" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(2.3416, 2.4, 3.85904)
+rotation = Vector3(0, 0.54539, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена2" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.7424, 2.4, 2.51689)
+rotation = Vector3(0, 0.97874, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена3" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.45718, 2.4, 0.71337)
+rotation = Vector3(0, 1.41209, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена4" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(4.34099, 2.4, -1.22316)
+rotation = Vector3(0, 1.84544, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена5" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(3.42905, 2.4, -2.93546)
+rotation = Vector3(0, 2.2788, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена6" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.89545, 2.4, -4.09666)
+rotation = Vector3(0, 2.70824, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена7" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(0, 2.4, -4.51003)
+rotation = Vector3(0, -3.14159, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена8" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.89545, 2.4, -4.09666)
+rotation = Vector3(0, -2.70824, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена9" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.42905, 2.4, -2.93546)
+rotation = Vector3(0, -2.2788, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена10" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.34099, 2.4, -1.22316)
+rotation = Vector3(0, -1.84544, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена11" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-4.45718, 2.4, 0.71337)
+rotation = Vector3(0, -1.41209, 0)
+shape = SubResource("Box_0")
+
+[node name="Стена12" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-3.7424, 2.4, 2.51689)
+rotation = Vector3(0, -0.97874, 0)
+shape = SubResource("Box_1")
+
+[node name="Стена13" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-2.3416, 2.4, 3.85904)
+rotation = Vector3(0, -0.54539, 0)
+shape = SubResource("Box_0")
+
+[node name="КосякЛ" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(-1.72, 1.9, 4.435)
+shape = SubResource("Box_2")
+
+[node name="КосякП" type="CollisionShape3D" parent="Раковина/Стены"]
+position = Vector3(1.72, 1.9, 4.435)
+shape = SubResource("Box_2")
+
+[node name="Притолока" type="StaticBody3D" parent="Раковина"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Раковина/Притолока"]
+position = Vector3(0, 4.35, 4.585)
+shape = SubResource("Box_3")
+
+[node name="Настил" type="Area3D" parent="."]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Дом рака-отшельника"
+zone = "nautilus"
+indoor = true
+priority_order = 7
+headroom = 4.25
+camera_reach = 3.85
+camera_inset = 0.55
+
+[node name="Bounds1" type="CollisionShape3D" parent="Настил"]
+position = Vector3(0, 0.06, 0)
+shape = SubResource("Cylinder_4")
+
+[node name="Проём" type="Marker3D" parent="."]
+position = Vector3(0, 0, 4.07)
+script = ExtResource("4")
+kind = 5
+
+[node name="Гость" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, 1)
+script = ExtResource("4")
+kind = 6
+key = "nautilus"
+caption = "Дом рака-отшельника"
+
+[node name="Вывеска" type="Node3D" parent="."]
+position = Vector3(2.2, 2.35, 4.75)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "sign_crab"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Комната" type="Node3D" parent="."]
+
+[node name="Отделка" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_room"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Зеркало" type="Node3D" parent="Комната"]
+position = Vector3(0, 0, -3.72)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_mirror"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Зеркало"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Зеркало/Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("Box_5")
+
+[node name="Старый чайник" type="Node3D" parent="Комната"]
+position = Vector3(-2.75, 0, 1.15)
+rotation = Vector3(0, 0.9, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_teapot"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Старый чайник"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Старый чайник/Body"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("Cylinder_6")
+
+[node name="Полка находок" type="Node3D" parent="Комната"]
+position = Vector3(3.35, 0, 0.95)
+rotation = Vector3(0, -1.3, 0)
+script = ExtResource("2")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_shelf"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Полка находок"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Полка находок/Body"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("Box_7")
+
+[node name="Раковина · раковина с окошком" type="Node3D" parent="Комната"]
+position = Vector3(-2.75, 0, -1.25)
+rotation = Vector3(0, 1.14417, 0)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_stand"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+shell = "shell_holey"
+call_name = "раковина с окошком"
+verdict = "Дует! Смотри, море вытекает прямо через дырку."
+suitable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Раковина · раковина с окошком"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Раковина · раковина с окошком/Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("Cylinder_8")
+
+[node name="Раковина · витая башенка" type="Node3D" parent="Комната"]
+position = Vector3(-1.7, 0, -2.75)
+rotation = Vector3(0, 0.55368, 0)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_stand"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+shell = "shell_tower"
+call_name = "витая башенка"
+verdict = "Красота! Но сюда влезет только одна клешня, и то чужая."
+suitable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Раковина · витая башенка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Раковина · витая башенка/Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("Cylinder_8")
+
+[node name="Раковина · лунная раковина" type="Node3D" parent="Комната"]
+position = Vector3(1.7, 0, -2.75)
+rotation = Vector3(0, -0.55368, 0)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_stand"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+shell = "shell_moon"
+call_name = "лунная раковина"
+verdict = ""
+suitable = true
+
+[node name="Body" type="StaticBody3D" parent="Комната/Раковина · лунная раковина"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Раковина · лунная раковина/Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("Cylinder_8")
+
+[node name="Раковина · двустворчатая шкатулка" type="Node3D" parent="Комната"]
+position = Vector3(2.75, 0, -1.25)
+rotation = Vector3(0, -1.14417, 0)
+script = ExtResource("5")
+archive = "res://assets/art/village.wsp"
+model = "nautilus_stand"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+shell = "shell_clam"
+call_name = "двустворчатая шкатулка"
+verdict = "Крышкой хлопает и молчит. Никакого моря внутри!"
+suitable = false
+
+[node name="Body" type="StaticBody3D" parent="Комната/Раковина · двустворчатая шкатулка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Комната/Раковина · двустворчатая шкатулка/Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("Cylinder_8")
+
+[node name="Жемчужный свет" type="OmniLight3D" parent="Комната"]
+position = Vector3(0, 3.3, -0.3)
+light_color = Color(1, 0.82353, 0.6902, 1)
+light_energy = 2.2
+omni_range = 6.8
+
+[node name="Отражение" type="OmniLight3D" parent="Комната"]
+position = Vector3(0, 1.7, -2.7)
+light_color = Color(0.66275, 0.76863, 1, 1)
+light_energy = 1.1
+omni_range = 3.6
+
+[node name="Прошка" type="Path3D" parent="."]
+position = Vector3(0, 0.06, -1.75)
+script = ExtResource("6")
+neighbour = 5
+call_name = "Прошка"
+curve = SubResource("Curve_9")
+home = "nautilus"
+place = "Дом рака-отшельника"
+reach = 2.5
+face = 0.05
+portrait = 0.86
+greeting = "Чайник тесноват, и крышка всё время съезжает."
+question = "А где твой прежний дом?"
+answer = "Мал стал! Вернее, это я вырос. Осторожно, чайник тоже мой. Мы встретились на дне, и оба были ничьи."
+topics = PackedStringArray("Почему ты пятишься?", "Тебе не скучно одному?")
+replies = PackedStringArray("Я не пячусь, я осторожно ухожу. Раки самые осторожные в озере. И самые красивые. Это тоже запомни.", "Какое там скучно! В зеркале живёт ещё один рак. Молчаливый, но всегда со мной согласен.")

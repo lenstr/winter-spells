@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Build the matching WebGL runtime locally. Leave the installed editor,
+# its export templates and the host's compiler settings untouched.
+set -eo pipefail
+cd "$(dirname "$0")/.."
+project="$PWD"
+mkdir -p build/engine
+touch build/.gdignore
+cd build/engine
+
+download_source() {
+    local archive="$1"
+    local digest="$2"
+    local url="$3"
+    if [[ ! -f "$archive" ]]; then
+        curl --fail --location --retry 3 "$url" --output "$archive.part"
+        mv "$archive.part" "$archive"
+    fi
+    printf '%s  %s\n' "$digest" "$archive" | shasum -a 256 --check
+}
+
+download_source godot.tar.gz \
+    74132e9628bb6ca0875109f10db5ac919b7e458b35d532f09e26a3194146021d \
+    https://codeload.github.com/godotengine/godot/tar.gz/refs/tags/4.8-stable
+download_source emsdk.tar.gz \
+    4dd39842a0e2cbe3b829879575fbb3fa702b224a5fd4b898c4768c00354224f9 \
+    https://codeload.github.com/emscripten-core/emsdk/tar.gz/refs/tags/6.0.12
+
+if [[ ! -x emsdk-6.0.12/emsdk ]]; then
+    tar -xzf emsdk.tar.gz
+fi
+(
+    cd emsdk-6.0.12
+    ./emsdk install 6.0.12
+    ./emsdk activate 6.0.12
+)
+source emsdk-6.0.12/emsdk_env.sh
+
+if [[ ! -f godot-4.8-stable/SConstruct ]]; then
+    tar -xzf godot.tar.gz
+fi
+# Reapply the patch to the exact original sources on incremental builds.
+tar -xzf godot.tar.gz \
+    godot-4.8-stable/platform/web/display_server_web.cpp \
+    godot-4.8-stable/drivers/gles3/shader_gles3.cpp \
+    godot-4.8-stable/drivers/gles3/rasterizer_scene_gles3.cpp
+cd godot-4.8-stable
+patch -p1 < "$project/tools/web/webgl.patch"
+
+modules=(
+    gltf fbx openxr webxr theora vorbis camera csg gridmap tilemap
+    multiplayer enet upnp webrtc tinyexr vhacd xatlas_unwrap glslang
+    meshoptimizer mobile_vr
+)
+flags=()
+for module in "${modules[@]}"; do
+    flags+=("module_${module}_enabled=no")
+done
+
+uvx --from scons==4.11.1 scons -j"${JOBS:-8}" \
+    platform=web target=template_release threads=no optimize=speed \
+    lto=none initial_memory=128 disable_navigation_2d=yes disable_navigation_3d=yes \
+    "${flags[@]}"
+
+cp bin/godot.web.template_release.wasm32.nothreads.zip "$project/build/web-release.zip"

@@ -1,0 +1,3198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/forest_glade.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/props/centaur.tscn" id="5"]
+[ext_resource type="Script" path="res://game/authoring/batched_scenery.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/glade_oak.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/glade_fir.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/props/glade_bare.tscn" id="9"]
+
+[ext_resource type="Script" path="res://game/authoring/estate_trail.gd" id="trail"]
+
+[sub_resource type="Curve3D" id="Grove0"]
+resource_local_to_scene = true
+bake_interval = 0.21
+_data = {
+"points": PackedVector3Array(4.33333, 0.4609, -1.33333, -4.33333, -0.4609, 1.33333, 69, 4.46444, -27, 4.19697, 0.46585, -0.63157, -3.77711, -0.41925, 0.56838, 56, 3.08175, -23, 3.48656, 0.31615, 0, -3.14671, -0.28533, 0, 45, 1.81196, -23, 3.19403, 0.05928, -0.70216, -4.02518, -0.07471, 0.88487, 36, 1.21773, -23, 3.717, -0.08678, -3.0774, -4.0736, 0.09511, 3.37263, 23, 1.65486, -17, 3.4867, -0.08763, -3.27842, -2.58253, 0.0649, 2.42827, 13, 1.72786, -3, 2.57702, -0.1412, -0.73984, -2.05713, 0.11271, 0.59059, 5, 2.02675, 2, 2, -0.1392, 0, -2, 0.1392, 0, -1, 2.44434, 2),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="Grove1"]
+resource_local_to_scene = true
+bake_interval = 0.21
+_data = {
+"points": PackedVector3Array(1, 0.43874, 5.66667, -1, -0.43874, -5.66667, 23, 1.65486, -17, 3.03031, 0.08897, 4.17179, -3.00434, -0.08821, -4.13603, 20, 0.33865, -34, 5.28942, -0.37612, 0.69126, -5.36852, 0.38174, -0.7016, 5, 1.1054, -42, 5.11547, -0.24351, -2.60051, -5.24645, 0.24974, 2.6671, -12, 2.62313, -38, 3.32876, -0.03331, -4.95042, -3.37684, 0.03379, 5.02193, -26, 2.54432, -26, 0.00193, -0.24272, -5.72394, -0.00177, 0.2218, 5.23051, -32, 2.82963, -8, -3.06465, -0.17013, -3.14536, 2.63398, 0.14623, 2.70335, -27, 3.86483, 7, -2.63481, 0.05622, 0.58385, 1.83241, -0.0391, -0.40605, -16, 3.91584, 11, -1.33333, 0.07452, 1.33333, 1.33333, -0.07452, -1.33333, -12, 3.69229, 7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Grove2"]
+resource_local_to_scene = true
+bake_interval = 0.21
+_data = {
+"points": PackedVector3Array(-4, -0.16339, -5, 4, 0.16339, 5, 13, 1.72786, -3, -2.4881, -0.14594, -5.50204, 2.35855, 0.13834, 5.21555, 25, 2.21804, 12, 1.93586, 0.05117, -4.70188, -2.12595, -0.05619, 5.16356, 28, 2.58602, 29, 6.35022, 0.09852, -0.89352, -6.86727, -0.10654, 0.96628, 11, 1.78852, 41, 6.16654, -0.30393, 5.09778, -6.85235, 0.33773, -5.66473, -12, 2.05588, 33, 5, -0.60298, 8.66667, -5, 0.60298, -8.66667, -27, 3.86483, 7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Grove3"]
+resource_local_to_scene = true
+bake_interval = 0.21
+_data = {
+"points": PackedVector3Array(-2.33333, 0.31845, -4.66667, 2.33333, -0.31845, 4.66667, -12, 2.62313, -38, -0.3221, 0.0996, -4.55425, 0.28932, -0.08946, 4.0907, -5, 1.66779, -24, 0.13957, -0.15046, -3.61294, -0.11277, 0.12158, 2.91939, -9, 1.9291, -12, -0.66667, -0.16294, -2.66667, 0.66667, 0.16294, 2.66667, -7, 2.41792, -4),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Oak"]
+resource_local_to_scene = true
+bake_interval = 0.21
+_data = {
+"points": PackedVector3Array(0.33494, 0, -1.25, -0.33494, 0, 1.25, 7.5, 0, 0, 0.625, 0, -1.08253, -0.625, 0, 1.08253, 6.49519, 0, 3.75, 1.08253, 0, -0.625, -1.08253, 0, 0.625, 3.75, 0, 6.49519, 1.25, 0, 0, -1.25, 0, 0, 0, 0, 7.5, 1.08253, 0, 0.625, -1.08253, 0, -0.625, -3.75, 0, 6.49519, 0.625, 0, 1.08253, -0.625, 0, -1.08253, -6.49519, 0, 3.75, 0, 0, 1.25, 0, 0, -1.25, -7.5, 0, 0, -0.625, 0, 1.08253, 0.625, 0, -1.08253, -6.49519, 0, -3.75, -1.08253, 0, 0.625, 1.08253, 0, -0.625, -3.75, 0, -6.49519, -1.25, 0, 0, 1.25, 0, 0, 0, 0, -7.5, -1.08253, 0, -0.625, 1.08253, 0, 0.625, 3.75, 0, -6.49519, -0.625, 0, -1.08253, 0.625, 0, 1.08253, 6.49519, 0, -3.75, -0.33494, 0, -1.25, 0.33494, 0, 1.25, 7.5, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 13
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 6.6
+radius = 0.93
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 6.6
+radius = 0.93
+
+[sub_resource type="BoxShape3D" id="Shape_8"]
+size = Vector3(6.7, 1.32, 0.46)
+
+[sub_resource type="CylinderShape3D" id="Shape_11"]
+height = 12.41
+radius = 3.35
+
+[node name="Запретный лес" type="Node3D"]
+script = ExtResource("1")
+key = "forbidden"
+visible_distance = 237
+warm_distance = 22
+
+[node name="Canopy" type="Marker3D" parent="."]
+script = ExtResource("2")
+block_takeoff = false
+footprint = Vector2(100, 122)
+clearance = 26
+slope = 0.85
+
+[node name="Paths" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/grove.wsp"
+model = "ground_autumn"
+variants = PackedStringArray("ground_autumn", "ground_winter", "ground_spring", "ground_summer")
+
+[node name="Арка" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/grove.wsp"
+model = "gate"
+position = Vector3(45, 1.81196, -23)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Body" type="StaticBody3D" parent="Арка"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Арка/Body"]
+position = Vector3(3.88, 2.84, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Арка/Body"]
+position = Vector3(-3.88, 2.84, 0)
+shape = SubResource("Shape_4")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Арка/Body"]
+position = Vector3(0, 5.08, 0)
+shape = SubResource("Shape_8")
+
+[node name="Entrance" type="Marker3D" parent="Арка"]
+position = Vector3(0, 0, 4)
+script = ExtResource("4")
+kind = 0
+key = "forest"
+chart_position = Vector2(90, 60)
+caption = "Запретный лес"
+symbol = "forest"
+
+[node name="Старый дуб" type="Node3D" parent="."]
+script = ExtResource("3")
+archive = "res://assets/art/grove.wsp"
+model = "heart_autumn"
+position = Vector3(-7, 2.9676, 2)
+rotation = Vector3(0, 1.5708, 0)
+variants = PackedStringArray("heart_autumn", "heart_winter", "heart_spring", "heart_summer")
+
+[node name="Body" type="StaticBody3D" parent="Старый дуб"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Старый дуб/Body"]
+position = Vector3(0, 5.95, 0)
+shape = SubResource("Shape_11")
+
+[node name="Clearing" type="Marker3D" parent="Старый дуб"]
+position = Vector3(0, 0, 7.36)
+script = ExtResource("4")
+kind = 6
+key = "hollow"
+caption = "Старый дуб"
+
+[node name="Guardians" type="Node3D" parent="."]
+
+[node name="Яр" instance=ExtResource("5") parent="Guardians"]
+position = Vector3(28, 0.97003, -24)
+rotation = Vector3(0, -2.55, 0)
+identity = 0
+
+[node name="Вега" instance=ExtResource("5") parent="Guardians"]
+position = Vector3(-1, 1.91414, -5)
+rotation = Vector3(0, -2.85, 0)
+identity = 1
+
+[node name="Тихон" instance=ExtResource("5") parent="Guardians"]
+position = Vector3(12, 2.38116, 34)
+rotation = Vector3(0, 3.14159, 0)
+identity = 2
+
+[node name="Ворон" instance=ExtResource("5") parent="Guardians"]
+position = Vector3(5, 1.06659, -45)
+rotation = Vector3(0, 2.24, 0)
+identity = 3
+
+[node name="Терна" instance=ExtResource("5") parent="Guardians"]
+position = Vector3(22, 2.1195, 13)
+rotation = Vector3(0, -2.05, 0)
+identity = 4
+
+[node name="Гром" instance=ExtResource("5") parent="Guardians"]
+position = Vector3(-29, 3.19955, -8)
+rotation = Vector3(0, 0.7, 0)
+identity = 5
+
+[node name="Woods" type="Node3D" parent="."]
+script = ExtResource("6")
+patch_size = 41
+draw_distance = 183
+
+[node name="Oak001" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-42.67438, 0.82643, -14.19673)
+rotation = Vector3(0, 5.58651, 0)
+scale = Vector3(1.26892, 1.26892, 1.26892)
+model = "oak0"
+
+[node name="Oak002" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-38.53228, 1.57033, -14.03955)
+rotation = Vector3(0, 3.70987, 0)
+scale = Vector3(0.97788, 0.97788, 0.97788)
+model = "oak1"
+
+[node name="Oak003" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-32.26746, 3.0706, 40.84137)
+rotation = Vector3(0, 6.25671, 0)
+scale = Vector3(0.8721, 0.8721, 0.8721)
+model = "oak2"
+
+[node name="Oak004" instance=ExtResource("7") parent="Woods"]
+position = Vector3(15.45521, 2.59338, 26.80261)
+rotation = Vector3(0, 0.63375, 0)
+scale = Vector3(0.98519, 0.98519, 0.98519)
+model = "oak0"
+
+[node name="Oak005" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-34.37262, 2.49163, 47.87054)
+rotation = Vector3(0, 3.06206, 0)
+scale = Vector3(0.90613, 0.90613, 0.90613)
+model = "oak1"
+
+[node name="Oak006" instance=ExtResource("7") parent="Woods"]
+position = Vector3(10.1889, 1.13555, -28.89244)
+rotation = Vector3(0, 1.46183, 0)
+scale = Vector3(1.29945, 1.29945, 1.29945)
+model = "oak2"
+
+[node name="Oak007" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-28.16446, 2.08377, 48.87228)
+rotation = Vector3(0, 1.67374, 0)
+scale = Vector3(0.92986, 0.92986, 0.92986)
+model = "oak0"
+
+[node name="Oak008" instance=ExtResource("7") parent="Woods"]
+position = Vector3(42.34419, 3.33254, -5.71411)
+rotation = Vector3(0, 6.27692, 0)
+scale = Vector3(1.0346, 1.0346, 1.0346)
+model = "oak1"
+
+[node name="Oak009" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-15.61452, 1.33954, 45.98874)
+rotation = Vector3(0, 2.25288, 0)
+scale = Vector3(0.98724, 0.98724, 0.98724)
+model = "oak2"
+
+[node name="Oak010" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-31.12473, 2.46382, -25.20499)
+rotation = Vector3(0, 1.1323, 0)
+scale = Vector3(1.17365, 1.17365, 1.17365)
+model = "oak0"
+
+[node name="Oak011" instance=ExtResource("7") parent="Woods"]
+position = Vector3(2.04496, 1.48268, -37.41653)
+rotation = Vector3(0, 3.6258, 0)
+scale = Vector3(0.97602, 0.97602, 0.97602)
+model = "oak1"
+
+[node name="Oak012" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-11.87314, 0.58925, 52.55695)
+rotation = Vector3(0, 1.73073, 0)
+scale = Vector3(1.16993, 1.16993, 1.16993)
+model = "oak2"
+
+[node name="Oak013" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-32.13598, 3.06358, 7.22025)
+rotation = Vector3(0, 0.76216, 0)
+scale = Vector3(1.39146, 1.39146, 1.39146)
+model = "oak0"
+
+[node name="Oak014" instance=ExtResource("7") parent="Woods"]
+position = Vector3(42.64515, 2.84887, 26.30011)
+rotation = Vector3(0, 1.40854, 0)
+scale = Vector3(1.08039, 1.08039, 1.08039)
+model = "oak1"
+
+[node name="Oak015" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-33.842, 2.72397, -40.07928)
+rotation = Vector3(0, 3.5663, 0)
+scale = Vector3(1.29172, 1.29172, 1.29172)
+model = "oak2"
+
+[node name="Oak016" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-13.39978, 1.39557, 42.76392)
+rotation = Vector3(0, 2.09428, 0)
+scale = Vector3(1.15463, 1.15463, 1.15463)
+model = "oak0"
+
+[node name="Oak017" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-0.93799, 1.66583, -28.358)
+rotation = Vector3(0, 5.48306, 0)
+scale = Vector3(1.07196, 1.07196, 1.07196)
+model = "oak1"
+
+[node name="Oak018" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-19.1744, 2.61452, 31.22549)
+rotation = Vector3(0, 4.93394, 0)
+scale = Vector3(1.27522, 1.27522, 1.27522)
+model = "oak2"
+
+[node name="Oak019" instance=ExtResource("7") parent="Woods"]
+position = Vector3(37.92112, 2.64268, 30.02731)
+rotation = Vector3(0, 5.37744, 0)
+scale = Vector3(0.88652, 0.88652, 0.88652)
+model = "oak0"
+
+[node name="Oak020" instance=ExtResource("7") parent="Woods"]
+position = Vector3(31.16294, 1.81067, 51.37033)
+rotation = Vector3(0, 2.29571, 0)
+scale = Vector3(0.85069, 0.85069, 0.85069)
+model = "oak1"
+
+[node name="Oak021" instance=ExtResource("7") parent="Woods"]
+position = Vector3(28.23822, 2.69737, 43.82529)
+rotation = Vector3(0, 4.90726, 0)
+scale = Vector3(1.13553, 1.13553, 1.13553)
+model = "oak2"
+
+[node name="Oak022" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-37.06247, 2.14317, -39.7756)
+rotation = Vector3(0, 0.27993, 0)
+scale = Vector3(1.10159, 1.10159, 1.10159)
+model = "oak0"
+
+[node name="Oak023" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-13.62509, 2.99434, -43.50568)
+rotation = Vector3(0, 3.49737, 0)
+scale = Vector3(1.18833, 1.18833, 1.18833)
+model = "oak1"
+
+[node name="Oak024" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-22.2244, 3.0979, -8.92377)
+rotation = Vector3(0, 3.23475, 0)
+scale = Vector3(1.23558, 1.23558, 1.23558)
+model = "oak2"
+
+[node name="Oak025" instance=ExtResource("7") parent="Woods"]
+position = Vector3(1.38741, 1.31576, -53.77219)
+rotation = Vector3(0, 3.77941, 0)
+scale = Vector3(1.26538, 1.26538, 1.26538)
+model = "oak0"
+
+[node name="Oak026" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-38.89278, 2.14394, 39.58081)
+rotation = Vector3(0, 1.08202, 0)
+scale = Vector3(1.18269, 1.18269, 1.18269)
+model = "oak1"
+
+[node name="Oak027" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-1.92354, 1.47025, -56.30412)
+rotation = Vector3(0, 4.87857, 0)
+scale = Vector3(0.87111, 0.87111, 0.87111)
+model = "oak2"
+
+[node name="Oak028" instance=ExtResource("7") parent="Woods"]
+position = Vector3(40.01748, 2.16558, -45.99544)
+rotation = Vector3(0, 5.85681, 0)
+scale = Vector3(1.31978, 1.31978, 1.31978)
+model = "oak0"
+
+[node name="Oak029" instance=ExtResource("7") parent="Woods"]
+position = Vector3(19.40445, 2.63391, 31.29578)
+rotation = Vector3(0, 4.27385, 0)
+scale = Vector3(1.35376, 1.35376, 1.35376)
+model = "oak1"
+
+[node name="Oak030" instance=ExtResource("7") parent="Woods"]
+position = Vector3(35.74985, 3.22463, -1.39352)
+rotation = Vector3(0, 0.80088, 0)
+scale = Vector3(1.25337, 1.25337, 1.25337)
+model = "oak2"
+
+[node name="Oak031" instance=ExtResource("7") parent="Woods"]
+position = Vector3(33.56304, 2.4388, 47.84433)
+rotation = Vector3(0, 2.11182, 0)
+scale = Vector3(1.14105, 1.14105, 1.14105)
+model = "oak0"
+
+[node name="Oak032" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-26.01677, 2.8312, -15.22839)
+rotation = Vector3(0, 0.37166, 0)
+scale = Vector3(0.99068, 0.99068, 0.99068)
+model = "oak1"
+
+[node name="Oak033" instance=ExtResource("7") parent="Woods"]
+position = Vector3(8.3238, 2.49781, 14.00818)
+rotation = Vector3(0, 2.12781, 0)
+scale = Vector3(1.17533, 1.17533, 1.17533)
+model = "oak2"
+
+[node name="Oak034" instance=ExtResource("7") parent="Woods"]
+position = Vector3(27.5271, 1.72136, 50.80743)
+rotation = Vector3(0, 0.64859, 0)
+scale = Vector3(1.06429, 1.06429, 1.06429)
+model = "oak0"
+
+[node name="Oak035" instance=ExtResource("7") parent="Woods"]
+position = Vector3(38.54733, 3.53359, 5.18784)
+rotation = Vector3(0, 0.85957, 0)
+scale = Vector3(1.08037, 1.08037, 1.08037)
+model = "oak1"
+
+[node name="Oak036" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-41.74586, 1.54168, 29.97403)
+rotation = Vector3(0, 4.23608, 0)
+scale = Vector3(1.36383, 1.36383, 1.36383)
+model = "oak2"
+
+[node name="Oak037" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-6.30511, 0.37803, 52.91061)
+rotation = Vector3(0, 3.19712, 0)
+scale = Vector3(1.34247, 1.34247, 1.34247)
+model = "oak0"
+
+[node name="Oak038" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-41.84161, 1.12048, 13.94577)
+rotation = Vector3(0, 5.15369, 0)
+scale = Vector3(1.26003, 1.26003, 1.26003)
+model = "oak1"
+
+[node name="Oak039" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-36.44489, 1.90994, -26.08708)
+rotation = Vector3(0, 0.36797, 0)
+scale = Vector3(0.95462, 0.95462, 0.95462)
+model = "oak2"
+
+[node name="Oak040" instance=ExtResource("7") parent="Woods"]
+position = Vector3(47.40331, 4.15214, 3.19073)
+rotation = Vector3(0, 1.33039, 0)
+scale = Vector3(1.31912, 1.31912, 1.31912)
+model = "oak0"
+
+[node name="Oak041" instance=ExtResource("7") parent="Woods"]
+position = Vector3(3.42202, 2.85188, 22.50638)
+rotation = Vector3(0, 2.27767, 0)
+scale = Vector3(1.08739, 1.08739, 1.08739)
+model = "oak1"
+
+[node name="Oak042" instance=ExtResource("7") parent="Woods"]
+position = Vector3(40.48887, 3.42309, -3.50543)
+rotation = Vector3(0, 4.43421, 0)
+scale = Vector3(1.02542, 1.02542, 1.02542)
+model = "oak2"
+
+[node name="Oak043" instance=ExtResource("7") parent="Woods"]
+position = Vector3(43.224, 1.49855, -32.38757)
+rotation = Vector3(0, 5.46463, 0)
+scale = Vector3(0.98454, 0.98454, 0.98454)
+model = "oak0"
+
+[node name="Oak044" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-16.04591, 2.47833, -58.3679)
+rotation = Vector3(0, 4.0411, 0)
+scale = Vector3(1.20685, 1.20685, 1.20685)
+model = "oak1"
+
+[node name="Oak045" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-14.86716, 2.22088, -29.72052)
+rotation = Vector3(0, 4.6293, 0)
+scale = Vector3(1.39709, 1.39709, 1.39709)
+model = "oak2"
+
+[node name="Oak046" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-43.19765, 0.67576, -1.04669)
+rotation = Vector3(0, 5.92681, 0)
+scale = Vector3(1.07129, 1.07129, 1.07129)
+model = "oak0"
+
+[node name="Oak047" instance=ExtResource("7") parent="Woods"]
+position = Vector3(35.5219, 1.29162, -42.53046)
+rotation = Vector3(0, 1.72938, 0)
+scale = Vector3(1.17891, 1.17891, 1.17891)
+model = "oak1"
+
+[node name="Oak048" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-23.38708, 1.54486, 49.94818)
+rotation = Vector3(0, 1.77891, 0)
+scale = Vector3(1.02412, 1.02412, 1.02412)
+model = "oak2"
+
+[node name="Oak049" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-38.69505, 1.64989, -32.51123)
+rotation = Vector3(0, 6.07738, 0)
+scale = Vector3(1.28211, 1.28211, 1.28211)
+model = "oak0"
+
+[node name="Oak050" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-45.70522, 0.44242, -22.21466)
+rotation = Vector3(0, 5.00842, 0)
+scale = Vector3(0.85329, 0.85329, 0.85329)
+model = "oak1"
+
+[node name="Oak051" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-26.46468, 4.01006, -49.53212)
+rotation = Vector3(0, 2.83461, 0)
+scale = Vector3(0.9642, 0.9642, 0.9642)
+model = "oak2"
+
+[node name="Oak052" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-20.92419, 3.78886, 0.74582)
+rotation = Vector3(0, 6.16723, 0)
+scale = Vector3(1.04791, 1.04791, 1.04791)
+model = "oak0"
+
+[node name="Oak053" instance=ExtResource("7") parent="Woods"]
+position = Vector3(0.45953, 3.06822, 17.17123)
+rotation = Vector3(0, 0.9115, 0)
+scale = Vector3(1.07324, 1.07324, 1.07324)
+model = "oak1"
+
+[node name="Oak054" instance=ExtResource("7") parent="Woods"]
+position = Vector3(6.55391, 0.69046, 48.15582)
+rotation = Vector3(0, 0.37899, 0)
+scale = Vector3(1.08719, 1.08719, 1.08719)
+model = "oak2"
+
+[node name="Oak055" instance=ExtResource("7") parent="Woods"]
+position = Vector3(22.8758, 0.82572, 55.11902)
+rotation = Vector3(0, 6.18622, 0)
+scale = Vector3(1.33225, 1.33225, 1.33225)
+model = "oak0"
+
+[node name="Oak056" instance=ExtResource("7") parent="Woods"]
+position = Vector3(40.5979, 2.81542, 42.58795)
+rotation = Vector3(0, 3.09604, 0)
+scale = Vector3(1.08509, 1.08509, 1.08509)
+model = "oak1"
+
+[node name="Oak057" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-21.98217, 2.82048, -12.08032)
+rotation = Vector3(0, 6.16915, 0)
+scale = Vector3(0.99898, 0.99898, 0.99898)
+model = "oak2"
+
+[node name="Oak058" instance=ExtResource("7") parent="Woods"]
+position = Vector3(1.45051, 0.14115, 58.3613)
+rotation = Vector3(0, 3.61272, 0)
+scale = Vector3(1.30134, 1.30134, 1.30134)
+model = "oak0"
+
+[node name="Oak059" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-2.1216, 0.62618, 46.53879)
+rotation = Vector3(0, 1.78319, 0)
+scale = Vector3(0.8966, 0.8966, 0.8966)
+model = "oak1"
+
+[node name="Oak060" instance=ExtResource("7") parent="Woods"]
+position = Vector3(38.4192, 2.22101, 50.00793)
+rotation = Vector3(0, 1.90587, 0)
+scale = Vector3(1.39539, 1.39539, 1.39539)
+model = "oak2"
+
+[node name="Oak061" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-10.56267, 0.70007, 49.78839)
+rotation = Vector3(0, 0.52283, 0)
+scale = Vector3(1.04612, 1.04612, 1.04612)
+model = "oak0"
+
+[node name="Oak062" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-17.35233, 2.81501, -8.49942)
+rotation = Vector3(0, 0.62453, 0)
+scale = Vector3(1.11476, 1.11476, 1.11476)
+model = "oak1"
+
+[node name="Oak063" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-10.38896, 1.39483, 39.83936)
+rotation = Vector3(0, 1.53853, 0)
+scale = Vector3(0.84885, 0.84885, 0.84885)
+model = "oak2"
+
+[node name="Oak064" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-0.74701, 2.78791, 24.98993)
+rotation = Vector3(0, 0.89271, 0)
+scale = Vector3(0.99569, 0.99569, 0.99569)
+model = "oak0"
+
+[node name="Oak065" instance=ExtResource("7") parent="Woods"]
+position = Vector3(7.74974, 1.07151, -34.38582)
+rotation = Vector3(0, 2.4347, 0)
+scale = Vector3(1.25635, 1.25635, 1.25635)
+model = "oak1"
+
+[node name="Oak066" instance=ExtResource("7") parent="Woods"]
+position = Vector3(12.95477, 0.57364, -46.4201)
+rotation = Vector3(0, 0.36901, 0)
+scale = Vector3(1.26971, 1.26971, 1.26971)
+model = "oak2"
+
+[node name="Oak067" instance=ExtResource("7") parent="Woods"]
+position = Vector3(41.59991, 3.64256, 11.51718)
+rotation = Vector3(0, 1.78481, 0)
+scale = Vector3(1.34358, 1.34358, 1.34358)
+model = "oak0"
+
+[node name="Oak068" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-41.71275, 1.56284, 36.98697)
+rotation = Vector3(0, 3.05854, 0)
+scale = Vector3(0.93197, 0.93197, 0.93197)
+model = "oak1"
+
+[node name="Oak069" instance=ExtResource("7") parent="Woods"]
+position = Vector3(1.94704, 1.50361, -22.07253)
+rotation = Vector3(0, 1.48987, 0)
+scale = Vector3(0.91895, 0.91895, 0.91895)
+model = "oak2"
+
+[node name="Oak070" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-43.27795, 0.94252, -39.36615)
+rotation = Vector3(0, 1.67275, 0)
+scale = Vector3(1.28411, 1.28411, 1.28411)
+model = "oak0"
+
+[node name="Oak071" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-14.34686, 3.72165, 15.67233)
+rotation = Vector3(0, 1.99907, 0)
+scale = Vector3(0.99473, 0.99473, 0.99473)
+model = "oak1"
+
+[node name="Oak072" instance=ExtResource("7") parent="Woods"]
+position = Vector3(44.86943, 1.95511, -37.48535)
+rotation = Vector3(0, 5.99706, 0)
+scale = Vector3(1.22488, 1.22488, 1.22488)
+model = "oak2"
+
+[node name="Oak073" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-40.04203, 1.59473, -40.97699)
+rotation = Vector3(0, 1.30891, 0)
+scale = Vector3(1.38338, 1.38338, 1.38338)
+model = "oak0"
+
+[node name="Oak074" instance=ExtResource("7") parent="Woods"]
+position = Vector3(8.3497, 2.61073, 27.57031)
+rotation = Vector3(0, 4.78821, 0)
+scale = Vector3(1.05593, 1.05593, 1.05593)
+model = "oak1"
+
+[node name="Oak075" instance=ExtResource("7") parent="Woods"]
+position = Vector3(26.29326, 2.38654, 5.40674)
+rotation = Vector3(0, 1.63296, 0)
+scale = Vector3(1.09649, 1.09649, 1.09649)
+model = "oak2"
+
+[node name="Oak076" instance=ExtResource("7") parent="Woods"]
+position = Vector3(31.59304, 2.58868, -8.49182)
+rotation = Vector3(0, 4.10783, 0)
+scale = Vector3(1.26181, 1.26181, 1.26181)
+model = "oak0"
+
+[node name="Oak077" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-23.64409, 2.84344, 34.9704)
+rotation = Vector3(0, 3.82956, 0)
+scale = Vector3(0.94645, 0.94645, 0.94645)
+model = "oak1"
+
+[node name="Oak078" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-43.07366, 0.838, -23.80742)
+rotation = Vector3(0, 3.64295, 0)
+scale = Vector3(0.93506, 0.93506, 0.93506)
+model = "oak2"
+
+[node name="Oak079" instance=ExtResource("7") parent="Woods"]
+position = Vector3(23.88084, 0.68073, -45.89963)
+rotation = Vector3(0, 0.0384, 0)
+scale = Vector3(0.85737, 0.85737, 0.85737)
+model = "oak0"
+
+[node name="Oak080" instance=ExtResource("7") parent="Woods"]
+position = Vector3(36.83049, 3.21616, 10.49405)
+rotation = Vector3(0, 5.68829, 0)
+scale = Vector3(1.23709, 1.23709, 1.23709)
+model = "oak1"
+
+[node name="Oak081" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-34.3229, 1.10556, 54.9635)
+rotation = Vector3(0, 2.32897, 0)
+scale = Vector3(1.26537, 1.26537, 1.26537)
+model = "oak2"
+
+[node name="Oak082" instance=ExtResource("7") parent="Woods"]
+position = Vector3(45.65359, 3.59723, -4.28931)
+rotation = Vector3(0, 2.87537, 0)
+scale = Vector3(1.24641, 1.24641, 1.24641)
+model = "oak0"
+
+[node name="Oak083" instance=ExtResource("7") parent="Woods"]
+position = Vector3(34.69798, 1.63995, -18.6647)
+rotation = Vector3(0, 6.28091, 0)
+scale = Vector3(1.076, 1.076, 1.076)
+model = "oak1"
+
+[node name="Oak084" instance=ExtResource("7") parent="Woods"]
+position = Vector3(26.48352, 2.22443, -10.35181)
+rotation = Vector3(0, 4.40864, 0)
+scale = Vector3(1.34091, 1.34091, 1.34091)
+model = "oak2"
+
+[node name="Oak085" instance=ExtResource("7") parent="Woods"]
+position = Vector3(11.41744, 2.4899, 17.85663)
+rotation = Vector3(0, 6.14482, 0)
+scale = Vector3(1.1197, 1.1197, 1.1197)
+model = "oak0"
+
+[node name="Oak086" instance=ExtResource("7") parent="Woods"]
+position = Vector3(41.36845, 1.25487, -29.57088)
+rotation = Vector3(0, 4.03545, 0)
+scale = Vector3(0.98965, 0.98965, 0.98965)
+model = "oak1"
+
+[node name="Oak087" instance=ExtResource("7") parent="Woods"]
+position = Vector3(18.35906, 0.81624, -49.54797)
+rotation = Vector3(0, 4.57447, 0)
+scale = Vector3(1.05307, 1.05307, 1.05307)
+model = "oak2"
+
+[node name="Oak088" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-19.59114, 3.5877, -49.9426)
+rotation = Vector3(0, 6.00297, 0)
+scale = Vector3(1.16997, 1.16997, 1.16997)
+model = "oak0"
+
+[node name="Oak089" instance=ExtResource("7") parent="Woods"]
+position = Vector3(32.47684, 2.84856, -4.97726)
+rotation = Vector3(0, 4.47636, 0)
+scale = Vector3(1.38446, 1.38446, 1.38446)
+model = "oak1"
+
+[node name="Oak090" instance=ExtResource("7") parent="Woods"]
+position = Vector3(12.80933, 1.50087, -18.2112)
+rotation = Vector3(0, 0.61822, 0)
+scale = Vector3(1.33893, 1.33893, 1.33893)
+model = "oak2"
+
+[node name="Oak091" instance=ExtResource("7") parent="Woods"]
+position = Vector3(13.02804, 1.83564, 2.97336)
+rotation = Vector3(0, 4.87328, 0)
+scale = Vector3(1.38432, 1.38432, 1.38432)
+model = "oak0"
+
+[node name="Oak092" instance=ExtResource("7") parent="Woods"]
+position = Vector3(1.83553, 1.74001, 36.10977)
+rotation = Vector3(0, 2.61797, 0)
+scale = Vector3(0.9769, 0.9769, 0.9769)
+model = "oak1"
+
+[node name="Oak093" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-10.22633, 3.51482, 17.52325)
+rotation = Vector3(0, 0.49974, 0)
+scale = Vector3(0.93307, 0.93307, 0.93307)
+model = "oak2"
+
+[node name="Oak094" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-2.58415, 0.45984, 49.23145)
+rotation = Vector3(0, 3.32207, 0)
+scale = Vector3(0.84235, 0.84235, 0.84235)
+model = "oak0"
+
+[node name="Oak095" instance=ExtResource("7") parent="Woods"]
+position = Vector3(18.15079, 0.5127, 56.21896)
+rotation = Vector3(0, 0.53572, 0)
+scale = Vector3(1.19936, 1.19936, 1.19936)
+model = "oak1"
+
+[node name="Oak096" instance=ExtResource("7") parent="Woods"]
+position = Vector3(33.22286, 3.00188, 5.97543)
+rotation = Vector3(0, 0.78419, 0)
+scale = Vector3(0.91231, 0.91231, 0.91231)
+model = "oak2"
+
+[node name="Oak097" instance=ExtResource("7") parent="Woods"]
+position = Vector3(42.54675, 3.8582, 3.19809)
+rotation = Vector3(0, 5.37138, 0)
+scale = Vector3(1.04897, 1.04897, 1.04897)
+model = "oak0"
+
+[node name="Oak098" instance=ExtResource("7") parent="Woods"]
+position = Vector3(25.27967, 0.28607, -33.24426)
+rotation = Vector3(0, 5.41035, 0)
+scale = Vector3(1.03987, 1.03987, 1.03987)
+model = "oak1"
+
+[node name="Oak099" instance=ExtResource("7") parent="Woods"]
+position = Vector3(3.01744, 2.27834, 31.2619)
+rotation = Vector3(0, 5.53682, 0)
+scale = Vector3(0.86821, 0.86821, 0.86821)
+model = "oak2"
+
+[node name="Oak100" instance=ExtResource("7") parent="Woods"]
+position = Vector3(11.91674, 0.2748, 57.10486)
+rotation = Vector3(0, 0.9362, 0)
+scale = Vector3(0.95209, 0.95209, 0.95209)
+model = "oak0"
+
+[node name="Oak101" instance=ExtResource("7") parent="Woods"]
+position = Vector3(29.5678, 0.46765, -39.11107)
+rotation = Vector3(0, 5.79224, 0)
+scale = Vector3(1.27019, 1.27019, 1.27019)
+model = "oak1"
+
+[node name="Oak102" instance=ExtResource("7") parent="Woods"]
+position = Vector3(11.95991, 1.57141, -14.73648)
+rotation = Vector3(0, 2.99027, 0)
+scale = Vector3(1.2813, 1.2813, 1.2813)
+model = "oak2"
+
+[node name="Oak103" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-19.19476, 1.66397, 46.14529)
+rotation = Vector3(0, 1.64477, 0)
+scale = Vector3(0.8939, 0.8939, 0.8939)
+model = "oak0"
+
+[node name="Oak104" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-4.97145, 0.64564, 46.86694)
+rotation = Vector3(0, 2.83297, 0)
+scale = Vector3(1.03489, 1.03489, 1.03489)
+model = "oak1"
+
+[node name="Oak105" instance=ExtResource("7") parent="Woods"]
+position = Vector3(11.53671, 2.08165, 8.89816)
+rotation = Vector3(0, 1.82978, 0)
+scale = Vector3(1.34916, 1.34916, 1.34916)
+model = "oak2"
+
+[node name="Oak106" instance=ExtResource("7") parent="Woods"]
+position = Vector3(5.75845, 2.7871, 18.28159)
+rotation = Vector3(0, 1.44796, 0)
+scale = Vector3(1.17168, 1.17168, 1.17168)
+model = "oak0"
+
+[node name="Oak107" instance=ExtResource("7") parent="Woods"]
+position = Vector3(25.37918, 2.38461, 0.25177)
+rotation = Vector3(0, 2.2622, 0)
+scale = Vector3(1.21151, 1.21151, 1.21151)
+model = "oak1"
+
+[node name="Oak108" instance=ExtResource("7") parent="Woods"]
+position = Vector3(35.36554, 1.96645, -48.2209)
+rotation = Vector3(0, 5.4254, 0)
+scale = Vector3(0.848, 0.848, 0.848)
+model = "oak2"
+
+[node name="Oak109" instance=ExtResource("7") parent="Woods"]
+position = Vector3(4.84326, 1.45863, -24.06238)
+rotation = Vector3(0, 6.1829, 0)
+scale = Vector3(1.3146, 1.3146, 1.3146)
+model = "oak0"
+
+[node name="Oak110" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-36.22812, 2.59577, 25.67725)
+rotation = Vector3(0, 3.25541, 0)
+scale = Vector3(1.38821, 1.38821, 1.38821)
+model = "oak1"
+
+[node name="Oak111" instance=ExtResource("7") parent="Woods"]
+position = Vector3(11.24202, 1.1323, -55.22716)
+rotation = Vector3(0, 1.08988, 0)
+scale = Vector3(1.01613, 1.01613, 1.01613)
+model = "oak2"
+
+[node name="Oak112" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-4.42527, 1.7179, -55.00775)
+rotation = Vector3(0, 6.09963, 0)
+scale = Vector3(0.92165, 0.92165, 0.92165)
+model = "oak0"
+
+[node name="Oak113" instance=ExtResource("7") parent="Woods"]
+position = Vector3(4.22786, 1.17881, -55.05698)
+rotation = Vector3(0, 4.57554, 0)
+scale = Vector3(1.22762, 1.22762, 1.22762)
+model = "oak1"
+
+[node name="Oak114" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-30.34262, 2.57774, -29.5329)
+rotation = Vector3(0, 3.84598, 0)
+scale = Vector3(1.03332, 1.03332, 1.03332)
+model = "oak2"
+
+[node name="Oak115" instance=ExtResource("7") parent="Woods"]
+position = Vector3(10.72649, 1.60024, -9.96332)
+rotation = Vector3(0, 2.89919, 0)
+scale = Vector3(1.30071, 1.30071, 1.30071)
+model = "oak0"
+
+[node name="Oak116" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-43.988, 1.05577, 32.07486)
+rotation = Vector3(0, 2.09612, 0)
+scale = Vector3(0.95617, 0.95617, 0.95617)
+model = "oak1"
+
+[node name="Oak117" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-29.9387, 3.26949, 36.17273)
+rotation = Vector3(0, 6.12734, 0)
+scale = Vector3(1.21632, 1.21632, 1.21632)
+model = "oak2"
+
+[node name="Oak118" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-36.3686, 1.82797, 51.97403)
+rotation = Vector3(0, 2.68663, 0)
+scale = Vector3(0.84335, 0.84335, 0.84335)
+model = "oak0"
+
+[node name="Oak119" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-31.94848, 3.11861, 12.68604)
+rotation = Vector3(0, 3.9311, 0)
+scale = Vector3(0.90983, 0.90983, 0.90983)
+model = "oak1"
+
+[node name="Oak120" instance=ExtResource("7") parent="Woods"]
+position = Vector3(19.92547, 2.4799, 24.4892)
+rotation = Vector3(0, 4.81252, 0)
+scale = Vector3(0.89022, 0.89022, 0.89022)
+model = "oak2"
+
+[node name="Oak121" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-37.21882, 1.82613, -28.95554)
+rotation = Vector3(0, 1.43076, 0)
+scale = Vector3(1.03419, 1.03419, 1.03419)
+model = "oak0"
+
+[node name="Oak122" instance=ExtResource("7") parent="Woods"]
+position = Vector3(28.03358, 2.44781, 9.16306)
+rotation = Vector3(0, 2.00945, 0)
+scale = Vector3(1.02281, 1.02281, 1.02281)
+model = "oak1"
+
+[node name="Oak123" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-36.27068, 2.48177, 21.8259)
+rotation = Vector3(0, 5.22676, 0)
+scale = Vector3(1.39404, 1.39404, 1.39404)
+model = "oak2"
+
+[node name="Oak124" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-17.28052, 3.28069, -3.5459)
+rotation = Vector3(0, 3.79449, 0)
+scale = Vector3(0.96907, 0.96907, 0.96907)
+model = "oak0"
+
+[node name="Oak125" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-21.2171, 2.18308, 43.02191)
+rotation = Vector3(0, 5.5794, 0)
+scale = Vector3(1.01713, 1.01713, 1.01713)
+model = "oak1"
+
+[node name="Oak126" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-41.90705, 1.15061, 50.15018)
+rotation = Vector3(0, 5.78658, 0)
+scale = Vector3(1.19888, 1.19888, 1.19888)
+model = "oak2"
+
+[node name="Oak127" instance=ExtResource("7") parent="Woods"]
+position = Vector3(4.87133, 0.19029, 56.65076)
+rotation = Vector3(0, 6.17274, 0)
+scale = Vector3(0.99635, 0.99635, 0.99635)
+model = "oak0"
+
+[node name="Oak128" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-41.89955, 1.42345, 42.33362)
+rotation = Vector3(0, 2.49278, 0)
+scale = Vector3(1.28857, 1.28857, 1.28857)
+model = "oak1"
+
+[node name="Oak129" instance=ExtResource("7") parent="Woods"]
+position = Vector3(22.31388, 1.58815, 49.51529)
+rotation = Vector3(0, 1.59256, 0)
+scale = Vector3(0.90892, 0.90892, 0.90892)
+model = "oak2"
+
+[node name="Oak130" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-7.80457, 0.249, 57.07114)
+rotation = Vector3(0, 3.84467, 0)
+scale = Vector3(1.04378, 1.04378, 1.04378)
+model = "oak0"
+
+[node name="Oak131" instance=ExtResource("7") parent="Woods"]
+position = Vector3(16.49297, 1.52343, -18.17554)
+rotation = Vector3(0, 4.24167, 0)
+scale = Vector3(1.26585, 1.26585, 1.26585)
+model = "oak1"
+
+[node name="Oak132" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-5.05616, 2.01955, -34.13539)
+rotation = Vector3(0, 1.63357, 0)
+scale = Vector3(1.1464, 1.1464, 1.1464)
+model = "oak2"
+
+[node name="Oak133" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-7.31995, 3.25461, 20.32483)
+rotation = Vector3(0, 4.98582, 0)
+scale = Vector3(1.28153, 1.28153, 1.28153)
+model = "oak0"
+
+[node name="Oak134" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-43.25964, 0.78926, 10.63345)
+rotation = Vector3(0, 2.87177, 0)
+scale = Vector3(1.18942, 1.18942, 1.18942)
+model = "oak1"
+
+[node name="Oak135" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-15.53288, 2.36287, -12.13092)
+rotation = Vector3(0, 4.46491, 0)
+scale = Vector3(0.97012, 0.97012, 0.97012)
+model = "oak2"
+
+[node name="Oak136" instance=ExtResource("7") parent="Woods"]
+position = Vector3(40.83296, 3.68881, 8.28793)
+rotation = Vector3(0, 3.45961, 0)
+scale = Vector3(1.11111, 1.11111, 1.11111)
+model = "oak0"
+
+[node name="Oak137" instance=ExtResource("7") parent="Woods"]
+position = Vector3(33.54122, 3.08364, 2.87442)
+rotation = Vector3(0, 2.09895, 0)
+scale = Vector3(0.84238, 0.84238, 0.84238)
+model = "oak1"
+
+[node name="Oak138" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-39.45408, 1.37741, -7.40326)
+rotation = Vector3(0, 5.86012, 0)
+scale = Vector3(1.36443, 1.36443, 1.36443)
+model = "oak2"
+
+[node name="Oak139" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-40.79726, 1.25787, -29.49896)
+rotation = Vector3(0, 0.64985, 0)
+scale = Vector3(0.90898, 0.90898, 0.90898)
+model = "oak0"
+
+[node name="Oak140" instance=ExtResource("7") parent="Woods"]
+position = Vector3(17.69888, 0.78853, -28.51892)
+rotation = Vector3(0, 4.46505, 0)
+scale = Vector3(1.10126, 1.10126, 1.10126)
+model = "oak1"
+
+[node name="Oak141" instance=ExtResource("7") parent="Woods"]
+position = Vector3(25.09949, 1.52021, -52.01988)
+rotation = Vector3(0, 2.56178, 0)
+scale = Vector3(1.09105, 1.09105, 1.09105)
+model = "oak2"
+
+[node name="Oak142" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-16.78581, 3.18081, -52.59714)
+rotation = Vector3(0, 0.06703, 0)
+scale = Vector3(1.34566, 1.34566, 1.34566)
+model = "oak0"
+
+[node name="Oak143" instance=ExtResource("7") parent="Woods"]
+position = Vector3(19.24649, 0.98704, 52.32144)
+rotation = Vector3(0, 1.87374, 0)
+scale = Vector3(1.21931, 1.21931, 1.21931)
+model = "oak1"
+
+[node name="Oak144" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-5.96484, 1.97831, 32.67639)
+rotation = Vector3(0, 3.91093, 0)
+scale = Vector3(0.9817, 0.9817, 0.9817)
+model = "oak2"
+
+[node name="Oak145" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-6.50356, 1.68206, -58.16914)
+rotation = Vector3(0, 1.24427, 0)
+scale = Vector3(1.39921, 1.39921, 1.39921)
+model = "oak0"
+
+[node name="Oak146" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-13.78933, 2.44793, -9.55429)
+rotation = Vector3(0, 5.13498, 0)
+scale = Vector3(0.93198, 0.93198, 0.93198)
+model = "oak1"
+
+[node name="Oak147" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-29.28356, 3.79123, -46.80501)
+rotation = Vector3(0, 3.66993, 0)
+scale = Vector3(0.8663, 0.8663, 0.8663)
+model = "oak2"
+
+[node name="Oak148" instance=ExtResource("7") parent="Woods"]
+position = Vector3(7.25012, 1.44179, -21.53018)
+rotation = Vector3(0, 0.58271, 0)
+scale = Vector3(0.98821, 0.98821, 0.98821)
+model = "oak0"
+
+[node name="Oak149" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-46.64735, 0.3869, 16.91266)
+rotation = Vector3(0, 3.38973, 0)
+scale = Vector3(1.17015, 1.17015, 1.17015)
+model = "oak1"
+
+[node name="Oak150" instance=ExtResource("7") parent="Woods"]
+position = Vector3(2.92237, 1.50744, -27.6823)
+rotation = Vector3(0, 0.05262, 0)
+scale = Vector3(1.38203, 1.38203, 1.38203)
+model = "oak2"
+
+[node name="Oak151" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-16.28263, 3.48782, 19.58743)
+rotation = Vector3(0, 4.55682, 0)
+scale = Vector3(0.97114, 0.97114, 0.97114)
+model = "oak0"
+
+[node name="Oak152" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-22.60455, 3.68756, -45.11229)
+rotation = Vector3(0, 6.10965, 0)
+scale = Vector3(1.38227, 1.38227, 1.38227)
+model = "oak1"
+
+[node name="Oak153" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-10.95872, 0.9468, 46.42313)
+rotation = Vector3(0, 0.76452, 0)
+scale = Vector3(1.08465, 1.08465, 1.08465)
+model = "oak2"
+
+[node name="Oak154" instance=ExtResource("7") parent="Woods"]
+position = Vector3(14.73817, 0.79552, -30.49561)
+rotation = Vector3(0, 0.72087, 0)
+scale = Vector3(1.04516, 1.04516, 1.04516)
+model = "oak0"
+
+[node name="Oak155" instance=ExtResource("7") parent="Woods"]
+position = Vector3(23.75523, 0.20577, -37.79129)
+rotation = Vector3(0, 3.63883, 0)
+scale = Vector3(0.98834, 0.98834, 0.98834)
+model = "oak1"
+
+[node name="Oak156" instance=ExtResource("7") parent="Woods"]
+position = Vector3(35.8218, 2.58168, -54.40613)
+rotation = Vector3(0, 6.27812, 0)
+scale = Vector3(1.17648, 1.17648, 1.17648)
+model = "oak2"
+
+[node name="Oak157" instance=ExtResource("7") parent="Woods"]
+position = Vector3(45.65987, 3.14947, -8.82141)
+rotation = Vector3(0, 0.70288, 0)
+scale = Vector3(1.09365, 1.09365, 1.09365)
+model = "oak0"
+
+[node name="Oak158" instance=ExtResource("7") parent="Woods"]
+position = Vector3(42.24069, 2.30558, 49.27899)
+rotation = Vector3(0, 4.06428, 0)
+scale = Vector3(0.89409, 0.89409, 0.89409)
+model = "oak1"
+
+[node name="Oak159" instance=ExtResource("7") parent="Woods"]
+position = Vector3(32.55253, 2.64289, 31.06784)
+rotation = Vector3(0, 0.63994, 0)
+scale = Vector3(1.23948, 1.23948, 1.23948)
+model = "oak2"
+
+[node name="Oak160" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-15.88158, 2.03462, -24.81511)
+rotation = Vector3(0, 3.59444, 0)
+scale = Vector3(1.35489, 1.35489, 1.35489)
+model = "oak0"
+
+[node name="Oak161" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-38.6769, 2.25237, 34.73163)
+rotation = Vector3(0, 1.8922, 0)
+scale = Vector3(1.06758, 1.06758, 1.06758)
+model = "oak1"
+
+[node name="Oak162" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-14.08853, 3.19841, 22.44977)
+rotation = Vector3(0, 0.84067, 0)
+scale = Vector3(0.98925, 0.98925, 0.98925)
+model = "oak2"
+
+[node name="Oak163" instance=ExtResource("7") parent="Woods"]
+position = Vector3(7.86183, 2.36718, 10.79944)
+rotation = Vector3(0, 0.6581, 0)
+scale = Vector3(1.02011, 1.02011, 1.02011)
+model = "oak0"
+
+[node name="Oak164" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-4.46099, 2.89329, 24.15765)
+rotation = Vector3(0, 1.4931, 0)
+scale = Vector3(1.09257, 1.09257, 1.09257)
+model = "oak1"
+
+[node name="Oak165" instance=ExtResource("7") parent="Woods"]
+position = Vector3(35.07294, 2.61144, 29.12936)
+rotation = Vector3(0, 0.20067, 0)
+scale = Vector3(0.926, 0.926, 0.926)
+model = "oak2"
+
+[node name="Oak166" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-14.57153, 0.56201, 54.43246)
+rotation = Vector3(0, 1.00747, 0)
+scale = Vector3(1.21108, 1.21108, 1.21108)
+model = "oak0"
+
+[node name="Oak167" instance=ExtResource("7") parent="Woods"]
+position = Vector3(37.90437, 1.87089, -17.4816)
+rotation = Vector3(0, 0.15985, 0)
+scale = Vector3(1.00796, 1.00796, 1.00796)
+model = "oak1"
+
+[node name="Oak168" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-7.71368, 2.17145, -52.91669)
+rotation = Vector3(0, 5.86815, 0)
+scale = Vector3(0.93844, 0.93844, 0.93844)
+model = "oak2"
+
+[node name="Oak169" instance=ExtResource("7") parent="Woods"]
+position = Vector3(17.96007, 1.12512, -52.63196)
+rotation = Vector3(0, 0.86785, 0)
+scale = Vector3(1.30502, 1.30502, 1.30502)
+model = "oak0"
+
+[node name="Oak170" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-10.91568, 2.69823, -50.15666)
+rotation = Vector3(0, 3.7091, 0)
+scale = Vector3(1.00106, 1.00106, 1.00106)
+model = "oak1"
+
+[node name="Oak171" instance=ExtResource("7") parent="Woods"]
+position = Vector3(4.76132, 2.47221, 8.89862)
+rotation = Vector3(0, 4.14826, 0)
+scale = Vector3(0.94451, 0.94451, 0.94451)
+model = "oak2"
+
+[node name="Oak172" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-24.96244, 3.90655, -46.83064)
+rotation = Vector3(0, 1.02694, 0)
+scale = Vector3(1.0055, 1.0055, 1.0055)
+model = "oak0"
+
+[node name="Oak173" instance=ExtResource("7") parent="Woods"]
+position = Vector3(3.24976, 0.30974, 52.59082)
+rotation = Vector3(0, 1.16549, 0)
+scale = Vector3(1.0978, 1.0978, 1.0978)
+model = "oak1"
+
+[node name="Oak174" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-32.51869, 3.16866, 28.55667)
+rotation = Vector3(0, 1.66939, 0)
+scale = Vector3(1.10338, 1.10338, 1.10338)
+model = "oak2"
+
+[node name="Oak175" instance=ExtResource("7") parent="Woods"]
+position = Vector3(29.97006, 2.84622, 38.05902)
+rotation = Vector3(0, 1.45424, 0)
+scale = Vector3(1.06972, 1.06972, 1.06972)
+model = "oak0"
+
+[node name="Oak176" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-38.42982, 2.07847, 44.17157)
+rotation = Vector3(0, 5.92194, 0)
+scale = Vector3(1.02623, 1.02623, 1.02623)
+model = "oak1"
+
+[node name="Oak177" instance=ExtResource("7") parent="Woods"]
+position = Vector3(32.38452, 2.52283, 24.30762)
+rotation = Vector3(0, 5.14273, 0)
+scale = Vector3(1.07458, 1.07458, 1.07458)
+model = "oak2"
+
+[node name="Oak178" instance=ExtResource("7") parent="Woods"]
+position = Vector3(15.32029, 1.33022, -21.83054)
+rotation = Vector3(0, 1.10497, 0)
+scale = Vector3(0.86525, 0.86525, 0.86525)
+model = "oak0"
+
+[node name="Oak179" instance=ExtResource("7") parent="Woods"]
+position = Vector3(36.83464, 3.0519, -5.89267)
+rotation = Vector3(0, 0.48778, 0)
+scale = Vector3(1.14573, 1.14573, 1.14573)
+model = "oak1"
+
+[node name="Oak180" instance=ExtResource("7") parent="Woods"]
+position = Vector3(0.86563, 0.79929, 44.81735)
+rotation = Vector3(0, 2.24019, 0)
+scale = Vector3(1.12463, 1.12463, 1.12463)
+model = "oak2"
+
+[node name="Oak181" instance=ExtResource("7") parent="Woods"]
+position = Vector3(9.70107, 0.46895, 52.61572)
+rotation = Vector3(0, 5.12033, 0)
+scale = Vector3(0.86706, 0.86706, 0.86706)
+model = "oak0"
+
+[node name="Oak182" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-8.58347, 2.18887, 30.9801)
+rotation = Vector3(0, 4.31732, 0)
+scale = Vector3(0.93703, 0.93703, 0.93703)
+model = "oak1"
+
+[node name="Oak183" instance=ExtResource("7") parent="Woods"]
+position = Vector3(47.65102, 3.88001, -1.7702)
+rotation = Vector3(0, 1.42888, 0)
+scale = Vector3(1.35895, 1.35895, 1.35895)
+model = "oak2"
+
+[node name="Oak184" instance=ExtResource("7") parent="Woods"]
+position = Vector3(5.15862, 1.18927, -37.70639)
+rotation = Vector3(0, 2.90523, 0)
+scale = Vector3(1.27323, 1.27323, 1.27323)
+model = "oak0"
+
+[node name="Oak185" instance=ExtResource("7") parent="Woods"]
+position = Vector3(14.24263, 0.23551, 58.7915)
+rotation = Vector3(0, 6.00993, 0)
+scale = Vector3(0.94503, 0.94503, 0.94503)
+model = "oak1"
+
+[node name="Oak186" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-41.10829, 1.07771, -11.39087)
+rotation = Vector3(0, 0.9767, 0)
+scale = Vector3(0.93489, 0.93489, 0.93489)
+model = "oak2"
+
+[node name="Oak187" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-42.38723, 1.15399, -42.517)
+rotation = Vector3(0, 3.98015, 0)
+scale = Vector3(0.84785, 0.84785, 0.84785)
+model = "oak0"
+
+[node name="Oak188" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-40.40022, 1.17807, -1.60007)
+rotation = Vector3(0, 1.05185, 0)
+scale = Vector3(0.85653, 0.85653, 0.85653)
+model = "oak1"
+
+[node name="Oak189" instance=ExtResource("7") parent="Woods"]
+position = Vector3(43.8623, 3.67723, 14.77002)
+rotation = Vector3(0, 4.78108, 0)
+scale = Vector3(0.89726, 0.89726, 0.89726)
+model = "oak2"
+
+[node name="Oak190" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-46.81114, 0.48811, 30.13974)
+rotation = Vector3(0, 4.73294, 0)
+scale = Vector3(1.23827, 1.23827, 1.23827)
+model = "oak0"
+
+[node name="Oak191" instance=ExtResource("7") parent="Woods"]
+position = Vector3(31.7001, 2.52525, 18.05026)
+rotation = Vector3(0, 4.86518, 0)
+scale = Vector3(1.37747, 1.37747, 1.37747)
+model = "oak1"
+
+[node name="Oak192" instance=ExtResource("7") parent="Woods"]
+position = Vector3(43.74458, 3.83398, 0.30048)
+rotation = Vector3(0, 1.59643, 0)
+scale = Vector3(1.26655, 1.26655, 1.26655)
+model = "oak2"
+
+[node name="Oak193" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-43.50143, 0.72368, -17.7722)
+rotation = Vector3(0, 2.03326, 0)
+scale = Vector3(1.01607, 1.01607, 1.01607)
+model = "oak0"
+
+[node name="Oak194" instance=ExtResource("7") parent="Woods"]
+position = Vector3(5.75634, 0.11726, 59.78635)
+rotation = Vector3(0, 5.34063, 0)
+scale = Vector3(1.20195, 1.20195, 1.20195)
+model = "oak1"
+
+[node name="Oak195" instance=ExtResource("7") parent="Woods"]
+position = Vector3(36.40336, 3.01956, 14.02704)
+rotation = Vector3(0, 6.10566, 0)
+scale = Vector3(1.06516, 1.06516, 1.06516)
+model = "oak2"
+
+[node name="Oak196" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-2.17218, 0.93722, 42.92505)
+rotation = Vector3(0, 2.98708, 0)
+scale = Vector3(1.20974, 1.20974, 1.20974)
+model = "oak0"
+
+[node name="Oak197" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-11.31079, 1.79012, -19.38193)
+rotation = Vector3(0, 5.48692, 0)
+scale = Vector3(0.94229, 0.94229, 0.94229)
+model = "oak1"
+
+[node name="Oak198" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-28.52285, 1.39952, 52.50204)
+rotation = Vector3(0, 3.7625, 0)
+scale = Vector3(1.27776, 1.27776, 1.27776)
+model = "oak2"
+
+[node name="Oak199" instance=ExtResource("7") parent="Woods"]
+position = Vector3(17.3241, 0.33279, -42.87177)
+rotation = Vector3(0, 6.16803, 0)
+scale = Vector3(1.19435, 1.19435, 1.19435)
+model = "oak0"
+
+[node name="Oak200" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-20.85758, 3.52498, -3.03345)
+rotation = Vector3(0, 0.40397, 0)
+scale = Vector3(0.89872, 0.89872, 0.89872)
+model = "oak1"
+
+[node name="Oak201" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-3.48447, 1.55275, -16.46626)
+rotation = Vector3(0, 1.89527, 0)
+scale = Vector3(1.0141, 1.0141, 1.0141)
+model = "oak2"
+
+[node name="Oak202" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-28.60855, 2.6887, 45.76605)
+rotation = Vector3(0, 2.47094, 0)
+scale = Vector3(0.99659, 0.99659, 0.99659)
+model = "oak0"
+
+[node name="Oak203" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-37.30721, 1.88395, 4.75067)
+rotation = Vector3(0, 3.0418, 0)
+scale = Vector3(1.05384, 1.05384, 1.05384)
+model = "oak1"
+
+[node name="Oak204" instance=ExtResource("7") parent="Woods"]
+position = Vector3(25.48655, 0.50498, -29.36845)
+rotation = Vector3(0, 6.00218, 0)
+scale = Vector3(1.21466, 1.21466, 1.21466)
+model = "oak2"
+
+[node name="Oak205" instance=ExtResource("7") parent="Woods"]
+position = Vector3(41.67579, 1.77636, -40.3024)
+rotation = Vector3(0, 4.10607, 0)
+scale = Vector3(0.84288, 0.84288, 0.84288)
+model = "oak0"
+
+[node name="Oak206" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-13.10901, 1.99087, -15.42525)
+rotation = Vector3(0, 1.8593, 0)
+scale = Vector3(1.2569, 1.2569, 1.2569)
+model = "oak1"
+
+[node name="Oak207" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-18.2428, 3.72309, 16.64157)
+rotation = Vector3(0, 1.47537, 0)
+scale = Vector3(1.22676, 1.22676, 1.22676)
+model = "oak2"
+
+[node name="Oak208" instance=ExtResource("7") parent="Woods"]
+position = Vector3(33.84781, 2.18366, -13.76727)
+rotation = Vector3(0, 0.58726, 0)
+scale = Vector3(1.15501, 1.15501, 1.15501)
+model = "oak0"
+
+[node name="Oak209" instance=ExtResource("7") parent="Woods"]
+position = Vector3(42.70242, 2.65466, 32.43457)
+rotation = Vector3(0, 2.32286, 0)
+scale = Vector3(1.26723, 1.26723, 1.26723)
+model = "oak1"
+
+[node name="Oak210" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-33.96961, 2.64721, 4.43344)
+rotation = Vector3(0, 2.60601, 0)
+scale = Vector3(0.92479, 0.92479, 0.92479)
+model = "oak2"
+
+[node name="Oak211" instance=ExtResource("7") parent="Woods"]
+position = Vector3(9.89665, 0.13977, 59.85947)
+rotation = Vector3(0, 1.56379, 0)
+scale = Vector3(1.19852, 1.19852, 1.19852)
+model = "oak0"
+
+[node name="Oak212" instance=ExtResource("7") parent="Woods"]
+position = Vector3(46.16419, 3.16835, 24.07364)
+rotation = Vector3(0, 4.11477, 0)
+scale = Vector3(1.04234, 1.04234, 1.04234)
+model = "oak1"
+
+[node name="Oak213" instance=ExtResource("7") parent="Woods"]
+position = Vector3(14.44189, 0.42849, 55.66092)
+rotation = Vector3(0, 0.04337, 0)
+scale = Vector3(0.89723, 0.89723, 0.89723)
+model = "oak2"
+
+[node name="Oak214" instance=ExtResource("7") parent="Woods"]
+position = Vector3(11.10099, 1.31076, 45.13449)
+rotation = Vector3(0, 3.76297, 0)
+scale = Vector3(1.16416, 1.16416, 1.16416)
+model = "oak0"
+
+[node name="Oak215" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-0.82585, 2.2725, 30.51086)
+rotation = Vector3(0, 0.08372, 0)
+scale = Vector3(1.36878, 1.36878, 1.36878)
+model = "oak1"
+
+[node name="Oak216" instance=ExtResource("7") parent="Woods"]
+position = Vector3(15.51436, 1.66892, -14.00121)
+rotation = Vector3(0, 2.42267, 0)
+scale = Vector3(1.22181, 1.22181, 1.22181)
+model = "oak2"
+
+[node name="Oak217" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-19.31734, 3.20551, -5.77872)
+rotation = Vector3(0, 2.23228, 0)
+scale = Vector3(1.12973, 1.12973, 1.12973)
+model = "oak0"
+
+[node name="Oak218" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-39.1062, 1.49297, -24.22841)
+rotation = Vector3(0, 0.66416, 0)
+scale = Vector3(1.18444, 1.18444, 1.18444)
+model = "oak1"
+
+[node name="Oak219" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-30.74993, 2.46566, 47.94925)
+rotation = Vector3(0, 4.10701, 0)
+scale = Vector3(0.88364, 0.88364, 0.88364)
+model = "oak2"
+
+[node name="Oak220" instance=ExtResource("7") parent="Woods"]
+position = Vector3(0.46687, 0.32159, 51.871)
+rotation = Vector3(0, 6.20422, 0)
+scale = Vector3(0.87876, 0.87876, 0.87876)
+model = "oak0"
+
+[node name="Oak221" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-12.27361, 2.19489, -30.80125)
+rotation = Vector3(0, 3.95138, 0)
+scale = Vector3(0.89534, 0.89534, 0.89534)
+model = "oak1"
+
+[node name="Oak222" instance=ExtResource("7") parent="Woods"]
+position = Vector3(31.73843, 1.66726, -17.91675)
+rotation = Vector3(0, 2.40609, 0)
+scale = Vector3(1.13716, 1.13716, 1.13716)
+model = "oak2"
+
+[node name="Oak223" instance=ExtResource("7") parent="Woods"]
+position = Vector3(44.84691, 4.05369, 6.50079)
+rotation = Vector3(0, 3.9061, 0)
+scale = Vector3(1.14981, 1.14981, 1.14981)
+model = "oak0"
+
+[node name="Oak224" instance=ExtResource("7") parent="Woods"]
+position = Vector3(48.21629, 4.2383, 10.00552)
+rotation = Vector3(0, 3.80594, 0)
+scale = Vector3(1.00491, 1.00491, 1.00491)
+model = "oak1"
+
+[node name="Oak225" instance=ExtResource("7") parent="Woods"]
+position = Vector3(-32.04916, 1.82378, 51.23749)
+rotation = Vector3(0, 0.03989, 0)
+scale = Vector3(1.18768, 1.18768, 1.18768)
+model = "oak2"
+
+[node name="Fir226" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-3.05408, 1.92233, 33.33344)
+rotation = Vector3(0, 5.01385, 0)
+scale = Vector3(1.33986, 1.33986, 1.33986)
+model = "fir0"
+
+[node name="Fir227" instance=ExtResource("8") parent="Woods"]
+position = Vector3(6.44966, 1.33428, -28.77132)
+rotation = Vector3(0, 1.91532, 0)
+scale = Vector3(0.96669, 0.96669, 0.96669)
+model = "fir1"
+
+[node name="Fir228" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-1.16355, 1.5077, -18.17116)
+rotation = Vector3(0, 3.76245, 0)
+scale = Vector3(1.38052, 1.38052, 1.38052)
+model = "fir0"
+
+[node name="Fir229" instance=ExtResource("8") parent="Woods"]
+position = Vector3(36.94128, 2.56669, -11.16919)
+rotation = Vector3(0, 0.93005, 0)
+scale = Vector3(1.33005, 1.33005, 1.33005)
+model = "fir1"
+
+[node name="Fir230" instance=ExtResource("8") parent="Woods"]
+position = Vector3(12.79869, 0.55812, 53.12393)
+rotation = Vector3(0, 1.74888, 0)
+scale = Vector3(1.01672, 1.01672, 1.01672)
+model = "fir0"
+
+[node name="Fir231" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-35.36326, 2.1712, -11.80283)
+rotation = Vector3(0, 2.54272, 0)
+scale = Vector3(1.18247, 1.18247, 1.18247)
+model = "fir1"
+
+[node name="Fir232" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-22.8731, 2.94656, 30.69504)
+rotation = Vector3(0, 3.05825, 0)
+scale = Vector3(1.30178, 1.30178, 1.30178)
+model = "fir0"
+
+[node name="Fir233" instance=ExtResource("8") parent="Woods"]
+position = Vector3(22.7492, 2.15215, 45.8421)
+rotation = Vector3(0, 5.67784, 0)
+scale = Vector3(0.9518, 0.9518, 0.9518)
+model = "fir1"
+
+[node name="Fir234" instance=ExtResource("8") parent="Woods"]
+position = Vector3(18.15879, 2.43442, 22.36081)
+rotation = Vector3(0, 4.97802, 0)
+scale = Vector3(1.38168, 1.38168, 1.38168)
+model = "fir0"
+
+[node name="Fir235" instance=ExtResource("8") parent="Woods"]
+position = Vector3(1.09267, 2.88915, 11.30838)
+rotation = Vector3(0, 6.16107, 0)
+scale = Vector3(0.949, 0.949, 0.949)
+model = "fir1"
+
+[node name="Fir236" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-43.27163, 1.07529, 22.83557)
+rotation = Vector3(0, 3.27808, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+model = "fir0"
+
+[node name="Fir237" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-4.89024, 2.04067, -49.25122)
+rotation = Vector3(0, 5.13737, 0)
+scale = Vector3(1.00029, 1.00029, 1.00029)
+model = "fir1"
+
+[node name="Fir238" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-17.10747, 0.38076, 57.55341)
+rotation = Vector3(0, 2.76123, 0)
+scale = Vector3(0.89637, 0.89637, 0.89637)
+model = "fir0"
+
+[node name="Fir239" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-24.10934, 0.85487, 54.7692)
+rotation = Vector3(0, 4.59274, 0)
+scale = Vector3(1.25102, 1.25102, 1.25102)
+model = "fir1"
+
+[node name="Fir240" instance=ExtResource("8") parent="Woods"]
+position = Vector3(11.04813, 1.33137, -23.48146)
+rotation = Vector3(0, 4.15193, 0)
+scale = Vector3(1.19651, 1.19651, 1.19651)
+model = "fir0"
+
+[node name="Fir241" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-35.98412, 1.99465, -18.02588)
+rotation = Vector3(0, 6.24828, 0)
+scale = Vector3(0.91424, 0.91424, 0.91424)
+model = "fir1"
+
+[node name="Fir242" instance=ExtResource("8") parent="Woods"]
+position = Vector3(18.01701, 1.11664, -24.14023)
+rotation = Vector3(0, 0.40939, 0)
+scale = Vector3(1.33308, 1.33308, 1.33308)
+model = "fir0"
+
+[node name="Fir243" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-19.23943, 2.56736, -12.92593)
+rotation = Vector3(0, 0.37338, 0)
+scale = Vector3(1.38221, 1.38221, 1.38221)
+model = "fir1"
+
+[node name="Fir244" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-37.56686, 1.98546, 13.59869)
+rotation = Vector3(0, 0.5979, 0)
+scale = Vector3(0.92098, 0.92098, 0.92098)
+model = "fir0"
+
+[node name="Fir245" instance=ExtResource("8") parent="Woods"]
+position = Vector3(32.44424, 0.61145, -37.89346)
+rotation = Vector3(0, 1.74089, 0)
+scale = Vector3(0.94421, 0.94421, 0.94421)
+model = "fir1"
+
+[node name="Fir246" instance=ExtResource("8") parent="Woods"]
+position = Vector3(23.27728, 0.26773, -40.6768)
+rotation = Vector3(0, 4.25953, 0)
+scale = Vector3(1.30458, 1.30458, 1.30458)
+model = "fir0"
+
+[node name="Fir247" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-46.53414, 0.48318, 23.45407)
+rotation = Vector3(0, 1.75883, 0)
+scale = Vector3(0.84946, 0.84946, 0.84946)
+model = "fir1"
+
+[node name="Fir248" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-18.43887, 3.43427, -45.14365)
+rotation = Vector3(0, 4.36213, 0)
+scale = Vector3(1.11324, 1.11324, 1.11324)
+model = "fir0"
+
+[node name="Fir249" instance=ExtResource("8") parent="Woods"]
+position = Vector3(4.34825, 1.52496, -10.77713)
+rotation = Vector3(0, 2.57783, 0)
+scale = Vector3(1.18625, 1.18625, 1.18625)
+model = "fir1"
+
+[node name="Fir250" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-38.1369, 2.31988, 29.47449)
+rotation = Vector3(0, 3.3704, 0)
+scale = Vector3(1.19149, 1.19149, 1.19149)
+model = "fir0"
+
+[node name="Fir251" instance=ExtResource("8") parent="Woods"]
+position = Vector3(38.26792, 2.7438, 36.79767)
+rotation = Vector3(0, 5.55458, 0)
+scale = Vector3(1.04015, 1.04015, 1.04015)
+model = "fir1"
+
+[node name="Fir252" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-38.85392, 1.51579, 2.10733)
+rotation = Vector3(0, 4.26695, 0)
+scale = Vector3(1.17706, 1.17706, 1.17706)
+model = "fir0"
+
+[node name="Fir253" instance=ExtResource("8") parent="Woods"]
+position = Vector3(32.74004, 1.8718, -49.49147)
+rotation = Vector3(0, 0.52745, 0)
+scale = Vector3(1.23421, 1.23421, 1.23421)
+model = "fir1"
+
+[node name="Fir254" instance=ExtResource("8") parent="Woods"]
+position = Vector3(10.3769, 0.88359, 48.31711)
+rotation = Vector3(0, 2.20662, 0)
+scale = Vector3(1.0647, 1.0647, 1.0647)
+model = "fir0"
+
+[node name="Fir255" instance=ExtResource("8") parent="Woods"]
+position = Vector3(29.84638, 2.72658, -3.04437)
+rotation = Vector3(0, 2.70921, 0)
+scale = Vector3(1.01108, 1.01108, 1.01108)
+model = "fir1"
+
+[node name="Fir256" instance=ExtResource("8") parent="Woods"]
+position = Vector3(35.46662, 2.60736, 25.62933)
+rotation = Vector3(0, 0.66927, 0)
+scale = Vector3(1.30758, 1.30758, 1.30758)
+model = "fir0"
+
+[node name="Fir257" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-17.81219, 2.19864, 35.85605)
+rotation = Vector3(0, 2.77039, 0)
+scale = Vector3(1.00366, 1.00366, 1.00366)
+model = "fir1"
+
+[node name="Fir258" instance=ExtResource("8") parent="Woods"]
+position = Vector3(14.05213, 0.98519, -52.60446)
+rotation = Vector3(0, 5.89101, 0)
+scale = Vector3(1.14274, 1.14274, 1.14274)
+model = "fir0"
+
+[node name="Fir259" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-10.2608, 1.12034, 43.44394)
+rotation = Vector3(0, 3.85173, 0)
+scale = Vector3(1.22558, 1.22558, 1.22558)
+model = "fir1"
+
+[node name="Fir260" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-23.47262, 2.70346, 38.37488)
+rotation = Vector3(0, 0.71074, 0)
+scale = Vector3(1.08574, 1.08574, 1.08574)
+model = "fir0"
+
+[node name="Fir261" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-19.53243, 1.08992, 51.42218)
+rotation = Vector3(0, 1.40904, 0)
+scale = Vector3(0.97454, 0.97454, 0.97454)
+model = "fir1"
+
+[node name="Fir262" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-20.51402, 2.32359, -18.41949)
+rotation = Vector3(0, 1.91601, 0)
+scale = Vector3(1.07482, 1.07482, 1.07482)
+model = "fir0"
+
+[node name="Fir263" instance=ExtResource("8") parent="Woods"]
+position = Vector3(21.33288, 2.09665, -0.03235)
+rotation = Vector3(0, 5.3247, 0)
+scale = Vector3(1.19842, 1.19842, 1.19842)
+model = "fir1"
+
+[node name="Fir264" instance=ExtResource("8") parent="Woods"]
+position = Vector3(23.31325, 2.44225, 24.37625)
+rotation = Vector3(0, 3.79888, 0)
+scale = Vector3(1.00443, 1.00443, 1.00443)
+model = "fir0"
+
+[node name="Fir265" instance=ExtResource("8") parent="Woods"]
+position = Vector3(11.63459, 2.63139, 25.11304)
+rotation = Vector3(0, 4.45747, 0)
+scale = Vector3(0.86222, 0.86222, 0.86222)
+model = "fir1"
+
+[node name="Fir266" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-1.99834, 1.78992, -45.83575)
+rotation = Vector3(0, 3.66309, 0)
+scale = Vector3(1.08232, 1.08232, 1.08232)
+model = "fir0"
+
+[node name="Fir267" instance=ExtResource("8") parent="Woods"]
+position = Vector3(28.89799, 2.00581, -14.2338)
+rotation = Vector3(0, 4.19904, 0)
+scale = Vector3(1.01669, 1.01669, 1.01669)
+model = "fir1"
+
+[node name="Fir268" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-13.28846, 0.26141, 58.47232)
+rotation = Vector3(0, 3.88547, 0)
+scale = Vector3(1.1826, 1.1826, 1.1826)
+model = "fir0"
+
+[node name="Fir269" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-29.54104, 3.41497, 21.2616)
+rotation = Vector3(0, 4.84534, 0)
+scale = Vector3(1.31566, 1.31566, 1.31566)
+model = "fir1"
+
+[node name="Fir270" instance=ExtResource("8") parent="Woods"]
+position = Vector3(34.6999, 2.68452, 19.16327)
+rotation = Vector3(0, 4.1552, 0)
+scale = Vector3(0.96584, 0.96584, 0.96584)
+model = "fir0"
+
+[node name="Fir271" instance=ExtResource("8") parent="Woods"]
+position = Vector3(34.96325, 2.68857, 33.19254)
+rotation = Vector3(0, 0.72523, 0)
+scale = Vector3(0.94133, 0.94133, 0.94133)
+model = "fir1"
+
+[node name="Fir272" instance=ExtResource("8") parent="Woods"]
+position = Vector3(21.91121, 1.23229, -51.58708)
+rotation = Vector3(0, 4.194, 0)
+scale = Vector3(0.90467, 0.90467, 0.90467)
+model = "fir0"
+
+[node name="Fir273" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-13.84352, 1.63029, 39.71411)
+rotation = Vector3(0, 4.3283, 0)
+scale = Vector3(0.86761, 0.86761, 0.86761)
+model = "fir1"
+
+[node name="Fir274" instance=ExtResource("8") parent="Woods"]
+position = Vector3(30.14414, 0.38567, -35.81395)
+rotation = Vector3(0, 4.35632, 0)
+scale = Vector3(1.19404, 1.19404, 1.19404)
+model = "fir0"
+
+[node name="Fir275" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-33.66085, 3.132, -53.03488)
+rotation = Vector3(0, 2.81182, 0)
+scale = Vector3(0.8589, 0.8589, 0.8589)
+model = "fir1"
+
+[node name="Fir276" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-23.0057, 3.26664, 25.00571)
+rotation = Vector3(0, 0.7068, 0)
+scale = Vector3(1.27242, 1.27242, 1.27242)
+model = "fir0"
+
+[node name="Fir277" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-43.72283, 0.61623, -8.29172)
+rotation = Vector3(0, 5.69914, 0)
+scale = Vector3(1.14352, 1.14352, 1.14352)
+model = "fir1"
+
+[node name="Fir278" instance=ExtResource("8") parent="Woods"]
+position = Vector3(7.16277, 2.37063, 31.5307)
+rotation = Vector3(0, 4.39989, 0)
+scale = Vector3(0.91404, 0.91404, 0.91404)
+model = "fir0"
+
+[node name="Fir279" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-19.12957, 3.30967, -42.21091)
+rotation = Vector3(0, 1.05604, 0)
+scale = Vector3(1.10049, 1.10049, 1.10049)
+model = "fir1"
+
+[node name="Fir280" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-33.19588, 3.27701, -47.90739)
+rotation = Vector3(0, 5.30722, 0)
+scale = Vector3(1.007, 1.007, 1.007)
+model = "fir0"
+
+[node name="Fir281" instance=ExtResource("8") parent="Woods"]
+position = Vector3(41.64939, 2.48852, -13.34161)
+rotation = Vector3(0, 0.47418, 0)
+scale = Vector3(1.13819, 1.13819, 1.13819)
+model = "fir1"
+
+[node name="Fir282" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-44.57429, 0.67266, -33.34782)
+rotation = Vector3(0, 4.2412, 0)
+scale = Vector3(1.30775, 1.30775, 1.30775)
+model = "fir0"
+
+[node name="Fir283" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-23.57721, 2.47645, -19.56165)
+rotation = Vector3(0, 1.32309, 0)
+scale = Vector3(1.01787, 1.01787, 1.01787)
+model = "fir1"
+
+[node name="Fir284" instance=ExtResource("8") parent="Woods"]
+position = Vector3(18.83535, 1.39872, -20.20941)
+rotation = Vector3(0, 4.86515, 0)
+scale = Vector3(1.17898, 1.17898, 1.17898)
+model = "fir0"
+
+[node name="Fir285" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-21.00921, 2.52817, -15.19328)
+rotation = Vector3(0, 4.42847, 0)
+scale = Vector3(0.99601, 0.99601, 0.99601)
+model = "fir1"
+
+[node name="Fir286" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-1.67714, 1.61013, -11.55789)
+rotation = Vector3(0, 0.07456, 0)
+scale = Vector3(1.34773, 1.34773, 1.34773)
+model = "fir0"
+
+[node name="Fir287" instance=ExtResource("8") parent="Woods"]
+position = Vector3(38.85962, 1.46851, -40.56906)
+rotation = Vector3(0, 0.28291, 0)
+scale = Vector3(1.36622, 1.36622, 1.36622)
+model = "fir1"
+
+[node name="Fir288" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-36.09873, 2.54894, -44.62405)
+rotation = Vector3(0, 5.97654, 0)
+scale = Vector3(0.97351, 0.97351, 0.97351)
+model = "fir0"
+
+[node name="Fir289" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-4.38902, 3.3183, 17.0332)
+rotation = Vector3(0, 3.64575, 0)
+scale = Vector3(1.1554, 1.1554, 1.1554)
+model = "fir1"
+
+[node name="Fir290" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-29.67761, 3.36966, 25.46143)
+rotation = Vector3(0, 5.80964, 0)
+scale = Vector3(1.01398, 1.01398, 1.01398)
+model = "fir0"
+
+[node name="Fir291" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-3.27325, 2.58743, 27.29282)
+rotation = Vector3(0, 5.36611, 0)
+scale = Vector3(0.98387, 0.98387, 0.98387)
+model = "fir1"
+
+[node name="Fir292" instance=ExtResource("8") parent="Woods"]
+position = Vector3(44.43161, 2.77078, 29.23337)
+rotation = Vector3(0, 1.24012, 0)
+scale = Vector3(1.24983, 1.24983, 1.24983)
+model = "fir0"
+
+[node name="Fir293" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-41.16257, 1.12682, -20.31065)
+rotation = Vector3(0, 3.02722, 0)
+scale = Vector3(1.15869, 1.15869, 1.15869)
+model = "fir1"
+
+[node name="Fir294" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-34.31934, 2.68677, 14.86993)
+rotation = Vector3(0, 2.67735, 0)
+scale = Vector3(1.14554, 1.14554, 1.14554)
+model = "fir0"
+
+[node name="Fir295" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-26.88456, 2.83962, 43.33252)
+rotation = Vector3(0, 4.37813, 0)
+scale = Vector3(1.35813, 1.35813, 1.35813)
+model = "fir1"
+
+[node name="Fir296" instance=ExtResource("8") parent="Woods"]
+position = Vector3(6.50183, 0.41883, 51.72266)
+rotation = Vector3(0, 5.21075, 0)
+scale = Vector3(0.8507, 0.8507, 0.8507)
+model = "fir0"
+
+[node name="Fir297" instance=ExtResource("8") parent="Woods"]
+position = Vector3(23.39301, 2.58519, 28.59851)
+rotation = Vector3(0, 4.55951, 0)
+scale = Vector3(1.10225, 1.10225, 1.10225)
+model = "fir1"
+
+[node name="Fir298" instance=ExtResource("8") parent="Woods"]
+position = Vector3(33.27876, 2.89017, 39.50931)
+rotation = Vector3(0, 4.07396, 0)
+scale = Vector3(1.02431, 1.02431, 1.02431)
+model = "fir0"
+
+[node name="Fir299" instance=ExtResource("8") parent="Woods"]
+position = Vector3(47.30001, 2.87314, -12.10962)
+rotation = Vector3(0, 1.08504, 0)
+scale = Vector3(1.13452, 1.13452, 1.13452)
+model = "fir1"
+
+[node name="Fir300" instance=ExtResource("8") parent="Woods"]
+position = Vector3(8.32222, 1.47368, -18.59808)
+rotation = Vector3(0, 3.12361, 0)
+scale = Vector3(1.02041, 1.02041, 1.02041)
+model = "fir0"
+
+[node name="Fir301" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-29.64391, 3.29048, -40.54343)
+rotation = Vector3(0, 0.99973, 0)
+scale = Vector3(1.06279, 1.06279, 1.06279)
+model = "fir1"
+
+[node name="Fir302" instance=ExtResource("8") parent="Woods"]
+position = Vector3(28.80824, 0.44463, -30.5291)
+rotation = Vector3(0, 0.47977, 0)
+scale = Vector3(0.85811, 0.85811, 0.85811)
+model = "fir0"
+
+[node name="Fir303" instance=ExtResource("8") parent="Woods"]
+position = Vector3(2.216, 2.96334, 19.41043)
+rotation = Vector3(0, 4.70979, 0)
+scale = Vector3(0.96335, 0.96335, 0.96335)
+model = "fir1"
+
+[node name="Fir304" instance=ExtResource("8") parent="Woods"]
+position = Vector3(7.66349, 2.73136, 21.82846)
+rotation = Vector3(0, 2.31264, 0)
+scale = Vector3(1.18812, 1.18812, 1.18812)
+model = "fir0"
+
+[node name="Fir305" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-26.95554, 3.75923, -54.57059)
+rotation = Vector3(0, 5.66442, 0)
+scale = Vector3(0.85081, 0.85081, 0.85081)
+model = "fir1"
+
+[node name="Fir306" instance=ExtResource("8") parent="Woods"]
+position = Vector3(47.97111, 4.25616, 7.03284)
+rotation = Vector3(0, 5.87403, 0)
+scale = Vector3(1.11556, 1.11556, 1.11556)
+model = "fir0"
+
+[node name="Fir307" instance=ExtResource("8") parent="Woods"]
+position = Vector3(16.12205, 1.14456, 49.44586)
+rotation = Vector3(0, 2.96902, 0)
+scale = Vector3(1.37669, 1.37669, 1.37669)
+model = "fir1"
+
+[node name="Fir308" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-2.80554, 1.83293, -32.10953)
+rotation = Vector3(0, 0.56727, 0)
+scale = Vector3(1.20431, 1.20431, 1.20431)
+model = "fir0"
+
+[node name="Fir309" instance=ExtResource("8") parent="Woods"]
+position = Vector3(29.64551, 2.73368, 1.75983)
+rotation = Vector3(0, 5.47049, 0)
+scale = Vector3(1.11456, 1.11456, 1.11456)
+model = "fir1"
+
+[node name="Fir310" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-4.42112, 0.16973, 58.30505)
+rotation = Vector3(0, 5.42485, 0)
+scale = Vector3(0.85445, 0.85445, 0.85445)
+model = "fir0"
+
+[node name="Fir311" instance=ExtResource("8") parent="Woods"]
+position = Vector3(12.89309, 2.29016, 14.67715)
+rotation = Vector3(0, 3.14409, 0)
+scale = Vector3(1.05491, 1.05491, 1.05491)
+model = "fir1"
+
+[node name="Fir312" instance=ExtResource("8") parent="Woods"]
+position = Vector3(17.29762, 1.7308, 45.77707)
+rotation = Vector3(0, 4.63547, 0)
+scale = Vector3(1.06506, 1.06506, 1.06506)
+model = "fir0"
+
+[node name="Fir313" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-3.59521, 1.98104, -37.24593)
+rotation = Vector3(0, 2.92457, 0)
+scale = Vector3(1.23841, 1.23841, 1.23841)
+model = "fir1"
+
+[node name="Fir314" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-29.46842, 3.34842, 29.39063)
+rotation = Vector3(0, 2.47068, 0)
+scale = Vector3(1.08141, 1.08141, 1.08141)
+model = "fir0"
+
+[node name="Fir315" instance=ExtResource("8") parent="Woods"]
+position = Vector3(28.65436, 0.68433, -42.84821)
+rotation = Vector3(0, 0.10242, 0)
+scale = Vector3(0.97024, 0.97024, 0.97024)
+model = "fir1"
+
+[node name="Fir316" instance=ExtResource("8") parent="Woods"]
+position = Vector3(20.58263, 0.21415, -39.04312)
+rotation = Vector3(0, 0.32151, 0)
+scale = Vector3(0.95004, 0.95004, 0.95004)
+model = "fir0"
+
+[node name="Fir317" instance=ExtResource("8") parent="Woods"]
+position = Vector3(29.80224, 1.72536, -50.47823)
+rotation = Vector3(0, 4.86475, 0)
+scale = Vector3(1.0923, 1.0923, 1.0923)
+model = "fir1"
+
+[node name="Fir318" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-21.07256, 0.65554, 55.61594)
+rotation = Vector3(0, 3.45818, 0)
+scale = Vector3(1.26498, 1.26498, 1.26498)
+model = "fir0"
+
+[node name="Fir319" instance=ExtResource("8") parent="Woods"]
+position = Vector3(31.27513, 0.44436, -32.75618)
+rotation = Vector3(0, 4.19092, 0)
+scale = Vector3(1.06363, 1.06363, 1.06363)
+model = "fir1"
+
+[node name="Fir320" instance=ExtResource("8") parent="Woods"]
+position = Vector3(43.02874, 2.63822, 35.52008)
+rotation = Vector3(0, 3.63803, 0)
+scale = Vector3(1.22058, 1.22058, 1.22058)
+model = "fir0"
+
+[node name="Fir321" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-28.0861, 3.58431, 18.04916)
+rotation = Vector3(0, 1.64181, 0)
+scale = Vector3(1.05732, 1.05732, 1.05732)
+model = "fir1"
+
+[node name="Fir322" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-42.55527, 0.79404, 2.34332)
+rotation = Vector3(0, 2.01394, 0)
+scale = Vector3(0.95196, 0.95196, 0.95196)
+model = "fir0"
+
+[node name="Fir323" instance=ExtResource("8") parent="Woods"]
+position = Vector3(14.71847, 1.93578, 6.96442)
+rotation = Vector3(0, 3.47536, 0)
+scale = Vector3(1.11001, 1.11001, 1.11001)
+model = "fir1"
+
+[node name="Fir324" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-34.06183, 2.78843, 17.91843)
+rotation = Vector3(0, 1.47782, 0)
+scale = Vector3(1.17925, 1.17925, 1.17925)
+model = "fir0"
+
+[node name="Fir325" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-7.23132, 3.52151, 13.68185)
+rotation = Vector3(0, 1.28019, 0)
+scale = Vector3(0.92502, 0.92502, 0.92502)
+model = "fir1"
+
+[node name="Fir326" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-18.26289, 2.11114, -21.86627)
+rotation = Vector3(0, 0.6212, 0)
+scale = Vector3(0.92044, 0.92044, 0.92044)
+model = "fir0"
+
+[node name="Fir327" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-25.7632, 0.46064, 58.12479)
+rotation = Vector3(0, 2.4342, 0)
+scale = Vector3(1.21097, 1.21097, 1.21097)
+model = "fir1"
+
+[node name="Fir328" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-22.43712, 3.06294, -37.29317)
+rotation = Vector3(0, 3.65077, 0)
+scale = Vector3(1.35562, 1.35562, 1.35562)
+model = "fir0"
+
+[node name="Fir329" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-32.3611, 2.5779, -33.70946)
+rotation = Vector3(0, 0.32487, 0)
+scale = Vector3(1.03412, 1.03412, 1.03412)
+model = "fir1"
+
+[node name="Fir330" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-9.84357, 2.66324, -44.3652)
+rotation = Vector3(0, 0.08735, 0)
+scale = Vector3(1.38145, 1.38145, 1.38145)
+model = "fir0"
+
+[node name="Fir331" instance=ExtResource("8") parent="Woods"]
+position = Vector3(43.69911, 2.16805, -42.11522)
+rotation = Vector3(0, 3.18, 0)
+scale = Vector3(1.28656, 1.28656, 1.28656)
+model = "fir1"
+
+[node name="Fir332" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-35.46036, 2.84003, 34.7569)
+rotation = Vector3(0, 3.61128, 0)
+scale = Vector3(1.11941, 1.11941, 1.11941)
+model = "fir0"
+
+[node name="Fir333" instance=ExtResource("8") parent="Woods"]
+position = Vector3(12.20507, 0.69548, -35.28435)
+rotation = Vector3(0, 4.01624, 0)
+scale = Vector3(1.02608, 1.02608, 1.02608)
+model = "fir1"
+
+[node name="Fir334" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-40.384, 1.71316, 23.94086)
+rotation = Vector3(0, 2.87346, 0)
+scale = Vector3(0.96483, 0.96483, 0.96483)
+model = "fir0"
+
+[node name="Fir335" instance=ExtResource("8") parent="Woods"]
+position = Vector3(19.98807, 0.51422, -45.8197)
+rotation = Vector3(0, 1.30758, 0)
+scale = Vector3(0.8617, 0.8617, 0.8617)
+model = "fir1"
+
+[node name="Fir336" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-32.23705, 3.13004, -42.556)
+rotation = Vector3(0, 5.07627, 0)
+scale = Vector3(1.12583, 1.12583, 1.12583)
+model = "fir0"
+
+[node name="Fir337" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-30.74704, 3.43207, -55.26906)
+rotation = Vector3(0, 4.3219, 0)
+scale = Vector3(0.97685, 0.97685, 0.97685)
+model = "fir1"
+
+[node name="Fir338" instance=ExtResource("8") parent="Woods"]
+position = Vector3(23.01834, 2.04258, -10.91635)
+rotation = Vector3(0, 2.3421, 0)
+scale = Vector3(0.97082, 0.97082, 0.97082)
+model = "fir0"
+
+[node name="Fir339" instance=ExtResource("8") parent="Woods"]
+position = Vector3(8.41665, 2.1293, 7.0141)
+rotation = Vector3(0, 0.84776, 0)
+scale = Vector3(1.05164, 1.05164, 1.05164)
+model = "fir1"
+
+[node name="Fir340" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-25.92089, 3.50761, 22.58673)
+rotation = Vector3(0, 5.15856, 0)
+scale = Vector3(1.05779, 1.05779, 1.05779)
+model = "fir0"
+
+[node name="Fir341" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-5.68056, 2.37662, 29.20502)
+rotation = Vector3(0, 0.80883, 0)
+scale = Vector3(0.97551, 0.97551, 0.97551)
+model = "fir1"
+
+[node name="Fir342" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-10.73841, 2.42589, 29.17743)
+rotation = Vector3(0, 3.10073, 0)
+scale = Vector3(0.91195, 0.91195, 0.91195)
+model = "fir0"
+
+[node name="Fir343" instance=ExtResource("8") parent="Woods"]
+position = Vector3(27.8074, 2.08178, -55.13367)
+rotation = Vector3(0, 0.39363, 0)
+scale = Vector3(1.37836, 1.37836, 1.37836)
+model = "fir1"
+
+[node name="Fir344" instance=ExtResource("8") parent="Woods"]
+position = Vector3(21.80278, 0.46713, 57.98575)
+rotation = Vector3(0, 1.99071, 0)
+scale = Vector3(1.14581, 1.14581, 1.14581)
+model = "fir0"
+
+[node name="Fir345" instance=ExtResource("8") parent="Woods"]
+position = Vector3(36.36966, 0.78973, -33.34163)
+rotation = Vector3(0, 1.22269, 0)
+scale = Vector3(1.05312, 1.05312, 1.05312)
+model = "fir1"
+
+[node name="Fir346" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-15.2428, 3.22459, -46.77403)
+rotation = Vector3(0, 5.88739, 0)
+scale = Vector3(0.95974, 0.95974, 0.95974)
+model = "fir0"
+
+[node name="Fir347" instance=ExtResource("8") parent="Woods"]
+position = Vector3(11.44907, 0.77951, -49.77815)
+rotation = Vector3(0, 1.2738, 0)
+scale = Vector3(1.31475, 1.31475, 1.31475)
+model = "fir1"
+
+[node name="Fir348" instance=ExtResource("8") parent="Woods"]
+position = Vector3(41.14551, 2.75575, 39.4025)
+rotation = Vector3(0, 4.58263, 0)
+scale = Vector3(1.0378, 1.0378, 1.0378)
+model = "fir0"
+
+[node name="Fir349" instance=ExtResource("8") parent="Woods"]
+position = Vector3(37.88247, 3.45101, 0.80457)
+rotation = Vector3(0, 2.46662, 0)
+scale = Vector3(0.88987, 0.88987, 0.88987)
+model = "fir1"
+
+[node name="Fir350" instance=ExtResource("8") parent="Woods"]
+position = Vector3(27.1438, 1.05756, 54.84753)
+rotation = Vector3(0, 0.87843, 0)
+scale = Vector3(1.08712, 1.08712, 1.08712)
+model = "fir0"
+
+[node name="Fir351" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-40.36791, 1.61361, 20.54651)
+rotation = Vector3(0, 5.72387, 0)
+scale = Vector3(1.07681, 1.07681, 1.07681)
+model = "fir1"
+
+[node name="Fir352" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-19.55919, 3.32418, -54.04791)
+rotation = Vector3(0, 6.0749, 0)
+scale = Vector3(0.8955, 0.8955, 0.8955)
+model = "fir0"
+
+[node name="Fir353" instance=ExtResource("8") parent="Woods"]
+position = Vector3(18.38963, 0.26823, 59.49448)
+rotation = Vector3(0, 2.23357, 0)
+scale = Vector3(1.04021, 1.04021, 1.04021)
+model = "fir1"
+
+[node name="Fir354" instance=ExtResource("8") parent="Woods"]
+position = Vector3(42.66467, 1.56072, -35.56189)
+rotation = Vector3(0, 1.97929, 0)
+scale = Vector3(0.94847, 0.94847, 0.94847)
+model = "fir0"
+
+[node name="Fir355" instance=ExtResource("8") parent="Woods"]
+position = Vector3(48.49167, 3.45148, -6.90515)
+rotation = Vector3(0, 4.6365, 0)
+scale = Vector3(1.00589, 1.00589, 1.00589)
+model = "fir1"
+
+[node name="Fir356" instance=ExtResource("8") parent="Woods"]
+position = Vector3(41.12157, 3.28787, 17.07474)
+rotation = Vector3(0, 5.26175, 0)
+scale = Vector3(1.27311, 1.27311, 1.27311)
+model = "fir0"
+
+[node name="Fir357" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-25.37965, 2.82116, -32.91737)
+rotation = Vector3(0, 3.10687, 0)
+scale = Vector3(1.24509, 1.24509, 1.24509)
+model = "fir1"
+
+[node name="Fir358" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-19.12576, 2.25517, -27.29333)
+rotation = Vector3(0, 0.0721, 0)
+scale = Vector3(1.18342, 1.18342, 1.18342)
+model = "fir0"
+
+[node name="Fir359" instance=ExtResource("8") parent="Woods"]
+position = Vector3(35.60739, 2.75884, -8.71426)
+rotation = Vector3(0, 1.38895, 0)
+scale = Vector3(0.95174, 0.95174, 0.95174)
+model = "fir1"
+
+[node name="Fir360" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-20.66055, 2.56895, 34.03058)
+rotation = Vector3(0, 2.5443, 0)
+scale = Vector3(1.07, 1.07, 1.07)
+model = "fir0"
+
+[node name="Fir361" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-1.4044, 1.57755, -23.41309)
+rotation = Vector3(0, 2.1306, 0)
+scale = Vector3(1.34018, 1.34018, 1.34018)
+model = "fir1"
+
+[node name="Fir362" instance=ExtResource("8") parent="Woods"]
+position = Vector3(31.60826, 2.33149, -11.63525)
+rotation = Vector3(0, 4.80404, 0)
+scale = Vector3(1.29284, 1.29284, 1.29284)
+model = "fir0"
+
+[node name="Fir363" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-34.76568, 2.92922, 31.15875)
+rotation = Vector3(0, 6.13547, 0)
+scale = Vector3(0.92473, 0.92473, 0.92473)
+model = "fir1"
+
+[node name="Fir364" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-31.37727, 3.22099, 16.50656)
+rotation = Vector3(0, 1.46386, 0)
+scale = Vector3(0.96818, 0.96818, 0.96818)
+model = "fir0"
+
+[node name="Fir365" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-4.79333, 1.82117, -9.79099)
+rotation = Vector3(0, 4.00352, 0)
+scale = Vector3(1.06836, 1.06836, 1.06836)
+model = "fir1"
+
+[node name="Fir366" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-24.515, 3.30904, -39.30492)
+rotation = Vector3(0, 0.04882, 0)
+scale = Vector3(1.02862, 1.02862, 1.02862)
+model = "fir0"
+
+[node name="Fir367" instance=ExtResource("8") parent="Woods"]
+position = Vector3(21.56559, 2.07803, -7.53098)
+rotation = Vector3(0, 3.28218, 0)
+scale = Vector3(1.20555, 1.20555, 1.20555)
+model = "fir1"
+
+[node name="Fir368" instance=ExtResource("8") parent="Woods"]
+position = Vector3(39.29393, 3.00663, 19.32455)
+rotation = Vector3(0, 2.42433, 0)
+scale = Vector3(0.99226, 0.99226, 0.99226)
+model = "fir0"
+
+[node name="Fir369" instance=ExtResource("8") parent="Woods"]
+position = Vector3(27.11532, 0.82926, -45.32437)
+rotation = Vector3(0, 4.64588, 0)
+scale = Vector3(1.08801, 1.08801, 1.08801)
+model = "fir1"
+
+[node name="Fir370" instance=ExtResource("8") parent="Woods"]
+position = Vector3(3.87593, 0.7994, 45.79742)
+rotation = Vector3(0, 5.33894, 0)
+scale = Vector3(0.98427, 0.98427, 0.98427)
+model = "fir0"
+
+[node name="Fir371" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-6.75504, 2.71803, 26.14096)
+rotation = Vector3(0, 0.43585, 0)
+scale = Vector3(0.94062, 0.94062, 0.94062)
+model = "fir1"
+
+[node name="Fir372" instance=ExtResource("8") parent="Woods"]
+position = Vector3(20.21801, 1.55414, -55.43008)
+rotation = Vector3(0, 3.48901, 0)
+scale = Vector3(1.31744, 1.31744, 1.31744)
+model = "fir0"
+
+[node name="Fir373" instance=ExtResource("8") parent="Woods"]
+position = Vector3(12.74591, 2.56693, 22.08109)
+rotation = Vector3(0, 5.02586, 0)
+scale = Vector3(1.01517, 1.01517, 1.01517)
+model = "fir1"
+
+[node name="Fir374" instance=ExtResource("8") parent="Woods"]
+position = Vector3(33.25856, 2.86412, 10.52921)
+rotation = Vector3(0, 4.86315, 0)
+scale = Vector3(1.08288, 1.08288, 1.08288)
+model = "fir0"
+
+[node name="Fir375" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-39.2711, 1.86634, -44.82365)
+rotation = Vector3(0, 0.99193, 0)
+scale = Vector3(1.06906, 1.06906, 1.06906)
+model = "fir1"
+
+[node name="Fir376" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-43.74449, 0.91976, 47.06543)
+rotation = Vector3(0, 2.39783, 0)
+scale = Vector3(1.06976, 1.06976, 1.06976)
+model = "fir0"
+
+[node name="Fir377" instance=ExtResource("8") parent="Woods"]
+position = Vector3(25.49438, 2.06116, 47.83582)
+rotation = Vector3(0, 6.22167, 0)
+scale = Vector3(0.98444, 0.98444, 0.98444)
+model = "fir1"
+
+[node name="Fir378" instance=ExtResource("8") parent="Woods"]
+position = Vector3(39.67943, 2.661, 33.44373)
+rotation = Vector3(0, 5.23876, 0)
+scale = Vector3(1.15489, 1.15489, 1.15489)
+model = "fir0"
+
+[node name="Fir379" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-10.87334, 1.81322, -23.46806)
+rotation = Vector3(0, 5.67645, 0)
+scale = Vector3(0.85275, 0.85275, 0.85275)
+model = "fir1"
+
+[node name="Fir380" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-9.55223, 3.11803, 22.48901)
+rotation = Vector3(0, 4.78002, 0)
+scale = Vector3(1.09928, 1.09928, 1.09928)
+model = "fir0"
+
+[node name="Fir381" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-18.32124, 3.94362, 6.01761)
+rotation = Vector3(0, 0.86785, 0)
+scale = Vector3(1.34586, 1.34586, 1.34586)
+model = "fir1"
+
+[node name="Fir382" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-14.06503, 3.06718, -49.67035)
+rotation = Vector3(0, 2.03074, 0)
+scale = Vector3(1.28284, 1.28284, 1.28284)
+model = "fir0"
+
+[node name="Fir383" instance=ExtResource("8") parent="Woods"]
+position = Vector3(38.70058, 2.68499, 26.97311)
+rotation = Vector3(0, 5.64046, 0)
+scale = Vector3(1.05159, 1.05159, 1.05159)
+model = "fir1"
+
+[node name="Fir384" instance=ExtResource("8") parent="Woods"]
+position = Vector3(34.47885, 1.62328, 53.18924)
+rotation = Vector3(0, 5.91278, 0)
+scale = Vector3(1.38927, 1.38927, 1.38927)
+model = "fir0"
+
+[node name="Fir385" instance=ExtResource("8") parent="Woods"]
+position = Vector3(19.9952, 2.56598, 27.30548)
+rotation = Vector3(0, 0.13956, 0)
+scale = Vector3(0.89204, 0.89204, 0.89204)
+model = "fir1"
+
+[node name="Fir386" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-28.81556, 3.61755, 12.17096)
+rotation = Vector3(0, 5.0528, 0)
+scale = Vector3(1.08122, 1.08122, 1.08122)
+model = "fir0"
+
+[node name="Fir387" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-13.82847, 1.87069, 36.15045)
+rotation = Vector3(0, 4.83395, 0)
+scale = Vector3(0.92422, 0.92422, 0.92422)
+model = "fir1"
+
+[node name="Fir388" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-22.1111, 0.33471, 58.94189)
+rotation = Vector3(0, 2.09162, 0)
+scale = Vector3(1.27878, 1.27878, 1.27878)
+model = "fir0"
+
+[node name="Fir389" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-43.65269, 0.64957, 5.7742)
+rotation = Vector3(0, 1.42862, 0)
+scale = Vector3(1.38158, 1.38158, 1.38158)
+model = "fir1"
+
+[node name="Fir390" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-1.58834, 1.61723, -51.17062)
+rotation = Vector3(0, 3.26289, 0)
+scale = Vector3(1.15015, 1.15015, 1.15015)
+model = "fir0"
+
+[node name="Fir391" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-8.85274, 1.99369, -56.69168)
+rotation = Vector3(0, 3.80075, 0)
+scale = Vector3(0.86222, 0.86222, 0.86222)
+model = "fir1"
+
+[node name="Fir392" instance=ExtResource("8") parent="Woods"]
+position = Vector3(39.60033, 1.08737, -32.46477)
+rotation = Vector3(0, 2.25927, 0)
+scale = Vector3(1.163, 1.163, 1.163)
+model = "fir0"
+
+[node name="Fir393" instance=ExtResource("8") parent="Woods"]
+position = Vector3(33.31264, 0.83385, -26.35205)
+rotation = Vector3(0, 3.37789, 0)
+scale = Vector3(1.30202, 1.30202, 1.30202)
+model = "fir1"
+
+[node name="Fir394" instance=ExtResource("8") parent="Woods"]
+position = Vector3(-38.50079, 1.57257, -4.52283)
+rotation = Vector3(0, 3.62706, 0)
+scale = Vector3(0.95493, 0.95493, 0.95493)
+model = "fir0"
+
+[node name="Snag395" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-43.63396, 0.77884, -27.71811)
+rotation = Vector3(0, 2.27535, 0)
+scale = Vector3(0.98015, 0.98015, 0.98015)
+model = "bare0"
+
+[node name="Snag396" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-36.29462, 2.15644, 8.16849)
+rotation = Vector3(0, 1.00726, 0)
+scale = Vector3(0.79216, 0.79216, 0.79216)
+model = "bare1"
+
+[node name="Snag397" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-46.21585, 0.31369, -11.77808)
+rotation = Vector3(0, 3.86439, 0)
+scale = Vector3(0.86829, 0.86829, 0.86829)
+model = "bare0"
+
+[node name="Snag398" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-18.47479, 3.02107, -38.71266)
+rotation = Vector3(0, 1.94173, 0)
+scale = Vector3(0.85316, 0.85316, 0.85316)
+model = "bare1"
+
+[node name="Snag399" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-32.93966, 3.04918, 22.88074)
+rotation = Vector3(0, 0.25702, 0)
+scale = Vector3(0.8488, 0.8488, 0.8488)
+model = "bare0"
+
+[node name="Snag400" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-14.7743, 1.93755, -21.12645)
+rotation = Vector3(0, 0.91371, 0)
+scale = Vector3(0.77931, 0.77931, 0.77931)
+model = "bare1"
+
+[node name="Snag401" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-32.66841, 3.1746, 33.56363)
+rotation = Vector3(0, 4.22629, 0)
+scale = Vector3(0.93178, 0.93178, 0.93178)
+model = "bare0"
+
+[node name="Snag402" instance=ExtResource("9") parent="Woods"]
+position = Vector3(46.8393, 2.52141, -15.43423)
+rotation = Vector3(0, 5.15221, 0)
+scale = Vector3(0.98993, 0.98993, 0.98993)
+model = "bare1"
+
+[node name="Snag403" instance=ExtResource("9") parent="Woods"]
+position = Vector3(5.28639, 2.66354, 13.26547)
+rotation = Vector3(0, 5.23218, 0)
+scale = Vector3(0.73024, 0.73024, 0.73024)
+model = "bare0"
+
+[node name="Snag404" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-40.50949, 1.55344, 46.82602)
+rotation = Vector3(0, 5.58295, 0)
+scale = Vector3(0.8482, 0.8482, 0.8482)
+model = "bare1"
+
+[node name="Snag405" instance=ExtResource("9") parent="Woods"]
+position = Vector3(37.12101, 2.86475, 39.90656)
+rotation = Vector3(0, 2.55194, 0)
+scale = Vector3(0.99537, 0.99537, 0.99537)
+model = "bare0"
+
+[node name="Snag406" instance=ExtResource("9") parent="Woods"]
+position = Vector3(37.02984, 2.45397, -51.46521)
+rotation = Vector3(0, 1.1129, 0)
+scale = Vector3(0.60871, 0.60871, 0.60871)
+model = "bare1"
+
+[node name="Snag407" instance=ExtResource("9") parent="Woods"]
+position = Vector3(16.481, 2.34746, 19.02292)
+rotation = Vector3(0, 4.64878, 0)
+scale = Vector3(0.63233, 0.63233, 0.63233)
+model = "bare0"
+
+[node name="Snag408" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-42.98161, 0.95755, -36.05234)
+rotation = Vector3(0, 2.00179, 0)
+scale = Vector3(0.61512, 0.61512, 0.61512)
+model = "bare1"
+
+[node name="Snag409" instance=ExtResource("9") parent="Woods"]
+position = Vector3(32.21675, 2.8914, 42.3508)
+rotation = Vector3(0, 4.34939, 0)
+scale = Vector3(0.63575, 0.63575, 0.63575)
+model = "bare0"
+
+[node name="Snag410" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-31.00478, 2.96654, -37.97069)
+rotation = Vector3(0, 4.00841, 0)
+scale = Vector3(0.61748, 0.61748, 0.61748)
+model = "bare1"
+
+[node name="Snag411" instance=ExtResource("9") parent="Woods"]
+position = Vector3(26.40829, 0.39531, -40.97191)
+rotation = Vector3(0, 0.95349, 0)
+scale = Vector3(0.67193, 0.67193, 0.67193)
+model = "bare0"
+
+[node name="Snag412" instance=ExtResource("9") parent="Woods"]
+position = Vector3(21.09728, 2.08735, -4.30307)
+rotation = Vector3(0, 1.02334, 0)
+scale = Vector3(0.74689, 0.74689, 0.74689)
+model = "bare1"
+
+[node name="Snag413" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-3.12278, 3.14359, 20.2175)
+rotation = Vector3(0, 2.00125, 0)
+scale = Vector3(0.76619, 0.76619, 0.76619)
+model = "bare0"
+
+[node name="Snag414" instance=ExtResource("9") parent="Woods"]
+position = Vector3(15.49884, 1.0753, -25.77809)
+rotation = Vector3(0, 1.30168, 0)
+scale = Vector3(0.63333, 0.63333, 0.63333)
+model = "bare1"
+
+[node name="Snag415" instance=ExtResource("9") parent="Woods"]
+position = Vector3(39.96962, 1.27723, -36.32304)
+rotation = Vector3(0, 0.59673, 0)
+scale = Vector3(0.8264, 0.8264, 0.8264)
+model = "bare0"
+
+[node name="Snag416" instance=ExtResource("9") parent="Woods"]
+position = Vector3(36.54729, 0.83962, -29.27667)
+rotation = Vector3(0, 0.68686, 0)
+scale = Vector3(0.79975, 0.79975, 0.79975)
+model = "bare1"
+
+[node name="Snag417" instance=ExtResource("9") parent="Woods"]
+position = Vector3(15.30992, 2.05151, 10.78882)
+rotation = Vector3(0, 0.7206, 0)
+scale = Vector3(0.82065, 0.82065, 0.82065)
+model = "bare0"
+
+[node name="Snag418" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-12.95377, 2.69905, -53.51878)
+rotation = Vector3(0, 0.35465, 0)
+scale = Vector3(0.77311, 0.77311, 0.77311)
+model = "bare1"
+
+[node name="Snag419" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-13.02881, 2.26814, -57.79991)
+rotation = Vector3(0, 1.09375, 0)
+scale = Vector3(0.85333, 0.85333, 0.85333)
+model = "bare0"
+
+[node name="Snag420" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-23.87999, 3.89261, 1.98987)
+rotation = Vector3(0, 4.71405, 0)
+scale = Vector3(0.69503, 0.69503, 0.69503)
+model = "bare1"
+
+[node name="Snag421" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-22.07055, 3.29903, -56.28232)
+rotation = Vector3(0, 0.37506, 0)
+scale = Vector3(0.65987, 0.65987, 0.65987)
+model = "bare0"
+
+[node name="Snag422" instance=ExtResource("9") parent="Woods"]
+position = Vector3(29.57591, 2.76357, 34.84271)
+rotation = Vector3(0, 5.47368, 0)
+scale = Vector3(0.67642, 0.67642, 0.67642)
+model = "bare1"
+
+[node name="Snag423" instance=ExtResource("9") parent="Woods"]
+position = Vector3(31.48062, 1.2028, -45.29378)
+rotation = Vector3(0, 0.01755, 0)
+scale = Vector3(0.77002, 0.77002, 0.77002)
+model = "bare0"
+
+[node name="Snag424" instance=ExtResource("9") parent="Woods"]
+position = Vector3(30.07024, 2.27674, 48.10123)
+rotation = Vector3(0, 6.03365, 0)
+scale = Vector3(0.64581, 0.64581, 0.64581)
+model = "bare1"
+
+[node name="Snag425" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-29.51024, 3.31485, 32.97137)
+rotation = Vector3(0, 2.18048, 0)
+scale = Vector3(0.85132, 0.85132, 0.85132)
+model = "bare0"
+
+[node name="Snag426" instance=ExtResource("9") parent="Woods"]
+position = Vector3(16.41284, 0.70305, 53.42477)
+rotation = Vector3(0, 5.14892, 0)
+scale = Vector3(0.77086, 0.77086, 0.77086)
+model = "bare1"
+
+[node name="Snag427" instance=ExtResource("9") parent="Woods"]
+position = Vector3(31.93018, 2.4104, -55.56776)
+rotation = Vector3(0, 0.88928, 0)
+scale = Vector3(0.6128, 0.6128, 0.6128)
+model = "bare0"
+
+[node name="Snag428" instance=ExtResource("9") parent="Woods"]
+position = Vector3(0.52808, 1.63804, -32.72984)
+rotation = Vector3(0, 5.3178, 0)
+scale = Vector3(0.96181, 0.96181, 0.96181)
+model = "bare1"
+
+[node name="Snag429" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-6.25042, 2.28034, -45.13593)
+rotation = Vector3(0, 1.21539, 0)
+scale = Vector3(0.79141, 0.79141, 0.79141)
+model = "bare0"
+
+[node name="Snag430" instance=ExtResource("9") parent="Woods"]
+position = Vector3(26.38861, 2.80119, 39.33243)
+rotation = Vector3(0, 6.2154, 0)
+scale = Vector3(0.82467, 0.82467, 0.82467)
+model = "bare1"
+
+[node name="Snag431" instance=ExtResource("9") parent="Woods"]
+position = Vector3(7.38264, 1.05429, -53.69069)
+rotation = Vector3(0, 3.58467, 0)
+scale = Vector3(0.94029, 0.94029, 0.94029)
+model = "bare0"
+
+[node name="Snag432" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-2.19167, 0.22974, 55.28799)
+rotation = Vector3(0, 1.29632, 0)
+scale = Vector3(0.84161, 0.84161, 0.84161)
+model = "bare1"
+
+[node name="Snag433" instance=ExtResource("9") parent="Woods"]
+position = Vector3(4.7806, 2.51127, 28.87341)
+rotation = Vector3(0, 3.29182, 0)
+scale = Vector3(0.88222, 0.88222, 0.88222)
+model = "bare0"
+
+[node name="Snag434" instance=ExtResource("9") parent="Woods"]
+position = Vector3(27.77961, 1.25509, -48.27582)
+rotation = Vector3(0, 0.56742, 0)
+scale = Vector3(0.98037, 0.98037, 0.98037)
+model = "bare1"
+
+[node name="Snag435" instance=ExtResource("9") parent="Woods"]
+position = Vector3(36.75, 2.74449, 45.37354)
+rotation = Vector3(0, 1.96016, 0)
+scale = Vector3(0.96085, 0.96085, 0.96085)
+model = "bare0"
+
+[node name="Snag436" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-44.16696, 0.83091, 19.65359)
+rotation = Vector3(0, 6.24066, 0)
+scale = Vector3(0.88261, 0.88261, 0.88261)
+model = "bare1"
+
+[node name="Snag437" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-36.7922, 1.85207, -21.4816)
+rotation = Vector3(0, 0.63345, 0)
+scale = Vector3(0.97481, 0.97481, 0.97481)
+model = "bare0"
+
+[node name="Snag438" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-14.0726, 0.91456, 49.6731)
+rotation = Vector3(0, 1.8344, 0)
+scale = Vector3(0.82885, 0.82885, 0.82885)
+model = "bare1"
+
+[node name="Snag439" instance=ExtResource("9") parent="Woods"]
+position = Vector3(42.32678, 3.11523, 21.33035)
+rotation = Vector3(0, 2.40854, 0)
+scale = Vector3(0.87922, 0.87922, 0.87922)
+model = "bare0"
+
+[node name="Snag440" instance=ExtResource("9") parent="Woods"]
+position = Vector3(21.91045, 2.53362, 41.62555)
+rotation = Vector3(0, 5.24994, 0)
+scale = Vector3(0.94462, 0.94462, 0.94462)
+model = "bare1"
+
+[node name="Snag441" instance=ExtResource("9") parent="Woods"]
+position = Vector3(39.55962, 3.06097, -7.32928)
+rotation = Vector3(0, 0.84497, 0)
+scale = Vector3(0.99105, 0.99105, 0.99105)
+model = "bare0"
+
+[node name="Snag442" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-21.79866, 2.30534, -24.21216)
+rotation = Vector3(0, 1.53033, 0)
+scale = Vector3(0.95652, 0.95652, 0.95652)
+model = "bare1"
+
+[node name="Snag443" instance=ExtResource("9") parent="Woods"]
+position = Vector3(4.11092, 1.47311, -20.08026)
+rotation = Vector3(0, 3.8789, 0)
+scale = Vector3(0.66799, 0.66799, 0.66799)
+model = "bare0"
+
+[node name="Snag444" instance=ExtResource("9") parent="Woods"]
+position = Vector3(37.96368, 2.79219, 22.07224)
+rotation = Vector3(0, 5.82284, 0)
+scale = Vector3(0.94759, 0.94759, 0.94759)
+model = "bare1"
+
+[node name="Snag445" instance=ExtResource("9") parent="Woods"]
+position = Vector3(7.11165, 1.50918, -13.14417)
+rotation = Vector3(0, 6.1641, 0)
+scale = Vector3(0.82733, 0.82733, 0.82733)
+model = "bare0"
+
+[node name="Snag446" instance=ExtResource("9") parent="Woods"]
+position = Vector3(44.8694, 3.58465, 17.45572)
+rotation = Vector3(0, 1.46291, 0)
+scale = Vector3(0.88693, 0.88693, 0.88693)
+model = "bare1"
+
+[node name="Snag447" instance=ExtResource("9") parent="Woods"]
+position = Vector3(8.90834, 1.99325, 37.13449)
+rotation = Vector3(0, 5.97829, 0)
+scale = Vector3(0.80893, 0.80893, 0.80893)
+model = "bare0"
+
+[node name="Snag448" instance=ExtResource("9") parent="Woods"]
+position = Vector3(16.71368, 0.53152, -46.63144)
+rotation = Vector3(0, 5.04127, 0)
+scale = Vector3(0.88773, 0.88773, 0.88773)
+model = "bare1"
+
+[node name="Snag449" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-17.3677, 1.91311, 40.48087)
+rotation = Vector3(0, 1.81837, 0)
+scale = Vector3(0.78901, 0.78901, 0.78901)
+model = "bare0"
+
+[node name="Snag450" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-44.31305, 0.93648, 26.84421)
+rotation = Vector3(0, 5.105, 0)
+scale = Vector3(0.60849, 0.60849, 0.60849)
+model = "bare1"
+
+[node name="Snag451" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-46.77863, 0.23018, 0.16364)
+rotation = Vector3(0, 1.45186, 0)
+scale = Vector3(0.9128, 0.9128, 0.9128)
+model = "bare0"
+
+[node name="Snag452" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-36.42874, 2.08174, -35.02933)
+rotation = Vector3(0, 1.91902, 0)
+scale = Vector3(0.82072, 0.82072, 0.82072)
+model = "bare1"
+
+[node name="Snag453" instance=ExtResource("9") parent="Woods"]
+position = Vector3(45.91244, 3.9872, 12.32687)
+rotation = Vector3(0, 3.62215, 0)
+scale = Vector3(0.78632, 0.78632, 0.78632)
+model = "bare0"
+
+[node name="Snag454" instance=ExtResource("9") parent="Woods"]
+position = Vector3(28.09342, 0.31091, -33.69545)
+rotation = Vector3(0, 0.46969, 0)
+scale = Vector3(0.69362, 0.69362, 0.69362)
+model = "bare1"
+
+[node name="Snag455" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-34.62247, 2.77467, 42.49878)
+rotation = Vector3(0, 6.17719, 0)
+scale = Vector3(0.66522, 0.66522, 0.66522)
+model = "bare0"
+
+[node name="Snag456" instance=ExtResource("9") parent="Woods"]
+position = Vector3(8.07576, 1.13629, 44.78531)
+rotation = Vector3(0, 1.96965, 0)
+scale = Vector3(0.62396, 0.62396, 0.62396)
+model = "bare1"
+
+[node name="Snag457" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-36.20472, 2.09841, -0.29681)
+rotation = Vector3(0, 2.19439, 0)
+scale = Vector3(0.67717, 0.67717, 0.67717)
+model = "bare0"
+
+[node name="Snag458" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-23.46182, 3.71796, -53.29346)
+rotation = Vector3(0, 2.4804, 0)
+scale = Vector3(0.66699, 0.66699, 0.66699)
+model = "bare1"
+
+[node name="Snag459" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-40.89886, 1.16233, 7.79517)
+rotation = Vector3(0, 2.70228, 0)
+scale = Vector3(0.79263, 0.79263, 0.79263)
+model = "bare0"
+
+[node name="Snag460" instance=ExtResource("9") parent="Woods"]
+position = Vector3(26.64057, 2.39712, -6.85443)
+rotation = Vector3(0, 3.6709, 0)
+scale = Vector3(0.88115, 0.88115, 0.88115)
+model = "bare1"
+
+[node name="Snag461" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-35.32825, 2.26763, -4.04138)
+rotation = Vector3(0, 0.70975, 0)
+scale = Vector3(0.89294, 0.89294, 0.89294)
+model = "bare0"
+
+[node name="Snag462" instance=ExtResource("9") parent="Woods"]
+position = Vector3(5.48936, 2.05053, 34.58026)
+rotation = Vector3(0, 4.28247, 0)
+scale = Vector3(0.61625, 0.61625, 0.61625)
+model = "bare1"
+
+[node name="Snag463" instance=ExtResource("9") parent="Woods"]
+position = Vector3(11.92593, 0.86405, -32.24417)
+rotation = Vector3(0, 5.02014, 0)
+scale = Vector3(0.71933, 0.71933, 0.71933)
+model = "bare0"
+
+[node name="Snag464" instance=ExtResource("9") parent="Woods"]
+position = Vector3(14.76947, 1.73753, 44.10312)
+rotation = Vector3(0, 5.32782, 0)
+scale = Vector3(0.66743, 0.66743, 0.66743)
+model = "bare1"
+
+[node name="Snag465" instance=ExtResource("9") parent="Woods"]
+position = Vector3(11.56848, 1.95002, 5.84842)
+rotation = Vector3(0, 0.25864, 0)
+scale = Vector3(0.75301, 0.75301, 0.75301)
+model = "bare0"
+
+[node name="Snag466" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-45.5955, 0.34928, -3.08011)
+rotation = Vector3(0, 1.02154, 0)
+scale = Vector3(0.85418, 0.85418, 0.85418)
+model = "bare1"
+
+[node name="Snag467" instance=ExtResource("9") parent="Woods"]
+position = Vector3(2.83738, 2.8946, 14.99551)
+rotation = Vector3(0, 0.31029, 0)
+scale = Vector3(0.67005, 0.67005, 0.67005)
+model = "bare0"
+
+[node name="Snag468" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-40.86039, 1.69277, 27.23557)
+rotation = Vector3(0, 0.6097, 0)
+scale = Vector3(0.64266, 0.64266, 0.64266)
+model = "bare1"
+
+[node name="Snag469" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-39.77939, 1.37739, 52.78461)
+rotation = Vector3(0, 2.38451, 0)
+scale = Vector3(0.68079, 0.68079, 0.68079)
+model = "bare0"
+
+[node name="Snag470" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-10.74401, 2.77872, 25.98221)
+rotation = Vector3(0, 2.05666, 0)
+scale = Vector3(0.89248, 0.89248, 0.89248)
+model = "bare1"
+
+[node name="Snag471" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-6.13203, 0.95586, 43.20401)
+rotation = Vector3(0, 4.34185, 0)
+scale = Vector3(0.82798, 0.82798, 0.82798)
+model = "bare0"
+
+[node name="Snag472" instance=ExtResource("9") parent="Woods"]
+position = Vector3(1.67321, 1.50797, -12.9556)
+rotation = Vector3(0, 0.77175, 0)
+scale = Vector3(0.99096, 0.99096, 0.99096)
+model = "bare1"
+
+[node name="Snag473" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-12.39368, 1.93578, -25.71008)
+rotation = Vector3(0, 5.68867, 0)
+scale = Vector3(0.80026, 0.80026, 0.80026)
+model = "bare0"
+
+[node name="Snag474" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-26.55479, 3.22745, 32.17822)
+rotation = Vector3(0, 0.07776, 0)
+scale = Vector3(0.76259, 0.76259, 0.76259)
+model = "bare1"
+
+[node name="Snag475" instance=ExtResource("9") parent="Woods"]
+position = Vector3(8.15825, 1.35014, -25.34558)
+rotation = Vector3(0, 1.84944, 0)
+scale = Vector3(0.61789, 0.61789, 0.61789)
+model = "bare0"
+
+[node name="Snag476" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-31.69372, 2.91973, 44.79904)
+rotation = Vector3(0, 2.46477, 0)
+scale = Vector3(0.72728, 0.72728, 0.72728)
+model = "bare1"
+
+[node name="Snag477" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-28.60198, 3.16279, 39.64374)
+rotation = Vector3(0, 2.9458, 0)
+scale = Vector3(0.64187, 0.64187, 0.64187)
+model = "bare0"
+
+[node name="Snag478" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-28.76582, 2.99587, -35.90775)
+rotation = Vector3(0, 4.61857, 0)
+scale = Vector3(0.84981, 0.84981, 0.84981)
+model = "bare1"
+
+[node name="Snag479" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-10.65823, 0.17667, 59.63788)
+rotation = Vector3(0, 1.45849, 0)
+scale = Vector3(0.68758, 0.68758, 0.68758)
+model = "bare0"
+
+[node name="Snag480" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-27.16502, 3.56276, -42.01326)
+rotation = Vector3(0, 4.63269, 0)
+scale = Vector3(0.64924, 0.64924, 0.64924)
+model = "bare1"
+
+[node name="Snag481" instance=ExtResource("9") parent="Woods"]
+position = Vector3(29.80193, 2.48328, 13.66263)
+rotation = Vector3(0, 4.55923, 0)
+scale = Vector3(0.74354, 0.74354, 0.74354)
+model = "bare0"
+
+[node name="Snag482" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-22.25848, 3.34572, -6.01965)
+rotation = Vector3(0, 2.82798, 0)
+scale = Vector3(0.71038, 0.71038, 0.71038)
+model = "bare1"
+
+[node name="Snag483" instance=ExtResource("9") parent="Woods"]
+position = Vector3(43.50289, 2.63613, 45.16382)
+rotation = Vector3(0, 3.88587, 0)
+scale = Vector3(0.84499, 0.84499, 0.84499)
+model = "bare0"
+
+[node name="Snag484" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-29.63377, 0.65592, 57.05258)
+rotation = Vector3(0, 1.47363, 0)
+scale = Vector3(0.92429, 0.92429, 0.92429)
+model = "bare1"
+
+[node name="Snag485" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-11.74247, 3.74852, 12.71646)
+rotation = Vector3(0, 0.00583, 0)
+scale = Vector3(0.8835, 0.8835, 0.8835)
+model = "bare0"
+
+[node name="Snag486" instance=ExtResource("9") parent="Woods"]
+position = Vector3(33.81604, 2.73467, 15.52402)
+rotation = Vector3(0, 3.53632, 0)
+scale = Vector3(0.89339, 0.89339, 0.89339)
+model = "bare1"
+
+[node name="Snag487" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-38.22049, 1.6306, -10.0498)
+rotation = Vector3(0, 4.52334, 0)
+scale = Vector3(0.69112, 0.69112, 0.69112)
+model = "bare0"
+
+[node name="Snag488" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-38.39546, 1.91751, 17.26355)
+rotation = Vector3(0, 3.30485, 0)
+scale = Vector3(0.91946, 0.91946, 0.91946)
+model = "bare1"
+
+[node name="Snag489" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-33.4697, 2.28616, -21.72655)
+rotation = Vector3(0, 5.3308, 0)
+scale = Vector3(0.87764, 0.87764, 0.87764)
+model = "bare0"
+
+[node name="Snag490" instance=ExtResource("9") parent="Woods"]
+position = Vector3(24.12777, 2.29453, -3.35162)
+rotation = Vector3(0, 0.34518, 0)
+scale = Vector3(0.98449, 0.98449, 0.98449)
+model = "bare1"
+
+[node name="Snag491" instance=ExtResource("9") parent="Woods"]
+position = Vector3(5.39221, 1.47691, -16.30891)
+rotation = Vector3(0, 4.54389, 0)
+scale = Vector3(0.70871, 0.70871, 0.70871)
+model = "bare0"
+
+[node name="Snag492" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-9.45259, 1.88066, -26.60844)
+rotation = Vector3(0, 4.18442, 0)
+scale = Vector3(0.7894, 0.7894, 0.7894)
+model = "bare1"
+
+[node name="Snag493" instance=ExtResource("9") parent="Woods"]
+position = Vector3(36.4384, 0.99303, -38.04118)
+rotation = Vector3(0, 0.79076, 0)
+scale = Vector3(0.95839, 0.95839, 0.95839)
+model = "bare0"
+
+[node name="Snag494" instance=ExtResource("9") parent="Woods"]
+position = Vector3(-7.77205, 0.68117, 47.84845)
+rotation = Vector3(0, 6.28014, 0)
+scale = Vector3(0.69907, 0.69907, 0.69907)
+model = "bare1"
+
+[node name="Snag495" instance=ExtResource("9") parent="Woods"]
+position = Vector3(11.66717, 2.59679, 28.37488)
+rotation = Vector3(0, 3.10424, 0)
+scale = Vector3(0.80812, 0.80812, 0.80812)
+model = "bare0"
+
+[node name="Snag496" instance=ExtResource("9") parent="Woods"]
+position = Vector3(6.24973, 2.71791, 24.88477)
+rotation = Vector3(0, 0.55848, 0)
+scale = Vector3(0.67413, 0.67413, 0.67413)
+model = "bare1"
+
+[node name="Snag497" instance=ExtResource("9") parent="Woods"]
+position = Vector3(41.30157, 2.69881, 29.29636)
+rotation = Vector3(0, 1.50189, 0)
+scale = Vector3(0.87264, 0.87264, 0.87264)
+model = "bare0"
+
+[node name="Тропинки" type="Node3D" parent="."]
+
+[node name="К старому дубу" type="Path3D" parent="Тропинки"]
+curve = SubResource("Grove0")
+script = ExtResource("trail")
+role = 4
+width = 4.8
+
+[node name="Под северными кронами" type="Path3D" parent="Тропинки"]
+curve = SubResource("Grove1")
+script = ExtResource("trail")
+role = 4
+width = 4.8
+
+[node name="Большая петля" type="Path3D" parent="Тропинки"]
+curve = SubResource("Grove2")
+script = ExtResource("trail")
+role = 4
+width = 4.8
+
+[node name="Лесной ручей" type="Path3D" parent="Тропинки"]
+curve = SubResource("Grove3")
+script = ExtResource("trail")
+role = 4
+width = 4.8
+
+[node name="Кольцо" type="Path3D" parent="Старый дуб"]
+curve = SubResource("Oak")
+script = ExtResource("trail")
+role = 5
+width = 4.8

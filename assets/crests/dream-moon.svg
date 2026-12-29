@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="-110 -110 220 220"><defs>
+        <linearGradient id="dream-gold" x1="20%" y1="0" x2="70%" y2="100%">
+          <stop stop-color="#fffdec"></stop>
+          <stop offset=".6" stop-color="#ffdc82"></stop>
+          <stop offset="1" stop-color="#ff9e38"></stop>
+        </linearGradient>
+        <radialGradient id="dream-disc">
+          <stop stop-color="#fffef0"></stop>
+          <stop offset=".8" stop-color="#fff1aa"></stop>
+          <stop offset="1" stop-color="#ffd169"></stop>
+        </radialGradient>
+      </defs><g class="dream-moon" fill="url(#dream-gold)">
+        <path d="M9 -59 A60 60 0 1 0 58 16 A49 49 0 0 1 9 -59Z"></path>
+        <path d="M30 -44 L33 -30 L42 -34 L38 -25 L52 -22 L38 -19 L42 -10 L33 -14 L30 0 L27 -14 L18 -10 L22 -19 L8 -22 L22 -25 L18 -34 L27 -30Z"></path>
+
+      </g></svg>

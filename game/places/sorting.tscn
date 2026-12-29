@@ -1,0 +1,284 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/sorting_stage.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/feast_table.tscn" id="4"]
+
+[node name="Sorting" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Chair" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "chair"
+position = Vector3(0, 0.017, 6.17)
+
+[node name="Companion" type="Marker3D" parent="Chair"]
+position = Vector3(1.47, -0.017, 0.41)
+rotation = Vector3(0, 1.24, 0)
+
+[node name="Cushion" type="Marker3D" parent="Chair"]
+position = Vector3(0, 0.53, 0)
+
+[node name="Floating" type="Marker3D" parent="Chair"]
+position = Vector3(0, 2.52, 0.13)
+
+[node name="Stand" type="Marker3D" parent="Chair"]
+position = Vector3(0, -0.017, 0.78)
+rotation = Vector3(0, -3.14159265, 0)
+
+[node name="Pupil" type="Marker3D" parent="Chair"]
+position = Vector3(0, 0, 0.26)
+rotation = Vector3(0, -3.14159265, 0)
+
+[node name="Hero" type="Marker3D" parent="Chair"]
+position = Vector3(0, 0, 0.13)
+rotation = Vector3(0, -3.14159265, 0)
+
+[node name="Light" type="OmniLight3D" parent="Chair"]
+position = Vector3(0, 2.4, 1.52)
+light_color = Color(1, 0.78, 0.447, 1)
+omni_range = 4.1
+light_energy = 0.72
+
+[node name="Shade" type="Node3D" parent="Chair"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "shade"
+position = Vector3(0, 0.535, 0)
+rotation = Vector3(-1.57079633, 0, 0)
+scale = Vector3(1.05, 0.88, 1)
+
+[node name="Hat" type="Node3D" parent="Chair/Cushion"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "brim"
+
+[node name="Crown" type="Node3D" parent="Chair/Cushion/Hat"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "crown"
+
+[node name="Charm" type="Node3D" parent="Chair/Cushion/Hat"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "charm"
+position = Vector3(0.462, 0.623, 0)
+
+[node name="Jewel" type="Node3D" parent="Chair/Cushion/Hat"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "jewel"
+position = Vector3(0, 0.149, 0.439)
+
+[node name="Cameras" type="Node3D" parent="Chair"]
+
+[node name="Wide" type="Marker3D" parent="Chair/Cameras"]
+position = Vector3(0, 4.753, 13.2)
+
+[node name="Welcome" type="Marker3D" parent="Chair/Cameras"]
+position = Vector3(0, 1.143, 0.96)
+
+[node name="Close" type="Marker3D" parent="Chair/Cameras"]
+position = Vector3(0.22, 1.473, 3.294)
+
+[node name="Portrait" type="Marker3D" parent="Chair/Cameras"]
+position = Vector3(0, 1.163, 0.21)
+
+[node name="Follow" type="Marker3D" parent="Chair/Cameras"]
+position = Vector3(0.94, 2.683, 4.55)
+
+[node name="Table" type="Marker3D" parent="Chair/Cameras"]
+position = Vector3(3.78, 1.96, 1.12)
+
+[node name="Teachers" type="Node3D" parent="."]
+
+[node name="Partner" type="Marker3D" parent="."]
+position = Vector3(1.47, 0, 9.3)
+rotation = Vector3(0, 0.42, 0)
+script = ExtResource("3")
+kind = 1
+index = 1
+caption = "Место второго ученика"
+
+[node name="Queue" type="Node3D" parent="."]
+
+[node name="Estelle" type="Marker3D" parent="Teachers"]
+position = Vector3(-2.62, 0, 4.5968)
+rotation = Vector3(0, 2.643793, 0)
+script = ExtResource("3")
+kind = 3
+index = 0
+
+[node name="Run" type="Marker3D" parent="Teachers"]
+position = Vector3(-1.31, 0, 4.4134)
+rotation = Vector3(0, 2.892693, 0)
+script = ExtResource("3")
+kind = 3
+index = 1
+
+[node name="Theodore" type="Marker3D" parent="Teachers"]
+position = Vector3(0, 0, 4.23)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("3")
+kind = 3
+index = 2
+
+[node name="Asya" type="Marker3D" parent="Teachers"]
+position = Vector3(1.31, 0, 4.4134)
+rotation = Vector3(0, 3.390493, 0)
+script = ExtResource("3")
+kind = 3
+index = 3
+
+[node name="Yaromir" type="Marker3D" parent="Teachers"]
+position = Vector3(2.62, 0, 4.5968)
+rotation = Vector3(0, 3.639393, 0)
+script = ExtResource("3")
+kind = 3
+index = 4
+
+[node name="Student1" type="Marker3D" parent="Queue"]
+position = Vector3(-1.32, 0, 8.08)
+rotation = Vector3(0, -0.604727, 0)
+script = ExtResource("3")
+kind = 3
+index = 5
+
+[node name="Student2" type="Marker3D" parent="Queue"]
+position = Vector3(-1.415, 0, 9.11)
+rotation = Vector3(0, -0.44857, 0)
+script = ExtResource("3")
+kind = 3
+index = 6
+
+[node name="Player" type="Marker3D" parent="Queue"]
+position = Vector3(-1.51, 0, 10.14)
+rotation = Vector3(0, -0.363455, 0)
+script = ExtResource("3")
+kind = 1
+index = 0
+
+[node name="Student4" type="Marker3D" parent="Queue"]
+position = Vector3(-1.605, 0, 11.17)
+rotation = Vector3(0, -0.31061, 0)
+script = ExtResource("3")
+kind = 3
+index = 7
+
+[node name="Student5" type="Marker3D" parent="Queue"]
+position = Vector3(-1.7, 0, 12.2)
+rotation = Vector3(0, -0.274792, 0)
+script = ExtResource("3")
+kind = 3
+index = 8
+
+[node name="Student6" type="Marker3D" parent="Queue"]
+position = Vector3(-1.795, 0, 13.23)
+rotation = Vector3(0, -0.248974, 0)
+script = ExtResource("3")
+kind = 3
+index = 9
+
+[node name="Student7" type="Marker3D" parent="Queue"]
+position = Vector3(-1.89, 0, 14.26)
+rotation = Vector3(0, -0.229505, 0)
+script = ExtResource("3")
+kind = 3
+index = 10
+
+[node name="Student8" type="Marker3D" parent="Queue"]
+position = Vector3(-1.985, 0, 15.29)
+rotation = Vector3(0, -0.214311, 0)
+script = ExtResource("3")
+kind = 3
+index = 11
+
+[node name="Student9" type="Marker3D" parent="Queue"]
+position = Vector3(-2.08, 0, 16.32)
+rotation = Vector3(0, -0.202128, 0)
+script = ExtResource("3")
+kind = 3
+index = 12
+
+[node name="Student10" type="Marker3D" parent="Queue"]
+position = Vector3(-2.175, 0, 17.35)
+rotation = Vector3(0, -0.192144, 0)
+script = ExtResource("3")
+kind = 3
+index = 13
+
+[node name="Banners" type="Node3D" parent="."]
+
+[node name="Tables" type="Node3D" parent="."]
+
+[node name="Wing" type="Node3D" parent="Banners"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "pole0"
+position = Vector3(-3.61, 0.017, 2.9)
+
+[node name="Cloth" type="Node3D" parent="Banners/Wing"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "flag0"
+position = Vector3(0, 3.48, 0)
+
+[node name="Wing" instance=ExtResource("4") parent="Tables"]
+position = Vector3(-5.85, 0, 4.55)
+rotation = Vector3(0, 3.14159265, 0)
+house = 0
+reverse_order = true
+
+[node name="Grove" type="Node3D" parent="Banners"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "pole1"
+position = Vector3(-1.62, 0.017, 2.9)
+
+[node name="Cloth" type="Node3D" parent="Banners/Grove"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "flag1"
+position = Vector3(0, 3.8, 0)
+
+[node name="Grove" instance=ExtResource("4") parent="Tables"]
+position = Vector3(5.85, 0, 4.55)
+house = 1
+reverse_order = false
+
+[node name="Star" type="Node3D" parent="Banners"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "pole1"
+position = Vector3(1.62, 0.017, 2.9)
+
+[node name="Cloth" type="Node3D" parent="Banners/Star"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "flag2"
+position = Vector3(0, 3.8, 0)
+
+[node name="Star" instance=ExtResource("4") parent="Tables"]
+position = Vector3(-5.85, 0, 10.25)
+rotation = Vector3(0, 3.14159265, 0)
+house = 2
+reverse_order = false
+
+[node name="Tide" type="Node3D" parent="Banners"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "pole0"
+position = Vector3(3.61, 0.017, 2.9)
+
+[node name="Cloth" type="Node3D" parent="Banners/Tide"]
+script = ExtResource("2")
+archive = "res://assets/art/ceremony.wsp"
+model = "flag3"
+position = Vector3(0, 3.48, 0)
+
+[node name="Tide" instance=ExtResource("4") parent="Tables"]
+position = Vector3(5.85, 0, 10.25)
+house = 3
+reverse_order = true

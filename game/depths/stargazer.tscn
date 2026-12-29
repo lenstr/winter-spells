@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="N1"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="N2"]
+[ext_resource type="Script" path="res://game/authoring/village_resident.gd" id="N3"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(8.2, 0.12, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(8.2, 5.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(2.4, 5.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.3, 5.2, 7.6)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(2.4, 5.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(0.3, 5.2, 7.6)
+
+[sub_resource type="CylinderShape3D" id="Shape_18"]
+height = 4.6
+radius = 1.03
+
+[sub_resource type="CylinderShape3D" id="Shape_22"]
+height = 2.1
+radius = 0.87
+
+[sub_resource type="CylinderShape3D" id="Shape_26"]
+height = 2.1
+radius = 0.84
+
+[sub_resource type="BoxShape3D" id="NBox_0"]
+size = Vector3(2.3, 4.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="NBox_1"]
+size = Vector3(1.5, 1, 1.1)
+
+[sub_resource type="Curve3D" id="NCurve_2"]
+bake_interval = 0.06
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0),
+"tilts": PackedFloat32Array(2.89159)
+}
+point_count = 1
+
+[node name="Дом звездочёта" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1"
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Настил" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Дом звездочёта"
+zone = "stargazer"
+indoor = true
+priority_order = 7
+headroom = 4.29
+camera_reach = 3.85
+camera_inset = 0.85
+
+[node name="Bounds1" type="CollisionShape3D" parent="Настил"]
+position = Vector3(0, 0.06, 0)
+shape = SubResource("Shape_0")
+
+[node name="Дальняя стена" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_back"
+position = Vector3(0, 2.6, -3.8)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Дальняя стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Дальняя стена/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_3")
+
+[node name="Правый косяк" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_frontR"
+position = Vector3(2.9, 2.6, 3.8)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Правый косяк"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Правый косяк/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_6")
+
+[node name="Правая стена" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_sideR"
+position = Vector3(4.1, 2.6, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Правая стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Правая стена/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="Левый косяк" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_frontL"
+position = Vector3(-2.9, 2.6, 3.8)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Левый косяк"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Левый косяк/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_12")
+
+[node name="Левая стена" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_sideL"
+position = Vector3(-4.1, 2.6, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Левая стена"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Левая стена/Body"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_15")
+
+[node name="Атлас неба" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_chart"
+position = Vector3(0, 0, -3.41)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Атлас неба"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Атлас неба/Body"]
+position = Vector3(0, 2.15, 0)
+shape = SubResource("Shape_18")
+
+[node name="Телескоп" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_telescope"
+position = Vector3(-2.4, 0, -1.3)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Телескоп"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Телескоп/Body"]
+position = Vector3(0, 1.05, 0)
+shape = SubResource("Shape_22")
+
+[node name="Планетарий" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_orrery"
+position = Vector3(2.47, 0, 0.67)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Планетарий"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Планетарий/Body"]
+position = Vector3(0, 1.05, 0)
+shape = SubResource("Shape_26")
+
+[node name="Крыша" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/pearllake.wsp"
+model = "home1_roof"
+position = Vector3(0, 5.2, 0)
+clearance = 0.46
+camera_margin = 0.22
+switchable = false
+
+[node name="Проём" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3.8)
+script = ExtResource("3")
+kind = 5
+
+[node name="Гость" type="Marker3D" parent="."]
+position = Vector3(0, 0.06, 1.45)
+script = ExtResource("3")
+kind = 6
+key = "stargazer"
+caption = "Дом звездочёта"
+
+[node name="Свет над столом" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.35, 0)
+light_color = Color(0.82, 0.71, 1, 1)
+light_energy = 1.75
+omni_range = 6.5
+
+[node name="Задник" type="StaticBody3D" parent="Атлас неба"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Атлас неба/Задник"]
+position = Vector3(0, 2.3, -0.2)
+shape = SubResource("NBox_0")
+
+[node name="Звёздный уголок" type="Node3D" parent="."]
+position = Vector3(2.7, 0, -2.2)
+rotation = Vector3(0, -0.85, 0)
+script = ExtResource("N1")
+archive = "res://assets/art/village.wsp"
+model = "star_nook"
+clearance = 0.4
+camera_margin = 0.2
+switchable = false
+
+[node name="Body" type="StaticBody3D" parent="Звёздный уголок"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Звёздный уголок/Body"]
+position = Vector3(0.3, 0.5, 0)
+shape = SubResource("NBox_1")
+
+[node name="Вывеска" type="Node3D" parent="."]
+position = Vector3(1.75, 2.3, 4.02)
+rotation = Vector3(0, 0.75, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+script = ExtResource("N1")
+archive = "res://assets/art/village.wsp"
+model = "sign_star"
+clearance = 0.46
+camera_margin = 0.2
+switchable = false
+
+[node name="Окуляр" type="Marker3D" parent="."]
+position = Vector3(-1.3, 0.06, -0.15)
+script = ExtResource("N2")
+kind = 4
+key = "village_telescope"
+caption = "Посмотреть в телескоп"
+radius = 1.35
+
+[node name="Астер" type="Path3D" parent="."]
+position = Vector3(0.75, 1.5, -1.7)
+scale = Vector3(0.86, 0.86, 0.86)
+script = ExtResource("N3")
+neighbour = 1
+call_name = "Астер"
+curve = SubResource("NCurve_2")
+home = "stargazer"
+place = "Дом звездочёта"
+reach = 2.3
+face = 0.08
+portrait = 1.18
+greeting = "М-м? Кто здесь? Ах, гость!"
+question = "Как видно звёзды из-под воды?"
+answer = "В декабре лёд прозрачный, как хрусталь. Всё озеро становится самой большой линзой на свете. А я приделал к ней телескоп."
+topics = PackedStringArray("Давно ты здесь живёшь?", "Ты веришь в приметы?")
+replies = PackedStringArray("С тех пор, как в озеро упала первая звезда. Я нырнул за ней и остался. Она оказалась хорошей собеседницей.", "Только в одну. Если звездочёт зевает, значит, ночь была ясная.")

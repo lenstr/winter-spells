@@ -1,0 +1,349 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="citizen"]
+
+[ext_resource type="Script" path="res://game/authoring/doorway.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/tea_set.tscn" id="tea"]
+[ext_resource type="PackedScene" path="res://game/props/cafe_table.tscn" id="7"]
+
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="serve"]
+
+[sub_resource type="BoxShape3D" id="CounterZone"]
+size = Vector3(4.04, 4, 3.4)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2, 4.2, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2, 4.2, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.18, 4.5, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(0.18, 4.5, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(6.58, 4.5, 0.18)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(6.6, 0.25, 6.02)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(5.84, 0.12, 5.68)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(3.54, 1.1, 0.64)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(0.8, 1.5, 0.81)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(0.8, 1.5, 0.81)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(2.08, 3.52, 0.68)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(0.8, 1.5, 0.81)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(0.8, 1.5, 0.81)
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(2.08, 3.52, 0.68)
+
+[node name="Чайная" type="Node3D"]
+
+[node name="Фасад" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_front_autumn"
+variants = PackedStringArray("tea_front_autumn", "tea_front_winter", "tea_front_spring", "tea_front_summer")
+opening = 2.5
+approach_distance = 4.7
+sliding = true
+swing_seconds = 0.298
+slide_offset = 1.26
+preview_open = 0
+brightness = 0.91
+halo_size = 1.86
+
+[node name="LeftHinge" type="Node3D" parent="Фасад"]
+position = Vector3(-0.625, 0, 0)
+
+[node name="Створка" type="Node3D" parent="Фасад/LeftHinge"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_door"
+position = Vector3(0, 1.605, -0.09)
+
+[node name="RightHinge" type="Node3D" parent="Фасад"]
+position = Vector3(0.625, 0, 0)
+
+[node name="Створка" type="Node3D" parent="Фасад/RightHinge"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_door"
+position = Vector3(0, 1.605, -0.09)
+
+[node name="Body" type="StaticBody3D" parent="Фасад"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Фасад/Body"]
+position = Vector3(-2.25, 2.1, 0)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Фасад/Body"]
+position = Vector3(2.25, 2.1, 0)
+shape = SubResource("Shape_3")
+
+[node name="Проём" type="Marker3D" parent="Фасад"]
+position = Vector3(0, 0, 0)
+script = ExtResource("3")
+kind = 5
+
+[node name="Мансарда" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_upper_autumn"
+variants = PackedStringArray("tea_upper_autumn", "tea_upper_winter", "tea_upper_spring", "tea_upper_summer")
+
+[node name="Крыша" type="Marker3D" parent="Мансарда"]
+script = ExtResource("4")
+position = Vector3(0, 0, -3)
+footprint = Vector2(7.5, 6.7)
+clearance = 17
+slope = 1
+
+[node name="Зал" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_lining_autumn"
+variants = PackedStringArray("tea_lining_autumn", "tea_lining_winter", "tea_lining_spring", "tea_lining_summer")
+
+[node name="Body" type="StaticBody3D" parent="Зал"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Body"]
+position = Vector3(-3.2, 2.25, -3)
+shape = SubResource("Shape_6")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Зал/Body"]
+position = Vector3(3.2, 2.25, -3)
+shape = SubResource("Shape_9")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Зал/Body"]
+position = Vector3(0, 2.24, -5.91)
+shape = SubResource("Shape_12")
+
+[node name="Потолок" type="StaticBody3D" parent="Зал"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Потолок"]
+position = Vector3(0, 4.5, -3)
+shape = SubResource("Shape_15")
+
+[node name="Пол" type="Area3D" parent="Зал"]
+script = ExtResource("5")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+indoor = true
+priority_order = 7
+headroom = 4.16
+camera_reach = 2.37
+zone = "tea"
+location = "Чайная"
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Пол"]
+position = Vector3(0, 0.021, -2.84)
+shape = SubResource("Shape_18")
+
+[node name="Для гостей" type="Marker3D" parent="Зал"]
+position = Vector3(0, 0, -2.656)
+script = ExtResource("3")
+kind = 0
+key = "tea"
+chart_position = Vector2(22, 59)
+caption = "Чайная"
+symbol = "potion"
+
+[node name="Прилавок" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_counter_autumn"
+position = Vector3(0, 0, -4.95)
+variants = PackedStringArray("tea_counter_autumn", "tea_counter_winter", "tea_counter_spring", "tea_counter_summer")
+
+[node name="Body" type="StaticBody3D" parent="Зал/Прилавок"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/Прилавок/Body"]
+position = Vector3(0, 0.54, 0)
+shape = SubResource("Shape_21")
+
+[node name="Товары" type="Node3D" parent="Зал/Прилавок"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_goods_autumn"
+variants = PackedStringArray("tea_goods_autumn", "tea_goods_winter", "tea_goods_spring", "tea_goods_summer")
+
+[node name="Чаепитие" parent="Зал/Прилавок" instance=ExtResource("tea")]
+position = Vector3(-1.02, 1.06, 0.02)
+
+[node name="Торт" type="Node3D" parent="Зал/Прилавок"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "cake_autumn"
+variants = PackedStringArray("cake_autumn", "cake_winter", "cake_spring", "cake_summer")
+position = Vector3(1.1, 1.056, 0.02)
+
+[node name="СтоликЛ" instance=ExtResource("7") parent="Зал"]
+position = Vector3(-2.56, 0, -2.31)
+
+[node name="КреслоЛ1" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "stool_back"
+position = Vector3(-2.56, 0, -3.267)
+
+[node name="Body" type="StaticBody3D" parent="Зал/КреслоЛ1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/КреслоЛ1/Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("Shape_24")
+
+[node name="КреслоЛ2" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "stool_front"
+position = Vector3(-2.56, 0, -1.353)
+
+[node name="Body" type="StaticBody3D" parent="Зал/КреслоЛ2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/КреслоЛ2/Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("Shape_27")
+
+[node name="ШкафЛ" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "shelf"
+position = Vector3(-2.81, 0, -4.59)
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="Зал/ШкафЛ"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/ШкафЛ/Body"]
+position = Vector3(0, 1.76, 0)
+shape = SubResource("Shape_30")
+
+[node name="БраЛ" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "sconce"
+position = Vector3(-2.95, 2.86, -2.31)
+brightness = 0.68
+halo_size = 1.1
+
+[node name="СтоликП" instance=ExtResource("7") parent="Зал"]
+position = Vector3(2.56, 0, -2.31)
+
+[node name="КреслоП1" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "stool_back"
+position = Vector3(2.56, 0, -3.267)
+
+[node name="Body" type="StaticBody3D" parent="Зал/КреслоП1"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/КреслоП1/Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("Shape_33")
+
+[node name="КреслоП2" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "stool_front"
+position = Vector3(2.56, 0, -1.353)
+
+[node name="Body" type="StaticBody3D" parent="Зал/КреслоП2"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/КреслоП2/Body"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("Shape_36")
+
+[node name="ШкафП" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "shelf"
+position = Vector3(2.81, 0, -4.59)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Body" type="StaticBody3D" parent="Зал/ШкафП"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Зал/ШкафП/Body"]
+position = Vector3(0, 1.76, 0)
+shape = SubResource("Shape_39")
+
+[node name="БраП" type="Node3D" parent="Зал"]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "sconce"
+position = Vector3(2.95, 2.86, -2.31)
+brightness = 0.68
+halo_size = 1.1
+
+[node name="Покупатель" type="Area3D" parent="Зал/Прилавок"]
+script = ExtResource("serve")
+key = "shop_queue"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="У стойки" type="CollisionShape3D" parent="Зал/Прилавок/Покупатель"]
+position = Vector3(0, 1, 1.65)
+shape = SubResource("CounterZone")
+
+[node name="Семён Чабрец" type="Marker3D" parent="Зал/Прилавок"]
+position = Vector3(0, 0, -0.6165)
+rotation = Vector3(0, -3.1415927, 0)
+script = ExtResource("citizen")
+identity = 4
+full_name = "Семён Чабрец"
+occupation = "Чайный мастер"
+stature = 1.01
+adult = true
+lines = PackedStringArray("Добро пожаловать! Я как раз нашёл рецепт чая, который пахнет любимым днём рождения.", "Попробуй добавить в чай ложечку звёздного мёда. Главное, не перепутай с лунным зельем!", "Мой чайник свистит мелодию поезда. Иногда вся площадь бежит на вокзал!")
+reach = 3.8
+stationary = true
+service_area = NodePath("../Покупатель")
+evening_at = 567
+evening_gesture = "inspect"
+evening_line = "На ночь завариваю мелиссу. Чайник от неё свистит колыбельную."
+evening_target = NodePath("../Чаепитие/Чайник")
+service_set = NodePath("../Чаепитие")
+target_height = 0.31

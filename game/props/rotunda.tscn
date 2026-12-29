@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/tower_windows.gd" id="windows"]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+
+[ext_resource type="PackedScene" path="res://game/rooms/stars.tscn" id="4"]
+
+[ext_resource type="PackedScene" path="res://game/outings/taya.tscn" id="taya"]
+[ext_resource type="Script" path="res://game/authoring/light_patch.gd" id="pool"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="CylinderShape3D" id="Shape_0"]
+height = 0.1
+radius = 7.54
+
+[node name="RoundTower" type="Node3D"]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "starsBase"
+
+[node name="Roof" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/stonework.wsp"
+model = "starsRoof"
+flight_margin = 3.8
+position = Vector3(0, 8.23, 0)
+
+[node name="Floor" type="Area3D" parent="."]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Обсерватория"
+zone = "stars"
+camera_shoulder = 1.49
+camera_lift = -0.1
+indoor = true
+headroom = 7
+
+[node name="Bounds1" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_0")
+
+[node name="Entrance" type="Marker3D" parent="."]
+position = Vector3(3.54, 0, 1.49)
+rotation = Vector3(0, 1.57079633, 0)
+script = ExtResource("3")
+kind = 0
+key = "stars"
+chart_position = Vector2(22, 48)
+caption = "Обсерватория"
+symbol = "stars"
+
+[node name="Ася Луна" type="Marker3D" parent="."]
+position = Vector3(0, 0, 5.5)
+rotation = Vector3(0, -0.58, 0)
+script = ExtResource("3")
+kind = 3
+caption = "Ася Луна"
+key = "astronomer"
+index = 3
+
+[node name="Тая" parent="." instance=ExtResource("taya")]
+position = Vector3(0, 0, -5.1)
+
+[node name="Interior" parent="." instance=ExtResource("4")]
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Свет у окна 1" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(-7.6, 0, -6.5)
+radii = Vector2(3.8, 4.35)
+strength = 0.65
+
+[node name="Огни перехода 1" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(5.2, 0, -6.5)
+radii = Vector2(3.6, 3.6)
+strength = 0.38
+
+[node name="Свет у окна 2" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(-7.6, 0, 0)
+radii = Vector2(3.8, 4.35)
+strength = 0.65
+
+[node name="Огни перехода 2" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(5.2, 0, 0)
+radii = Vector2(3.6, 3.6)
+strength = 0.38
+
+[node name="Свет у окна 3" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(-7.6, 0, 6.5)
+radii = Vector2(3.8, 4.35)
+strength = 0.65
+
+[node name="Огни перехода 3" type="Marker3D" parent="."]
+script = ExtResource("pool")
+position = Vector3(5.2, 0, 6.5)
+radii = Vector2(3.6, 3.6)
+strength = 0.38
+
+
+[node name="Окна башни" type="MeshInstance3D" parent="."]
+script = ExtResource("windows")
+
+[node name="Pupils" type="Node3D" parent="Interior"]
+rotation = Vector3(0, -1.57079633, 0)
+script = ExtResource("pupil_venue")
+key = "stars"
+kind = 2
+where = "в обсерватории"
+whither = "в обсерваторию"
+doors = PackedVector3Array(7.4, 0, 0)
+lines = PackedStringArray("Ждём, когда Луна выглянет из-за тучи. Она сегодня кокетничает.", "Профессор Ася показала нам Туманность Кота. Правда, похожа на кота!", "Записываю падающие звёзды. Уже четыре, и одна вернулась.")
+chatter = PackedStringArray("Видишь пятнышко?|Это Марс. Или крошка.", "Загадывай!|Уже. Не скажу!")
+
+[node name="Scope1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(3.0, 0, -2.6)
+rotation = Vector3(0, 2.159, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"
+circle = 1
+
+[node name="Scope2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(4.3, 0, -1.5)
+rotation = Vector3(0, 1.846, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+circle = 1
+
+[node name="Notes" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(2.3, 0, 5.0)
+rotation = Vector3(0, 0.516, 0)
+script = ExtResource("pupil_spot")
+pose = 2
+task = "write"
+circle = 2
+
+[node name="Notes2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(3.7, 0, 4.2)
+rotation = Vector3(0, 0.871, 0)
+script = ExtResource("pupil_spot")
+pose = 2
+task = "chat"
+circle = 2
+
+[node name="North" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-1.7, 0, -5.0)
+rotation = Vector3(0, -2.689, 0)
+script = ExtResource("pupil_spot")
+task = "lookout"

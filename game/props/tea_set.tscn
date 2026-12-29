@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/tea_set.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/town_motion.gd" id="3"]
+
+[node name="Чаепитие" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Чайник" type="Node3D" parent="."]
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "pot"
+
+[node name="Ручка" type="Marker3D" parent="Чайник"]
+position = Vector3(-0.423, 0.285, 0)
+
+[node name="Носик" type="Marker3D" parent="Чайник"]
+position = Vector3(0.405, 0.419, 0)
+
+[node name="Пар" type="Node3D" parent="Чайник/Носик"]
+script = ExtResource("3")
+archive = "res://assets/art/boutiques.wsp"
+model = "tea_charm"
+movement = 8
+
+[node name="Место мастера" type="Marker3D" parent="Чайник"]
+position = Vector3(-0.669, -1.06, -0.492)
+rotation = Vector3(0, -3.14159265, 0)
+
+[node name="Чашка" type="Node3D" parent="."]
+position = Vector3(0.58, -0.004, 0)
+script = ExtResource("2")
+archive = "res://assets/art/boutiques.wsp"
+model = "cup"
+
+[node name="Чай" type="Marker3D" parent="Чашка"]
+position = Vector3(0, 0.206, 0)

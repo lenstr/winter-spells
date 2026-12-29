@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/friendship/bakery_corner.gd" id="root"]
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="piece"]
+[ext_resource type="Script" path="res://game/friendship/recipe_note.gd" id="note"]
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="post"]
+
+[node name="BakeryCorner" type="Node3D"]
+script = ExtResource("root")
+
+[node name="Полка" type="Node3D" parent="."]
+position = Vector3(-5.3, 1.22, 2.8)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "shelf"
+flight_margin = 0.0
+
+[node name="Трубы" type="Node3D" parent="."]
+position = Vector3(5.3, 1.72, 2.9)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("piece")
+archive = "res://assets/art/keepsakes.wsp"
+model = "panel"
+flight_margin = 0.0
+
+[node name="Записка у пирогов" type="Node3D" parent="."]
+transform = Transform3D(0.8776, 0.4794, 0, 0, 0, 1, 0.4794, -0.8776, 0, 0.7, 0.03, 1.35)
+script = ExtResource("note")
+index = 0
+archive = "res://assets/art/keepsakes.wsp"
+model = "note"
+flight_margin = 0.0
+
+[node name="Записка у багетов" type="Node3D" parent="."]
+transform = Transform3D(0.7648, -0.6442, 0, 0, 0, 1, -0.6442, -0.7648, 0, 3.75, 0.03, 1.75)
+script = ExtResource("note")
+index = 1
+archive = "res://assets/art/keepsakes.wsp"
+model = "note"
+flight_margin = 0.0
+
+[node name="Записка в углу" type="Node3D" parent="."]
+transform = Transform3D(-0.7374, 0.6755, 0, 0, 0, 1, 0.6755, 0.7374, 0, -6.35, 0.03, -1.35)
+script = ExtResource("note")
+index = 2
+archive = "res://assets/art/keepsakes.wsp"
+model = "note"
+flight_margin = 0.0
+
+[node name="Поднос" type="Marker3D" parent="."]
+position = Vector3(0, 1.06, -1.3)
+
+[node name="Карниз" type="Marker3D" parent="."]
+position = Vector3(-4.9, 3.17, 2.84)
+
+[node name="У печи" type="Marker3D" parent="."]
+position = Vector3(-2.45, 0, -1.05)
+rotation = Vector3(0, 3.142, 0)
+
+[node name="У подарка" type="Marker3D" parent="."]
+position = Vector3(1.25, 0, -0.75)
+rotation = Vector3(0, 3.142, 0)
+
+[node name="Подарок" type="Marker3D" parent="."]
+position = Vector3(1.25, 0.02, -0.25)
+
+[node name="Корзинка" type="Marker3D" parent="."]
+position = Vector3(0.55, 0, -0.6)
+
+[node name="Пекарь" type="Marker3D" parent="."]
+position = Vector3(2.35, 0, -1)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("post")
+full_name = "Крендель"
+occupation = "Школьный пекарь"
+lines = PackedStringArray("Осторожно, горячо! Сегодня в печи ватрушки.", "Секрет хорошей булочки прост: мука, мёд и немного терпения.", "Говорят, в башне пахло корицей на всех этажах. Это была моя первая плюшка!")
+tale = "baker"
+reach = 1.9
+visible_distance = 24.0
+stationary = true
+adult = true
+archive = "farmers"
+identity = 10

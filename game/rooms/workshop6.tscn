@@ -1,0 +1,335 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/sector.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="3"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
+[ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(15, 5.8, 0.24)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(15, 5.8, 0.24)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.25, 5.8, 6.4)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(14.2, 0.1, 5.6000000000000005)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(1.78, 0.1, 2.76)
+
+[sub_resource type="CylinderShape3D" id="Shape_15"]
+height = 3.54
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_19"]
+height = 3.54
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_23"]
+height = 3.54
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_27"]
+height = 1.80721
+radius = 0.67
+
+[sub_resource type="CylinderShape3D" id="Shape_31"]
+height = 3.54
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_35"]
+height = 3.54
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_39"]
+height = 3.54
+radius = 0.63
+
+[sub_resource type="CylinderShape3D" id="Shape_43"]
+height = 1.80721
+radius = 0.67
+
+[sub_resource type="CylinderShape3D" id="Shape_47"]
+height = 3.5925
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="Shape_51"]
+height = 3.5925
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="Shape_55"]
+height = 3.5925
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="Shape_59"]
+height = 1.2425
+radius = 0.57
+
+[node name="Archive" type="Node3D"]
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "annex6"
+
+[node name="Body" type="StaticBody3D" parent="Walls"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Walls/Body"]
+position = Vector3(0, 2.9, -3.15)
+shape = SubResource("Shape_0")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Walls/Body"]
+position = Vector3(0, 2.9, 3.15)
+shape = SubResource("Shape_3")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Walls/Body"]
+position = Vector3(7.46, 2.9, 0)
+shape = SubResource("Shape_6")
+
+[node name="Interior" type="Node3D" parent="."]
+script = ExtResource("2")
+key = "workshop6"
+visible_distance = 23.6
+warm_distance = 8
+
+[node name="Lining" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/halls.wsp"
+model = "lining6"
+
+[node name="RoomFloor" type="Area3D" parent="Interior"]
+script = ExtResource("3")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Почтовый архив"
+zone = "workshop6"
+indoor = true
+priority_order = 7
+headroom = 6.96
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/RoomFloor"]
+position = Vector3(0, 0, 0)
+shape = SubResource("Shape_9")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/RoomFloor"]
+position = Vector3(-7.35, 0, -0.9)
+shape = SubResource("Shape_12")
+
+[node name="Arrival" type="Marker3D" parent="Interior"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+script = ExtResource("4")
+kind = 6
+key = "class11"
+index = 11
+caption = "Почтовый архив"
+
+[node name="LampLeft" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "LampLeft"
+position = Vector3(-3.65, 4.93, 0)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="LampRight" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "LampRight"
+position = Vector3(3.65, 4.93, 0)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="CaseWest" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "CaseWest"
+position = Vector3(-4.36, 0, -2.62)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/CaseWest"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/CaseWest/Body"]
+position = Vector3(-1.1, 1.77, 0)
+shape = SubResource("Shape_15")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/CaseWest/Body"]
+position = Vector3(0, 1.77, 0)
+shape = SubResource("Shape_19")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/CaseWest/Body"]
+position = Vector3(1.1, 1.77, 0)
+shape = SubResource("Shape_23")
+
+[node name="ChairWest" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "ChairWest"
+position = Vector3(-2.05, 0, 2.17)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/ChairWest"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/ChairWest/Body"]
+position = Vector3(0, 0.903605, 0)
+shape = SubResource("Shape_27")
+
+[node name="CaseEast" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "CaseEast"
+position = Vector3(4.36, 0, -2.62)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/CaseEast"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/CaseEast/Body"]
+position = Vector3(-1.1, 1.77, 0)
+shape = SubResource("Shape_31")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/CaseEast/Body"]
+position = Vector3(0, 1.77, 0)
+shape = SubResource("Shape_35")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/CaseEast/Body"]
+position = Vector3(1.1, 1.77, 0)
+shape = SubResource("Shape_39")
+
+[node name="ChairEast" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "ChairEast"
+position = Vector3(2.05, 0, 2.17)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/ChairEast"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/ChairEast/Body"]
+position = Vector3(0, 0.903605, 0)
+shape = SubResource("Shape_43")
+
+[node name="ArchiveDesk" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "ArchiveDesk"
+position = Vector3(0, 0, -2.27)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/ArchiveDesk"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/ArchiveDesk/Body"]
+position = Vector3(-1.23, 1.79625, 0)
+shape = SubResource("Shape_47")
+
+[node name="Bounds2" type="CollisionShape3D" parent="Interior/ArchiveDesk/Body"]
+position = Vector3(0, 1.79625, 0)
+shape = SubResource("Shape_51")
+
+[node name="Bounds3" type="CollisionShape3D" parent="Interior/ArchiveDesk/Body"]
+position = Vector3(1.23, 1.79625, 0)
+shape = SubResource("Shape_55")
+
+[node name="Focus" type="Marker3D" parent="Interior/ArchiveDesk"]
+position = Vector3(0, 1.62, 0)
+script = ExtResource("4")
+radius = 3.05
+kind = 4
+key = "workshop6"
+caption = "Разобрать письма"
+index = 6
+
+[node name="TeaStand" type="Node3D" parent="Interior"]
+script = ExtResource("1")
+archive = "res://assets/art/workshop6.wsp"
+model = "TeaStand"
+position = Vector3(0, 0, 2.28)
+halo_size = 1.55
+brightness = 1.25
+
+[node name="Body" type="StaticBody3D" parent="Interior/TeaStand"]
+collision_layer = 3
+collision_mask = 0
+
+[node name="Bounds1" type="CollisionShape3D" parent="Interior/TeaStand/Body"]
+position = Vector3(0, 0.62125, 0)
+shape = SubResource("Shape_59")
+
+[node name="CeilingLight" type="OmniLight3D" parent="Interior"]
+position = Vector3(0, 4.62, 0)
+light_color = Color(1, 0.756, 0.56, 1)
+light_energy = 2.05
+omni_range = 8
+
+[node name="Pupils" type="Node3D" parent="Interior"]
+script = ExtResource("pupil_venue")
+key = "workshop6"
+kind = 2
+where = "в Почтовом архиве"
+whither = "в Почтовый архив"
+doors = PackedVector3Array(-7.1, 0, -0.9)
+lines = PackedStringArray("Ищем письмо, которое шло сто лет. Вдруг оно как раз тебе?", "Здесь хранятся открытки со всего Лунного королевства. Эта пахнет морем.", "Тише! Старые письма дремлют. Самое верхнее даже посапывает.", "Раскладываю марки по настроению. Эта грустит, посадим её рядом с весёлой.")
+chatter = PackedStringArray("Тут подпись «Твой дракон».|А почерк мамин!", "Нашлось?|Нашлось. Но другое.", "Сколько тут писем?|Столько же, сколько историй.")
+
+[node name="Case1" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-3.6, 0, -0.95)
+rotation = Vector3(0, 0.061, 0)
+script = ExtResource("pupil_spot")
+task = "inspect"
+circle = 1
+
+[node name="Case2" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(-5.0, 0, -0.95)
+rotation = Vector3(0, -0.061, 0)
+script = ExtResource("pupil_spot")
+task = "point"
+circle = 1
+
+[node name="East" type="Marker3D" parent="Interior/Pupils"]
+position = Vector3(3.7, 0, -0.95)
+rotation = Vector3(0, -0.18, 0)
+script = ExtResource("pupil_spot")
+task = "read"
+
+[node name="SeatWest" type="Marker3D" parent="Interior/ChairWest"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, -0.459, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "read"
+circle = 2
+access = Vector3(0, 0, -1.2)
+venue = "workshop6"
+
+[node name="SeatEast" type="Marker3D" parent="Interior/ChairEast"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0.461, 0)
+script = ExtResource("pupil_spot")
+pose = 1
+task = "chat"
+circle = 2
+access = Vector3(0, 0, -1.2)
+venue = "workshop6"

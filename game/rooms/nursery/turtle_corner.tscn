@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/nursery/play_spot.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/turtle_stump.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/moon_crane.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/nursery/turtle.tscn" id="4"]
+[ext_resource type="Script" path="res://game/authoring/trigger.gd" id="5"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
+height = 2.4
+radius = 2.3
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_2"]
+height = 1.1
+radius = 0.62
+
+[node name="TurtleCorner" type="Node3D"]
+script = ExtResource("1")
+game = "turtles"
+greeting = "Черепашья башня · Отпускай, когда черепашка прямо над башней"
+touch_radius = 0.42
+view_tilt = 0.0
+low_view_tilt = 0.0
+view_rise = 0.0
+
+[node name="Stump" parent="." instance=ExtResource("2")]
+
+[node name="Crane" parent="." instance=ExtResource("3")]
+position = Vector3(0, 3.72, 0)
+
+[node name="Turtles" type="Node3D" parent="."]
+
+[node name="Turtle1" parent="Turtles" instance=ExtResource("4")]
+position = Vector3(0, 0.352, 0)
+
+[node name="Turtle2" parent="Turtles" instance=ExtResource("4")]
+position = Vector3(0, 0.687, 0)
+
+[node name="Turtle3" parent="Turtles" instance=ExtResource("4")]
+position = Vector3(0, 1.022, 0)
+
+[node name="Turtle4" parent="Turtles" instance=ExtResource("4")]
+position = Vector3(0, 1.357, 0)
+
+[node name="Turtle5" parent="Turtles" instance=ExtResource("4")]
+position = Vector3(0, 1.692, 0)
+
+[node name="Reach" type="Area3D" parent="."]
+script = ExtResource("5")
+key = "turtles"
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Bounds" type="CollisionShape3D" parent="Reach"]
+position = Vector3(0, 1, 0.55)
+shape = SubResource("CylinderShape3D_1")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Bounds" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("CylinderShape3D_2")
+
+[node name="Body" parent="Turtles/Turtle1"]
+palette = PackedColorArray(0.498, 0.8157, 0.4157, 1)
+
+[node name="Body" parent="Turtles/Turtle2"]
+palette = PackedColorArray(0.3725, 0.7804, 0.9098, 1)
+
+[node name="Body" parent="Turtles/Turtle3"]
+palette = PackedColorArray(1, 0.702, 0.2784, 1)
+
+[node name="Body" parent="Turtles/Turtle4"]
+palette = PackedColorArray(0.851, 0.5451, 1, 1)
+
+[node name="Body" parent="Turtles/Turtle5"]
+palette = PackedColorArray(1, 0.498, 0.5882, 1)
+
+[editable path="Turtles/Turtle1"]
+
+[editable path="Turtles/Turtle2"]
+
+[editable path="Turtles/Turtle3"]
+
+[editable path="Turtles/Turtle4"]
+
+[editable path="Turtles/Turtle5"]

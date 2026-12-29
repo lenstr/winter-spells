@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/resident_post.gd" id="citizen"]
+
+[ext_resource type="Script" path="res://game/authoring/world_piece.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/floor_region.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/places/beacon.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/places/jetty.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/props/quay_lamp.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/quay_bench.tscn" id="7"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(104, 0.11, 7.36)
+
+[node name="Набережная" type="Node3D"]
+
+[node name="Плитка" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "ground"
+
+[node name="Берег" type="Area3D" parent="Плитка"]
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+location = "Набережная"
+zone = "quay"
+can_fly = true
+priority_order = 6
+
+[node name="Bounds1" type="CollisionShape3D" parent="Плитка/Берег"]
+position = Vector3(0, 0, -21.38)
+shape = SubResource("Shape_0")
+
+[node name="К морю" type="Marker3D" parent="Плитка"]
+position = Vector3(0, 0, -21)
+script = ExtResource("3")
+kind = 0
+key = "promenade"
+chart_position = Vector2(50, 46)
+caption = "Набережная"
+symbol = "waves"
+
+[node name="Ограждение" type="Node3D" parent="."]
+script = ExtResource("1")
+archive = "res://assets/art/waterfront.wsp"
+model = "chains"
+
+[node name="Маяк" instance=ExtResource("4") parent="."]
+position = Vector3(-10, 0, -34)
+
+[node name="Причал" instance=ExtResource("5") parent="."]
+position = Vector3(13, 0, -25)
+
+[node name="Фонари" type="Node3D" parent="."]
+
+[node name="Фонарь1" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(-51, 0, -24.55)
+
+[node name="Фонарь2" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(-39, 0, -24.25)
+
+[node name="Фонарь3" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(-28, 0, -24.25)
+
+[node name="Фонарь4" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(-18, 0, -24.25)
+
+[node name="Фонарь5" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(-4, 0, -24.25)
+
+[node name="Фонарь6" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(4, 0, -24.25)
+
+[node name="Фонарь7" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(20, 0, -24.25)
+
+[node name="Фонарь8" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(29, 0, -24.25)
+
+[node name="Фонарь9" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(39, 0, -24.25)
+
+[node name="Фонарь10" instance=ExtResource("6") parent="Фонари"]
+position = Vector3(50, 0, -24.25)
+
+[node name="Скамьи" type="Node3D" parent="."]
+
+[node name="Скамья1" instance=ExtResource("7") parent="Скамьи"]
+position = Vector3(-48, 0, 5.5)
+
+[node name="Скамья2" instance=ExtResource("7") parent="Скамьи"]
+position = Vector3(-28.9, 0, 5.5)
+
+[node name="Скамья3" instance=ExtResource("7") parent="Скамьи"]
+position = Vector3(29.3, 0, 5.5)
+
+[node name="Скамья4" instance=ExtResource("7") parent="Скамьи"]
+position = Vector3(48.3, 0, 5.5)
+
+[node name="Нора Ветрова" type="Marker3D" parent="."]
+position = Vector3(-1.9, 0, -21.9)
+rotation = Vector3(0, -2.0200000, 0)
+script = ExtResource("citizen")
+identity = 8
+full_name = "Нора Ветрова"
+occupation = "Смотрительница маяка"
+stature = 1.07
+adult = true
+lines = PackedStringArray("Хочешь увидеть дельфинов? Иди по длинному причалу до самого конца. Там тебя ждёт кораблик.", "Когда над бухтой туман, я зажигаю маяк. У каждого кораблика есть своя дорога домой.", "У наших часов есть секрет. По ним можно узнать, когда Луна заглянет в море.")
+evening_at = 561
+evening_gesture = "lookout"
+evening_line = "Проверяю цепочку огней на набережной. С моря по ним узнают вход в гавань."
+evening_target = NodePath("../Фонари/Фонарь3")
+target_height = 1.68
