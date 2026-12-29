@@ -129,7 +129,7 @@ func _layout() -> void:
 	_surface.size = portrait.size
 	var detail: float = 1.35
 	var limit: Vector2 = Vector2(1024, 1100)
-	if OS.has_feature("macos") and not PhoneGraphics.enabled:
+	if (OS.has_feature("macos") or OS.has_feature("web")) and not PhoneGraphics.enabled:
 		detail = maxf(detail, get_window().content_scale_factor)
 		limit = limit.max(portrait.size * get_window().content_scale_factor)
 	_mirror.size = Vector2i((portrait.size * detail).min(limit).max(Vector2(32, 32)))

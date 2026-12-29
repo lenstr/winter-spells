@@ -130,7 +130,7 @@ func resize_game() -> void:
 		scale_factor = DesktopDisplay.world_scale(get_window().content_scale_factor, save.economy)
 	else:
 		var maximum: float = 1440 if OS.has_feature("web") else 1920
-		scale_factor = minf(1, maximum / maxf(1, size.x))
+		scale_factor = minf(get_window().content_scale_factor, maximum / maxf(1, size.x))
 		scale_factor = minf(scale_factor, 1080 / maxf(1, size.y))
 		if save.economy:
 			scale_factor *= 0.72

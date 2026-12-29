@@ -193,6 +193,7 @@ export class GamePage {
 }
 
 export interface GameOptions {
+  density?: number;
   viewport?: { width: number; height: number };
   prepare?: (page: Page) => Promise<void>;
   args?: string[];
@@ -219,7 +220,7 @@ export async function exercisePage(
       viewport: options.viewport ?? { width: 1280, height: 720 },
       hasTouch: options.touch ?? true,
       isMobile: options.mobile ?? false,
-      deviceScaleFactor: phone ? 2.8125 : 1,
+      deviceScaleFactor: options.density ?? (phone ? 2.8125 : 1),
       userAgent: phone
         ? "Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 Chrome/159.0.0.0 Mobile Safari/537.36"
         : undefined,
