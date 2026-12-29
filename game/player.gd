@@ -142,6 +142,10 @@ func resize_game() -> void:
 		scale_factor = PhoneGraphics.density
 		if save.economy:
 			scale_factor = minf(scale_factor, 1170.0 / maxf(1, maxf(size.x, size.y)))
+	elif OS.has_feature("web") and not save.economy:
+		# Desktop controls use CSS pixels. Match the canvas backing store
+		# for the 3D view as well, including each half of a split screen.
+		scale_factor = get_window().content_scale_factor
 	elif OS.has_feature("macos"):
 		scale_factor = DesktopDisplay.world_scale(get_window().content_scale_factor, save.economy)
 	else:

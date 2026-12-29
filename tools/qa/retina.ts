@@ -19,6 +19,7 @@ await exercisePage(
     await game.at("play");
     for (const [width, height] of [
       [1920, 1080],
+      [3008, 1692],
       [1200, 750],
       [1462, 914],
     ]) {
@@ -28,9 +29,23 @@ await exercisePage(
         "logical display size",
       );
       await game.next();
+      const backing = await game.page
+        .locator("#canvas")
+        .evaluate((canvas: HTMLCanvasElement) => [canvas.width, canvas.height]);
+      assert.deepEqual(backing, [width * 2, height * 2]);
+      assert.deepEqual(game.view().screen, backing, "3D resolution matches canvas");
+      console.log("RETINA_3D", width, height, game.view().screen);
       await game.save("yard-" + width);
       await game.click("pause");
       await game.at("pause");
+      if (width === 1920) {
+        await game.click("quality");
+        await game.until(([view]) => view.economy, "light graphics");
+        assert.deepEqual(game.view().screen, [1037, 583]);
+        await game.click("quality");
+        await game.until(([view]) => !view.economy, "full graphics");
+        assert.deepEqual(game.view().screen, backing);
+      }
       await game.page.keyboard.press("Escape");
       await game.at("play");
     }
