@@ -5,7 +5,7 @@ extends RefCounted
 ## spent in the cell, so a loaded game continues in the middle of a break.
 enum Phase { WATCH, CALL, LEAVE, AWAY, RETURN }
 
-const WATCH: float = 900
+const WATCH: float = 15
 const CALL: float = 4.5
 const WALK: float = 12
 const AWAY: float = 300

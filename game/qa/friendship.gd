@@ -125,8 +125,7 @@ func _escape_story(record: Progress) -> void:
 	_expect(dive.captive, "resume the same confinement")
 	if failures:
 		return
-	dive.captivity.account_for_delay(LunchBreak.WATCH - dive.captivity.clock - 1.0)
-	simulate(player, 1.3)
+	simulate(player, maxf(0, LunchBreak.WATCH - dive.captivity.clock) + 0.3)
 	_expect(player.ui.message == Captivity.LINE, "hear the lunch bell")
 	simulate(player, LunchBreak.CALL + LunchBreak.WALK + 2.0)
 	var lunch: Lunch = Lunch.new()

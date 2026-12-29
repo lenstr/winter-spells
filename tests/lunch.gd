@@ -31,7 +31,7 @@ func _test() -> void:
 
 
 func _timing() -> void:
-	_expect(LunchBreak.WATCH == 15 * 60, "fifteen minutes on duty")
+	_expect(LunchBreak.WATCH == 15, "fifteen seconds on duty")
 	_expect(LunchBreak.AWAY == 5 * 60, "five minutes of the break")
 	var spent: Dictionary[LunchBreak.Phase, float] = {}
 	var order: Array[LunchBreak.Phase] = []
@@ -50,7 +50,7 @@ func _timing() -> void:
 		if now != LunchBreak.Phase.AWAY:
 			_expect(LunchBreak.grate(clock) == 0, "grate is down with the guards around")
 	_expect(order == [0, 1, 2, 3, 4], "order of the day %s" % [order])
-	_expect(absf(spent[LunchBreak.Phase.WATCH] - 900) < 0.2, "time before the call")
+	_expect(absf(spent[LunchBreak.Phase.WATCH] - 15) < 0.2, "time before the call")
 	_expect(absf(spent[LunchBreak.Phase.AWAY] - 300) < 0.2, "time without the guards")
 	_expect(LunchBreak.grate(LunchBreak.EMPTY + 2) == 1, "grate is up")
 	for guard: int in range(3):
@@ -91,7 +91,7 @@ func _guards(scene: SeaDungeon) -> void:
 	var posts: Array[Vector3] = []
 	var before: Array[Vector3] = []
 	for i: int in range(90):
-		scene.animate_guards(STEP, i * STEP, scene.spawn.global_position, 100)
+		scene.animate_guards(STEP, i * STEP, scene.spawn.global_position, 0)
 	for guard: PrisonGuard in scene.guards:
 		posts.append(guard.figure.model.global_position)
 		before.append(guard.figure.model.global_position)

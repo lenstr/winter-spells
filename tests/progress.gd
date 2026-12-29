@@ -130,9 +130,17 @@ func _studies() -> void:
 
 
 func _escape(data: Dictionary) -> void:
+	data.erase("cellElapsed")
 	data.cellSeconds = 903.25
 	var cell: Progress = Progress.decode(data, 0)
-	expect(cell.cell_seconds == 903.25 and cell.captive, "resume lunch")
+	expect(cell.cell_seconds == 18.25 and cell.captive, "resume old lunch announcement")
+	expect(Progress.decode(cell.encode(), 0).cell_seconds == 18.25, "migrate only once")
+	data.cellSeconds = 700
+	expect(Progress.decode(data, 0).cell_seconds == 14, "ring soon after a long wait")
+	data.cellSeconds = 8
+	expect(Progress.decode(data, 0).cell_seconds == 8, "keep a short wait")
+	data.cellSeconds = 1016.5
+	expect(Progress.decode(data, 0).cell_seconds == LunchBreak.EMPTY + 100, "keep old break")
 	cell.river_step = "crabs"
 	cell.river_distance = 721.5
 	cell.river_crabs = [0, 2, 0, 5]

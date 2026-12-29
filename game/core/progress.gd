@@ -268,7 +268,16 @@ func _restore_escape(src: Dictionary) -> void:
 	river_step = _enum(src.get("riverStep"), RIVER)
 	captive = river_step != "surfaced" and _flag(src.get("captive"))
 	if river_step.is_empty():
-		cell_seconds = minf(LunchBreak.LENGTH, _number(src.get("cellSeconds")))
+		if src.has("cellElapsed"):
+			cell_seconds = minf(LunchBreak.LENGTH, _number(src.get("cellElapsed")))
+		else:
+			# Old saves had a 900-second watch. Preserve a break in progress
+			# and let a pupil who already waited hear the bell on the next tick.
+			var elapsed: float = _number(src.get("cellSeconds"))
+			if elapsed < 900:
+				cell_seconds = minf(elapsed, LunchBreak.WATCH - 1)
+			else:
+				cell_seconds = minf(LunchBreak.LENGTH, LunchBreak.WATCH + elapsed - 900)
 		return
 	river_distance = minf(1000.0, _number(src.get("riverDistance")))
 	if river_step in ["crabs", "brewed", "surfaced"]:
@@ -304,7 +313,7 @@ func encode() -> Dictionary:
 		"rescue": rescue,
 		"reunited": reunited,
 		"captive": captive,
-		"cellSeconds": cell_seconds,
+		"cellElapsed": cell_seconds,
 		"riverStep": river_step,
 		"riverDistance": river_distance,
 		"riverCrabs": river_crabs,
