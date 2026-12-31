@@ -44,6 +44,15 @@ func paint(_page: SchoolMenu) -> void:
 	pass
 
 
+## On a portrait screen the illustration scales down to the page width.
+## Bring the buttons closer to the scene and keep space for wrapped rows.
+func workbook(page: SchoolMenu, rows: int) -> Rect2:
+	var height: float = 529
+	if page.size.x < 480:
+		height = minf(height, 452 + 40 * (rows - 1))
+	return sheet(page, Vector2(682, height))
+
+
 func sheet(page: SchoolMenu, desired: Vector2 = Vector2(684, 535)) -> Rect2:
 	var short: bool = page.size.y < 492
 	var narrow: bool = page.size.x < 530

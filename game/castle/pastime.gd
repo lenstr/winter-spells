@@ -1,6 +1,9 @@
 class_name Pastime
 extends SchoolActivity
 
+const Art = preload("res://game/castle/pastime_art.gd")
+const READY: float = 0.465
+const BURNT: float = 0.77
 const TITLES: Array[String] = [
 	"Печенье на заказ", "Почтовые печати", "Ледяное кружево", "Луч рассвета"
 ]
@@ -15,12 +18,11 @@ const CLUES: Array[String] = [
 	"Теперь у тебя с собой кусочек утреннего солнца."
 ]
 const ORDERS: Array[String] = ["Луна", "Звёздочка", "Сердце", "Мёд", "Корица", "Вишня"]
-const STAMPS: Array[String] = ["sleep", "star8", "heart", "honey", "cinnamon", "cherry"]
 const PROMPTS: Array[String] = [
 	"Испеки печенье по заказу из чайной.",
-	"Открой письма и найди четыре пары одинаковых печатей.",
-	"Повтори узор слева. Кнопки добавляют веточки на все шесть лучей от центра к краю.",
-	"Направь луч солнца к звезде. Нажимай на зеркала, чтобы их повернуть."
+	"Открывай письма по два. Найди четыре пары одинаковых гербов.",
+	"Повтори узор слева. Выбирай веточки от центра к краю.",
+	"Поворачивай зеркала, чтобы луч солнца зажёг звезду."
 ]
 var id: int
 var note: String
@@ -43,6 +45,7 @@ func _init(player: PlayerScreen, choice: int) -> void:
 			note = "Выбери форму и начинку"
 		1:
 			cards.shuffle()
+			note = "Открой первое письмо"
 		2:
 			var bits: Array[int] = [1, 2, 4, 8, 16]
 			bits.shuffle()
@@ -74,16 +77,18 @@ func _card(page: SchoolMenu, index: int) -> bool:
 	if index in shown:
 		return false
 	shown.append(index)
-	if shown.size() == 2:
-		if cards[shown[0]] != cards[shown[1]]:
-			note = "Запомни печати и открой следующее письмо"
-			return false
-		matched.append_array(shown)
-		shown.clear()
-		for position: int in range(cards.size()):
-			if position not in matched:
-				page.focus_action("turn/%d" % position)
-				break
+	if shown.size() == 1:
+		note = "Найди такой же герб"
+		return false
+	if cards[shown[0]] != cards[shown[1]]:
+		note = "Запомни гербы и открой другое письмо"
+		return false
+	matched.append_array(shown)
+	shown.clear()
+	for position: int in range(cards.size()):
+		if position not in matched:
+			page.focus_action("turn/%d" % position)
+			break
 	note = "Собрано пар · %d / 4" % (matched.size() >> 1)
 	return matched.size() == 8
 
@@ -92,17 +97,21 @@ func needle() -> float:
 	return pingpong(age / 1.85, 1.0) * 0.98
 
 
+func _ready_to_serve() -> bool:
+	var level: float = needle()
+	return level >= READY and level <= BURNT
+
+
 func _order(page: SchoolMenu, index: int) -> bool:
 	if index < 6 and not baking:
 		if index < 3:
 			selected.x = index
+			note = "Теперь выбери начинку"
 		else:
 			selected.y = index - 3
-		note = (
-			"Теперь можно печь!"
-			if selected.x >= 0 and selected.y >= 0
-			else "Выбери форму и начинку"
-		)
+			note = "Теперь выбери форму"
+		if selected.x >= 0 and selected.y >= 0:
+			note = "Сверь с заказом и отправь в печь"
 		return false
 	if index != 6:
 		return false
@@ -115,9 +124,9 @@ func _order(page: SchoolMenu, index: int) -> bool:
 			page.focus_action("turn/6")
 			age = 0.0
 			baking = true
-			note = "Достань, когда стрелка будет на золотой полоске"
+			note = "Достань печенье на золотой полоске"
 		return false
-	if needle() >= 0.465 and needle() <= 0.77:
+	if _ready_to_serve():
 		return true
 	note = "Попробуй ещё раз. Поймай золотую полоску!"
 	return false
@@ -158,7 +167,7 @@ func press(player: PlayerScreen, action: StringName, down: bool) -> bool:
 func paint(page: SchoolMenu) -> void:
 	var box: Rect2 = sheet(page, Vector2(638, 554))
 	var short: bool = box.size.y < 318
-	var size: int = 14 if short else 18
+	var size: int = 14 if short else 16 if box.size.x < 390 else 18
 	var height: float = page.lines(
 		box, PROMPTS[id], size, page.PAPER, page.TEXT, HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -176,146 +185,158 @@ func paint(page: SchoolMenu) -> void:
 			_sunrise(page, zone)
 	if not note.is_empty():
 		var writing: Rect2 = Rect2(box.position.x, box.end.y - footer + 5, box.size.x, footer)
-		page.lines(writing, note, size - 1, page.GOLD, page.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+		if baking and _ready_to_serve():
+			page.lines(writing, "Пора доставать!", size, page.MINT, page.BOLD, HORIZONTAL_ALIGNMENT_CENTER)
+		else:
+			page.lines(writing, note, size - 1, page.GOLD, page.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _bakery(page: SchoolMenu, zone: Rect2, short: bool) -> void:
 	var line: String = ORDERS[request.x] + " · " + ORDERS[request.y + 3].to_lower()
-	var label: Rect2 = Rect2(zone.position, Vector2(zone.size.x, 29 if short else 45))
-	page.frame(label, Color("3c2a43"), page.EDGE, 13)
-	page.icon("letter", label.get_center() - Vector2(98, 0), 21)
-	page.words(label, line, 18 if short else 24, page.GOLD, page.DISPLAY)
-	var bottom: float = 33 if short else 46
+	var label := Rect2(zone.position, Vector2(zone.size.x, 30 if short else 48))
+	page.frame(label, Color("f5d399"), Color("a96d45"), 12)
+	var slot: float = label.size.y * 0.88
+	var centre: Vector2 = label.get_center()
+	Art.treat(page, Vector2(label.position.x + slot * 0.69, centre.y), slot, request.x)
+	Art.treat(page, Vector2(label.end.x - slot * 0.69, centre.y), slot, request.y + 3)
+	var title: Rect2 = label.grow_individual(-slot * 1.28, 0, -slot * 1.28, 0)
+	page.words(title, line, 17 if short else 22, page.DARK, page.DISPLAY)
+	var bottom: float = 34 if short else 46
 	var area: Rect2 = zone.grow_individual(0, -label.size.y - 6, 0, -bottom - 6)
 	if baking:
-		var gauge: Rect2 = Rect2(
-			area.position.x + 14, area.get_center().y - 14, area.size.x - 28, 28
-		)
-		page.frame(gauge, Color("c14a32"), page.EDGE, 9)
-		var bar: Rect2 = Rect2(
-			gauge.position.x + gauge.size.x * 0.48, gauge.position.y, gauge.size.x * 0.29, 28
-		)
-		page.frame(bar, Color("ffc54b"), page.GOLD, 4)
-		var pos: Vector2 = gauge.position + Vector2(gauge.size.x * needle(), -7)
-		page.frame(Rect2(pos, Vector2(6, 42)), Color.WHITE, Color("71465c"), 3)
+		_kiln(page, area)
 	else:
-		var width: float = area.size.x / 3
-		var h: float = area.size.y / 2
+		var step := Vector2(area.size.x / 3, area.size.y / 2)
 		for i: int in range(6):
-			var x: float = area.position.x + (i % 3) * width
-			var y: float = area.position.y + floori(i / 3.0) * h
-			var rect: Rect2 = Rect2(x, y, width, h).grow(-3)
-			var key: String = "turn/%d" % i
-			var chosen: bool = (selected.x if i < 3 else selected.y) == i % 3
-			page.frame(
-				rect,
-				Color("64405b") if chosen else Color("273252"),
-				page.GOLD if chosen or page.highlighted(key) else page.EDGE,
-				12,
-				2 if chosen else 1
-			)
-			if h > 53:
-				var pos: Vector2 = rect.get_center() - Vector2(0, 10)
-				page.icon(STAMPS[i], pos, minf(50, h - 36))
-			var at: Vector2 = rect.get_center()
-			if h > 53:
-				at.y = rect.end.y - 16
-			page.words(
-				Rect2(at - Vector2(rect.size.x / 2, 11), Vector2(rect.size.x, 22)),
-				ORDERS[i],
-				14 if short else 17,
-				page.PAPER,
-				page.BOLD
-			)
-			page.hit(key, rect)
+			var at: Vector2 = area.position + Vector2(i % 3, floori(i / 3.0)) * step
+			_choice(page, Rect2(at, step).grow(-3), i)
 	var valid: bool = selected.x >= 0 and selected.y >= 0
-	var action: Rect2 = Rect2(zone.position.x, zone.end.y - bottom, zone.size.x, bottom)
+	var action := Rect2(zone.position.x, zone.end.y - bottom, zone.size.x, bottom)
 	page.button("turn/6", action, "Достать" if baking else "В печь", valid)
 	if not valid:
 		page.hits.erase("turn/6")
 
 
+func _choice(page: SchoolMenu, rect: Rect2, item: int) -> void:
+	var key: String = "turn/%d" % item
+	var chosen: bool = (selected.x if item < 3 else selected.y) == item % 3
+	var edge: Color = page.MINT if chosen else page.GOLD if page.highlighted(key) else page.EDGE
+	var fill := Color("244752") if chosen else Color("42304b") if item < 3 else Color("2c3352")
+	page.frame(rect, fill, edge, 12, 2 if chosen or page.highlighted(key) else 1)
+	var title: Rect2 = rect.grow(-3)
+	var width: float = minf(rect.size.x * 0.72, rect.size.y - 36)
+	var at := Vector2(rect.get_center().x, rect.get_center().y - 11)
+	if width < 32 and rect.size.x > 118:
+		width = minf(40, rect.size.y - 4)
+		at = Vector2(rect.position.x + width * 0.6 + 4, rect.get_center().y)
+		title = title.grow_individual(-width - 4, 0, -6, 0)
+	else:
+		title.position.y = rect.end.y - 27
+		title.size.y = 23
+	if width >= 19:
+		var bounce: float = sin(age * 3.5) * 1.6 if chosen else 0
+		Art.treat(page, at + Vector2.UP * bounce, width, item)
+	else:
+		title = rect
+	page.words(title, ORDERS[item], 15 if rect.size.x < 120 else 17, page.PAPER, page.BOLD)
+	if chosen:
+		page.icon("done", Vector2(rect.end.x - 12, rect.position.y + 12), 15, page.MINT)
+	page.hit(key, rect)
+
+
+func _kiln(page: SchoolMenu, area: Rect2) -> void:
+	var level: float = needle()
+	var height: float = minf(24, area.size.y * 0.22)
+	var oven: Rect2 = area.grow_individual(0, -3, 0, -height - 24)
+	Art.oven(page, oven, request, level, age)
+	var gauge := Rect2(area.position.x + 14, area.end.y - height - 9, area.size.x - 28, height)
+	page.frame(gauge, Color("b24633"), page.EDGE, 9)
+	var start: float = gauge.position.x + gauge.size.x * READY
+	var bar := Rect2(start, gauge.position.y, gauge.size.x * (BURNT - READY), height)
+	page.frame(bar, Color("ffc54b"), page.GOLD, 4)
+	var x: float = gauge.position.x + gauge.size.x * level
+	var now: bool = _ready_to_serve()
+	var pin := Rect2(x - 3, gauge.position.y - 6, 6, height + 12)
+	page.frame(pin, page.MINT if now else Color.WHITE, Color("462343"), 3)
+	if now:
+		badge(page, Vector2(x, pin.position.y), 8, page.MINT)
+
+
 func _archive(page: SchoolMenu, zone: Rect2) -> void:
-	var cell: float = minf(zone.size.x / 4, zone.size.y / 2.2)
-	var origin: Vector2 = zone.get_center() - Vector2(cell * 2, cell * 1.1)
+	var width: float = minf(zone.size.x / 4, zone.size.y * 0.43)
+	var height: float = minf(width * 1.43, zone.size.y / 2)
+	var origin: Vector2 = zone.get_center() - Vector2(width * 2, height)
 	for i: int in range(8):
-		var pos: Vector2 = origin + Vector2(i % 4 * cell, floori(i / 4.0) * cell * 1.1)
-		var rect: Rect2 = Rect2(pos, Vector2(cell, cell * 1.1)).grow(-4)
-		var lit: bool = i in shown or i in matched
+		var pos: Vector2 = origin + Vector2(i % 4 * width, floori(i / 4.0) * height)
+		var rect := Rect2(pos, Vector2(width, height))
 		var key: String = "turn/%d" % i
-		var color: Color = Color("314164") if lit else Color("7c3b52")
-		var edge: Color = (
-			page.MINT if i in matched else (page.GOLD if page.highlighted(key) else page.EDGE)
-		)
-		page.frame(rect, color, edge, 11, 2 if page.highlighted(key) else 1)
-		page.frame(rect.grow(-6), Color.TRANSPARENT, Color(edge, 0.33), 8)
-		page.icon(cards[i] if lit else "letter", rect.get_center(), cell * 0.46, edge)
-		if i not in matched:
+		var paired: bool = i in matched
+		var open: bool = i in shown or paired
+		if not paired:
 			page.hit(key, rect)
+		var paper: Rect2 = rect.grow(-6)
+		if page.highlighted(key):
+			page.frame(rect.grow(-1), Color("ffdd9640"), page.GOLD, 12, 2)
+		if i in shown:
+			paper.position.y -= 2.8 + 1.1 * sin(age * 4)
+		Art.letter(page, paper, cards[i] if open else "", paired)
 
 
 func _snowflake(page: SchoolMenu, zone: Rect2) -> void:
 	var cell: float = minf(zone.size.x / 5, 76)
-	var r: float = minf(zone.size.x * 0.205, (zone.size.y - 46) * 0.44)
+	var area: Rect2 = zone.grow_individual(0, -21, 0, -52)
+	var radius: float = minf(area.size.x * 0.204, area.size.y * 0.44)
 	for side: int in [-1, 1]:
-		var origin: Vector2 = zone.get_center() + Vector2(zone.size.x * 0.244 * side, -21)
-		var bits: int = twigs if side > 0 else pattern
-		var color: Color = page.GOLD if side > 0 else Color("a6e2ff")
-		page.draw_arc(origin, r * 0.18, 0, TAU, 32, color, 2, true)
-		for j: int in range(6):
-			var aim: Vector2 = Vector2.DOWN.rotated(j * PI / 3)
-			var edge: Vector2 = aim.orthogonal()
-			page.draw_line(origin, origin + aim * r, color, 2.4, true)
-			badge(page, origin + aim * r * 0.92, r * 0.097, color)
-			for k: int in range(5):
-				if bits & (1 << k):
-					var base: Vector2 = origin + aim * r * (0.31 + 0.12 * k)
-					for turn: int in [-1, 1]:
-						page.draw_line(
-							base, base + (aim + edge * 1.2 * turn) * r * 0.104, color, 2.3, true
-						)
+		var at: Vector2 = area.get_center() + Vector2(area.size.x * 0.246 * side, 0)
+		var sample: bool = side < 0
+		var label := Rect2(at.x - radius, at.y - radius * 1.11 - 25, radius * 2, 22)
+		var tint := Color("86e4ff") if sample else page.GOLD
+		page.words(label, "Образец" if sample else "Твой узор", 15, tint, page.BOLD)
+		Art.crystal(page, at, radius, pattern if sample else twigs, not sample, age)
 	for i: int in range(5):
 		var x: float = zone.get_center().x + (i - 2.5) * cell
-		page.button(
-			"turn/%d" % i,
-			Rect2(x + 3, zone.end.y - 44, cell - 6, 42),
-			str(i + 1),
-			(twigs & (1 << i)) != 0
-		)
+		var rect := Rect2(x + 3, zone.end.y - 44, cell - 6, 42)
+		var on: bool = (twigs & (1 << i)) != 0
+		page.button("turn/%d" % i, rect, "", on)
+		var tint: Color = page.DARK if on else page.PAPER
+		var centre: Vector2 = rect.get_center()
+		page.words(Rect2(centre.x - 19, centre.y - 10, 18, 20), str(i + 1), 16, tint, page.BOLD)
+		for k: int in range(5):
+			var point := Vector2(centre.x + 8, centre.y + 12 - k * 6)
+			if i == k:
+				var tips := Vector2(5, 4)
+				page.draw_polyline([point - tips, point, point + Vector2(5, -4)], tint, 2, true)
+			else:
+				page.draw_circle(point, 1.5, Color(tint, 0.53), true, -1, true)
 
 
 func _sunrise(page: SchoolMenu, zone: Rect2) -> void:
-	var cell: float = minf(zone.size.x / 3.82, zone.size.y / 3.05)
-	var origin: Vector2 = zone.get_center() - Vector2.ONE * cell * 1.5
-	var obstacles: Array[int] = [6, 0, 2]
-	for i: int in range(9):
-		var index: int = obstacles.find(i)
-		var pos: Vector2 = origin + Vector2(i % 3 * cell, floori(i / 3.0) * cell)
-		var rect: Rect2 = Rect2(pos, Vector2.ONE * cell).grow(-3)
+	var cell: float = minf(zone.size.x / 3.9, zone.size.y / 3.13)
+	var origin: Vector2 = zone.get_center() - Vector2(1.28, 1.5) * cell
+	Art.glasshouse(page, zone, age)
+	var places: Array[Vector2] = [Vector2(0.5, 2.5), Vector2(0.5, 0.5), Vector2(2.5, 0.5)]
+	for index: int in range(places.size()):
+		var at: Vector2 = origin + places[index] * cell
 		var key: String = "turn/%d" % index
-		var edge: Color = page.GOLD if page.highlighted(key) else page.EDGE
-		page.frame(rect, Color("35496a") if index >= 0 else Color("111a32"), edge, 10)
-		if index >= 0:
-			page.hit(key, rect)
-			var angle: Vector2 = Vector2(1, -1 if mirrors[index] else 1) * cell * 0.25
-			var a: Vector2 = rect.get_center() - angle
-			var b: Vector2 = rect.get_center() + angle
-			page.draw_line(a, b, Color("91c2f6"), cell * 0.09, true)
-			page.draw_line(a, b, Color.WHITE, cell * 0.025, true)
-		if i == 8:
-			page.icon("star8", rect.get_center(), cell * 0.61, page.GOLD)
-	var beam: PackedVector2Array = [Vector2(0, 2.5), Vector2(0.5, 2.5)]
+		page.hit(key, Rect2(at - Vector2.ONE * cell * 0.5, Vector2.ONE * cell))
+		Art.mirror(page, at, cell, mirrors[index], page.highlighted(key))
+	var target: Vector2 = origin + Vector2(2.5, 2.5) * cell
+	var glow: float = (0.4 + sin(age * 2) * 0.06) * cell
+	page.draw_circle(target, glow, Color("ffb44241"), true, -1, true)
+	badge(page, target, cell * 0.37, page.GOLD, 8)
+	badge(page, target, cell * 0.24, Color("fff9d8"))
+	var sun := Vector2(-0.31, 2.5)
+	var route: PackedVector2Array = [sun, places[0]]
 	if not mirrors[0]:
-		beam.append(Vector2(0.5, 3))
+		route.append(Vector2(0.5, 3))
 	else:
-		beam.append(Vector2(0.5, 0.5))
+		route.append(places[1])
 		if mirrors[1]:
-			beam.append(Vector2(2.5, 0.5))
-			beam.append(Vector2(2.5, 0.0 if mirrors[2] else 2.5))
+			route.append(places[2])
+			route.append(Vector2(2.5, 0.0 if mirrors[2] else 2.5))
 		else:
-			beam.append(Vector2(0, 0.5))
-	for i: int in range(beam.size()):
-		beam[i] = origin + beam[i] * cell
-	page.icon("summer", beam[0] - Vector2(0.18 * cell, 0), cell * 0.38, page.GOLD)
-	page.draw_polyline(beam, Color("ffc35152"), 10, true)
-	page.draw_polyline(beam, Color("ffe994"), 3.5, true)
+			route.append(Vector2(0, 0.5))
+	for i: int in range(route.size()):
+		route[i] = origin + route[i] * cell
+	Art.beam(page, route, cell, age)
+	Art.sun(page, route[0], cell, age)

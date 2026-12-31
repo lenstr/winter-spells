@@ -15,6 +15,7 @@ var _player: PlayerScreen
 var _passed: Callable
 var _key: StringName = &""
 var _finger: int = -42
+var _sketch: SpellSketch
 
 
 func _init(player: PlayerScreen, id: String, kind: Mode, passed: Callable = Callable()) -> void:
@@ -44,6 +45,8 @@ func _deal(id: String) -> void:
 			task = SpellTask.trial(id, chance)
 		_:
 			task = SpellTask.new(id, 0, chance)
+	_sketch = SpellSketch.new(task)
+	spark = 0
 
 
 func rest() -> void:
@@ -57,6 +60,7 @@ func advance(page: SchoolMenu, delta: float) -> void:
 	spark = maxf(0, spark - delta * 1.8)
 	if started:
 		_react(task.advance(minf(delta, 0.1)))
+		_sketch.advance(task, delta)
 
 
 func choose(player: PlayerScreen, key: String) -> bool:
@@ -199,7 +203,8 @@ func text() -> String:
 
 func paint(page: SchoolMenu) -> void:
 	page.subtitle = status()
-	var zone: Rect2 = sheet(page, Vector2(682, 529))
+	var count: int = task.labels().size() if started and not task.won else 1
+	var zone: Rect2 = workbook(page, 2 if count == 4 else 1)
 	var small: bool = zone.size.x < 438
 	var short: bool = zone.size.y < 348
 	if task.goal > 0:
@@ -211,7 +216,6 @@ func paint(page: SchoolMenu) -> void:
 				Color.TRANSPARENT,
 				2
 			)
-	var count: int = task.labels().size() if started and not task.won else 1
 	var columns: int = 2 if small and not short and count == 4 else count
 	var rows: int = ceili(float(count) / columns)
 	var high: float = 45.0 if short else 52.0
@@ -233,7 +237,7 @@ func paint(page: SchoolMenu) -> void:
 		room.get_center().x - 150 * factor, room.get_center().y - 65 * factor
 	)
 	page.draw_set_transform(origin, 0, Vector2.ONE * factor)
-	SpellSketch.draw(page, task, age, spark)
+	_sketch.draw(page, task, age, spark)
 	page.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	var cursor: float = room.end.y + (3 if short else 9)
 	var tint: Color = page.PAPER
@@ -308,4 +312,10 @@ func _controls(page: SchoolMenu, zone: Rect2, top: float, columns: int, high: fl
 		)
 		var rect: Rect2 = Rect2(at, Vector2(width, high - 5))
 		var active: bool = task.held or (task.kind == SpellTask.Kind.DODGE and task.lane == i)
-		page.button("act/%d" % i, rect, labels[i], active, "", 13 if cell < 114 else 16)
+		if task.kind == SpellTask.Kind.BREW and cell >= 124:
+			page.button("act/%d" % i, rect, "", active)
+			SpellSketch.ingredient(page, i, at + Vector2(18, rect.size.y / 2), 27)
+			var text_box: Rect2 = rect.grow_individual(-33, 0, -6, 0)
+			page.words(text_box, labels[i], 15, page.PAPER, page.BOLD)
+		else:
+			page.button("act/%d" % i, rect, labels[i], active, "", 13 if cell < 114 else 16)

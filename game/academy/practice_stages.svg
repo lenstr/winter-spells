@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1800" height="780" viewBox="0 0 900 390">
+  <!-- One 300 by 130 illustration per lesson, in the order of SpellTask.Kind. -->
+  <defs>
+    <linearGradient id="forest" x2="0" y2="1">
+      <stop stop-color="#272451"/>
+      <stop offset=".55" stop-color="#287787"/>
+      <stop offset="1" stop-color="#8ed8ac"/>
+    </linearGradient>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#453585"/>
+      <stop offset=".49" stop-color="#ba6899"/>
+      <stop offset=".82" stop-color="#ffc89e"/>
+      <stop offset="1" stop-color="#ffe2ae"/>
+    </linearGradient>
+    <linearGradient id="morning" x2="0" y2="1">
+      <stop stop-color="#3e5aab"/>
+      <stop offset=".52" stop-color="#ffac94"/>
+      <stop offset="1" stop-color="#fff5c3"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".2" y2="1">
+      <stop stop-color="#43d5cb"/>
+      <stop offset=".37" stop-color="#15799b"/>
+      <stop offset="1" stop-color="#102952"/>
+    </linearGradient>
+    <linearGradient id="hall" x2="0" y2="1">
+      <stop stop-color="#131335"/>
+      <stop offset=".8" stop-color="#51477a"/>
+      <stop offset="1" stop-color="#252048"/>
+    </linearGradient>
+    <linearGradient id="arch" x2="0" y2="1">
+      <stop stop-color="#6350a2"/>
+      <stop offset="1" stop-color="#d697aa"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff7c0"/>
+      <stop offset="1" stop-color="#ffe398" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame">
+      <rect x="1" y="1" width="298" height="128" rx="12"/>
+    </clipPath>
+    <g id="stars" fill="#fffae5">
+      <path d="M37 9l1 5 4 1-4 1-1 5-1-5-4-1 4-1zM126 45l1 3 2 1-2 1-1 3-1-3-2-1 2-1zM243 16l1 4 3 1-3 1-1 4-1-4-3-1 3-1z"/>
+      <circle cx="64" cy="27" r="1"/>
+      <circle cx="109" cy="8" r=".7"/>
+      <circle cx="206" cy="42" r="1"/>
+      <circle cx="230" cy="11" r=".7"/>
+      <circle cx="157" cy="21" r="1.1"/>
+      <circle cx="26" cy="36" r=".7"/>
+      <circle cx="282" cy="51" r="1"/>
+    </g>
+    <g id="pine">
+      <path d="M0 0l-7 21 4-2-9 20 7-3-11 20 13-3v7h6v-7l13 3-11-20 7 3-9-20 4 2z"/>
+    </g>
+    <g id="copse">
+      <use xlink:href="#pine"/>
+      <use xlink:href="#pine" transform="translate(22 17) scale(.8)"/>
+      <use xlink:href="#pine" transform="translate(42 -16) scale(1.35)"/>
+      <use xlink:href="#pine" transform="translate(64 12) scale(.94)"/>
+      <use xlink:href="#pine" transform="translate(83 3) scale(1.1)"/>
+    </g>
+    <g id="grove">
+      <rect width="300" height="130" fill="url(#forest)"/>
+      <use xlink:href="#stars"/>
+      <circle cx="72" cy="30" r="36" fill="url(#glow)" opacity=".7"/>
+      <path d="M75 16a14 14 0 1 0 11 22Q64 39 75 16" fill="#ffecb6"/>
+      <g fill="#205575">
+        <use xlink:href="#copse" transform="translate(2 43)"/>
+        <use xlink:href="#copse" transform="translate(121 46) scale(.87)"/>
+        <use xlink:href="#copse" transform="translate(219 31)"/>
+      </g>
+      <path d="M0 59q16-10 45 4t109 2 146-8v73H0" fill="#31727a"/>
+      <g fill="#193853">
+        <use xlink:href="#copse" transform="translate(4 27) scale(1.3)"/>
+        <use xlink:href="#copse" transform="translate(157 62) scale(.73)"/>
+        <use xlink:href="#copse" transform="translate(234 44)"/>
+      </g>
+      <path d="M0 0h46L26 20l22 10-19-3 10 14-22-12-5 28 20 47H0m300 0h-47l22-43-13-36-44 4 26-11-24-18h80" fill="#10223c"/>
+      <path d="M0 93q40-15 76-5 58 17 106 6t118-6v42H0" fill="#23666b"/>
+      <path d="M0 111q62-12 139-7t161-2v28H0" fill="#192b4d"/>
+      <path d="M0 115q50-9 138-6t162-4" stroke="#698a86" fill="none" stroke-width="2"/>
+    </g>
+    <g id="steeple">
+      <path d="M2 32V9l3-2L7-12l3 19 3 2v23zm12 8V24l5-8 7 8v16"/>
+      <path d="M5 13h2v5H5zm4 0h2v5H9zm9 12h3v6h-3z" fill="#ffdf91"/>
+    </g>
+    <g id="cloud" fill="#fff1d1">
+      <path d="M0 14q2-6 10-5Q16-5 29 5q17-13 22 5 16-2 18 6H2z"/>
+    </g>
+    <g id="tower">
+      <rect x="0" width="300" height="130" fill="url(#hall)"/>
+      <g fill="url(#arch)" stroke="#24254b" stroke-width="5">
+        <path d="M10 95V40Q10 19 36 4q26 15 26 36v55z"/>
+        <path d="M238 95V40q0-21 26-36 26 15 26 36v55z"/>
+      </g>
+      <path d="M36 5v95m-25-63h50M264 5v95m-25-63h50" stroke="#533d77" stroke-width="2"/>
+      <path d="M73 0h14v111H73zM213 0h14v111h-14z" fill="#201d44"/>
+      <path d="M81 0V98M219 0v98M0 7h300M0 94h300" stroke="#e8b26b" opacity=".37"/>
+      <use xlink:href="#stars"/>
+      <path d="M0 100q134-11 300 0v30H0" fill="#31264c"/>
+      <path d="M0 119h300m-300-13h300M87 95l-56 34m174-34 61 34M143 95v34" stroke="#765182" fill="none"/>
+    </g>
+  </defs>
+
+  <!-- Moonlit wood, burrow and the owl's branch. -->
+  <g clip-path="url(#frame)">
+    <use xlink:href="#grove"/>
+    <path d="M299 27q-37 12-84 15l-29-12 15 13-48 5-31-8 11 10-44 2 38 4q90-1 172-19" fill="#301e3a"/>
+    <path d="M90 52q81 1 207-23" stroke="#b37c66" stroke-width="1.7" fill="none"/>
+    <path d="M243 107q2-37 28-37t29 30v5z" fill="#78535b"/>
+    <path d="M252 108q0-30 20-30t20 27z" fill="#100f29" stroke="#fabc81" stroke-width="2.5"/>
+    <path d="M244 83q-4-7 7-9-1-11 12-9 5-11 15-2 16-2 17 8l5 8-12-5-22 1-12 4z" fill="#438969"/>
+    <path d="M0 130v-15l8 6 13-8-4 10 24-3 5 5 39-2q83 6 139-1l10-6 6 6 22-7 1 8 21-4 6 3 10-16v24" fill="#0c2036"/>
+  </g>
+
+  <!-- Rooftops. The ledges and the firefly belong to the moving scene. -->
+  <g transform="translate(300 0)" clip-path="url(#frame)">
+    <rect width="300" height="130" fill="url(#sunset)"/>
+    <use xlink:href="#stars"/>
+    <circle cx="66" cy="34" r="35" fill="url(#glow)"/>
+    <circle cx="66" cy="34" r="14" fill="#fff3ca"/>
+    <use xlink:href="#cloud" opacity=".6" transform="translate(11 31) scale(.76)"/>
+    <g fill="#654d81">
+      <use xlink:href="#steeple" transform="translate(12 60) scale(1.6)"/>
+      <use xlink:href="#steeple" transform="translate(99 41) scale(2.1)"/>
+      <use xlink:href="#steeple" transform="translate(170 53) scale(1.26)"/>
+      <use xlink:href="#steeple" transform="translate(271 48) scale(2.2)"/>
+    </g>
+    <path d="M0 78l51 24 31-20 19 4 60-13 45-7 94 26v38H0" fill="#302d54"/>
+  </g>
+
+  <!-- Find the trail on a five-by-three garden board. -->
+  <g transform="translate(600 0)" clip-path="url(#frame)">
+    <rect width="300" height="130" fill="url(#forest)"/>
+    <use xlink:href="#copse" transform="translate(12 -4)" fill="#13374a"/>
+    <use xlink:href="#copse" transform="translate(122 -1)" fill="#20334c"/>
+    <path d="M9 10h218v110H9z" fill="#16383e" stroke="#c49259" stroke-width="5"/>
+    <rect x="234" y="6" width="62" height="118" rx="13" fill="#10213a" stroke="#a8805b"/>
+    <path d="M24 128q8-11 24-2m111 2q8-11 28-3" fill="#78af77"/>
+  </g>
+
+  <!-- Snow peaks above the clouds. -->
+  <g transform="translate(0 130)" clip-path="url(#frame)">
+    <rect width="300" height="130" fill="url(#morning)"/>
+    <circle cx="204" cy="42" r="40" fill="url(#glow)"/>
+    <circle cx="204" cy="42" r="16" fill="#fff0ce"/>
+    <use xlink:href="#cloud" opacity=".5" transform="translate(0 9)"/>
+    <use xlink:href="#cloud" opacity=".6" transform="translate(125 40)"/>
+    <path d="M0 79l25-24 21 13 40-30 55 54 28-22 26 12 60-47 45 33v62H0" fill="#ae7097"/>
+    <path d="M37 75l49-37 28 27-16-5-3 7-14-14-7 12-9-4zm172-4 46-36 42 31-33-14 3 8-14-10-12 19 1-14z" fill="#ffdcbe"/>
+    <path d="M0 50l51 49 73 15 16-29 46 12 33-16 46 28 35-27v48H0" fill="#6b6294"/>
+    <g fill="#4b477a">
+      <use xlink:href="#steeple" transform="translate(133 68) scale(1.7)"/>
+      <use xlink:href="#steeple" transform="translate(158 79) scale(1.2)"/>
+    </g>
+    <use xlink:href="#cloud" transform="translate(-12 105) scale(1.64)"/>
+    <use xlink:href="#cloud" transform="translate(90 117) scale(1.76)"/>
+    <use xlink:href="#cloud" transform="translate(163 102) scale(2)"/>
+    <use xlink:href="#cloud" transform="translate(249 92) scale(2.7)"/>
+  </g>
+
+  <!-- The sentry wood. -->
+  <g transform="translate(300 130)" clip-path="url(#frame)">
+    <use xlink:href="#grove"/>
+    <path d="M0 0h300v13Q162 7 0 14" fill="#271c37"/>
+    <path d="M0 12Q139 1 300 10" stroke="#aa7971" fill="none"/>
+  </g>
+
+  <!-- River. -->
+  <g transform="translate(600 130)" clip-path="url(#frame)">
+    <rect width="300" height="130" fill="url(#sea)"/>
+    <path d="M42 0L0 84l11 9L63 0zm83 0L48 119h64L161 0zm58 0-51 108L202 0zm42 0-31 70 61-70" fill="#c6ffed" opacity=".13"/>
+    <path d="M0 9q20-9 43-3t50 0 58 0 67 0 82 0" fill="none" stroke="#cff7eb" opacity=".62" stroke-width="3"/>
+    <path d="M0 130V75q18 5 27 26 16-7 34 8 46 6 82 4l21-10 27 8 55-4q9-30 32-19l22-39v81" fill="#193c64"/>
+    <path d="M0 130v-16q40-7 68 3t80 2 62 0 90-18v29z" fill="#936592"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M13 119q19-22 4-39t1-30m14 65q-5-20 11-27m239 19q-17-21-3-37t-4-31m-7 64q7-15-5-29" stroke="#249e94" stroke-width="6"/>
+      <path d="M33 126v-24m0 12 8-7v-4m-9 8-5-4m217 19-4-36m1 14 10-6-2-10m-9 13-9-3v-6m12 22 10-4" stroke="#ff8988" stroke-width="4"/>
+    </g>
+    <path d="M0 125q52-8 106 3 64-11 133-9 42-11 61-10v21H0" fill="#42396d"/>
+  </g>
+
+  <!-- Shield hall, observatory and potions laboratory. -->
+  <g transform="translate(0 260)" clip-path="url(#frame)">
+    <use xlink:href="#tower"/>
+    <path d="M10 66q34 4 43-62l14-4q-3 65-48 77zM290 66q-34 4-43-62l-14-4q3 65 48 77z" fill="#733d77"/>
+    <ellipse cx="150" cy="111" rx="88" ry="15" fill="#684377" stroke="#efb276"/>
+  </g>
+  <g transform="translate(300 260)" clip-path="url(#frame)">
+    <use xlink:href="#tower"/>
+    <circle cx="150" cy="50" r="53" fill="#392f68" stroke="#cda568" stroke-width="2"/>
+    <circle cx="150" cy="50" r="46" fill="#382756" stroke="#ab7f66"/>
+    <path d="M150 0l6 40 38 8-38 7-6 40-6-40-38-7 38-8z" fill="#694980"/>
+    <use xlink:href="#stars"/>
+    <path d="M0 82q150-12 300 0v48H0" fill="#6b365d"/>
+    <path d="M0 117h300m-300 4h300" stroke="#dea463" stroke-width="2"/>
+  </g>
+  <g transform="translate(600 260)" clip-path="url(#frame)">
+    <use xlink:href="#tower"/>
+    <path d="M0 0h300v130H0" fill="#30192f" opacity=".5"/>
+    <path d="M0 85h300v45H0" fill="#693648"/>
+    <path d="M0 96h300M0 111h300M0 120h300M0 63h146" fill="none" stroke="#3b1b38" stroke-width="3"/>
+    <path d="M1 85h145M0 92h145M0 60h145" fill="none" stroke="#c47b58" stroke-width="2"/>
+    <path d="M15 35h9v6q19 22-4 18-21 2-5-18zm102-10h9v12q20 23-5 22-22 0-4-22z" fill="#73cbc9" stroke="#9fe7cf"/>
+    <path d="M12 34h15m86-10h17" fill="none" stroke="#d3a56a" stroke-width="4"/>
+  </g>
+</svg>

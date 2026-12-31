@@ -108,12 +108,15 @@ func suspend(paused: bool) -> void:
 
 func _process(delta: float) -> void:
 	var count: int = 0
+	var music_count: int = 0
 	var concert: bool = false
 	var narrated: bool = false
 	for track: Soundscape in listeners:
+		if track.mode != Soundscape.Mode.SILENT and not track.save.muted:
+			music_count += 1
 		if track.audible():
 			count += 1
-			concert = concert or track.performing
+			concert = concert or track.mode == Soundscape.Mode.RECITAL
 			narrated = narrated or track.narrating()
 	var members: float = maxi(1, count)
 	var effects_divisor: float = sqrt(members)
@@ -126,14 +129,17 @@ func _process(delta: float) -> void:
 	var ambience: float = 0
 	for track: Soundscape in listeners:
 		track.balance(delta, effects_divisor, listeners.size() > 1)
+		# Reading a clue keeps the score in phase without bringing back
+		# the frozen world's footsteps, wind or dialogue.
+		if track.mode != Soundscape.Mode.SILENT:
+			var level: float = track.gain("score") / maxi(1, music_count)
+			var playing_notes: bool = concert or (track.active and track.room == "bells")
+			score += level
+			theme += db_to_linear(-20 if playing_notes else -14) * level
 		if not track.audible():
 			continue
 		var strength: float = track.gain("environment") / members
-		var level: float = track.gain("score") / members
-		var db: float = -43 if concert else (-32 if track.room == "bells" else -14)
-		score += level
 		ambience += strength
-		theme += db_to_linear(db) * level
 		wind += track.wind * strength
 		hearth += track.hearth * strength
 		pressure += track.downstroke * strength

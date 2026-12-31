@@ -51,6 +51,7 @@ static func ask(player: PlayerScreen, id: int) -> void:
 	var menu: SchoolMenu = player.menu
 	var text: Array = VERSES[id]
 	menu.open("north-riddle", NorthPlan.NAMES[id], "Огни Севера", str(text[0]))
+	menu.plays_sounds = true
 	menu.meta.room = id
 	for i: int in range(3):
 		var answer: int = (i + id * 2 + 1) % 3
@@ -83,6 +84,7 @@ static func answer(player: PlayerScreen, key: String) -> void:
 	if save.north_lights.size() == NorthPlan.NAMES.size():
 		text = "Ты зажёг все сорок огней! Мост двух лун сияет в твою честь."
 	menu.open("north-lit", NorthPlan.NAMES[id], "Огни Севера · %d / 40" % save.north_lights.size(), text)
+	menu.plays_sounds = true
 	if slot >= 0:
 		menu.add("north-go/%d" % NorthPlan.LOCKS[slot], "К потайной двери", "keys")
 	menu.add("close", "Продолжить путь", "right")

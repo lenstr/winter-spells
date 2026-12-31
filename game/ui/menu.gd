@@ -9,6 +9,7 @@ var subtitle: String = ""
 var description: String = ""
 var entries: Array[Option] = []
 var conversation: bool = false
+var plays_sounds: bool = false
 var previous: String = ""
 var image: Texture2D
 var meta: Dictionary = {}
@@ -40,6 +41,7 @@ func open(
 	hits.clear()
 	meta.clear()
 	conversation = false
+	plays_sounds = false
 	image = null
 	reset_focus()
 	visible = true
@@ -124,10 +126,16 @@ func _draw() -> void:
 			)
 			+ 19
 		)
-	if image:
-		full += minf(170, body * 0.42) + 10
 	for item: Option in entries:
 		full += row + 8 + (15 if not item.note.is_empty() else 0)
+	# Keep every answer within reach before fitting the illustration.
+	var picture: Vector2 = Vector2.ZERO
+	if image:
+		var room: float = minf(175, size.y - full - 38)
+		if room >= 54:
+			var source: Vector2 = image.get_size()
+			picture = source * minf(body / source.x, room / source.y)
+			full += picture.y + 10
 	if conversation:
 		full = minf(full, size.y * 0.51)
 	var h: float = minf(size.y - 28, full)
@@ -158,17 +166,10 @@ func _draw() -> void:
 			frame(plate, Color("2d3150"), Color("c296675c"), 13)
 			CupScoreboard.banner(self, fixture, plate)
 		cursor += 62
-	if image:
-		var photo_height: float = minf(170, body * 0.42)
-		var photo: Rect2 = Rect2(x, cursor, body, photo_height)
-		if photo.end.y >= page_rect.position.y:
-			var clipped: Rect2 = photo.intersection(page_rect)
-			var region: Rect2 = Rect2(
-				(clipped.position - photo.position) / photo.size * image.get_size(),
-				clipped.size / photo.size * image.get_size()
-			)
-			draw_texture_rect_region(image, clipped, region)
-		cursor += photo_height + 10
+	if picture.y > 0:
+		var left: float = x + (body - picture.x) * 0.5
+		draw_texture_rect(image, Rect2(Vector2(left, cursor), picture), false)
+		cursor += picture.y + 10
 	if not description.is_empty():
 		var writing: Rect2 = Rect2(x, cursor, body, 100)
 		var p: TextParagraph = TextParagraph.new()

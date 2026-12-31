@@ -53,7 +53,7 @@ func _voices(player: PlayerScreen) -> void:
 	player.save.muted = false
 	player.save.levels["score"] = 0
 	player.save.levels["environment"] = 0
-	sound.listen(player.world, true)
+	sound.listen(player.world, Soundscape.Mode.WORLD)
 	var capture: AudioEffectCapture = AudioEffectCapture.new()
 	capture.buffer_length = 1.5
 	var slot: int = AudioServer.get_bus_effect_count(0)

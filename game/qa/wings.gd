@@ -111,11 +111,24 @@ func _play(player: PlayerScreen, id: int) -> void:
 	_expect(game_view and game_view.id == id, "start pastime " + str(id))
 	if not game_view:
 		return
+	var checking: bool = player.menu.check_labels
+	player.menu.check_labels = true
 	await _capture("pastime" + str(id))
+	_expect(player.menu.short_labels.is_empty(), "workshop text fits " + str(id))
+	for key: String in player.menu.hits:
+		var rect: Rect2 = player.menu.hits[key]
+		_expect(
+			Rect2(Vector2.ZERO, player.menu.size).encloses(rect)
+			and player.menu.action_at(rect.get_center()) == key,
+			"workshop button " + key
+		)
+	player.menu.check_labels = checking
 	match id:
 		0:
 			player.command("turn/%d" % game_view.request.x)
 			player.command("turn/%d" % (game_view.request.y + 3))
+			await _capture("pastime_order")
+			_expect(player.menu.hits.has("turn/6"), "can put order into oven")
 			player.command("turn/6")
 			player.command("turn/6")
 			_expect(player.menu.activity == game_view and game_view.baking, "too early")
@@ -142,9 +155,13 @@ func _play(player: PlayerScreen, id: int) -> void:
 			for i: int in range(5):
 				if game_view.pattern & (1 << i):
 					player.command("turn/%d" % i)
+					if game_view.twigs == 1 << i:
+						await _capture("pastime_crystal")
 		3:
 			for i: int in range(3):
 				player.command("turn/%d" % i)
+				if i == 1:
+					await _capture("pastime_reflection")
 	_expect(id in player.save.souvenirs and player.menu.page == "gift", "earn souvenir " + str(id))
 	await _capture("gift" + str(id))
 	player.command("close")

@@ -98,6 +98,58 @@ async function soundcheck(game: GamePage) {
     const sample = await measure(label, 380);
     assert.ok(sample.peak < 0.001, label + " must be silent");
   }
+  async function musicAt(name: string) {
+    await game.at(name);
+    // Let the previous screen's audio tail leave the analyser.
+    await page.waitForTimeout(360);
+    const sample = await measure("score on " + name, 440);
+    assert.ok(sample.rms > 0.001, "missing music on " + name);
+  }
+  async function lessonMusic() {
+    // Leave only the music bus. Neither footsteps nor answer chimes can
+    // mask a break when switching between the timetable and a lesson.
+    for (const channel of ["environment", "effects"] as const) {
+      await key("ArrowDown");
+      await key("Home");
+      await game.until(([v]) => v.levels[channel] === 0, "mute " + channel);
+    }
+    assert.equal(game.view().levels.score, 100);
+    await key("Escape");
+    await game.at("play");
+    await key("KeyJ");
+    await musicAt("journal");
+    await key("KeyM");
+    await musicAt("map");
+    await key("KeyT");
+    await musicAt("schedule");
+    await reveal("school/0");
+    await game.click("school/0");
+    await game.until(([v]) => v.route === "school/0", "herbology route");
+    await page.keyboard.down("KeyG");
+    try {
+      await game.until(
+        ([v]) => !v.route && !!v.buttons.use,
+        "herbology teacher",
+        50000,
+      );
+    } finally {
+      await page.keyboard.up("KeyG");
+    }
+    await game.click("use");
+    await musicAt("lesson");
+    for (const answer of [1, 2, 0]) {
+      await game.click("answer/" + answer);
+      await game.next();
+    }
+    await game.until(([v]) => v.lessons.includes(0), "completed herbology");
+    await musicAt("lesson");
+    await game.click("schedule");
+    await musicAt("schedule");
+    await key("Escape");
+    await game.at("play");
+    await mixer();
+    await game.click("restore");
+  }
   async function ring(i: number) {
     await key("Digit" + (i + 1));
     const signal = await measure("bell " + (i + 1));
@@ -201,6 +253,7 @@ async function soundcheck(game: GamePage) {
     ([v]) => Object.values(v.levels).every((v) => v === 100),
     "restore channels",
   );
+  await lessonMusic();
   await game.click("sound");
   await game.until(([v]) => v.muted && v.page === "mix", "mute in place");
   await game.save("muted");

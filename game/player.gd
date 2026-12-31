@@ -376,11 +376,27 @@ func focus_changed(active: bool) -> void:
 			ui.pockets.cancel()
 
 
+func _audio_mode() -> Soundscape.Mode:
+	if not _focused_window or transfer:
+		return Soundscape.Mode.SILENT
+	if not menu or not menu.visible:
+		return Soundscape.Mode.WORLD
+	if menu.page == "pause":
+		return Soundscape.Mode.SILENT
+	if menu.activity is Recital:
+		return Soundscape.Mode.RECITAL
+	if menu.activity:
+		return Soundscape.Mode.SCORE if menu.activity.quiet else Soundscape.Mode.WORLD
+	if menu.conversation or menu.plays_sounds:
+		return Soundscape.Mode.WORLD
+	return Soundscape.Mode.SCORE
+
+
 func tick(delta: float) -> void:
 	if not sound:
 		return
+	sound.listen(world, _audio_mode())
 	if transfer:
-		sound.listen(world, false)
 		var key: StringName = controls.menu_move(delta)
 		if _focused_window and key:
 			transfer.navigate(key)
@@ -395,12 +411,6 @@ func tick(delta: float) -> void:
 		if context.ledger.available:
 			text = "Одна запись повреждена. Проверьте восстановленный прогресс в меню паузы."
 		ui.toast(text, 7.2)
-	var active: bool = not menu or not menu.visible or menu.conversation or menu.page == "mix"
-	var recital: bool = false
-	if menu and menu.visible and menu.activity:
-		active = not menu.activity.quiet
-		recital = menu.activity is Recital
-	sound.listen(world, _focused_window and active, recital)
 	if context.slumber() > 0 and ui:
 		ui.tick(delta)
 		return
@@ -748,7 +758,7 @@ func _magic_lesson(resident: int) -> void:
 func _close() -> void:
 	world.close_talk()
 	menu.close()
-	sound.listen(world, _focused_window)
+	sound.listen(world, _audio_mode())
 	ui.reset_focus()
 	controls.clear()
 

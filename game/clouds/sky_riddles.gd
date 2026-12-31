@@ -56,6 +56,13 @@ static func show(player: PlayerScreen, id: int, step: int = 0, retry: bool = fal
 	elif count > 1:
 		story += " Ход %d из %d." % [step + 1, count]
 	menu.open("cloud-riddle", TITLES[id], "Воздушный замок", story)
+	menu.plays_sounds = true
+	var picture := AtlasTexture.new()
+	picture.atlas = load("res://game/clouds/riddle_panels.svg") as Texture2D
+	var panel_height: float = picture.atlas.get_height() / float(STATIONS.size())
+	picture.region = Rect2(0, STATIONS.find(id) * panel_height, picture.atlas.get_width(), panel_height)
+	picture.filter_clip = true
+	menu.image = picture
 	menu.meta["station"] = id
 	menu.meta["step"] = step
 	if locked:
@@ -82,8 +89,11 @@ static func answer(player: PlayerScreen, choice: int) -> void:
 		show(player, id, 0, true)
 		menu.add("cloud-repeat", "Прочитать загадку", "scroll")
 		return
-	var tone: float = [0.76, 1.0, 1.32, 1.53][choice]
-	player.sound.play("star", 0.8, tone)
+	if id == 1:
+		player.sound.play("bell", 0.55, Soundscape.PITCH[choice] / 2033.0)
+	else:
+		var tone: float = [0.76, 1.0, 1.32, 1.53][choice]
+		player.sound.play("star", 0.8, tone)
 	if step + 1 < sequence.size():
 		show(player, id, step + 1)
 		return
@@ -95,6 +105,7 @@ static func answer(player: PlayerScreen, choice: int) -> void:
 	player.world.effects.celebrate(court.to_global(CloudPalace.SITES[id] + Vector3.UP * 1.7))
 	var count: int = player.save.cloud_seals.size()
 	menu.open("cloud-prize", TITLES[id], "Зажжено знаков · %d из 5" % count, "Знак засиял!")
+	menu.plays_sounds = true
 	offer_next(menu, player.save)
 
 

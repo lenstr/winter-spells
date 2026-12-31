@@ -3,6 +3,8 @@ extends Node
 
 ## Local effects travel through this player's bus, including the room
 ## response. Their gain and mute switch also affect already ringing notes.
+enum Mode { SILENT, SCORE, WORLD, RECITAL }
+
 const TRIM: Dictionary[String,float] = {
 	"wand": -15.0,
 	"bell": 16.0,
@@ -53,8 +55,10 @@ const STEP_RATES: Array[float] = [0.96, 1.08, 1.01, 1.05, 0.92, 1.03]
 var save: Progress
 var mix: SchoolMix
 var room: String = "yard"
-var performing: bool = false
-var active: bool = true
+var mode: Mode = Mode.WORLD
+var active: bool:
+	get:
+		return mode == Mode.WORLD or mode == Mode.RECITAL
 var wind: float = 2.0
 var hearth: float = 0.0
 var glide: float = 0.0
@@ -128,11 +132,10 @@ func balance(delta: float, divisor: float, duo: bool) -> void:
 	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(0.00001, _level)))
 
 
-func listen(stage: Stage, enabled: bool, recital: bool = false) -> void:
-	active = enabled
-	if _dialogue.stream_paused == enabled:
-		_dialogue.stream_paused = not enabled
-	performing = recital
+func listen(stage: Stage, next: Mode) -> void:
+	mode = next
+	if _dialogue.stream_paused == active:
+		_dialogue.stream_paused = not active
 	if not stage or not active:
 		return
 	var place: String = stage.clock.room.key if stage.clock.room else "yard"

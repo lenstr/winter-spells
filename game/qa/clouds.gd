@@ -72,8 +72,10 @@ func exercise() -> void:
 	await _capture("sky_riddle")
 	_solve([1])
 	_station(1)
+	await _capture("sky_chimes")
 	_solve([0, 2, 1, 0])
 	_station(2)
+	await _capture("sky_twins")
 	_solve([0])
 	_reward("tailwind")
 	_station(5)
@@ -86,8 +88,10 @@ func exercise() -> void:
 			await _capture("sky_flock")
 		_player.command("close")
 	_station(3)
+	await _capture("sky_moon")
 	_solve([2])
 	_station(5)
+	await _capture("sky_crown")
 	_solve([2])
 	_reward("starstep")
 	var restored: Progress = Progress.decode(save.encode(), 0)
@@ -150,6 +154,7 @@ func _station(index: int) -> void:
 
 func _solve(sequence: Array[int]) -> void:
 	var start: int = _player.save.cloud_seals.size()
+	_expect(_player.menu.image != null and _player.sound.active, "illustrated riddle with sound")
 	for choice: int in sequence:
 		_player.command("cloud-answer/%d" % choice)
 	_expect(_player.save.cloud_seals.size() == start + 1, "light seal %d" % (start + 1))

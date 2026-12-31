@@ -27,7 +27,7 @@ func _init(player: PlayerScreen) -> void:
 	player.menu.open("mix", "Громкость", label)
 	player.menu.activity = self
 	player.menu.reset_focus(ROWS[0])
-	player.sound.listen(player.world, true)
+	player.sound.listen(player.world, player._audio_mode())
 
 
 func choose(player: PlayerScreen, key: String) -> bool:

@@ -21,6 +21,7 @@ func exercise() -> void:
 		other.save.muted = true
 	print("AUDIO_UNLOCK ", AudioServer.get_driver_name(), " ", _rate)
 	await _delay(0.65)
+	await _lesson_music(player)
 	await _landscape(player)
 	await _sliders(player)
 	await _water(player)
@@ -58,6 +59,56 @@ func _amplitude(samples: PackedVector2Array, hz: float) -> float:
 		var pair: Vector2 = samples[i]
 		sum += Vector2.from_angle(i * step) * (pair.x + pair.y)
 	return sum.length() / maxi(1, samples.size())
+
+
+func _lesson_music(player: PlayerScreen) -> void:
+	# Isolate the score. A click, a correct answer or a nearby torch
+	# must never be enough to pass this check.
+	player.save.levels["effects"] = 0
+	player.save.levels["environment"] = 0
+	await _delay(0.45)
+	player.command("schedule")
+	await _hear_theme(player, "schedule")
+	var sheet := LessonSheet.new(player, 0)
+	await _hear_theme(player, "lesson")
+	for answer: int in sheet.lesson.solution:
+		player.command("answer/%d" % answer)
+	_expect(sheet.lesson.finished(), "herbology completed")
+	await _hear_theme(player, "lesson")
+	player.command("schedule")
+	await _hear_theme(player, "schedule")
+	SpellSyllabus.overview(player, 0)
+	await _hear_theme(player, "spells")
+	player.command("study/open/mouse")
+	await _hear_theme(player, "exercise")
+	player.command("start")
+	await _hear_theme(player, "exercise")
+	player.command("close")
+	player.command("journal")
+	await _hear_theme(player, "journal")
+	player.command("map")
+	await _hear_theme(player, "map")
+	player.save.levels["score"] = 0
+	await _delay(0.35)
+	_expect(_power(await _hear(0.32)).length() < 0.0001, "music slider mutes the map")
+	player.save.levels["score"] = 100
+	player.command("close")
+	NorthRiddles.ask(player, 0)
+	await _hear_theme(player, "north-riddle")
+	player.command("north-answer/0")
+	await _hear_theme(player, "north-lit")
+	player.command("close")
+	player.save.levels["effects"] = 100
+	player.save.levels["environment"] = 100
+
+
+func _hear_theme(player: PlayerScreen, expected: String) -> void:
+	player.tick(0.016)
+	_expect(player.menu.page == expected, "on page " + expected)
+	await _delay(0.24)
+	var power: float = _power(await _hear(0.32)).length()
+	print("SCORE RMS ", expected, " ", power)
+	_expect(power > 0.001 and _clock._theme.playing, "music during " + expected)
 
 
 func _landscape(player: PlayerScreen) -> void:
