@@ -29,6 +29,7 @@ static func open(player: PlayerScreen) -> void:
 	if save.reunited:
 		menu.add("cloud-letter", "Воздушный замок", "wing", "Секрет Эммы · " + world.clouds.caption())
 	world.thicket.journal(menu)
+	world.fox.journal(menu)
 	world.forest.journal(menu)
 	world.friends.journal(menu)
 	if save.chime:

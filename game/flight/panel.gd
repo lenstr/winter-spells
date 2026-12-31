@@ -44,8 +44,9 @@ static func draw(page: GameOverlay, flight: Pilot) -> void:
 	page.hit("broom" if flight.broom else "griffin", button)
 	page.keycap(button, "B" if flight.broom else "Y")
 	var action_text: String = flight.hint()
-	if flight.stage.clouds.can_dock():
-		action_text = flight.stage.clouds.hint()
+	if flight.stage.clouds.near_island():
+		_approach(page, flight.stage.clouds, short)
+		action_text = ""
 	if not race.active and action_text:
 		var max_width: float = maxf(148, page.size.x - 328)
 		var span: float = minf(page.size.x - 24, minf(252, max_width))
@@ -152,3 +153,17 @@ static func _caption(page: GameOverlay, flight: Pilot, y: float, stamp: String) 
 			)
 	elif flight.walker.destination:
 		page._compass()
+
+
+## The heading is a marker, never an action button. The rider flies into
+## the illuminated arch with the same stick as in ordinary free flight.
+static func _approach(page: GameOverlay, realm: CloudRealm, short: bool) -> void:
+	var bearing: Vector2 = realm.bearing()
+	var width: float = 226 if short or page.size.x < 560 else 276
+	var left: float = (page.size.x - width) * 0.5
+	var top: float = page.size.y - (60 if short else 214 if page.size.x < 560 else 86)
+	var box := Rect2(left, top, width, 40)
+	page.frame(box, page.INK, page.EDGE, 20, 1, 4)
+	SchoolActivity.arrow(page, box.position + Vector2(23, 20), bearing.normalized(), 11, page.MINT)
+	var label: String = "Лети к арке · %d м" % ceili(bearing.length())
+	page.words(box.grow_individual(-33, 0, -6, 0), label, 16, page.PAPER, page.BOLD)

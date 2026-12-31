@@ -60,7 +60,7 @@ func start(stage: Stage) -> void:
 	_focus = stage.lens
 	_save = stage.save
 	_pet = stage.traveller.pet
-	_pet.show()
+	stage.traveller.show_pet()
 	_pet.pace = 0
 	_pet.swimming = 0
 	_pet.global_position = hall.companion.global_position

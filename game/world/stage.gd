@@ -64,6 +64,7 @@ var errands: ValleyErrands
 var forest: ForbiddenForest
 var grove: BriarGrove
 var thicket: ThicketQuest
+var fox: FoxStory
 var clouds: CloudRealm
 var spire: HighSpire = HighSpire.new()
 var north: NorthCourt = NorthCourt.new()
@@ -228,6 +229,7 @@ func _setup_activities() -> void:
 	forest = ForbiddenForest.new(self)
 	grove = BriarGrove.new(self)
 	thicket = ThicketQuest.new(self)
+	fox = FoxStory.new(self)
 	LoadTrace.mark("interiors")
 	chime = ChimeStory.new(self)
 	flight = Pilot.new(self)
@@ -744,7 +746,7 @@ func close_talk() -> void:
 	_returning = 0.38
 	talking = -1
 	traveller.hero.show()
-	traveller.pet.show()
+	traveller.show_pet()
 	effects.show_wand = true
 	camera.transform = _eye
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
@@ -1121,6 +1123,13 @@ func advance(delta: float) -> void:
 	_weather(delta)
 	keep.turn(delta)
 	traveller.snow.advance(delta)
+	if spire.towers.active:
+		traveller.walk(delta)
+		spire.towers.advance()
+		contact.update(self)
+		effects.advance(delta, traveller.hero)
+		_light(delta)
+		return
 	if clouds.active or clouds.in_transit():
 		if clouds.in_transit():
 			clouds.approach(delta)
@@ -1219,6 +1228,7 @@ func advance(delta: float) -> void:
 		forest.advance(delta)
 		grove.advance(delta)
 		thicket.advance(delta)
+		fox.advance(delta)
 		depths.river.messenger.advance(delta)
 		chime.walk()
 	airschool.advance(delta)

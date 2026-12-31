@@ -2,8 +2,8 @@ extends SchoolProbe
 
 
 func exercise() -> void:
-	var hero: PlayerScreen = pupil()
-	var other: PlayerScreen = pupil(1) if game.players.size() > 1 else null
+	var hero: PlayerScreen = with_fox()
+	var other: PlayerScreen = with_fox(1) if game.players.size() > 1 else null
 	_fixture(hero)
 	hero.press(&"hero", true)
 	hero.press(&"hero", true)

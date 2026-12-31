@@ -65,6 +65,10 @@ var reunited: bool = false
 var met_sky_king: bool = false
 var cloud_seals: Array[int] = []
 var sky_friends: Array[int] = []
+var sky_letters: Array[int] = []
+var sky_delivered: Array[int] = []
+var sky_races: Array[int] = []
+var sky_plume: String = ""
 ## Resume inside the cell or along the river instead of in the courtyard.
 var captive: bool = false
 var cell_seconds: float = 0.0
@@ -72,10 +76,13 @@ var river_step: String = ""
 var river_letter: String = ""
 var heist: String = ""
 var thicket: String = ""
+var fox: String = ""
+var fox_lights: Array[int] = []
 var borrowed_broom: bool = false
 var grove_lights: Array[int] = []
 var grove_step: int = 0
 var spire_chimes: Array[int] = []
+var crown_lights: Array[int] = []
 var north_lights: Array[int] = []
 var river_crabs: Array[int] = []
 var river_distance: float = 0.0
@@ -185,7 +192,7 @@ static func _numbers(data: Variant, choices: Array) -> Array[int]:
 		var values: Array = data
 		var indexes: Dictionary[int, bool] = {}
 		for value: Variant in values:
-			var index: int = HeroProfile.index(value, School.YEAR, -1)
+			var index: int = HeroProfile.index(value, maxi(School.YEAR, choices.size()), -1)
 			if index >= 0:
 				indexes[index] = true
 		for i: int in choices:
@@ -243,12 +250,18 @@ static func decode(data: Variant, slot: int) -> Progress:
 	if not src.has("skills") and not save.house.is_empty():
 		save.skills = ["broom", "griffin", "team"]
 	save.spire_chimes = _numbers(src.get("spireChimes"), range(SpirePlan.NAMES.size()))
+	save.crown_lights = _numbers(src.get("crownLights"), range(CrownPlan.COUNT * CrownPlan.STOREYS))
 	save.north_lights = _numbers(src.get("northLights"), range(NorthPlan.NAMES.size()))
 	save.thicket = _enum(
 		src.get("thicket"), ["canopy", "flight", "centaur", "gnome", "hat", "return", "done"]
 	)
 	if save.thicket in ["flight", "centaur", "gnome", "hat", "return"]:
 		save.borrowed_broom = _flag(src.get("borrowedBroom"))
+	save.fox = _enum(src.get("fox"), ["whistle", "den", "friend"])
+	if save.fox == "den":
+		save.fox_lights = _numbers(src.get("foxLights"), range(3))
+	elif save.fox == "friend":
+		save.fox_lights = [0, 1, 2]
 	save.grove_lights = _numbers(src.get("groveLights"), range(3))
 	save.grove_step = HeroProfile.index(src.get("groveStep"), 4, 0)
 	save.souvenirs = _numbers(src.get("souvenirs"), range(4))
@@ -266,7 +279,12 @@ static func decode(data: Variant, slot: int) -> Progress:
 			save._restore_escape(src)
 	if save.reunited:
 		save.met_sky_king = _flag(src.get("metSkyKing"))
-		save.cloud_seals = _numbers(src.get("cloudSeals"), range(6))
+		# Keep the original crown id. Retire only the sun, even in old saves.
+		save.cloud_seals = _numbers(src.get("cloudSeals"), SkyRiddles.STATIONS)
+		save.sky_letters = _numbers(src.get("skyLetters"), range(6))
+		save.sky_delivered = _numbers(src.get("skyDelivered"), save.sky_letters)
+		save.sky_races = _numbers(src.get("skyRaces"), range(2))
+		save.sky_plume = _enum(src.get("skyPlume"), save.plumes())
 		save.sky_friends = _numbers(src.get("skyFriends"), range(4))
 	save.chime = _enum(src.get("chime"), CHIME)
 	save.errands = _flag(src.get("errands"))
@@ -319,6 +337,17 @@ func _restore_escape(src: Dictionary) -> void:
 		river_crabs = _numbers(src.get("riverCrabs"), range(3))
 
 
+func plumes() -> Array[String]:
+	var gifts: Array[String] = []
+	if sky_delivered.size() == 6:
+		gifts.append("aurora")
+	if 0 in sky_races:
+		gifts.append("blossom")
+	if 1 in sky_races:
+		gifts.append("comet")
+	return gifts
+
+
 func encode() -> Dictionary:
 	var data: Dictionary = {
 		"profile": profile.encode() if profile else null,
@@ -350,16 +379,23 @@ func encode() -> Dictionary:
 		"metSkyKing": met_sky_king,
 		"cloudSeals": cloud_seals,
 		"skyFriends": sky_friends,
+		"skyLetters": sky_letters,
+		"skyDelivered": sky_delivered,
+		"skyRaces": sky_races,
+		"skyPlume": sky_plume,
 		"captive": captive,
 		"cellElapsed": cell_seconds,
 		"riverStep": river_step,
 		"riverLetter": river_letter,
 		"heist": heist,
 		"thicket": thicket,
+		"fox": fox,
+		"foxLights": fox_lights,
 		"borrowedBroom": borrowed_broom,
 		"groveLights": grove_lights,
 		"groveStep": grove_step,
 		"spireChimes": spire_chimes,
+		"crownLights": crown_lights,
 		"northLights": north_lights,
 		"riverDistance": river_distance,
 		"riverCheckpoint": river_checkpoint,

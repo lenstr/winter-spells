@@ -2,9 +2,9 @@ extends SchoolProbe
 
 
 func exercise() -> void:
-	var player: PlayerScreen = pupil()
+	var player: PlayerScreen = with_fox()
 	if game.players.size() > 1:
-		await _partners(player, pupil(1))
+		await _partners(player, with_fox(1))
 		return
 	await _hike(player)
 	await _flight(player, -1, "homecoming")

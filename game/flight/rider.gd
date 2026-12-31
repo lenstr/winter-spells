@@ -147,7 +147,17 @@ func _griffin(pilot: Pilot, hero: SchoolActor, delta: float) -> void:
 		var tip: Vector3 = griffin.joint(
 			"wing_%d" % i, Vector3(3.21, 0.66 * griffin.wing_flex, 0.24)
 		)
-		_trail(_left if i == 0 else _right, tip, pilot.speed * pilot.lift, _wing_tone, 39)
+		var design: String = pilot.stage.save.sky_plume
+		var tint: Color = _wing_tone
+		match design:
+			"aurora":
+				tint = Color.from_hsv(0.52 + 0.21 * sin(pilot.stage.time * 2.7 + i), 0.94, 1)
+			"blossom":
+				tint = Color("ff4399") if i == 0 else Color("c854ff")
+			"comet":
+				tint = Color("ff7c15") if i == 0 else Color("ffda39")
+		var power: float = pilot.speed if not design else 0.35 + pilot.speed * 0.88
+		_trail(_left if i == 0 else _right, tip, power * pilot.lift, tint, 39 if not design else 64)
 
 
 func _steep_pitch(climb: float) -> float:

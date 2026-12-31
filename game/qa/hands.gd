@@ -22,7 +22,7 @@ func exercise() -> void:
 	if right:
 		_button(7, JOY_BUTTON_A, true)
 		_button(7, JOY_BUTTON_A, false)
-	await _frames(3)
+	await _wait_for_assembly()
 	_expect(left.world != null and left.world.assembly != null, "controller submits wardrobe")
 	if not left.world or not left.world.assembly:
 		return

@@ -339,7 +339,7 @@ func _cross() -> void:
 	_stage.lights.visible = not below
 	_stage.camera.environment = water.water if below else null
 	_stage.camera.far = view_range(_save.economy) if below else 380.0
-	_walker.pet.visible = not below
+	_walker.show_pet(not below)
 	_stage.reachable.clear()
 	_stage.target = -1
 	_stage.reflections.invalidate()

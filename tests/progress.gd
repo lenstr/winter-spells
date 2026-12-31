@@ -157,14 +157,21 @@ func _sky() -> void:
 	save.friendship = "dive"
 	save.rescue = "pearl"
 	save.met_sky_king = true
-	save.cloud_seals = [1, 3, 5]
+	save.cloud_seals = [1, 3, 4, 5]
 	save.sky_friends = [1, 2]
 	var before: Progress = Progress.decode(save.encode(), 0)
 	expect(not before.met_sky_king and before.cloud_seals.is_empty(), "Emma must receive her bracelet")
 	save.reunited = true
 	save.learn("tailwind")
+	save.sky_letters = [0, 2, 3, 9]
+	save.sky_delivered = [0, 1, 2]
+	save.sky_races = [1, 1, 8]
+	save.sky_plume = "comet"
 	var old: Progress = Progress.decode(save.encode(), 0)
 	expect(old.met_sky_king and old.sky_friends == [1, 2] and old.knows("tailwind"), "old ending")
+	expect(old.cloud_seals == [1, 3, 5], "remove the sun but preserve the crown")
+	expect(old.sky_delivered == [0, 2] and old.sky_letters == [0, 2, 3], "only found letters can arrive")
+	expect(old.sky_races == [1] and old.sky_plume == "comet", "keep the earned plume")
 	save.rescue = "prison"
 	save.river_step = "surfaced"
 	save.river_letter = "read"

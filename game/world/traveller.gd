@@ -92,6 +92,7 @@ func setup(context: SchoolSession, record: Progress, input: Controls, lens: Came
 	pet.name = "Companion"
 	add_child(hero)
 	add_child(pet)
+	show_pet()
 	add_child(snow)
 	dress()
 	home()
@@ -106,8 +107,27 @@ func dress() -> void:
 		snow.reset()
 	season = School.season(save.day)
 	hero.outfit(save, season)
-	pet.show_model("mounts", ("cat_" if save.player else "fox_") + season)
+	pet.show_model("mounts", "fox_" + season)
 	_dye_scarf()
+
+
+## A landing, a return from the lake or a conversation can restore
+## a companion, but only the rescue can introduce one.
+func show_pet(present: bool = true) -> void:
+	pet.visible = present and save.fox == "friend"
+
+
+func call_pet() -> void:
+	show_pet()
+	_pet_point = _pet_goal()
+	_pet_mask = secret_mask
+	_pet_speed = 0
+	_trail.clear()
+	pet.position = paths.ground(_pet_point, _pet_mask)
+	pet.rotation.y = yaw + 2.2
+	pet.pace = 0
+	pet.swimming = 0
+	pet.animate(0)
 
 
 ## Turn into one of HeroForm.IDS, or back into the wizard with an empty id.
@@ -585,6 +605,8 @@ func _pet_goal() -> Vector2:
 
 
 func _follow_pet(delta: float) -> void:
+	if not pet.visible:
+		return
 	var aim: Vector2 = _pet_goal()
 	if paths.clear_segment(_pet_point, aim, _pet_mask):
 		_trail.clear()

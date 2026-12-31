@@ -18,6 +18,11 @@ static func together(stage: Stage, other: Stage) -> bool:
 		return stage.assembly != null and other.assembly != null
 	if not stage.traveller.hero.visible or not other.traveller.hero.visible:
 		return false
+	if stage.spire.towers.active or other.spire.towers.active:
+		return (
+			stage.spire.towers.active and other.spire.towers.active
+			and stage.spire.towers.level == other.spire.towers.level
+		)
 	if stage.clouds.in_transit() or other.clouds.in_transit():
 		return false
 	if stage.clouds.active or other.clouds.active:
@@ -102,7 +107,7 @@ func _dress_partner(other: Stage) -> void:
 		return
 	_partner_model = current
 	_world.partner.outfit(other.save, companion.season)
-	_world.partner_pet.show_model("mounts", ("cat_" if other.save.player else "fox_") + companion.season)
+	_world.partner_pet.show_model("mounts", "fox_" + companion.season)
 
 
 func _hide_partner() -> void:

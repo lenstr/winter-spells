@@ -15,9 +15,9 @@ var _frames_seen: int = 0
 
 
 func exercise() -> void:
-	var player: PlayerScreen = pupil()
+	var player: PlayerScreen = with_fox()
 	if game.players.size() == 2:
-		await _pair(player, pupil(1))
+		await _pair(player, with_fox(1))
 		return
 	# The two halves are independent and may run side by side.
 	var args: PackedStringArray = OS.get_cmdline_user_args()

@@ -5,6 +5,7 @@ const SCENARIOS: Dictionary[String, String] = {
 	"--burrow": "burrow",
 	"--heist": "palace_heist",
 	"--thicket": "thicket",
+	"--fox": "fox",
 	"--spire": "spire",
 	"--north": "north",
 	"--grove": "grove",

@@ -4,17 +4,18 @@ extends Node3D
 const KING: int = 10
 const EXIT: int = 11
 const TITLE: String = "Воздушный замок"
-const ENTRY: Vector2 = Vector2(0, 17.8)
+const ENTRY: Vector2 = Vector2(0, 24)
 const AIR: float = Pilot.CEILING - 1
-const LANDING_TIME: float = 2.1
+const LANDING_TIME: float = 1.65
+const SKY_FLOOR: float = Pilot.CEILING - 9
+const GLIDE_START: float = 60.0
 var active: bool = false
 var court: CloudCourt
 var _sea: CloudSea
 var _world: Stage
 var _seen: bool = false
 var _land: float = 0
-var _duration: float
-var _arc: float
+var _air: Vector3
 var _approach: Vector3
 var _moor: Transform3D
 var _approach_camera: Transform3D
@@ -34,7 +35,7 @@ static func invitation(player: PlayerScreen) -> void:
 	var word: String = "должен" if player.save.hero == 1 else "должна"
 	var story: String = (
 		"Ты %s взлететь на грифоне высоко-высоко, до самых облаков. " % word
-		+ "На высоте 720 метров ты увидишь Воздушный замок! Там живут целая стая грифонов и Воздушный король. "
+		+ "На высоте 720 метров ты увидишь Воздушный замок! Лети прямо к арке, и грифон сам сядет во дворе. Там живут грифоны и Воздушный король. "
 		+ "Погуляй по королевству, поговори с ним. Решишь его загадки — научишься новым заклинаниям."
 	)
 	menu.open("cloud-letter", "Эмма", "Секрет под облаками", story)
@@ -49,10 +50,10 @@ static func invitation(player: PlayerScreen) -> void:
 
 
 func caption() -> String:
-	return "Знаки · %d из 6" % _world.save.cloud_seals.size()
+	return "Знаки · %d из 5" % _world.save.cloud_seals.size()
 
 
-func can_dock() -> bool:
+func near_island() -> bool:
 	var pilot: Pilot = _world.flight
 	return (
 		_seen and _world.save.reunited and pilot.active and pilot.at.y >= AIR
@@ -63,6 +64,15 @@ func can_dock() -> bool:
 
 func in_transit() -> bool:
 	return _land > 0
+
+
+## The final stretch lies on the island's map, not over a second
+## stretch of the school. Keep the rider's departure point underneath.
+func on_final(pilot: Pilot) -> bool:
+	return (
+		near_island() and absf(_air.x) < 23 and _air.z <= 166
+		and pilot.velocity.dot(SchoolPaths.flat(court.basis.z)) < -0.5
+	)
 
 
 func _summon() -> void:
@@ -80,8 +90,9 @@ func _summon() -> void:
 
 func _face_rider(pilot: Pilot) -> void:
 	court.rotation.y = pilot.yaw
-	court.position = pilot.at - court.basis.z * 112
-	court.position.y = Pilot.CEILING
+	_air = Vector3.BACK * 166
+	court.position = pilot.at - court.basis * _air
+	court.position.y = SKY_FLOOR
 
 
 func sky(delta: float) -> void:
@@ -103,32 +114,49 @@ func sky(delta: float) -> void:
 		return
 	if not _seen:
 		_summon()
-	elif height < 540:
-		# Follow turns only while the island is still above the field of view.
+	elif height < 600:
 		_face_rider(pilot)
-	# The enchanted island drifts clear of the rider's airspace. Only the
-	# griffin's approach takes the rider through the landing arch.
-	var offset: Vector2 = SchoolPaths.flat(pilot.at - court.position)
-	if offset.length() < 59:
-		var push: Vector2 = offset.normalized() * (offset.length() - 59)
-		court.position += Vector3(push.x, 0, push.y)
+	else:
+		_fly_to_gate(pilot, delta)
 	court.palace.animate(delta)
+	# Stagger the crowd and navigation graph during the ascent.
+	if height >= 520 and not court.king:
+		court.populate()
+	elif height >= 620:
+		court.prepare_paths()
 	if court.king:
 		court.advance(_world, delta)
-	if height >= AIR and not pilot.landing.is_finite():
+	if near_island():
 		_world.traveller.location = "У Воздушного замка"
 
 
-func embark() -> void:
-	if not can_dock() or in_transit():
-		return
-	var pilot: Pilot = _world.flight
+## Above the clouds the flight has its own bounds. Even if the school map
+## runs out underneath us, every metre flown brings the arch closer.
+func _fly_to_gate(pilot: Pilot, delta: float) -> void:
+	var movement := Vector3(pilot.velocity.x, 0, pilot.velocity.y)
+	_air += court.basis.inverse() * movement * delta
+	var inbound: bool = on_final(pilot)
+	if inbound and _air.z < 112:
+		# The wind helps line up the wings with the narrow gateway.
+		_air.x = move_toward(_air.x, 0, movement.length() * delta * 0.44)
+	_air.x = clampf(_air.x, -220, 220)
+	_air.z = clampf(_air.z, GLIDE_START if near_island() else 92.0, 294)
+	court.position = pilot.at - court.basis * _air
+	court.position.y = SKY_FLOOR
+	if inbound and _air.z <= GLIDE_START and absf(_air.x) < 14:
+		_land_at_gate(pilot)
+
+
+func bearing() -> Vector2:
+	var gate: Vector3 = court.to_global(Vector3(0, 0, 36))
+	var toward: Vector3 = (gate - _world.flight.at).rotated(Vector3.UP, -_world.flight.yaw)
+	return SchoolPaths.flat(toward)
+
+
+func _land_at_gate(pilot: Pilot) -> void:
 	_approach = pilot.at
 	_moor = court.transform
-	var local: Vector3 = court.to_local(_approach)
-	_arc = atan2(local.x, local.z)
-	_duration = LANDING_TIME + absf(_arc) * 0.94
-	_land = _duration
+	_land = LANDING_TIME
 	_start_yaw = pilot.yaw
 	_approach_camera = _world.camera.transform
 	_world.traveller.controls.clear()
@@ -143,20 +171,17 @@ func embark() -> void:
 func approach(delta: float) -> void:
 	var pilot: Pilot = _world.flight
 	_land = maxf(0, _land - delta)
-	var t: float = smoothstep(0, 1, 1 - _land / _duration)
-	# Swing around the towers outside their radius before lining up with the arch.
-	var angle: float = _arc * (1 - smoothstep(0, 0.64, t))
-	var out: Vector3 = court.basis.z.rotated(Vector3.UP, angle)
-	var distance: float = SchoolPaths.flat(_approach - court.position).length()
-	var wide: float = smoothstep(0.1, 1.2, absf(_arc)) * 22
-	var turn: float = lerpf(distance, 61, 0.42) + wide
-	var radius: float = bezier_interpolate(distance, turn, 55 + wide, 21, t)
-	var height: float = bezier_interpolate(_approach.y - court.position.y, 14, 4, 0, t)
-	pilot.at = court.position + out * radius + Vector3.UP * height
-	pilot.yaw = lerp_angle(_start_yaw, court.rotation.y + _arc, smoothstep(0, 0.34, t)) + angle - _arc
-	pilot.lift = 1 - smoothstep(0.82, 1, t)
+	var t: float = 1 - _land / LANDING_TIME
+	var out: Vector3 = court.basis.z
+	var end: Vector3 = court.to_global(Vector3(ENTRY.x, 0, ENTRY.y))
+	# Centre the rider before the arch. Fold the wings as the feet touch down.
+	var high: Vector3 = end + out * 26 + Vector3.UP * 6
+	var low: Vector3 = end + out * 8 + Vector3.UP * 0.5
+	pilot.at = _approach.bezier_interpolate(high, low, end, t)
+	pilot.yaw = lerp_angle(_start_yaw, court.rotation.y, smoothstep(0, 0.48, t))
+	pilot.lift = 1 - smoothstep(0.55, 1, t)
 	pilot._pose(delta)
-	var eye: Vector3 = pilot.at + out * 10 + Vector3.UP * 4
+	var eye: Vector3 = pilot.at + out * lerpf(10, 5, t) + Vector3.UP * 2.9
 	var next := Transform3D(Basis.IDENTITY, eye).looking_at(pilot.at - out * 4 + Vector3.UP * 2)
 	_world.camera.transform = _approach_camera.interpolate_with(next, smoothstep(0, 0.34, t))
 	court.palace.animate(delta)
@@ -173,6 +198,7 @@ func _arrive() -> void:
 	_seen = false
 	court.transform = Transform3D(Basis.IDENTITY, Vector3.UP * Pilot.CEILING)
 	court.populate()
+	court.prepare_paths()
 	_last_secret = walker.secret_mask
 	walker.paths = court.paths
 	walker.place(ENTRY)
@@ -193,6 +219,7 @@ func depart() -> void:
 		return
 	var walker: Traveller = _world.traveller
 	active = false
+	court.post.stop()
 	_target = -1
 	walker.restore()
 	walker.paths = _world.flight.paths
@@ -200,6 +227,9 @@ func depart() -> void:
 	_world.flight.depart_clouds()
 	_world._returning = 0
 	court.transform = _moor
+	_air = Vector3.BACK * (GLIDE_START + 12)
+	court.position = _world.flight.at - court.basis * _air
+	court.position.y = SKY_FLOOR
 	_seen = true
 	_sea.follow(_world.flight.at, _world.time)
 	_world.sound.play("lift", 0.82)
@@ -213,7 +243,9 @@ func walk(delta: float) -> void:
 	var hero: Vector3 = _world.traveller.hero.position
 	_target = -1
 	var closest: float = 3.75
-	for index: int in range(EXIT + 1):
+	for index: int in range(SkyPost.END):
+		if index >= SkyPost.LETTER and (index - SkyPost.LETTER) in _world.save.sky_letters:
+			continue
 		var distance: float = hero.distance_to(court.to_global(_point(index)))
 		if distance < closest:
 			_target = index
@@ -221,6 +253,8 @@ func walk(delta: float) -> void:
 
 
 func _point(id: int) -> Vector3:
+	if id > EXIT:
+		return SkyPost.point(id)
 	if id < 6:
 		return CloudPalace.SITES[id]
 	if id < KING:
@@ -229,6 +263,8 @@ func _point(id: int) -> Vector3:
 
 
 func _title(id: int) -> String:
+	if id > EXIT:
+		return SkyPost.title(id)
 	if id < 6:
 		return SkyRiddles.TITLES[id]
 	if id < KING:
@@ -248,10 +284,12 @@ func _guide(id: int) -> void:
 
 
 func hint() -> String:
-	if can_dock():
-		return "В Воздушный замок"
 	if not active or _target < 0:
 		return ""
+	if _target >= SkyPost.LETTER:
+		return "Взять письмо"
+	if _target > EXIT:
+		return "Поговорить · " + _title(_target)
 	if _target == KING:
 		return "Поговорить с королём"
 	if _target == EXIT:
@@ -274,14 +312,16 @@ func tap(player: PlayerScreen, cursor: Vector2) -> bool:
 
 
 func use(player: PlayerScreen) -> void:
-	if can_dock():
-		embark()
-		return
 	if not active or _target < 0:
 		return
 	_world.traveller.cancel()
 	_world.traveller.controls.clear()
-	if _target == EXIT:
+	court.post.stop()
+	if _target == SkyRiddles.POST:
+		court.post.letters(player.menu, player.save)
+	elif _target > EXIT:
+		court.post.interact(player, _target)
+	elif _target == EXIT:
 		depart()
 	elif _target == KING:
 		SkyRiddles.king(player)
@@ -320,7 +360,12 @@ func _pet(player: PlayerScreen, id: int) -> void:
 func map(menu: SchoolMenu) -> void:
 	menu.open("cloud-map", TITLE, caption())
 	menu.add("cloud-go/10", "К королю", "crest", "У трона")
-	for id: int in range(6):
+	menu.add("cloud-go/12", "Во дворец", "shield", "Стражи и Лабиринт ветров")
+	menu.add("cloud-post", "Письма на ветру", "scroll", SkyPost.progress(_world.save))
+	menu.add("cloud-village", "Дома над облаками", "heart", "Жители и забеги в полях")
+	if not _world.save.plumes().is_empty():
+		menu.add("cloud-colours", "Узоры крыльев", "star8")
+	for id: int in SkyRiddles.STATIONS:
 		var lit: bool = id in _world.save.cloud_seals
 		menu.add("cloud-go/%d" % id, _title(id), SkyRiddles.ICONS[id], "", false, lit)
 	for id: int in range(4):
@@ -340,6 +385,11 @@ func command(player: PlayerScreen, key: String) -> void:
 	if not active:
 		return
 	var menu: SchoolMenu = player.menu
+	if action == "cloud-end" and court.post.race >= 0:
+		court.post.stop()
+		_world.traveller.cancel()
+		_world.advice.emit("Забег окончен. Возвращайся к тренеру за новой попыткой!", 2.8)
+		return
 	if action == "cloud-map":
 		_world.close_talk()
 		map(menu)
@@ -350,8 +400,24 @@ func command(player: PlayerScreen, key: String) -> void:
 	match action:
 		"cloud-go":
 			player._close()
-			if id >= 0 and id <= EXIT:
+			if id >= 0 and id < SkyPost.END:
+				court.post.stop()
 				_guide(id)
+		"cloud-post":
+			_world.close_talk()
+			court.post.letters(menu, player.save)
+		"cloud-village":
+			court.post.directory(menu, player.save)
+		"cloud-colours":
+			court.post.colours(menu, player.save)
+		"cloud-dye":
+			var pattern: String = key.get_slice("/", 1)
+			player.save.sky_plume = pattern if pattern in player.save.plumes() else ""
+			player.context.ledger.store()
+			court.post.colours(menu, player.save)
+		"cloud-start":
+			player._close()
+			court.post.start(_world, id)
 		"cloud-leave":
 			player._close()
 			depart()

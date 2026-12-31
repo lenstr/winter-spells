@@ -93,6 +93,10 @@ func shell(hall: NorthPlan.Room) -> void:
 	var radius: float = minf(span.x, span.y) * 0.5 - 0.32
 	var length: float = maxf(span.x, span.y)
 	var bays: int = maxi(1, roundi(length / 6))
+	# An odd count puts a pillar in the middle of a side doorway.
+	var entrances: int = NorthPlan.WEST | NorthPlan.EAST if lengthwise else NorthPlan.NORTH | NorthPlan.SOUTH
+	if bays % 2 and hall.doors & entrances:
+		bays += 1
 	for i: int in range(bays):
 		var base: Vector3 = walk * (length * ((i + 0.5) / bays - 0.5))
 		_arch(base, cross, radius, 5.85, 1.98)

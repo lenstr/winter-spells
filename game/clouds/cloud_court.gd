@@ -3,7 +3,7 @@ extends Node3D
 
 ## The king and his flock live on the island, not on the school map below.
 const THRONE: Vector3 = Vector3(0, 0, -15)
-const GATE: Vector3 = Vector3(0, 0, 23)
+const GATE: Vector3 = Vector3(0, 0, 32)
 const ROOSTS: Array[Vector3] = [
 	Vector3(-8, 0, 8), Vector3(8, 0, 8), Vector3(-8, 0, -7), Vector3(8, 0, -7)
 ]
@@ -12,6 +12,7 @@ const GOLD: Color = Color("ffc362")
 const PEARL: Color = Color("fff7de")
 const BLUE: Color = Color("285893")
 
+var post: SkyPost
 var paths: SchoolPaths
 var palace: CloudPalace
 var king: Node3D
@@ -54,7 +55,14 @@ func populate() -> void:
 	for i: int in range(CloudPalace.SITES.size()):
 		_sign(CloudPalace.SITES[i] + Vector3.UP * 3.05, SkyRiddles.TITLES[i])
 	_halo = NorthArt.make(self, "cloud_spark", _beacon, true)
-	_map()
+	post = SkyPost.new()
+	add_child(post)
+	post.populate()
+
+
+func prepare_paths() -> void:
+	if not paths:
+		paths = palace.paths()
 
 
 func _sign(at: Vector3, text: String) -> void:
@@ -72,55 +80,31 @@ func _sign(at: Vector3, text: String) -> void:
 	_signs.append(signpost)
 
 
-func _map() -> void:
-	# Separate survey at the actual height of the court. No column of air
-	# beneath the island becomes a wall, a destination or a landing spot.
-	var plan := Node3D.new()
-	plan.position.y = Pilot.CEILING
-	var floor_piece := FloorRegion.new()
-	floor_piece.zone = "cloud_court"
-	floor_piece.location = "Воздушный замок"
-	plan.add_child(floor_piece)
-	NorthPlan._box(floor_piece, Vector3.ZERO, Vector3(51, 0.1, 49))
-	var solid := StaticBody3D.new()
-	solid.collision_layer = 1
-	plan.add_child(solid)
-	for site: Vector3 in CloudPalace.SITES:
-		NorthPlan._box(solid, site + Vector3.UP, Vector3(2.6, 2, 2.6))
-	for bird: Vector3 in ROOSTS:
-		NorthPlan._box(solid, bird + Vector3.UP, Vector3(2.1, 2, 2.3))
-	NorthPlan._box(solid, THRONE + Vector3(0, 1, -1.6), Vector3(3.1, 2, 5))
-	paths = SchoolPaths.new(null, null, plan, 0.5)
-	plan.free()
-
-
 func advance(world: Stage, delta: float) -> void:
 	var t: float = world.time
 	var hero: Vector3 = to_local(world.traveller.hero.position)
+	post.advance(world, delta, hero)
 	var facing: float = atan2(-hero.x, THRONE.z - hero.z)
 	king.rotation.y = lerp_angle(king.rotation.y, facing, 1.0 - exp(-delta * 5))
 	_head.position.y = 1.82 + sin(t * 2.7) * 0.026
 	_head.rotation.z = 0.06 * sin(t * 2.4)
 	if world.in_dialogue():
 		_head.rotation.x = sin(t * 11) * 0.042
-	var unsolved: int = CloudPalace.SITES.size() - world.save.cloud_seals.size()
-	var awaiting: bool = (
-		not world.save.met_sky_king
-		or (unsolved <= 3 and not world.save.knows("tailwind"))
-		or (unsolved == 0 and not world.save.knows("starstep"))
-	)
+	var awaiting: bool = not world.save.met_sky_king or not SkyRiddles.pending(world.save).is_empty()
 	_halo.visible = awaiting and not world.in_dialogue()
 	_halo.position = THRONE + Vector3.UP * (4.38 + sin(t * 2.2) * 0.13)
 	_halo.rotation.y = t * 1.32
 	for i: int in range(_signs.size()):
 		var label: Label3D = _signs[i]
 		var gap: float = hero.distance_to(label.position)
-		label.visible = not world.in_dialogue() and (gap < 16 or i == 0)
+		label.visible = not world.in_dialogue() and (gap < 16 or (i == 0 and gap < 45))
 		if i >= 6:
 			label.modulate = GOLD if (i - 6) in world.save.cloud_seals else PEARL
 	for i: int in range(flock.size()):
 		var bird: SchoolActor = flock[i]
 		if i < ROOSTS.size():
+			if hero.length_squared() > 100.0 * 100.0:
+				continue
 			var near: bool = hero.distance_to(bird.position) < 6
 			var home: float = signf(bird.position.x) * 2.21
 			var diff: Vector3 = bird.position - hero

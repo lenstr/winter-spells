@@ -35,6 +35,7 @@ static func tower(art: NorthArt, base: Vector3, height: float, width: float, roo
 
 
 static func skyline(art: NorthArt) -> void:
+	CrownArt.skyline(art)
 	# Flying buttresses connect the high turrets above the old clock.
 	for side: int in [-1, 1]:
 		var inner := Vector3(9 * side, 15, -60)

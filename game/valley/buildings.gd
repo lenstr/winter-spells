@@ -134,7 +134,7 @@ func crafting(value: bool) -> void:
 	_stage.traveller.cancel()
 	_stage.traveller.velocity = Vector2.ZERO
 	_stage.traveller.hero.visible = not value
-	_stage.traveller.pet.visible = not value
+	_stage.traveller.show_pet(not value)
 	_stage.effects.show_wand = not value
 	if value:
 		_stage.reflections.invalidate()

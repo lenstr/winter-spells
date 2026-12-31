@@ -348,6 +348,7 @@ func _upper() -> void:
 		if zone == "class%d" % i:
 			here = "school/%d" % i
 	_link("atlas/castle", "Классы и Большой зал", "academy")
+	_link("spire-go/40", "Десять башен", "ascend")
 	_link("school/4", "Сад светлячков", "spark")
 
 

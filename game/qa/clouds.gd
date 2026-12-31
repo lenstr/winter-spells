@@ -22,7 +22,7 @@ func exercise() -> void:
 			return
 		_rise(23.0)
 		_expect(absf(_pilot.at.y - 720) < 0.1, "ceiling " + mount)
-		_expect(not _realm.court and not _realm.can_dock(), "invisible before reunion on " + mount)
+		_expect(not _realm.court and not _realm.near_island(), "invisible before reunion on " + mount)
 		if mount == "griffin":
 			await _capture("sky_before")
 		_player.command(mount)
@@ -44,24 +44,18 @@ func exercise() -> void:
 	_rise(15.7)
 	await _capture("sky_climb")
 	_rise(5)
-	_expect(_realm.can_dock() and _realm.court.visible, "castle at the ceiling")
-	_expect(_player.hint() == "В Воздушный замок", "invitation in the air")
+	_expect(_realm.near_island() and _realm.court.visible, "castle at the ceiling")
+	_expect(_player.hint().is_empty(), "no boarding button")
 	await _capture("sky_castle")
+	_expect(not _player.ui.hits.has("use"), "fly directly without using a menu")
+	await _fly_in()
 	var above: Vector3 = _pilot.at
-	var button: Rect2 = _player.ui.hits.get("use", Rect2())
-	_expect(button.has_area(), "boarding control is visible")
-	var touch: bool = "--touch" in OS.get_cmdline_user_args()
-	_player.pointer_down(3, button.get_center(), touch)
-	_player.pointer_up(3, button.get_center())
-	simulate(_player, 1.5)
-	await _capture("sky_arch")
-	simulate(_player, 1.1)
 	_expect(_realm.active and not _pilot.active, "land in the kingdom")
 	if not _realm.active:
 		return
 	await _capture("sky_court")
 	_expect(_realm.court.flock.size() == 10, "ten griffins")
-	_expect(not _realm.court.paths.can_step(Vector2(27, 0)), "no walking off the edge")
+	_expect(not _realm.court.paths.can_step(Vector2(235, 0)), "no walking off the edge")
 	_expect(follow(_player), "walk to the throne")
 	simulate(_player, 0.45)
 	_player.command("use")
@@ -93,16 +87,18 @@ func exercise() -> void:
 		_player.command("close")
 	_station(3)
 	_solve([2])
-	_station(4)
-	_solve([1, 2, 0])
 	_station(5)
 	_solve([2])
 	_reward("starstep")
 	var restored: Progress = Progress.decode(save.encode(), 0)
-	_expect(restored.cloud_seals.size() == 6 and restored.sky_friends.size() == 4, "keep seals and memories")
+	_expect(restored.cloud_seals.size() == 5 and restored.sky_friends.size() == 4, "keep seals and memories")
 	_expect(restored.knows("tailwind") and restored.knows("starstep"), "keep both spells")
 	_player.command("map")
 	await _capture("sky_map")
+	_expect(not _player.menu.has_action("cloud-go/4"), "the sun riddle is retired")
+	if "--sky-post" in OS.get_cmdline_user_args():
+		await _post()
+		_player.command("map")
 	_player.command("cloud-go/11")
 	_expect(follow(_player), "reach the southern arch")
 	simulate(_player, 0.32)
@@ -110,7 +106,12 @@ func exercise() -> void:
 	simulate(_player, 0.55)
 	_expect(not _realm.active and _pilot.active, "return to flight")
 	_expect(_pilot.at.distance_to(above) < 0.5, "return above the same spot")
-	_circle_island()
+	_pilot.yaw += PI
+	await _fly_in(false)
+	_expect(_realm.active, "second landing")
+	_player.command("pause")
+	_player.command("cloud-leave")
+	_expect(_pilot.active and not _realm.active, "leave through the pause menu")
 	_player.command("griffin")
 	simulate(_player, 17)
 	_expect(not _pilot.active and not _realm.court.visible, "island vanishes on descent")
@@ -118,24 +119,18 @@ func exercise() -> void:
 	await _capture("sky_home")
 
 
-func _circle_island() -> void:
-	# Approach the back of the castle from just beyond the tallest tower.
-	var island: CloudCourt = _realm.court
-	island.position = _pilot.at + island.basis.z * 60
-	_player.command("use")
-	_expect(_realm.in_transit(), "begin a second approach")
-	var clear: bool = true
-	for step: int in range(360):
+func _fly_in(capture: bool = true) -> void:
+	_player.controls.keys[&"up"] = true
+	for step: int in range(600):
 		_player.tick(1.0 / 60)
-		if not _realm.in_transit():
+		if _realm.in_transit() or _realm.active:
 			break
-		var local: Vector3 = island.to_local(_pilot.at)
-		if local.z < 0 or absf(local.x) > 3:
-			clear = clear and SchoolPaths.flat(local).length() > 52
-	_expect(clear and _realm.active, "circle the towers and enter from the south")
-	_player.command("pause")
-	_player.command("cloud-leave")
-	_expect(_pilot.active and not _realm.active, "leave through the pause menu")
+	_player.controls.keys.clear()
+	_expect(_realm.in_transit(), "fly into the landing lane")
+	simulate(_player, 0.9)
+	if capture:
+		await _capture("sky_arch")
+	simulate(_player, 1.1)
 
 
 func _rise(seconds: float) -> void:
@@ -168,3 +163,84 @@ func _reward(id: String) -> void:
 	_player.command("cloud-cast/" + id)
 	simulate(_player, 0.55)
 	_expect(_player.world.spells.active(id), "cast " + id + " in the court")
+
+
+func _post() -> void:
+	var save: Progress = _player.save
+	_player.command("cloud-go/12")
+	_expect(follow(_player, 25), "reach the gate guard")
+	simulate(_player, 0.4)
+	await _capture("sky_guard")
+	_player.command("use")
+	_expect(_player.menu.page == "cloud-watch", "meet a griffin of the watch")
+	_player.command("cloud-post")
+	await _capture("sky_mail")
+	for i: int in [0, 3, 1, 2, 4, 5]:
+		_player.command("cloud-go/%d" % (SkyPost.LETTER + i))
+		var walker: Traveller = _player.world.traveller
+		_expect(walker.destination != "", "route to letter %d" % i)
+		if i == 0:
+			_player.controls.keys[&"right"] = true
+			simulate(_player, 0.79)
+			_player.controls.keys.clear()
+			_player.controls.keys[&"up"] = true
+			simulate(_player, 2.72)
+			_player.controls.keys.clear()
+			_expect(walker.point.y < -36, "enter the labyrinth by walking")
+			_player.controls.keys[&"guide"] = true
+			simulate(_player, 6)
+			_player.controls.keys.clear()
+			await _capture("sky_corridor")
+		_expect(follow(_player, 280), "walk to letter %d" % i)
+		simulate(_player, 0.32)
+		if i in [0, 3, 5]:
+			await _capture("sky_letter%d" % i)
+		_player.command("use")
+		_expect(i in save.sky_letters, "take letter %d" % i)
+		if i not in save.sky_letters:
+			return
+		_player.command("cloud-go/%d" % (SkyPost.VILLAGER + i))
+		_expect(follow(_player, 280), "walk to house %d" % i)
+		simulate(_player, 0.48)
+		if i in [0, 4]:
+			await _capture("sky_home%d" % i)
+		_player.command("use")
+		simulate(_player, 0.63)
+		_expect(i in save.sky_delivered, "deliver letter %d" % i)
+		if i in [0, 5]:
+			await _capture("sky_recipient%d" % i)
+		_player.command("cloud-post")
+	_expect(save.sky_plume == "aurora", "mail route unlocks aurora")
+	_player.command("close")
+	for side: int in [0, 1]:
+		await _run_course(side)
+	_player.command("map")
+	_player.command("cloud-colours")
+	_player.command("cloud-dye/aurora")
+	await _capture("sky_plumes")
+	var restored: Progress = Progress.decode(save.encode(), 0)
+	_expect(restored.sky_plume == "aurora" and restored.plumes().size() == 3, "save all three plumes")
+	_player.command("close")
+
+
+func _run_course(side: int) -> void:
+	var post: SkyPost = _realm.court.post
+	_player.command("map")
+	_player.command("cloud-village")
+	_player.command("cloud-go/%d" % (SkyPost.VILLAGER + 6 + side))
+	_expect(follow(_player, 130), "reach coach %d" % side)
+	simulate(_player, 0.45)
+	_player.command("use")
+	_player.command("cloud-start/%d" % side)
+	_expect(post.race == side, "start field run %d" % side)
+	_player.controls.keys[&"guide"] = true
+	var seen: bool = false
+	for step: int in range(60 * 65):
+		_player.tick(1.0 / 60)
+		if post.race < 0:
+			break
+		if post.gate == 2 and not seen and _player.world.traveller.remaining() < 15:
+			seen = true
+			await _capture("sky_run%d" % side)
+	_player.controls.keys.clear()
+	_expect(side in _player.save.sky_races, "finish field run %d" % side)

@@ -102,6 +102,16 @@ func pupil(index: int = 0) -> PlayerScreen:
 	return player
 
 
+## Some scenarios exercise the follower after the rescue. New pupils
+## and all other probes start without a companion.
+func with_fox(index: int = 0) -> PlayerScreen:
+	var player: PlayerScreen = pupil(index)
+	player.save.fox = "friend"
+	player.save.fox_lights = [0, 1, 2]
+	player.world.traveller.call_pet()
+	return player
+
+
 func simulate(player: PlayerScreen, seconds: float) -> void:
 	var frames: int = maxi(1, ceili(seconds * 60.0))
 	for step: int in range(frames):

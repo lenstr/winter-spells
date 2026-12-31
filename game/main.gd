@@ -56,13 +56,14 @@ func _ready() -> void:
 	session.mode_changed.connect(_schedule_rebuild)
 	session.profile_changed.connect(_replace_player, CONNECT_DEFERRED)
 	resized.connect(_layout)
-	Input.joy_connection_changed.connect(_pad_changed)
+	_interactive = _diagnostics and "--verify" in args and "--inputs" in args
+	if not _diagnostics or _interactive:
+		Input.joy_connection_changed.connect(_pad_changed)
 	LoadTrace.mark("mix")
 	_build()
 	LoadTrace.mark("players")
 	if session.updates:
 		session.updates.check()
-	_interactive = _diagnostics and "--verify" in args and "--inputs" in args
 	if _diagnostics:
 		var script_path: String = (
 			"res://game/qa/input_feed.gd" if _interactive else "res://game/diagnostics.gd"
@@ -195,6 +196,10 @@ func _pad_changed(_device: int, _connected: bool) -> void:
 
 
 func _assign_pads() -> void:
+	# Scripted walks assign their own devices. A controller in use by
+	# another application must not steer a covered test window.
+	if _diagnostics and not _interactive:
+		return
 	var slots: Array[Controls] = []
 	var before: Array[int] = []
 	for player: PlayerScreen in players:

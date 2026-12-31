@@ -242,7 +242,7 @@ func visit_clouds() -> void:
 	mount.griffin.hide()
 	mount.hide()
 	_reset_hero()
-	walker.pet.show()
+	walker.show_pet()
 
 
 func depart_clouds() -> void:
@@ -498,7 +498,7 @@ func _glide(delta: float) -> bool:
 	var next: Vector2 = start
 	if descend:
 		next = start.lerp(landing, 1 - exp(-delta * 6))
-	elif at.y > top - 0.8 and age > (0.29 if broom else 0.4):
+	elif at.y > top - 0.8 and age > (0.29 if broom else 0.4) and not stage.clouds.on_final(self):
 		var drift: Vector2 = Vector2.ZERO if landing.is_finite() else SchoolPaths.flat(breeze)
 		next = _move(start + (velocity + drift) * delta)
 	next = _wing_space(next, delta)
@@ -636,7 +636,7 @@ func _touchdown() -> void:
 	# Keep the mounted pose for the first frame of the dismount.
 	walker.hero.riding = 1.0 if _dismount else 0.0
 	walker.hero.broom = broom
-	walker.pet.show()
+	walker.show_pet()
 	stage.camera.transform = _return_view
 	stage.effects.burst(at, Color("ffc26a"), 31, 0.74, 0.79)
 	if not id.is_empty():
@@ -681,7 +681,7 @@ func reset() -> void:
 	race.cancel()
 	field.reset()
 	_reset_hero()
-	walker.pet.show()
+	walker.show_pet()
 	mount.show()
 	mount.settle(self)
 	if mount.roost:

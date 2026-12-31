@@ -6,11 +6,14 @@ extends Node3D
 const THEMES: Array[int] = [1, 4, 6, 7, 2, 5, 0, 2, 3, 0]
 const NOTES: Array[float] = [0.75, 0.94494, 1.12373, 1.5]
 const RETURN: Vector2 = SpirePlan.BASE + Vector2(0, 3.8)
+var towers: CrownTowers = CrownTowers.new()
 var _world: Stage
 var _halls: Dictionary[int, Node3D] = {}
 var _mobiles: Dictionary[int, MeshInstance3D] = {}
 var _towers: MeshInstance3D
 var _portal: MeshInstance3D
+var _east: MeshInstance3D
+var _door: int = -1
 var _last: Vector2 = Vector2.INF
 var _near: int = -1
 var _gate: int = 0
@@ -18,10 +21,16 @@ var _gate: int = 0
 
 func setup(stage: Stage) -> void:
 	_world = stage
+	stage.add_child(towers)
+	towers.setup(stage)
 	_portal = NorthArt.make(self, "spire_gate", SpireArt.passage, true)
 	_portal.position = Vector3(SpirePlan.GATE.x, 0, SpirePlan.GATE.y)
 	_portal.rotation.y = PI / 2.0
 	_plate(_portal, "Шпиль", Vector3(0, 3.66, 0.28))
+	_east = NorthArt.make(self, "spire_gate", SpireArt.passage, true)
+	_east.position = Vector3(CrownPlan.GATE.x, 0, CrownPlan.GATE.y)
+	_east.rotation.y = -PI / 2.0
+	_plate(_east, "Десять башен", Vector3(0, 3.66, 0.28))
 	_towers = NorthArt.make(self, "spire_towers", SpireArt.skyline)
 	_towers.layers = PlanarReflection.OUTDOOR
 
@@ -90,6 +99,10 @@ func _build(id: int) -> void:
 	var mobile: MeshInstance3D = _mobile(root, id)
 	mobile.position.y = 3.58
 	_mobiles[id] = mobile
+	var frame: MeshInstance3D = NorthArt.make(root, "spire_gate", SpireArt.passage, true)
+	frame.position.x = -5.5 if id % 4 < 2 else 5.5
+	frame.rotation.y = -signf(frame.position.x) * PI / 2
+	_plate(frame, "Башни · Этаж %d" % (1 + (id >> 1)), Vector3(0, 4.5, 0.3))
 
 
 func _stream(at: Vector2) -> void:
@@ -118,14 +131,18 @@ func _stream(at: Vector2) -> void:
 func advance() -> void:
 	_gate = 0
 	_near = -1
+	_door = -1
 	var walker: Traveller = _world.traveller
 	var point: Vector2 = walker.point
 	var home: bool = not _world.rail.away() and not _world.depths.active
 	_towers.visible = home and (not (walker.area & SchoolPaths.INSIDE) or _world.flight.active)
 	_portal.visible = home and not _world.assembly and not _world.attending
+	_east.visible = _portal.visible
 	if home and not _world.flight.active:
 		if _portal.visible and point.distance_to(SpirePlan.GATE) < 2.45 and walker.floor_y < 1:
 			_gate = 1
+		elif _east.visible and point.distance_to(CrownPlan.GATE) < 2.45 and walker.floor_y < 1:
+			_gate = 2
 		elif point.distance_to(RETURN) < 2.42:
 			_gate = -1
 	if not home or point.y > -135 or _world.flight.active:
@@ -149,9 +166,14 @@ func advance() -> void:
 		mobile.rotation.y = phase * (1.55 if lit else 0.57)
 		if point.distance_to(SpirePlan.centre(id)) < 3.5:
 			_near = id
+		var arch: Vector2 = SpirePlan.centre(id) + Vector2(-5.5 if id % 4 < 2 else 5.5, 0)
+		if point.distance_to(arch) < 2.12:
+			_door = id
 
 
 func hint() -> String:
+	if _door >= 0 or _gate == 2:
+		return "Войти в Десять башен"
 	if _gate:
 		return "К лестницам Шпиля" if _gate > 0 else "Вернуться во двор"
 	if _near >= 0:
@@ -160,11 +182,17 @@ func hint() -> String:
 
 
 func tap(player: PlayerScreen, cursor: Vector2) -> bool:
-	if not _gate and _near < 0:
+	if not _gate and _near < 0 and _door < 0:
 		return false
 	var camera: Camera3D = _world.camera
 	var centre: Vector3
-	if _gate:
+	if _door >= 0:
+		centre = _mobiles[_door].global_position
+		centre.x += -5.5 if _door % 4 < 2 else 5.5
+		centre.y = _world.traveller.floor_y + 2
+	elif _gate == 2:
+		centre = _east.position + Vector3.UP * 2
+	elif _gate:
 		var target: Vector2 = SpirePlan.GATE if _gate > 0 else RETURN
 		centre = Vector3(target.x, _world.traveller.floor_y + 2, target.y)
 	else:
@@ -175,6 +203,12 @@ func tap(player: PlayerScreen, cursor: Vector2) -> bool:
 
 
 func use(player: PlayerScreen) -> bool:
+	if _door >= 0:
+		towers.enter(_door >> 1, CrownPlan.note_door(_door >> 1, _door % 2))
+		return true
+	if _gate == 2:
+		towers.enter(0, CrownPlan.ENTRY)
+		return true
 	if _gate:
 		var up: bool = _gate > 0
 		var point: Vector2 = SpirePlan.BASE + Vector2.LEFT * 9 if up else SpirePlan.GATE + Vector2.RIGHT * 3.1
@@ -204,6 +238,10 @@ func use(player: PlayerScreen) -> bool:
 
 
 func guide(player: PlayerScreen, id: int) -> void:
+	if id == 40:
+		var gate: Vector2 = CrownPlan.GATE + Vector2.LEFT * 1.9
+		player.go_to("crown", "Десять башен", {"x": gate.x, "z": gate.y, "angle": -PI / 2})
+		return
 	if id < 0 or id >= 40:
 		return
 	var target: Vector2 = SpirePlan.centre(id)

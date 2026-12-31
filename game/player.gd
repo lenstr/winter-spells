@@ -437,7 +437,9 @@ func tick(delta: float) -> void:
 
 
 func hint() -> String:
-	if world.clouds.active or world.clouds.can_dock():
+	if world.spire.towers.active:
+		return world.spire.towers.hint()
+	if world.clouds.active or world.clouds.near_island():
 		return world.clouds.hint()
 	if world.depths.active or world.depths.can_enter():
 		return world.depths.hint()
@@ -468,6 +470,9 @@ func hint() -> String:
 	var errand_hint: String = world.thicket.hint()
 	if errand_hint:
 		return errand_hint
+	var fox_hint: String = world.fox.hint()
+	if fox_hint:
+		return fox_hint
 	var thorns: String = world.grove.hint()
 	if thorns:
 		return thorns
@@ -530,6 +535,12 @@ func hint() -> String:
 
 
 func _spell(cursor: Vector2, assist: bool) -> void:
+	if world.spire.towers.active:
+		if not assist and world.spire.towers.tap(self, cursor):
+			return
+		if not world.traveller.form:
+			world.cast(cursor, assist)
+		return
 	if world.clouds.active:
 		if not assist and world.clouds.tap(self, cursor):
 			return
@@ -540,6 +551,8 @@ func _spell(cursor: Vector2, assist: bool) -> void:
 		return
 	if not assist and world.can_aim():
 		if world.thicket.tap(self, cursor):
+			return
+		if world.fox.tap(self, cursor):
 			return
 		if world.spire.tap(self, cursor):
 			return
@@ -581,7 +594,10 @@ func _spell(cursor: Vector2, assist: bool) -> void:
 
 
 func _interact() -> void:
-	if world.clouds.active or world.clouds.can_dock():
+	if world.spire.towers.active:
+		world.spire.towers.use(self)
+		return
+	if world.clouds.active or world.clouds.near_island():
 		world.clouds.use(self)
 		return
 	if world.depths.active or world.depths.can_enter():
@@ -617,6 +633,8 @@ func _interact() -> void:
 		world.depths.river.messenger.open(self)
 		return
 	if world.thicket.use(self):
+		return
+	if world.fox.use(self):
 		return
 	if world.grove.use(self) or world.north.use(self) or world.spire.use(self):
 		return
@@ -767,6 +785,15 @@ func _pause() -> void:
 			menu.add("updates", "Обновить игру", "switch", "Доступна версия " + version, true)
 		else:
 			menu.add("updates", "Обновления", "switch", "Версия " + context.updates.current)
+	if world.spire.towers.active:
+		menu.add("crown-map", "План башен", "map")
+		menu.add("crown-leave", "Вернуться во двор", "yard")
+		menu.add("photo", "Фоторежим", "camera")
+		menu.add("saves", "Сохранения", "journal")
+		menu.add("controls", "Управление", "keys")
+		_graphics_button()
+		menu.add("mix", "Громкость", "levels")
+		return
 	if world.clouds.active:
 		menu.add("cloud-map", "Воздушный замок", "map", world.clouds.caption())
 		menu.add("cloud-leave", "Покинуть замок", "wing", "Взлететь на грифоне")
@@ -1001,6 +1028,8 @@ func command(key: String) -> void:
 
 
 func _handle_context_action(key: String, action: String, value: String) -> bool:
+	if world.spire.towers.active and world.spire.towers.command(self, action):
+		return true
 	if world.clouds.in_transit():
 		return true
 	if action.begins_with("cloud-"):
@@ -1229,6 +1258,9 @@ func _handle_context_action(key: String, action: String, value: String) -> bool:
 		return true
 	if action.begins_with("thicket-"):
 		world.thicket.command(self, key)
+		return true
+	if action.begins_with("fox-"):
+		world.fox.command(self, key)
 		return true
 	if action == "spire-go" and menu.has_action(key):
 		world.spire.guide(self, value.to_int())

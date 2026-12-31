@@ -113,26 +113,27 @@ func _strip(at: Vector3, half: Vector3, depth: Vector3, tint: Color) -> void:
 
 func court() -> void:
 	# Flush marble pavement. The coloured runner reaches the royal seat and
-	# all six shrines without introducing a single step in the walking area.
-	_beam(Vector3.DOWN * 0.57, Vector3(54, 1.12, 52), LAVENDER)
-	for x: int in range(-6, 6):
-		for z: int in range(-6, 6):
-			var centre := Vector3((x + 0.5) * 4.5, 0, (z + 0.5) * 52 / 12)
+	# the shrines and post office without introducing a single step in the walking area.
+	_beam(Vector3.DOWN * 0.57, Vector3(72, 1.12, 72), LAVENDER)
+	for x: int in range(-8, 8):
+		for z: int in range(-8, 8):
+			var centre := Vector3((x + 0.5) * 4.5, 0, (z + 0.5) * 4.5)
 			var tint: Color = PORCELAIN if (x + z) % 2 else Color("f3f5ff")
-			_strip(centre, Vector3.RIGHT * 2.238, Vector3.BACK * 2.154, tint)
+			_strip(centre, Vector3.RIGHT * 2.238, Vector3.BACK * 2.238, tint)
 			if x not in [-1, 0]:
 				_strip(centre + Vector3.UP * 0.01, Vector3(0.46, 0, 0.46), Vector3(-0.46, 0, 0.46), FROST)
 	for z: float in [-13, 0, 13]:
-		_strip(Vector3(0, 0.017, z), Vector3.RIGHT * 16, Vector3.BACK * 1.15, AZURE)
+		var span: float = 36 if z == 0 else 16
+		_strip(Vector3(0, 0.017, z), Vector3.RIGHT * span, Vector3.BACK * 1.15, AZURE)
 		for side: int in [-1, 1]:
-			_strip(Vector3(0, 0.023, z + side * 0.92), Vector3.RIGHT * 16, Vector3.BACK * 0.054, SUNLIGHT)
-	var runner := Vector3(0, 0.029, 4)
-	_strip(runner, Vector3.RIGHT * 2.61, Vector3.BACK * 22, INDIGO)
+			_strip(Vector3(0, 0.023, z + side * 0.92), Vector3.RIGHT * span, Vector3.BACK * 0.054, SUNLIGHT)
+	var runner := Vector3(0, 0.029, 0)
+	_strip(runner, Vector3.RIGHT * 2.61, Vector3.BACK * 36, INDIGO)
 	for side: int in [-1, 1]:
 		for edge: float in [1.99, 2.49]:
-			_strip(runner + Vector3(side * edge, 0.007, 0), Vector3.RIGHT * 0.044, Vector3.BACK * 22, GOLD)
-		for i: int in range(22):
-			var gem := Vector3(side * 2.25, 0.039, 2 * i - 16.9)
+			_strip(runner + Vector3(side * edge, 0.007, 0), Vector3.RIGHT * 0.044, Vector3.BACK * 36, GOLD)
+		for i: int in range(36):
+			var gem := Vector3(side * 2.25, 0.039, 2 * i - 35)
 			_strip(gem, Vector3(0.16, 0, 0.44), Vector3(-0.16, 0, 0.44), WATER)
 	_tier(0.047, 0.05, 5.2, 0, COBALT, 24)
 	_circle(Vector3.UP * 0.059, 5.2, 0.15, GOLD)
@@ -384,10 +385,10 @@ func _altar(at: Vector3, id: int) -> void:
 				_rod(rim + Vector3(0, -0.45, 0), knee, 0.21, 0.11, hue, 6)
 				_rod(knee, tip, 0.11, 0, MILK, 6)
 		4:
-			for i: int in range(12):
-				var ray := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 12)
-				var tip := rim + ray * 1.14 + Vector3.UP * (0.42 if i % 2 else 0.19)
-				_leaf(rim + ray * 0.44, tip, ray.cross(Vector3.UP) * 0.21, Vector3.UP * 0.21, SUNLIGHT)
+			for side: int in [-1, 1]:
+				for i: int in range(4):
+					var tip := rim + Vector3(side * (1.3 - 0.14 * i), 0.67 - i * 0.18, 0)
+					_leaf(rim, tip, Vector3.UP * 0.13, Vector3.BACK * 0.11, MILK)
 		5:
 			for i: int in range(4):
 				var ray := Vector3.RIGHT.rotated(Vector3.UP, (i + 0.5) * TAU / 4)
@@ -418,13 +419,6 @@ func symbol(id: int) -> void:
 			_ball(Vector3.FORWARD * 0.25, Vector3.ONE * 0.08, MILK, 5, 3)
 		3:
 			_moon()
-		4:
-			for i: int in range(14):
-				var ray := Vector3.UP.rotated(Vector3.BACK, i * TAU / 14)
-				var tip: Vector3 = ray * (0.59 if i % 2 == 0 else 0.46)
-				_leaf(ray * 0.17, tip, ray.cross(Vector3.BACK) * 0.068, Vector3.BACK * 0.095, GOLD)
-			_ball(Vector3.ZERO, Vector3(0.31, 0.31, 0.24), GEMS[id], 10, 5)
-			_spark(Vector3.BACK * 0.23, 0.18, MILK, 4)
 		5:
 			_crown()
 

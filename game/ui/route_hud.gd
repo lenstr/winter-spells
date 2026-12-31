@@ -3,11 +3,12 @@ extends RefCounted
 
 ## Each viewport paints its own trail in logical pixels. Walk the existing
 ## polyline without asking the planner for a second route or moving its cursor.
-const STEP: float = 1.65
+const STEP: float = 2.45
 const REACH: float = 14.0
 const OUTLINE: Color = Color("1b193de6")
-const AMBER: Color = Color("ffb044")
-const LIGHT: Color = Color("fff3a7")
+const SKY: Color = Color("61e6ff")
+const LIGHT: Color = Color("fff4bf")
+static var _shine: GradientTexture2D
 
 var marks: PackedVector2Array = []
 var edge: Vector2 = Vector2.INF
@@ -64,7 +65,7 @@ func _trail(page: GameOverlay, walker: Traveller) -> void:
 	var start: Vector2 = walker.point
 	var covered: float = 0
 	var mask: int = walker.secret_mask
-	var limit: int = 5 if page.compact else 7
+	var limit: int = 4 if page.compact else 5
 	for corner: Vector2 in walker.route:
 		var length: float = start.distance_to(corner)
 		if length < 0.01:
@@ -138,9 +139,11 @@ func _mark(page: GameOverlay, world: Vector3, direction: Vector2, distance: floa
 			at.y = prompt.position.y - radius - 5
 	if not _free(page, at, radius + 3):
 		return
+	var pulse: float = 0.5 + 0.5 * cos(distance * 0.88 - page.stage.time * 3.6)
+	if not marks.is_empty():
+		_filament(page, marks[-1], at, radius, distance)
 	marks.append(at)
-	var pulse: float = 0.5 + 0.5 * cos(distance * 1.35 - page.stage.time * 4.8)
-	_chevron(page, at, direction, radius, pulse)
+	_wisp(page, at, direction, radius, pulse)
 
 
 ## Keep an actionable bearing when the next step is behind the camera,
@@ -162,19 +165,63 @@ func _pointer(page: GameOverlay) -> void:
 			if not _free(page, at, radius + 2):
 				continue
 			edge = at
-			page.draw_circle(at, radius + 1.5, OUTLINE)
-			page.draw_circle(at, radius, Color("143658"))
-			page.draw_arc(at, radius, 0, TAU, 44, page.GOLD, 1.6, true)
-			_chevron(page, at, _direction, radius * 0.65, 1.0)
+			page.draw_circle(at, radius, Color("141838be"), true, -1, true)
+			page.draw_arc(at, radius - 1, 0, TAU, 44, Color("99efff96"), 1.3, true)
+			_wisp(page, at, _direction, radius * 0.76, 0.8)
 			return
 
 
-func _chevron(page: GameOverlay, at: Vector2, direction: Vector2, radius: float, pulse: float) -> void:
-	var side: Vector2 = direction.orthogonal() * radius
-	var back: Vector2 = at - direction * radius * 0.44
-	var tip: Vector2 = at + direction * radius * 0.56
-	var points: PackedVector2Array = [back - side, tip, back + side]
-	var thick: float = radius * 0.48
-	page.draw_polyline(points, OUTLINE, thick + 3.5, true)
-	page.draw_polyline(points, AMBER.lerp(LIGHT, pulse), thick, true)
-	page.draw_polyline(points, Color.WHITE, thick * 0.25, true)
+## A pair of motes travels up each short strand. Never join two turns
+## that project to opposite sides of the screen or cross a control.
+func _filament(page: GameOverlay, start: Vector2, end: Vector2, radius: float, distance: float) -> void:
+	var gap: float = start.distance_to(end)
+	if gap < radius * 2.4 or gap > radius * 8.5:
+		return
+	var normal: Vector2 = start.direction_to(end).orthogonal()
+	var bend: Vector2 = normal * radius * 0.52 * sin(page.stage.time * 1.8 + distance)
+	var control: Vector2 = (start + end) / 2 + bend
+	if not page.marker_free(Rect2(control - Vector2.ONE * 4, Vector2.ONE * 8)):
+		return
+	var thread: PackedVector2Array = []
+	for i: int in range(9):
+		var t: float = lerpf(0.17, 0.88, i / 8.0)
+		thread.append(start.lerp(end, t) + bend * (4 * t * (1 - t)))
+	page.draw_polyline(thread, Color("4fdfff36"), 3, true)
+	page.draw_polyline(thread, Color("dcfffca6"), 1, true)
+	for i: int in range(2):
+		var t: float = fposmod(page.stage.time * 0.56 + i * 0.5, 1)
+		var at: Vector2 = start.lerp(end, t) + bend * (4 * t * (1 - t))
+		var size: float = sin(t * PI) * radius * (0.25 if i == 0 else 0.14)
+		if size > 0.6:
+			SchoolActivity.badge(page, at, size, LIGHT)
+
+
+## A two-tone compass needle with a floating star and a soft, shared halo.
+func _wisp(page: GameOverlay, at: Vector2, direction: Vector2, radius: float, pulse: float) -> void:
+	if not _shine:
+		_shine = GradientTexture2D.new()
+		_shine.width = 64
+		_shine.height = 64
+		_shine.fill = GradientTexture2D.FILL_RADIAL
+		_shine.fill_from = Vector2(0.5, 0.5)
+		_shine.fill_to = Vector2(0.5, 1)
+		var glow := Gradient.new()
+		glow.offsets = PackedFloat32Array([0.0, 0.38, 0.72, 1.0])
+		glow.colors = PackedColorArray([
+			Color("c0fffce0"), Color("49e9ffad"), Color("3370e959"), Color("584eff00")
+		])
+		_shine.gradient = glow
+	var extent: Vector2 = Vector2.ONE * radius * (1.45 + pulse * 0.45)
+	page.draw_texture_rect(_shine, Rect2(at - extent, extent * 2), false)
+	var side: Vector2 = direction.orthogonal() * radius * 0.65
+	var tip: Vector2 = at + direction * radius * (0.78 + 0.13 * pulse)
+	var wings: Vector2 = at - direction * radius * 0.36
+	var notch: Vector2 = at - direction * radius * 0.01
+	var outline: PackedVector2Array = [tip, wings + side, notch, wings - side, tip]
+	page.draw_polyline(outline, Color("142c659e"), 3.0, true)
+	page.draw_colored_polygon([tip, wings + side, notch], SKY.lerp(Color.WHITE, 0.6 * pulse))
+	page.draw_colored_polygon([tip, wings - side, notch], LIGHT)
+	page.draw_polyline(outline, Color("f5ffffe0"), 1, true)
+	var star: Vector2 = at - direction * radius * 0.56
+	SchoolActivity.badge(page, star, radius * 0.39, Color("196c98cc"))
+	SchoolActivity.badge(page, star, radius * (0.24 + 0.1 * pulse), Color.WHITE)

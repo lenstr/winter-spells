@@ -2,8 +2,8 @@ extends SchoolProbe
 
 
 func exercise() -> void:
-	var player: PlayerScreen = pupil()
-	var other: PlayerScreen = pupil(1) if game.players.size() == 2 else null
+	var player: PlayerScreen = with_fox()
+	var other: PlayerScreen = with_fox(1) if game.players.size() == 2 else null
 	var rail: RailJourney = player.world.rail
 	var walker: Traveller = player.world.traveller
 	if other:

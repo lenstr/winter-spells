@@ -9,7 +9,7 @@ func exercise() -> void:
 	for flag: String in OS.get_cmdline_user_args():
 		if flag.begins_with("--part="):
 			part = flag.trim_prefix("--part=")
-	var player: PlayerScreen = pupil()
+	var player: PlayerScreen = with_fox()
 	simulate(player, 0.4)
 	player.command("travel_day/28")
 	simulate(player, 0.6)
@@ -25,7 +25,7 @@ func exercise() -> void:
 	if part in ["", "scenes"]:
 		await _scenes(player)
 	if game.players.size() > 1 and part in ["", "pair"]:
-		await _pair(player, pupil(1))
+		await _pair(player, with_fox(1))
 	if part in ["", "cell"]:
 		await _cell(player)
 
