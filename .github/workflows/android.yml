@@ -1,0 +1,88 @@
+name: Android release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Read Bun version
+        id: tools
+        run: |
+          version=$(awk -F '"' '/^bun = / {print $2}' mise.toml)
+          test -n "$version"
+          echo "bun=$version" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ steps.tools.outputs.bun }}
+      - name: Install build tools
+        run: |
+          bun install --cwd tools --frozen-lockfile
+          curl -fL --retry 3 -o "$RUNNER_TEMP/editor.zip" \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/editor.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/templates.zip" \
+            https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  $RUNNER_TEMP/templates.zip" | sha256sum -c -
+          unzip -qj "$RUNNER_TEMP/templates.zip" 'templates/android_*.apk' \
+            -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          SETTINGS
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+      - name: Check game and assets
+        run: tools/check
+      - name: Export ARM64 APK
+        run: |
+          code=$((GITHUB_RUN_NUMBER + 1))
+          version="0.1.$code"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          sed -i -e "s/^version\/code=.*/version\/code=$code/" \
+            -e "s/^version\/name=.*/version\/name=\"$version\"/" \
+            -e 's/^package\/signed=true/package\/signed=false/' export_presets.cfg
+          tools/export Android
+          aapt dump badging dist/android/WinterSpells.apk > build/badging.txt
+          grep -F "package: name='dev.lenstr.winterspells' versionCode='$code' versionName='$version'" build/badging.txt
+      - name: Sign and verify
+        env:
+          STORE: ${{ secrets.ANDROID_STORE }}
+          PASSWORD: ${{ secrets.ANDROID_PASSWORD }}
+        run: |
+          key=$(mktemp /dev/shm/winter.XXXXXXXX)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$STORE" | base64 -d > "$key"
+          zipalign -P 16 -f 4 dist/android/WinterSpells.apk build/aligned.apk
+          apksigner sign --ks "$key" --ks-type PKCS12 --ks-pass env:PASSWORD \
+            --out WinterSpells.apk build/aligned.apk
+          apksigner verify --verbose --print-certs WinterSpells.apk | tee build/signature.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 4c7f18c717e3a88e5b352a2970526c8c006c117397dcfcecb31536d8032a46b5' build/signature.txt
+      - name: Publish for Obtainium
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log -1 --format='%s%n%n%H' > build/notes.txt
+          gh release create "v$VERSION" WinterSpells.apk --target "$GITHUB_SHA" \
+            --title "Зимние чары $VERSION" --notes-file build/notes.txt
