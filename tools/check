@@ -20,11 +20,46 @@ check_godot() {
     fi
 }
 
+# CI distributes the same sorted list across runners. Keep the local default serial.
+shard=0
+count=1
+if [[ $# != 0 ]]; then
+    if [[ $# != 3 || $1 != --shard || ! $2 =~ ^[0-9]+$ || ! $3 =~ ^[1-9][0-9]*$ ]] || (( $2 >= $3 )); then
+        echo "Usage: tools/check [--shard ZERO_BASED_INDEX COUNT]" >&2
+        exit 2
+    fi
+    shard=$2
+    count=$3
+fi
+
 check_godot --import
-check_godot --script game/main.gd --check-only
-for source in tests/*.gd; do
-    check_godot --script "$source"
-done
-bun test tools/art/geometry.test.ts
-bun tools/art/check.ts
-bun tools/art/textures.ts --check
+if (( shard == 0 )); then
+    check_godot --script game/main.gd --check-only
+    bun test tools/art/geometry.test.ts
+    bun tools/art/check.ts
+    bun tools/art/textures.ts --check
+fi
+
+export LC_ALL=C
+tests=(tests/*.gd)
+run_tests() {
+    local i source
+    for ((i = shard + $1 * count; i < ${#tests[@]}; i += count * $2)); do
+        source=${tests[i]}
+        echo "Checking $source"
+        check_godot --log-file "$PWD/build/${source##*/}.log" --script "$source"
+    done
+}
+
+if (( count == 1 )); then
+    run_tests 0 1
+else
+    run_tests 0 2 &
+    first=$!
+    run_tests 1 2 &
+    second=$!
+    result=0
+    wait "$first" || result=1
+    wait "$second" || result=1
+    exit "$result"
+fi

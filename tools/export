@@ -14,7 +14,22 @@ run_godot() {
     fi
 }
 
+if [[ $# -eq 0 ]]; then
+    set -- macOS Web
+fi
+# Phone indices use the source archives only, independently of Godot imports.
+indices_pid=""
+for target in "$@"; do
+    if [[ "$target" == Web || "$target" == Android* ]]; then
+        bun tools/art/phone.ts &
+        indices_pid=$!
+        break
+    fi
+done
 run_godot build/import.log --import
+if [[ -n "$indices_pid" ]]; then
+    wait "$indices_pid"
+fi
 # Binary parent scenes can retain old child properties after a nested
 # scene changes. Godot only checks the parent's own timestamp and hash.
 for cache in .godot/exported/*/file_cache; do
@@ -22,9 +37,6 @@ for cache in .godot/exported/*/file_cache; do
         rm "$cache"
     fi
 done
-if [[ $# -eq 0 ]]; then
-    set -- macOS Web
-fi
 # Stage only exports that need a modified file set or Android launch flags.
 # The editor's project, presets and import cache stay untouched.
 scratch="$(mktemp -d "$PWD/build/export-XXXXXXXX")"
@@ -76,9 +88,6 @@ export_game() {
 }
 
 for target in "$@"; do
-    if [[ "$target" == Web || "$target" == Android* ]]; then
-        bun tools/art/phone.ts
-    fi
     if [[ "$target" == Android* ]]; then
         mkdir -p build/apk dist/android
         # Local test builds use the editor's standard Android debug identity.
