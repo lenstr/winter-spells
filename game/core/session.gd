@@ -13,6 +13,7 @@ const SUNRISE: float = 1.6
 
 var ledger: Ledger
 var web: WebEdition
+var updates: AndroidUpdates
 var audio: SchoolMix
 var fixtures: Dictionary[int,CupMatch] = {}
 var court_scene: PackedScene

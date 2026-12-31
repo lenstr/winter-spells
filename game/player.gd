@@ -32,6 +32,7 @@ var photo_format: int = 0
 var _drags: Dictionary[int, Gesture] = {}
 var _focused_window: bool = true
 var _stick: int = -42
+var _announced_version: String = ""
 
 @onready var viewport: SubViewport = $View
 @onready var picture: TextureRect = $Picture
@@ -48,6 +49,8 @@ class Gesture:
 func setup(session: SchoolSession, index: int) -> void:
 	context = session
 	save = context.ledger.players[index]
+	if context.updates:
+		context.updates.refreshed.connect(_updates_changed)
 	context.morning.connect(_morning)
 	context.bedtime_prompt.connect(_prompt)
 	context.dreaming.connect(_dream)
@@ -131,6 +134,8 @@ func _attach_world(stage: Stage) -> void:
 	picture.show()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	resize_game()
+	if context.updates:
+		_updates_changed()
 	LoadTrace.mark("hud")
 
 
@@ -737,6 +742,17 @@ func _graphics_button() -> void:
 	menu.add("quality", label, "quality")
 
 
+func _updates_changed() -> void:
+	var version := context.updates.available
+	if menu and menu.page == "updates":
+		context.updates.show_updates(menu)
+	elif menu and menu.page == "pause" and not context.updates.checking:
+		_pause()
+	elif ui and version and version != _announced_version:
+		ui.toast("Доступна версия " + version + " · Обновить в меню паузы", 6.0)
+		_announced_version = version
+
+
 func _pause() -> void:
 	context.cancel_sleep(save.player)
 	world.clock.drop()
@@ -745,6 +761,12 @@ func _pause() -> void:
 		subtitle += " · Факультет «" + str(School.house(save.house).name) + "»"
 	menu.open("pause", "Пауза", subtitle)
 	menu.add("close", "Продолжить", "right", "", true)
+	if context.updates and not world.depths.staged and not world.depths.battling:
+		var version := context.updates.available
+		if version:
+			menu.add("updates", "Обновить игру", "switch", "Доступна версия " + version, true)
+		else:
+			menu.add("updates", "Обновления", "switch", "Версия " + context.updates.current)
 	if world.clouds.active:
 		menu.add("cloud-map", "Воздушный замок", "map", world.clouds.caption())
 		menu.add("cloud-leave", "Покинуть замок", "wing", "Взлететь на грифоне")
@@ -1267,6 +1289,16 @@ func _dispatch_action(key: String, action: String, value: String) -> void:
 			SchoolHandbook.new(self)
 		"mix":
 			VolumeMixer.new(self)
+		"updates":
+			context.updates.show_updates(menu)
+		"check-updates":
+			context.updates.check(true)
+		"obtainium", "release-page":
+			if not context.ledger.store():
+				menu.description = "Не удалось сохранить игру."
+			elif context.updates.open_release(action == "release-page") != OK:
+				menu.description = "Не удалось открыть ссылку."
+			menu.queue_redraw()
 		"web-install", "web-update":
 			context.web.run(action)
 			_pause()

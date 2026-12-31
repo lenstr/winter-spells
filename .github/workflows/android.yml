@@ -64,8 +64,10 @@ jobs:
           sed -i -e "s/^version\/code=.*/version\/code=$code/" \
             -e "s/^version\/name=.*/version\/name=\"$version\"/" \
             -e 's/^package\/signed=true/package\/signed=false/' export_presets.cfg
+          sed -i "s|^config/version=.*|config/version=\"$version\"|" project.godot
           tools/export Android
           aapt dump badging dist/android/WinterSpells.apk > build/badging.txt
+          grep -F "uses-permission: name='android.permission.INTERNET'" build/badging.txt
           grep -F "package: name='dev.lenstr.winterspells' versionCode='$code' versionName='$version'" build/badging.txt
       - name: Sign and verify
         env:

@@ -49,6 +49,9 @@ func _ready() -> void:
 			save.house = "grove"
 			save.attended = true
 			save.day = 3
+	if OS.has_feature("android") and not _diagnostics:
+		session.updates = AndroidUpdates.new()
+		add_child(session.updates)
 	session.web.focus_changed.connect(_focus)
 	session.mode_changed.connect(_schedule_rebuild)
 	session.profile_changed.connect(_replace_player, CONNECT_DEFERRED)
@@ -57,6 +60,8 @@ func _ready() -> void:
 	LoadTrace.mark("mix")
 	_build()
 	LoadTrace.mark("players")
+	if session.updates:
+		session.updates.check()
 	_interactive = _diagnostics and "--verify" in args and "--inputs" in args
 	if _diagnostics:
 		var script_path: String = (
@@ -79,6 +84,8 @@ func _notification(what: int) -> void:
 			JavaScriptBridge.force_fs_sync()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
 		_focus(true)
+		if session.updates:
+			session.updates.check()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and not _closing:
 		_closing = true
 		session.ledger.store()
