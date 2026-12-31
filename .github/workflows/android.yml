@@ -108,5 +108,13 @@ jobs:
         run: |
           git log -1 --format='%s%n%n%H' > build/notes.txt
           shopt -s nullglob
-          gh release create "v$VERSION" WinterSpells.apk build/deltas/*.delta --target "$GITHUB_SHA" \
+          files=(WinterSpells.apk build/deltas/*.delta)
+          for file in "${files[@]}"; do
+            hash=$(sha256sum "$file")
+            jq -n --arg name "${file##*/}" --arg digest "sha256:${hash%% *}" \
+              --argjson size "$(stat -c%s "$file")" \
+              '{name: $name, digest: $digest, size: $size, state: "uploaded"}'
+          done | jq -s --arg tag "v$VERSION" --rawfile body build/notes.txt \
+            '{tag_name: $tag, body: $body, assets: .}' > build/winter.json
+          gh release create "v$VERSION" "${files[@]}" build/winter.json --target "$GITHUB_SHA" \
             --title "Зимние чары $VERSION" --notes-file build/notes.txt

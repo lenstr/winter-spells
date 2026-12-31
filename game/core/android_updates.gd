@@ -3,8 +3,8 @@ extends HTTPRequest
 
 signal refreshed
 
-const ENDPOINT := "https://api.github.com/repos/lenstr/winter-spells/releases/latest"
 const REPO := "https://github.com/lenstr/winter-spells"
+const ENDPOINT := REPO + "/releases/latest/download/winter.json"
 const APK_PATH := "user://WinterSpells.apk"
 const BASE_PATH := "user://WinterSpells.base"
 const PATCH_PATH := "user://WinterSpells.delta"
