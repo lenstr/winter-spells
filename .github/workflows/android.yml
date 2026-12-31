@@ -42,6 +42,7 @@ jobs:
           curl -fL --retry 3 -o "$RUNNER_TEMP/templates.zip" \
             https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
           echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  $RUNNER_TEMP/templates.zip" | sha256sum -c -
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
           unzip -qj "$RUNNER_TEMP/templates.zip" 'templates/android_*.apk' \
             -d "$HOME/.local/share/godot/export_templates/4.8.stable"
           mkdir -p "$HOME/.config/godot"
