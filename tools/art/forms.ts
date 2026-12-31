@@ -1,4 +1,4 @@
-// Six shapes a young wizard can take. Each animal is modelled for this
+// Shapes a young wizard can take. Each animal is modelled for this
 // project around the same knitted scarf and star clasp, so the player still
 // recognises the hero. Animals look along -Z and stand on the ground.
 import {
@@ -28,11 +28,12 @@ import {
 import { type Eye, type Wrap, eyes, scarf } from "./regalia";
 import { eagle } from "./eagle";
 import { fish } from "./fish";
+import { mole } from "./mole";
 
 const pack = new Archive();
 type Limb = [Vec, Vec, Vec, Vec];
 
-type Beast = {
+export type Beast = {
   name: string;
   /** Size of a skin cell. */
   cell: number;
@@ -43,6 +44,7 @@ type Beast = {
   foreGirth: [number, number, number, number];
   hindGirth: [number, number, number, number];
   paw: Vec;
+  shovel?: Vec;
   hips: Vec;
   chest: Vec;
   neck: Vec;
@@ -132,7 +134,7 @@ function beast(b: Beast) {
       f.cone(bone + "upper", hip, knee, girth[0], girth[1], girth[0] * 0.55);
       f.cone(bone + "lower", knee, ankle, girth[1] * 0.96, girth[2], k * 0.5);
       f.cone(bone + "foot", ankle, toe, girth[2], girth[3], k * 0.5);
-      const [w, h, l] = b.paw;
+      const [w, h, l] = first === 0 && b.shovel ? b.shovel : b.paw;
       f.egg(
         bone + "foot",
         add(toe, [0, h * 0.55 - toe[1], -l * 0.3]),
@@ -269,7 +271,9 @@ function beast(b: Beast) {
   ] as [Limb, number][])
     for (const [i, s] of [-1, 1].entries()) {
       const toe = mirror(leg[3], s);
-      const [w, h, l] = b.paw;
+      const shovel = first === 0 && b.shovel;
+      const [w, h, l] = shovel || b.paw;
+      const reach = shovel ? 0.48 : 0.17;
       for (const j of [-1.5, -0.5, 0.5, 1.5]) {
         const at = add(toe, [
           j * w * 0.5,
@@ -280,10 +284,10 @@ function beast(b: Beast) {
           tube(
             [
               at,
-              add(at, [0, -h * 0.12, -l * 0.12]),
-              add(at, [0, -h * 0.34, -l * 0.17]),
+              add(at, [0, -h * 0.12, -l * (shovel ? 0.34 : 0.12)]),
+              add(at, [0, -h * 0.34, -l * reach]),
             ],
-            (t) => w * 0.085 * (1 - 0.75 * t),
+            (t) => w * (shovel ? 0.13 : 0.085) * (1 - 0.75 * t),
             6,
           ),
           ink(b.claws),
@@ -1267,4 +1271,5 @@ function brush(
 
 await eagle(pack);
 fish(pack);
+beast(mole);
 await pack.write("forms");

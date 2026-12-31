@@ -227,8 +227,8 @@ shape = SubResource("Shape_18")
 script = ExtResource("2")
 archive = "res://assets/art/hall.wsp"
 model = "bay3"
-position = Vector3(9.56, 0, -3e-7)
-rotation = Vector3(0, -1.5707963, 0)
+position = Vector3(-9.56, 0, -2e-7)
+rotation = Vector3(0, -4.712389, 0)
 halo_size = 1.52
 brightness = 0.98
 
@@ -408,8 +408,8 @@ shape = SubResource("Shape_57")
 script = ExtResource("2")
 archive = "res://assets/art/hall.wsp"
 model = "bay9"
-position = Vector3(-9.56, 0, -2e-7)
-rotation = Vector3(0, -4.712389, 0)
+position = Vector3(9.56, 0, -3e-7)
+rotation = Vector3(0, -1.5707963, 0)
 halo_size = 1.52
 brightness = 0.98
 

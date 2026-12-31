@@ -25,7 +25,7 @@ const DEEDS: Array[String] = [
 ]
 const RESCUE: Array[String] = ["crabs", "shark", "return", "pearl", "prison"]
 const SKILLS: Array[String] = [
-	"broom", "griffin", "team", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox", "fish"
+	"broom", "griffin", "team", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox", "fish", "mole"
 ]
 const RIVER: Array[String] = ["current", "aunt", "crabs", "brewed", "surfaced"]
 const HIDDEN_ROOMS: Array[String] = ["paintings", "burrow", "nest", "shadows"]
@@ -66,7 +66,12 @@ var captive: bool = false
 var cell_seconds: float = 0.0
 var river_step: String = ""
 var river_letter: String = ""
+var heist: String = ""
+var thicket: String = ""
+var borrowed_broom: bool = false
+var grove_lights: Array[int] = []
 var grove_step: int = 0
+var spire_chimes: Array[int] = []
 var north_lights: Array[int] = []
 var river_crabs: Array[int] = []
 var river_distance: float = 0.0
@@ -233,7 +238,14 @@ static func decode(data: Variant, slot: int) -> Progress:
 	# Previously sorted players already had access to both mounts and the cup.
 	if not src.has("skills") and not save.house.is_empty():
 		save.skills = ["broom", "griffin", "team"]
+	save.spire_chimes = _numbers(src.get("spireChimes"), range(SpirePlan.NAMES.size()))
 	save.north_lights = _numbers(src.get("northLights"), range(NorthPlan.NAMES.size()))
+	save.thicket = _enum(
+		src.get("thicket"), ["canopy", "flight", "centaur", "gnome", "hat", "return", "done"]
+	)
+	if save.thicket in ["flight", "centaur", "gnome", "hat", "return"]:
+		save.borrowed_broom = _flag(src.get("borrowedBroom"))
+	save.grove_lights = _numbers(src.get("groveLights"), range(3))
 	save.grove_step = HeroProfile.index(src.get("groveStep"), 4, 0)
 	save.souvenirs = _numbers(src.get("souvenirs"), range(4))
 	save.duels = _numbers(src.get("duels"), range(3))
@@ -277,6 +289,9 @@ func _restore_escape(src: Dictionary) -> void:
 		river_letter = _enum(src.get("riverLetter"), ["waiting", "arrived", "read"])
 		if river_letter.is_empty():
 			river_letter = "waiting"
+		if river_letter == "read":
+			heist = _enum(src.get("heist"), ["bracelet", "gallery", "chamber", "return", "done"])
+			reunited = heist == "done"
 	captive = river_step != "surfaced" and _flag(src.get("captive"))
 	if river_step.is_empty():
 		if src.has("cellElapsed"):
@@ -328,7 +343,12 @@ func encode() -> Dictionary:
 		"cellElapsed": cell_seconds,
 		"riverStep": river_step,
 		"riverLetter": river_letter,
+		"heist": heist,
+		"thicket": thicket,
+		"borrowedBroom": borrowed_broom,
+		"groveLights": grove_lights,
 		"groveStep": grove_step,
+		"spireChimes": spire_chimes,
 		"northLights": north_lights,
 		"riverDistance": river_distance,
 		"riverCheckpoint": river_checkpoint,

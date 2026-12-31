@@ -199,7 +199,7 @@ static func _stop(
 	var w: float = rect.size.x
 	var h: float = rect.size.y
 	var show_note: bool = not stop.note.is_empty() and h >= 42 and w >= 139
-	if book.section.begins_with("north") and w < 230:
+	if (book.section.begins_with("north") or book.section.begins_with("spire")) and w < 230:
 		show_note = false
 	var symbol: float = minf(minf(31, h * 0.59), w * 0.21)
 	var margin: float = clampf(w * 0.052, 5, 16)
@@ -253,7 +253,8 @@ static func _stop(
 
 static func castle(page: SchoolMenu, book: WorldAtlas) -> void:
 	var north: bool = book.section.begins_with("north")
-	var wings: bool = book.section == "wings" or north
+	var spire: bool = book.section.begins_with("spire")
+	var wings: bool = book.section == "wings" or north or spire
 	var area: Rect2 = book.surface
 	var w: float = area.size.x
 	var h: float = area.size.y
@@ -275,7 +276,10 @@ static func castle(page: SchoolMenu, book: WorldAtlas) -> void:
 			)
 			page.frame(title, Color("111934ec"), Color("eac56c93"), 12)
 			var caption: String = "Западное крыло" if i == 0 else "Восточное крыло"
-			if north:
+			if spire:
+				var lane_id: int = (book.section.right(1).to_int() % 2) * 2 + i + 1
+				caption = "Лестница %d" % lane_id
+			elif north:
 				var number: int = book.section.right(1).to_int()
 				var lane: int = number % 2 * 2 + (1 - i if number < 2 else i) + 1
 				caption = ("Запад" if number < 2 else "Восток") + " · " + str(lane)
@@ -296,7 +300,9 @@ static func castle(page: SchoolMenu, book: WorldAtlas) -> void:
 			area.get_center().x, area.position.y + start + spacing * (i + 0.5)
 		)
 		var radius: float = minf(minf(26, gap * 0.41), height * 0.46)
-		_badge(page, point, radius, str(5 - i) if north else decks[i], north)
+		var highest: int = 10 if spire and book.section.right(1).to_int() >= 2 else 5
+		var text: String = str(highest - i) if north or spire else decks[i]
+		_badge(page, point, radius, text, north or spire)
 
 
 ## The tower stands over the two classes, the cellar lies below them.

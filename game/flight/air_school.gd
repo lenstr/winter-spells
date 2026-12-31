@@ -83,6 +83,8 @@ func unlocked(lesson: String) -> bool:
 func can_summon(mount: String) -> bool:
 	if _stage.save.knows(mount):
 		return true
+	if mount == "broom" and ThicketQuest.can_fly(_stage.save) and not active:
+		return true
 	return (
 		course != null
 		and course.id == mount

@@ -18,7 +18,7 @@ func exercise() -> void:
 		for entry: SchoolMenu.Option in player.menu.entries:
 			var area: Rect2 = player.menu.hits.get(entry.key, Rect2())
 			_expect(area.has_area() and player.menu.action_at(area.get_center()) == entry.key, entry.key)
-	player.command("atlas/north1")
+	player.command("atlas/north3")
 	player.command("north-go/3")
 	if not follow(player, 90):
 		_expect(false, "reach the locked door from the courtyard")
@@ -28,7 +28,7 @@ func exercise() -> void:
 	_expect(player.menu.has_action("north-go/5"), "the door points to the first riddle")
 	player.command("north-go/5")
 	if not follow(player, 80):
-		_expect(false, "reach the spinning wheel through the clock workshop")
+		_expect(false, "reach the spinning wheel behind the music tower")
 		return
 	await _capture("north_spindle")
 	_expect(not stage.valley.visible, "mountains stay outside the hall")

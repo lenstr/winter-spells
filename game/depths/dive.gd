@@ -77,6 +77,7 @@ var _veil: ColorRect
 var _overlay: ShaderMaterial
 var _surface: Vector2
 var _from_farms: bool = false
+var _secret_exit: bool = false
 var _heading: Vector3
 var _mask: int
 var _afloat: float
@@ -296,6 +297,12 @@ func leave() -> void:
 	_stage.sound.play("lift", 0.46, 1.22)
 
 
+## The old sluice bypasses the river and opens beside Emma's jetty.
+func leave_palace() -> void:
+	_secret_exit = true
+	leave()
+
+
 ## Nothing underwater may stay selected when the scene changes around it.
 func quiet() -> void:
 	ride.stop()
@@ -367,7 +374,14 @@ func _cross() -> void:
 		var afar: bool = river.inside and _save.river_step == "surfaced"
 		river.leave()
 		village.rest()
-		if _from_farms:
+		if _secret_exit:
+			_secret_exit = false
+			_surface = SchoolPaths.flat(_stage.friends.pool.global_position)
+			_heading = Vector3(0, -1.86, -1.86)
+			_return_to_opening()
+			_stage.skyway.advance(0)
+			_stage.notice.emit("Верни браслет Эмме у пристани")
+		elif _from_farms:
 			_return_to_opening()
 		elif afar:
 			_come_ashore()
@@ -814,6 +828,8 @@ func _directory(menu: SchoolMenu) -> void:
 	menu.open(
 		"chart", "Карта глубин", "Жемчужный дворец", "Куда проложить путь? Удерживай «Плыть»."
 	)
+	if _save.heist in PalaceHeist.WINGS:
+		menu.add("reef-heist", "Тайный ход в новые покои", "amulet", "", true)
 	for room: String in ROOMS:
 		menu.add("reef-room/" + room, ROOMS[room], ROOM_ICONS[room])
 	menu.add("close", "Плыть самому", "right")
@@ -920,6 +936,13 @@ func _audience(menu: SchoolMenu) -> void:
 			)
 			menu.add("reef-track", "К акуле", "waves", "", true)
 		"prison":
+			if _save.heist in ["return", "done"]:
+				_page(
+					menu,
+					"Я настоящий Нерей. Пока самозванец носил мою корону, я был узником зеркала. Спасибо за свободу! Стража уже увела Симфиниуса."
+				)
+				_bye(menu)
+				return
 			if _save.river_step == "surfaced":
 				_page(menu, "Что ты здесь делаешь? Ступай. Сегодня я никого не принимаю.")
 				_bye(menu)
@@ -960,9 +983,29 @@ func end_talk() -> void:
 
 
 func command(player: PlayerScreen, key: String) -> void:
+	if key == "reef-heist":
+		if (
+			below and depth == 1 and not staged and not captive
+			and _save.heist in PalaceHeist.WINGS and player.menu.has_action(key)
+			and (
+				(rafting and speaker == river.scene.resident("nimfadora"))
+				or (not rafting and player.menu.page == "chart" and at_chart())
+			)
+		):
+			player.command("close")
+			PalaceHeist.new(player)
+		return
 	if key == "reef-track":
 		player.command("close")
-		if _save.river_letter == "arrived":
+		if _save.heist == "done":
+			player.command("inventory")
+		elif _save.heist == "return":
+			if below:
+				leave_palace()
+			else:
+				player.command("to/lake")
+				player.ui.toast("Эмма ждёт на пристани")
+		elif _save.river_letter == "arrived":
 			river.messenger.open(player)
 		elif rafting:
 			river.track()

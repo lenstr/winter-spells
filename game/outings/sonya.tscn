@@ -45,24 +45,24 @@ wait_seconds = 4
 line = "У деревьев тоже есть музыка. Подожди, пока ветер пошевелит ветки."
 
 [node name="Stop4" type="Marker3D" parent="."]
-position = Vector3(-20.7, 0, 22.29)
-rotation = Vector3(0, -1.88, 0)
+position = Vector3(-25.3, 0, -30.55)
+rotation = Vector3(0, 1.26159, 0)
 script = ExtResource("2")
 kind = 7
 wait_seconds = 7
 line = "Я собираю звуки для школьного оркестра. Дашь мне послушать, как стучат твои каблуки?"
 
 [node name="Stop5" type="Marker3D" parent="."]
-position = Vector3(24.6, 0, 14.72)
-rotation = Vector3(0, -0.15, 0)
+position = Vector3(-70.6, 0, -22.98)
+rotation = Vector3(0, 2.99159, 0)
 script = ExtResource("2")
 kind = 7
 wait_seconds = 6
 line = "Слышишь скрип у подножия горы? Если идти на этот звук, придёшь прямо к мельнице."
 
 [node name="Stop6" type="Marker3D" parent="."]
-position = Vector3(30.5, 0, -24.58)
-rotation = Vector3(0, 0.11, 0)
+position = Vector3(-76.5, 0, 16.32)
+rotation = Vector3(0, -3.03159, 0)
 script = ExtResource("2")
 kind = 7
 wait_seconds = 17

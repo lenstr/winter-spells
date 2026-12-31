@@ -64,7 +64,7 @@ func refresh(stage: Stage) -> void:
 	var book: Spellbook = stage.spells
 	if not stage.depths.active:
 		for id: String in Spellbook.SUMMONS:
-			if book.knows(id):
+			if book.knows(id) or (id == "broom" and ThicketQuest.can_fly(stage.save)):
 				slots.append(id)
 	for id: String in Spellbook.CHARMS:
 		if book.knows(id):
@@ -119,6 +119,13 @@ func _span(cell: float) -> float:
 	return slots.size() * (cell + GAP) - GAP + PAD * 2
 
 
+## Keep a full-size touch target even with the woodland form unlocked.
+func _columns(page: GameOverlay, count: int) -> int:
+	if count * (42 + GAP) - GAP + PAD * 2 > page.size.x - 12:
+		return ceili(count / 2.0)
+	return count
+
+
 func _unfold(page: GameOverlay, short: bool, small: bool) -> void:
 	var options: Array[String] = page.stage.spells.forms()
 	var index: int = slots.find("form")
@@ -126,10 +133,13 @@ func _unfold(page: GameOverlay, short: bool, small: bool) -> void:
 		open = false
 		return
 	choice = clampi(choice, 0, options.size() - 1)
+	var columns: int = _columns(page, options.size())
+	var rows: int = 1 if columns == options.size() else 2
 	var width: float = 48.0 if short else 62.0 if small else 72.0
-	width = minf(width, (page.size.x - 12 - PAD * 2 + GAP) / options.size() - GAP)
+	width = minf(width, (page.size.x - 12 - PAD * 2 + GAP) / columns - GAP)
+	var height: float = 54.0 if short else 72.0
 	var extent: Vector2 = Vector2(
-		options.size() * (width + GAP) - GAP + PAD * 2, (54.0 if short else 72.0) + PAD * 2
+		columns * (width + GAP) - GAP + PAD * 2, rows * (height + GAP) - GAP + PAD * 2
 	)
 	# Beside the wand and the stick when the row is wide enough for that.
 	var left: float = 6
@@ -184,6 +194,8 @@ func _slot(page: GameOverlay, index: int) -> void:
 	var form: String = page.stage.traveller.form
 	var action: String = action_of(id)
 	var tint: Color = Spellbook.tint(id)
+	if id == "broom" and page.save.borrowed_broom:
+		tint = Color("bc70ff")
 	var lit: bool = book.active(id) or (id == "form" and (open or form))
 	var chosen: bool = (
 		page.controls.device >= 0 and index == picked and not open and not ringing(page.stage)
@@ -231,6 +243,8 @@ func _caption(page: GameOverlay) -> void:
 		if page.hover != action_of(slots[i]) and not (chosen and page.hover.is_empty()):
 			continue
 		var label: String = Spellbook.TITLES[slots[i]]
+		if slots[i] == "broom" and page.save.borrowed_broom:
+			label = "Метла Лады"
 		if slots[i] == "form" and page.stage.traveller.form:
 			label = "Вернуться"
 		var width: float = (
@@ -253,12 +267,16 @@ func _paint_fan(page: GameOverlay) -> void:
 	)
 	var pad: bool = page.controls.device >= 0
 	var short: bool = page.short_view()
-	var width: float = (fan.size.x - PAD * 2 + GAP) / options.size() - GAP
+	var columns: int = _columns(page, options.size())
+	var width: float = (fan.size.x - PAD * 2 + GAP) / columns - GAP
+	var height: float = 54.0 if short else 72.0
 	for i: int in range(options.size()):
 		var id: String = options[i]
 		var action: String = "form/" + id
-		var at: Vector2 = fan.position + Vector2(PAD + i * (width + GAP), PAD)
-		var cell: Rect2 = Rect2(at, Vector2(width, fan.size.y - PAD * 2))
+		var at: Vector2 = fan.position + Vector2(PAD + (i % columns) * (width + GAP), PAD)
+		if i >= columns:
+			at += Vector2((columns * 2 - options.size()) * (width + GAP) / 2, height + GAP)
+		var cell: Rect2 = Rect2(at, Vector2(width, height))
 		var focus: bool = page.hover == action or (i == choice and not page.touch_mode)
 		if pad:
 			focus = i == choice

@@ -59,8 +59,8 @@ func _landmarks(paths: SchoolPaths, name: String, count: int) -> void:
 				if next:
 					_expect((chart.pins[next] - marker).dot(direction) > 0.0, "direction " + key)
 	if name == "valley":
-		_expect(chart.next("yard", Vector2.LEFT) == "stars", "observatory to the left")
-		_expect(chart.next("yard", Vector2.RIGHT) == "bells", "tower to the right")
+		_expect(chart.next("yard", Vector2.LEFT) == "bells", "bells to the left")
+		_expect(chart.next("yard", Vector2.RIGHT) == "stars", "observatory to the right")
 		var jump: float = 0
 		var last: Vector2 = chart.project(Vector2.ZERO)
 		for index: int in range(3300):

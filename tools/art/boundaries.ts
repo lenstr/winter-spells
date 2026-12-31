@@ -2,6 +2,13 @@
 // The importer only replaces geometry resources. It never writes placements.
 export const boundaries: Record<string, [string, string][]> = {
   "academic/gallery.ts": [
+    // Both the central arrows and the two lintels use the names passed to
+    // junction. The classroom models are placed independently in academy.tscn.
+    [
+      "    const centre = group(room, 0, base, -d);",
+      '    left = floor === "II" ? "Башня ветров" : "Чары";\n' +
+        '    right = floor === "II" ? "Башня звёзд" : "Травология";\n',
+    ],
     ["  for (let i = 0; i < steps; i++)", '  flight.name="stairs"+d;\n'],
     [
       "  const z = -(d + length / 2);",

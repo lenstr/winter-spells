@@ -50,12 +50,14 @@ func finish() -> void:
 func choose(player: PlayerScreen, key: String) -> bool:
 	match key:
 		"parry":
+			var attacking: bool = duel.phase == Duel.Phase.ATTACK
 			if duel.cast():
 				_stage.sound.play("wand", 0.83, 1.23)
 				var save: Progress = _stage.save
 				if duel.hits == Duel.GOAL and not duel.index in save.duels:
 					save.duels.append(duel.index)
 					_stage.context.ledger.store()
+			if attacking:
 				_transition()
 		"stay", "retry":
 			duel.start()
@@ -118,7 +120,7 @@ func _transition() -> void:
 			_page.reset_focus("retry")
 			_spoken = (
 				str(duel.rival.taunt)
-				+ " Попробуешь ещё? Взмахни палочкой, когда заклинание полетит в тебя."
+				+ " Попробуешь ещё? Отрази шесть ударов. Нажимай, когда искра в зелёной полосе."
 			)
 	_page.queue_redraw()
 
@@ -203,15 +205,23 @@ func paint(page: SchoolMenu) -> void:
 	page.words(
 		titles, "%s  ·  %s" % [opponent.name, duel.rival.spell], 19, page.PAPER, page.DISPLAY
 	)
-	for i: int in range(Duel.GOAL):
+	var dull: Color = Color("545578")
+	for i: int in range(Duel.HEARTS):
 		var left: Vector2 = Vector2(ribbon.position.x + 13 + (i + 0.5) * w, ribbon.get_center().y)
-		var right: Vector2 = Vector2(ribbon.end.x - 13 - (2.5 - i) * w, ribbon.get_center().y)
-		var dull: Color = Color("545578")
-		page.icon("heart", left, icon, Color("ff7b99") if i < Duel.GOAL - duel.misses else dull)
-		page.icon("star8", right, icon, page.GOLD if i < duel.hits else dull)
-	var live: bool = duel.phase == Duel.Phase.ATTACK
-	var labels: Array[String] = ["", "Готовь палочку…", "Отрази!", "Отбито!", "Пропущен удар"]
-	var label: String = "Победа!" if duel.hits == 3 else labels[duel.phase]
+		page.icon("heart", left, icon, Color("ff7b99") if i < Duel.HEARTS - duel.misses else dull)
+	for i: int in range(Duel.GOAL):
+		var right: Vector2 = Vector2(ribbon.end.x - 13 - (2.5 - i % 3) * w, ribbon.position.y + 17)
+		right.y += 21 if i >= 3 else 0
+		page.icon("star8", right, minf(18, icon), page.GOLD if i < duel.hits else dull)
+	var live: bool = duel.ready()
+	var label: String = "Взмах на зелёном"
+	match duel.phase:
+		Duel.Phase.ATTACK:
+			label = "Отрази!" if live else "Следи за искрой"
+		Duel.Phase.COUNTER:
+			label = "Победа!" if duel.hits == Duel.GOAL else "Отбито!"
+		Duel.Phase.HURT:
+			label = "Слишком рано" if duel.mistimed else "Поздно!"
 	var main: float = minf(282, width - 99)
 	var button: Rect2 = Rect2((page.size.x - main - 97) * 0.5, page.size.y - 88, main, 60)
 	page.button("parry", button, label, live, "wand", 20)
@@ -223,9 +233,17 @@ func paint(page: SchoolMenu) -> void:
 		"left",
 		15
 	)
-	if live:
-		var ratio: float = 1.0 - duel.age / duel.flight()
-		page.frame(Rect2(button.position.x, button.position.y - 10, main * ratio, 5), page.MINT)
+	if duel.phase in [Duel.Phase.ATTACK, Duel.Phase.CHARGE]:
+		var strip: Rect2 = Rect2(button.position.x, button.position.y - 24, main, 13)
+		page.frame(strip.grow(3), page.INK, page.EDGE, 7)
+		var offset: float = main * (duel.beat() - duel.tolerance())
+		var span: Vector2 = Vector2(main * duel.tolerance() * 2, strip.size.y)
+		page.frame(Rect2(strip.position + Vector2.RIGHT * offset, span), page.MINT)
+		var spark: Vector2 = Vector2(strip.position.x, strip.get_center().y)
+		if duel.phase == Duel.Phase.ATTACK:
+			spark.x += main * duel.age / duel.flight()
+		page.draw_circle(spark, 11, page.INK)
+		page.icon("star8", spark, 20, Color.WHITE if live else page.GOLD)
 
 
 func _exchange(page: SchoolMenu) -> void:

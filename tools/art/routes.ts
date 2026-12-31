@@ -53,7 +53,7 @@ const halls = [
   {
     title: "Странствующие лестницы",
     teacher: "За Большим залом",
-    side: -1,
+    side: 1,
     floor: 1,
     icon: "ascend",
     action: "Лестницы меняются",
@@ -61,7 +61,7 @@ const halls = [
   {
     title: "Часовая галерея",
     teacher: "За Большим залом",
-    side: 1,
+    side: -1,
     floor: 1,
     icon: "hourglass",
     action: "Мосты-стрелки",
@@ -69,7 +69,7 @@ const halls = [
   {
     title: "Зал гобеленов",
     teacher: "За Часовой галереей",
-    side: 1,
+    side: -1,
     floor: 1,
     icon: "stars",
     action: "Тихий лабиринт",
@@ -118,14 +118,13 @@ export async function pathsToSchool() {
       ({ title, teacher, side, index, floor }) => ({
         title,
         teacher,
-        side,
+        side: index < 4 ? -side : side,
         index,
-        floor,
+        floor: index < 4 ? 5 - floor : floor,
       }),
     ),
     ...wingDestinations.map(({ id, title, side, index, floor, icon, action }) => {
-      // These workshops traded wings when the northern courts opened.
-      const wing = [2, 5, 6, 7].includes(id) ? -side : side;
+      const wing = id < 8 ? -side : side;
       return {
         id,
         title,

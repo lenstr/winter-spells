@@ -1314,6 +1314,7 @@ model = "gate"
 [node name="Compass" type="Marker3D" parent="Hall"]
 position = Vector3(-11.6, 0, -11.4)
 rotation = Vector3(0, 0.82, 0)
+scale = Vector3(-1, 1, 1)
 script = ExtResource("9")
 kind = 6
 key = "class15"
@@ -1322,15 +1323,16 @@ caption = "Зал странствующих лестниц"
 [node name="PassageMouth" type="Marker3D" parent="Hall"]
 position = Vector3(-4.2, 0, -16.9)
 rotation = Vector3(0, 0, 0)
+scale = Vector3(-1, 1, 1)
 script = ExtResource("9")
 kind = 6
-key = "passage_west"
+key = "passage_east"
 caption = "Под лестницей"
 
 [node name="StairSign" type="Node3D" parent="Hall"]
 position = Vector3(-3.24, 4, -3.2)
 rotation = Vector3(0, -1.5708, 0)
-scale = Vector3(0.8, 0.8, 0.8)
+scale = Vector3(-0.8, 0.8, 0.8)
 script = ExtResource("2")
 archive = "res://assets/art/keep.wsp"
 model = "signStairs"

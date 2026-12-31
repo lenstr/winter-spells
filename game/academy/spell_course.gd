@@ -3,6 +3,7 @@ extends RefCounted
 
 ## The lasting abilities of the school. Lessons of one subject are taken in
 ## the order of this list. Progress remembers only the learned keys.
+const FORMS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "fish"]
 const KEYS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "fish", "shield", "vision"]
 const PLACES: Array[int] = [18, 19, 20]
 const TUTORS: Array[int] = [19, 20, 21]
@@ -14,7 +15,7 @@ const POTIONS_TUTOR: int = 22
 const DAILY: Array[int] = [4, 5, 6]
 const POTIONS_DAILY: int = 7
 const SPELLS: Array[Array] = [
-	HeroForm.IDS, ["shield"], ["vision"]
+	FORMS, ["shield"], ["vision"]
 ]
 const TITLES: Dictionary[String, String] = {
 	"mouse": "Облик мыши",

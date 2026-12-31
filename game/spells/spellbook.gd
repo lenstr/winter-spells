@@ -18,6 +18,7 @@ const TITLES: Dictionary[String, String] = {
 	"eagle": "Орёл",
 	"fox": "Лиса",
 	"fish": "Рыба",
+	"mole": "Крот",
 	"book": "Книга",
 }
 const NOTES: Dictionary[String, String] = {
@@ -31,6 +32,7 @@ const NOTES: Dictionary[String, String] = {
 	"eagle": "Взлетает на открытом месте по кнопке прыжка",
 	"fox": "Лисий облик",
 	"fish": "Быстро плавает в озере и в реке",
+	"mole": "Роет подземные ходы на открытом воздухе",
 }
 const SYMBOLS: Dictionary[String, String] = {
 	"broom": "broom",
@@ -63,6 +65,7 @@ const LESSONS: Dictionary[String, String] = {
 const SHIELD_TIME: float = 8.0
 const VISION_TIME: float = 7.0
 
+var burrow: BurrowMap
 var _stage: Stage
 var _left: Dictionary[String, float] = {}
 var _answers: Array[Callable] = []
@@ -108,7 +111,7 @@ func ahead() -> Array[String]:
 	for id: String in SUMMONS + CHARMS:
 		if not knows(id):
 			result.append(id)
-	for id: String in FORMS:
+	for id: String in SpellCourse.FORMS:
 		if not _stage.save.knows(id):
 			result.append(id)
 			break

@@ -135,7 +135,7 @@ func _challenge(player: PlayerScreen, index: int) -> void:
 		await _capture("duel_retry")
 		player.command("retry")
 	_expect(duel.misses == 0, "fresh lives")
-	for i: int in range(3):
+	for i: int in range(Duel.GOAL):
 		if duel.phase != Duel.Phase.CHARGE:
 			_expect(false, "fresh attack")
 			player.command("close")
@@ -145,7 +145,7 @@ func _challenge(player: PlayerScreen, index: int) -> void:
 		_expect(duel.phase == Duel.Phase.CHARGE, "charge cannot be returned")
 		if i == 0:
 			await _capture("charge%d" % index)
-		simulate(player, 0.2 + duel.flight() * 0.54)
+		simulate(player, 0.2 + duel.flight() * duel.beat())
 		_expect(duel.phase == Duel.Phase.ATTACK, "spell in air")
 		if i == 0:
 			await _capture("flying%d" % index)
@@ -154,7 +154,7 @@ func _challenge(player: PlayerScreen, index: int) -> void:
 		else:
 			player.press(&"cast", true)
 		_expect(duel.phase == Duel.Phase.COUNTER and duel.hits == i + 1, "cast")
-		if i == 2:
+		if i + 1 == Duel.GOAL:
 			_expect(index in player.save.duels, "win saved before projectile lands")
 		simulate(player, 0.28)
 		if i == 0:
@@ -239,7 +239,7 @@ func _pair(left: PlayerScreen, right: PlayerScreen) -> void:
 		return
 	left.command("stay")
 	right.command("stay")
-	simulate(left, 2.52)
+	simulate(left, a.duel.windup() + a.duel.flight() * a.duel.beat())
 	simulate(right, 1.04)
 	_expect(
 		a.duel.phase == Duel.Phase.ATTACK and b.duel.phase == Duel.Phase.CHARGE, "split challenges"
@@ -253,8 +253,8 @@ func _pair(left: PlayerScreen, right: PlayerScreen) -> void:
 	right.press(&"pause", true)
 	_expect(not right.is_menu() and left.is_menu() and right.ui.visible, "leave one challenge")
 	simulate(left, 0.97)
-	for i: int in range(2):
-		simulate(left, a.duel.windup() + 0.1)
+	for i: int in range(1, Duel.GOAL):
+		simulate(left, a.duel.windup() - a.duel.age + a.duel.flight() * a.duel.beat())
 		left.press(&"cast", true)
 		simulate(left, 1.15)
 	_expect(left.save.duels.size() == 1 and right.save.duels.is_empty(), "separate wins")

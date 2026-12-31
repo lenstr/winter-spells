@@ -334,6 +334,7 @@ key = "summit_west"
 approach = Vector2(3.4, 3.6)
 
 [node name="NookWest" type="Node3D" parent="Hall"]
+scale = Vector3(-1, 1, 1)
 script = ExtResource("piece")
 archive = "res://assets/art/summit.wsp"
 model = "nook0"
@@ -409,14 +410,14 @@ position = Vector3(-11, 10, -39)
 rotation = Vector3(0, 1.5708, 0)
 script = ExtResource("anchor")
 kind = 5
-key = "classroom2"
+key = "classroom1"
 
 [node name="SignWest" type="Node3D" parent="Hall"]
 position = Vector3(-10.36, 14.62, -39)
 rotation = Vector3(0, 1.5708, 0)
 script = ExtResource("piece")
 archive = "res://assets/art/summit.wsp"
-model = "signStars"
+model = "signCharms"
 
 [node name="SignUpWest" type="Node3D" parent="Hall"]
 position = Vector3(-8.62, 15.2, -50.82)
@@ -504,6 +505,7 @@ key = "summit_east"
 approach = Vector2(3.4, 3.6)
 
 [node name="NookEast" type="Node3D" parent="Hall"]
+scale = Vector3(-1, 1, 1)
 script = ExtResource("piece")
 archive = "res://assets/art/summit.wsp"
 model = "nook1"
@@ -579,14 +581,14 @@ position = Vector3(11, 10, -39)
 rotation = Vector3(0, -1.5708, 0)
 script = ExtResource("anchor")
 kind = 5
-key = "classroom3"
+key = "classroom0"
 
 [node name="SignEast" type="Node3D" parent="Hall"]
 position = Vector3(10.36, 14.62, -39)
 rotation = Vector3(0, -1.5708, 0)
 script = ExtResource("piece")
 archive = "res://assets/art/summit.wsp"
-model = "signWinds"
+model = "signHerbology"
 
 [node name="SignUpEast" type="Node3D" parent="Hall"]
 position = Vector3(8.62, 15.2, -50.82)
@@ -646,8 +648,8 @@ omni_range = 10
 
 [node name="Paintings" parent="Seals" instance=ExtResource("seal")]
 room_key = "paintings"
-position = Vector3(-10.9, 0, -4.6)
-rotation = Vector3(0, 1.5707964, 0)
+position = Vector3(10.9, 0, -4.6)
+rotation = Vector3(0, -1.5707964, 0)
 opening = 2.2
 spell = "vision"
 caption = "Туманная стена"
@@ -656,8 +658,8 @@ height = 3.2
 
 [node name="Burrow" parent="Seals" instance=ExtResource("seal")]
 room_key = "burrow"
-position = Vector3(10.9, 0, -4.6)
-rotation = Vector3(0, -1.5707964, 0)
+position = Vector3(-10.9, 0, -4.6)
+rotation = Vector3(0, 1.5707964, 0)
 opening = 2.2
 spell = "mouse"
 caption = "Мышиный лаз"

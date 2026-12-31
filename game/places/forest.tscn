@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://game/props/glade_oak.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://game/props/glade_fir.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://game/props/glade_bare.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/forest/east_groves.tscn" id="east"]
 
 [ext_resource type="Script" path="res://game/authoring/estate_trail.gd" id="trail"]
 
@@ -3196,3 +3197,5 @@ curve = SubResource("Oak")
 script = ExtResource("trail")
 role = 5
 width = 4.8
+
+[node name="Восточный лес" parent="." instance=ExtResource("east")]

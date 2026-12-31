@@ -6,6 +6,8 @@ extends RefCounted
 const SONG: Array[int] = [0, 2, 1]
 const PITCH: Array[float] = [587.33, 392.0, 493.88]
 const REACH: float = 4.65
+const BRANCHES: int = 5
+const KNOCKBACK: float = 5.0
 const WARNING: float = 0.94
 const STRIKE: float = 0.22
 const RETURN: float = 0.76
@@ -26,7 +28,8 @@ var _moth: Node3D = Node3D.new()
 var _wings: Array[MeshInstance3D] = []
 var _shutters: Array[MeshInstance3D] = []
 var _lights: Glints = Glints.new()
-var _lash: MeshInstance3D
+var _branches: Array[MeshInstance3D] = []
+var _attacker: int = 0
 var _aim: Vector3
 var _bearing: float = 0
 var _on_root: bool = false
@@ -73,8 +76,12 @@ func _init(stage: Stage) -> void:
 		var spot: Vector3 = at.rotated(Vector3.UP, 0.84 + i * 0.51)
 		var cap: MeshInstance3D = BriarCarving.make(tree, "mushroom", spot)
 		cap.scale = Vector3.ONE * (0.7 + 0.39 * cos(i * 2.1))
-	_lash = BriarCarving.make(tree, "lash", Vector3.UP * 2.92)
-	_lash.rotation.x = 0.14
+	for i: int in range(BRANCHES):
+		var height: float = 3.24 + 0.41 * sin(4.3 * i)
+		var branch: MeshInstance3D = BriarCarving.make(tree, "lash", Vector3.UP * height)
+		branch.rotation = Vector3(0.1, _rest_angle(i), 0)
+		branch.scale = Vector3.ONE * (0.82 + 0.1 * cos(i * 4.3))
+		_branches.append(branch)
 
 
 func _fixture(parent: Node3D, id: String) -> MeshInstance3D:
@@ -254,7 +261,7 @@ func _ring(player: PlayerScreen, index: int) -> void:
 	notes += 1
 	if notes == SONG.size():
 		_discover(2)
-		_say("За бубенцами проснулся Чащобник. Уклонись от ветки и найди живую корягу!")
+		_say("За бубенцами проснулся Чащобник. Уклонись от веток и найди живую корягу!")
 		guide(player)
 
 
@@ -333,40 +340,68 @@ func _tree(delta: float, distance: float) -> void:
 		_warning_given = true
 		_say("Чащобник замахивается! Отступи с огненного круга или прыгни.")
 	_cooldown = maxf(0, _cooldown - delta)
+	_sway(delta)
 	if _swing < 0:
-		_lash.rotation.y = lerp_angle(_lash.rotation.y, -0.95, 1.0 - exp(-3 * delta))
-		_lash.rotation.x = lerpf(_lash.rotation.x, 0.14 + 0.08 * sin(_age), 1.0 - exp(-7 * delta))
 		if distance > REACH or opened or _cooldown > 0 or _world.save.grove_step == 3:
 			return
 		_swing = 0
 		_aim = _world.context.paths.ground(_world.traveller.point)
 		var direction: Vector3 = tree.to_local(_aim)
 		_bearing = atan2(direction.x, direction.z)
-		_lash.scale.z = _lash.global_position.distance_to(_aim) / 5.5
+		_attacker = floori(fposmod(_bearing, TAU) * BRANCHES / TAU) % BRANCHES
 		_world.sound.play("lift", 0.68, 0.66)
+	_attack(delta)
+
+
+func _rest_angle(index: int) -> float:
+	return (index + 0.5) * TAU / BRANCHES
+
+
+func _sway(delta: float) -> void:
+	var ease: float = 1.0 - exp(-5 * delta)
+	for i: int in range(_branches.size()):
+		if _swing >= 0 and i == _attacker:
+			continue
+		var limb: MeshInstance3D = _branches[i]
+		var wind: float = sin(_age * 1.6 + i * 2.4)
+		var angle: float = _rest_angle(i) + wind * 0.13
+		var pitch: float = -0.22 if opened else 0.12 + 0.14 * cos(_age + i)
+		limb.rotation.y = lerp_angle(limb.rotation.y, angle, ease)
+		limb.rotation.x = lerpf(limb.rotation.x, pitch, ease)
+		limb.scale.z = lerpf(limb.scale.z, limb.scale.x, ease)
+
+
+## Each bough guards its own sector. Once it draws back the strike
+## is committed to that spot, giving the pupil time to dodge.
+func _attack(delta: float) -> void:
+	var limb: MeshInstance3D = _branches[_attacker]
+	var turn: float = 0.87 if angle_difference(_bearing, _rest_angle(_attacker)) >= 0 else -0.87
 	var before: float = _swing
 	_swing += delta
 	var down: float = WARNING + STRIKE
 	var reach: float = SchoolPaths.flat(tree.global_position - _aim).length()
-	var attack: float = atan2(_lash.global_position.y - _aim.y, reach)
+	var attack: float = atan2(limb.global_position.y - _aim.y, reach)
 	if _swing < WARNING:
 		var windup: float = smoothstep(0, WARNING, _swing)
-		var angle: float = _bearing + windup * 0.87
-		_lash.rotation.y = lerp_angle(_lash.rotation.y, angle, 1.0 - exp(-8 * delta))
-		_lash.rotation.x = lerpf(0.14, -0.16, windup)
+		var angle: float = _bearing + windup * turn
+		limb.rotation.y = lerp_angle(limb.rotation.y, angle, 1.0 - exp(-8 * delta))
+		limb.rotation.x = lerpf(limb.rotation.x, -0.22, windup)
+		limb.scale.z = lerpf(limb.scale.x, limb.global_position.distance_to(_aim) / 5.5, windup)
 		for i: int in range(22):
 			var phi: float = TAU * i / 22 + _age
 			var dot: Vector3 = _aim + Vector3(cos(phi) * 1.25, 0.13, sin(phi) * 1.25)
 			_lights.put(dot, 0.31 + _swing * 0.18, ALERT)
 	elif _swing < down:
 		var strike: float = pow((_swing - WARNING) / STRIKE, 2)
-		_lash.rotation.y = _bearing + (1.0 - strike) * 0.87
-		_lash.rotation.x = lerpf(-0.16, attack, strike)
+		limb.rotation.y = _bearing + (1.0 - strike) * turn
+		limb.rotation.x = lerpf(-0.22, attack, strike)
 	else:
 		if before < down:
-			_lash.rotation.y = _bearing
+			limb.rotation.y = _bearing
 			_impact()
-		_lash.rotation.x = lerpf(attack, 0.14, smoothstep(down, down + RETURN, _swing))
+		var relax: float = smoothstep(down, down + RETURN, _swing)
+		limb.rotation.x = lerpf(attack, 0.14, relax)
+		limb.rotation.y = lerp_angle(_bearing, _rest_angle(_attacker), relax)
 		if _swing > down + RETURN:
 			_swing = -1.0
 			_cooldown = 1.9
@@ -378,8 +413,8 @@ func _impact() -> void:
 	var walker: Traveller = _world.traveller
 	if walker.point.distance_to(SchoolPaths.flat(_aim)) > 1.25 or walker.jump_height > 0.4:
 		return
-	walker.jump(3.8)
-	walker.velocity = SchoolPaths.flat(tree.global_position).direction_to(walker.point) * 10
+	var away: Vector2 = SchoolPaths.flat(tree.global_position).direction_to(walker.point)
+	walker.knock_back(away * KNOCKBACK)
 	_say("Ветка хлестнула по ногам. Наступи на корягу с двумя листочками!")
 
 

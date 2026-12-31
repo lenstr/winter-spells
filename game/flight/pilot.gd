@@ -55,6 +55,8 @@ func _init(world: Stage) -> void:
 func broom_key() -> String:
 	if uniform:
 		return uniform
+	if stage.save.borrowed_broom and not stage.airschool.active:
+		return "lada"
 	return stage.save.house if stage.save.broom and stage.save.house else "school"
 
 
@@ -72,6 +74,8 @@ func title() -> String:
 	if eagle:
 		return "Орёл"
 	if broom:
+		if broom_key() == "lada":
+			return "Метла Лады"
 		var school: String = (
 			"учебная" if broom_key() == "school" else str(School.house(broom_key()).name)
 		)

@@ -186,6 +186,8 @@ func _lake(player: PlayerScreen) -> void:
 		_expect(walker.swimming > 0.7, "%s swims %.2f" % [id, walker.swimming])
 		if id == "fish":
 			_expect(walker.velocity.length() > 3.4, "fish outswims the wizard")
+		if id == "mole":
+			_expect(not MoleBurrow.available(player.world), "no digging under the lake")
 		await _capture("forms_%s_lake" % id)
 		await _beside(player, "forms_%s_swim" % id, 1.2)
 	walker.change_form("")

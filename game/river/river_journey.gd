@@ -43,6 +43,12 @@ static func waiting(save: Progress) -> bool:
 
 
 static func journal(menu: SchoolMenu, save: Progress) -> void:
+	if save.heist:
+		menu.add(
+			"reef-track", "Браслет правды", "amulet",
+			PalaceHeist.GOALS[save.heist], false, save.heist == "done"
+		)
+		return
 	var note: String = GOALS.get(save.river_step, "")
 	if save.river_step == "crabs":
 		note = "Крабы для зелья · %d из 3" % save.river_crabs.size()
@@ -247,6 +253,8 @@ func guide() -> String:
 	if brew.active:
 		return "Зелье варится…"
 	if save.river_step == "surfaced":
+		if save.heist:
+			return PalaceHeist.GOALS[save.heist]
 		return "Избушка Нимфадоры"
 	if save.river_step == "crabs":
 		if crabs.complete():
@@ -262,6 +270,8 @@ func calls(resident: WaterResident) -> bool:
 	var step: String = stage.save.river_step
 	if person == scene.resident("aglaya"):
 		return step == "current"
+	if step == "surfaced":
+		return stage.save.river_letter == "read" and stage.save.heist not in ["return", "done"]
 	return step == "aunt" or (step == "crabs" and crabs.complete())
 
 
@@ -274,6 +284,8 @@ func track() -> void:
 			key = "aglaya"
 			title = "К русалке"
 		"aunt", "surfaced":
+			if stage.save.heist in ["return", "done"]:
+				return
 			key = "nymphadora"
 			title = "К Нимфадоре"
 		"crabs":
@@ -356,6 +368,15 @@ func _niece(player: PlayerScreen, part: int = 0) -> void:
 		var line: String = "Весточка уже у тётушки. Плыви вниз по течению, стрелки не дадут сбиться."
 		if stage.save.river_step in ["brewed", "surfaced"]:
 			line = "Тётушка уже варит зелье? Значит, Симфиниусу скоро станет не до смеха!"
+		if stage.save.heist in ["return", "done"]:
+			stage.depths._page(
+				menu,
+				"Слышала, что творится во дворце! Наконец-то нам поверили. Корона снова у настоящего Нерея."
+			)
+			menu.add("close", "Спасибо за помощь!", "heart", "", true)
+			return
+		if stage.save.river_letter == "read":
+			line = "Тётушка знает потайной ход во дворец. Попроси её показать дорогу!"
 		stage.depths._page(menu, line)
 		if stage.save.river_step != "brewed":
 			menu.add("reef-w/track", "Показать дорогу", "waves", "", true)
@@ -397,8 +418,7 @@ func _aunt(player: PlayerScreen, part: int = 0) -> void:
 			if stage.save.river_letter == "arrived":
 				messenger.open(player)
 			elif stage.save.river_letter == "read":
-				menu.open("river-letter", "Весточка от Нимфадоры", "Избушка в омуте", RiverMessenger.LETTER)
-				menu.add("close", "Закрыть", "right", "", true)
+				_bracelet(menu, part)
 			else:
 				finish(player)
 		"current", "aunt":
@@ -433,7 +453,57 @@ func _aunt(player: PlayerScreen, part: int = 0) -> void:
 			finish(player)
 
 
-## The last page of the chapter. It also greets those who stay for a while.
+func _bracelet(menu: SchoolMenu, part: int) -> void:
+	var save: Progress = stage.save
+	var boy: bool = save.hero == 1
+	if save.heist in ["return", "done"]:
+		var line: String = "Зелье сработало! Скорее отнеси браслет Эмме. Она ждёт тебя у озера."
+		if save.reunited:
+			line = "Олень мне всё рассказал. Эмма и Соня снова вместе, а во дворце правит настоящий Нерей. Заглядывай на чай!"
+		stage.depths._page(menu, line)
+		stage.depths._bye(menu)
+		return
+	if save.heist:
+		var line: String = "Водоворот за печкой ведёт в замок. Ищи золотые ворота. Каждый твой шаг двигает стражу. Если впереди красный свет, выжди ход."
+		if save.heist == "gallery":
+			line = "Первая решётка открыта. Я направлю течение сразу в галерею. Пропусти ход, если путь освещён красным."
+		elif save.heist == "chamber":
+			line = "Обе решётки открыты! Помни, подмену нужно сделать до того, как самозванец вернётся в свои покои."
+		stage.depths._page(menu, line)
+		menu.add("reef-heist", "В тайный ход", "waves", "", true)
+		menu.add("close", "Чуть позже", "right")
+		return
+	match part:
+		0:
+			var word: String = "пришёл" if boy else "пришла"
+			stage.depths._page(
+				menu,
+				"Что ж, %s всё-таки! Я пропитала зельем нити этого браслета. Видишь два колокольчика? Точь-в-точь как у Эммы." % word
+			)
+			menu.add("reef-w/aunt/1", "Как это поможет?", "conversation", "", true)
+		1:
+			var word: String = "должен" if boy else "должна"
+			stage.depths._page(
+				menu,
+				"Ты %s пробраться в покои Нерея. Самозванец усилил охрану и перестроил замок. Внутри целый лабиринт!" % word
+			)
+			menu.add("reef-w/aunt/2", "А потом?", "conversation", "", true)
+		2:
+			stage.depths._page(
+				menu,
+				"Незаметно забери браслет Эммы и положи на его место мой. Когда Симфиниус наденет его, проклятие спадёт. Весь двор увидит его злодеяния."
+			)
+			menu.add("reef-w/aunt/3", "Его посадят в темницу?", "conversation", "", true)
+		3:
+			stage.depths._page(
+				menu,
+				"Думаю, да. Но это уже решит стража. А ты верни Эмме её браслет. Ну что, договорились?"
+			)
+			menu.add("reef-w/bracelet", "Взять браслет правды", "amulet", "", true)
+			menu.add("close", "Я ещё подумаю", "right")
+
+
+## Nymphadora's parting words before the messenger comes.
 func finish(player: PlayerScreen) -> void:
 	var menu: SchoolMenu = player.menu
 	stage.depths._page(
@@ -461,8 +531,19 @@ func command(player: PlayerScreen, path: String) -> void:
 				else:
 					_niece(player, value)
 		"aunt":
-			if person == scene.resident("nimfadora"):
+			if person == scene.resident("nimfadora") and player.menu.has_action("reef-w/" + path):
 				_aunt(player, value)
+		"bracelet":
+			if (
+				person == scene.resident("nimfadora")
+				and player.menu.has_action("reef-w/bracelet")
+				and stage.save.river_letter == "read"
+				and stage.save.heist.is_empty()
+			):
+				stage.save.heist = "bracelet"
+				stage.context.ledger.store()
+				stage.sound.play("seal")
+				_aunt(player)
 		"go":
 			if player.menu.has_action("reef-w/go"):
 				player.command("close")

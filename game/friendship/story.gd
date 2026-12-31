@@ -160,7 +160,7 @@ func waiting(spot: MeetingSpot, person: SchoolActor, hero: Vector3, delta: float
 func task() -> String:
 	if _save.reunited:
 		return "friends"
-	if _save.rescue == "pearl":
+	if _save.rescue == "pearl" or _save.heist == "return":
 		return "pearl"
 	return _save.friendship if _save.friendship else "initial"
 
@@ -260,6 +260,15 @@ func paint(page: GameOverlay) -> void:
 func talk(menu: SchoolMenu, index: int) -> void:
 	var key: String = task()
 	if index == EMMA:
+		if _save.heist == "return":
+			menu.open(
+				"friendship", "Эмма", TITLE,
+				"Слышишь? Два колокольчика! Я узнала бы этот звон даже под водой. Неужели это мой браслет?"
+			)
+			menu.conversation = true
+			menu.add("friend-give", "Вернуть браслет Эмме", "amulet", "", true)
+			menu.add("close", "Погоди немного", "right")
+			return
 		_page(menu, index, "emma_" + key)
 		return
 	if key == "sonya" and "song" in _save.deeds:
@@ -342,6 +351,19 @@ func _emma(player: PlayerScreen, key: String) -> void:
 		world.reply()
 	elif key == "friend-dive" and _save.friendship == "amulet":
 		advance_to(player, "dive")
+	elif key == "friend-give" and _save.heist == "return":
+		_save.heist = "done"
+		_save.reunited = true
+		store()
+		player.menu.open(
+			"friendship", "Эмма", TITLE,
+			"Спасибо! Один колокольчик за меня, второй за Соню… Завтра вплетём третий, за тебя. Слышишь, Соня уже звенит в ответ!"
+		)
+		player.menu.conversation = true
+		player.menu.add("close", "До завтра!", "heart", "", true)
+		world.people[EMMA].sad = false
+		world.reply()
+		player.sound.cue("jingle")
 	elif key == "friend-show" and _save.rescue == "pearl" and not _save.reunited:
 		_save.reunited = true
 		store()

@@ -25,7 +25,7 @@ func exercise() -> void:
 		other.command("close")
 	_expect(page.focused == "to/yard", "first focus at yard")
 	for target: String in ["stars", "yard", "bells"]:
-		var direction: StringName = &"left" if target == "stars" else &"right"
+		var direction: StringName = &"right" if target == "stars" else &"left"
 		player.press(direction, true)
 		var focus: String = "to/" + target
 		_expect(page.focused == focus, "direction " + String(direction) + " selects " + focus)

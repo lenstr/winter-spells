@@ -27,7 +27,7 @@ func _run() -> void:
 	var station: Node3D = preload("res://game/places/station.tscn").instantiate()
 	var rails: SchoolPaths = SchoolPaths.new(null, null, station)
 	_treads(rails, student, guest)
-	_expect(stairs == 493, "authored stair count " + str(stairs))
+	_expect(stairs == 493 + SpirePlan.STEPS * 40, "authored stair count " + str(stairs))
 	_passage()
 	station.free()
 	student.free()

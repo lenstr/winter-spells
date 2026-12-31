@@ -130,7 +130,9 @@ func advance() -> void:
 	# These corridors are enclosed within the mountains. The valley
 	# includes the solid mountain backdrop as well as the distant trees.
 	var zone: String = hero.paths.zone(point, hero.secret_mask) if walking else ""
-	var enclosed: bool = zone.begins_with("north") or zone in ["workshop2", "workshop5"]
+	var enclosed: bool = (
+		zone.begins_with("north") or zone.begins_with("spire") or zone in ["workshop2", "workshop5"]
+	)
 	if enclosed != _enclosed:
 		_world.valley.visible = not enclosed
 		_enclosed = enclosed

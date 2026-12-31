@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Rigs, transformations and gaits of the six animal forms, without a GPU.
+## Rigs, transformations and gaits of all animal forms, without a GPU.
 var failures: int = 0
 
 
@@ -31,9 +31,19 @@ func _run() -> void:
 			_gait(hero, id)
 		_finite(hero, id)
 	_changes(hero)
+	_woodland_gift()
 	hero.free()
-	print("Six forms, gaits, reversals and joints, failures ", failures)
+	print("Forms, gaits, reversals and joints, failures ", failures)
 	quit(1 if failures else 0)
+
+
+func _woodland_gift() -> void:
+	var save: Progress = Progress.new()
+	save.learn("mole")
+	var restored: Progress = Progress.decode(save.encode(), 0)
+	_expect(restored.knows("mole"), "the woodland gift survives a restart")
+	_expect("mole" not in SpellCourse.spells(0), "the school does not teach the gift")
+	_expect(SpellCourse.next(restored, 0) == "mouse", "the gift does not skip a lesson")
 
 
 func _pass(hero: SchoolActor, seconds: float, speed: float = 0, step: float = 1.0 / 60) -> void:

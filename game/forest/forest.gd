@@ -4,11 +4,13 @@ extends RefCounted
 var residents: Array[Centaur] = []
 var nearest: Centaur
 var shade: float = 0
+var lights: ForestLights
 var _stage: Stage
 
 
 func _init(world: Stage) -> void:
 	_stage = world
+	lights = ForestLights.new(world)
 	for piece: WorldPiece in world.valley.pieces:
 		if piece is ForestKeeper:
 			var keeper: ForestKeeper = piece
@@ -16,6 +18,7 @@ func _init(world: Stage) -> void:
 
 
 func advance(delta: float) -> void:
+	lights.advance(delta)
 	var hero: Vector3 = _stage.traveller.hero.position
 	var paths: SchoolPaths = _stage.context.paths
 	nearest = null
@@ -37,6 +40,8 @@ func advance(delta: float) -> void:
 
 
 func use(player: PlayerScreen) -> bool:
+	if lights.touch(player):
+		return true
 	if not nearest:
 		return false
 	if nearest.index >= 3:
@@ -51,3 +56,15 @@ func use(player: PlayerScreen) -> bool:
 		player.menu.add("glade", "Расскажи ещё", "conversation", "", true)
 		player.menu.add("close", "До встречи", "right")
 	return true
+
+
+func guide(player: PlayerScreen) -> void:
+	lights.guide(player)
+
+
+func hint() -> String:
+	return lights.hint()
+
+
+func journal(menu: SchoolMenu) -> void:
+	lights.journal(menu)

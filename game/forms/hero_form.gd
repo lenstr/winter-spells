@@ -4,10 +4,10 @@ extends Node3D
 ## The animal a wizard has turned into. It hangs on the hero's actor and
 ## borrows its position, so doors, cameras and quests keep one address for
 ## the hero. The human puppet stays posed underneath and is only hidden.
-const IDS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "fish"]
+const IDS: Array[String] = ["mouse", "cat", "dog", "eagle", "fox", "fish", "mole"]
 const TITLES: Dictionary[String,String] = {
 	"mouse": "Мышка", "cat": "Кошка", "dog": "Собака", "eagle": "Орёл", "fox": "Лиса",
-	"fish": "Рыба"
+	"fish": "Рыба", "mole": "Крот"
 }
 ## Width, height and length of the resting body in metres, whiskers aside.
 const SIZE: Dictionary[String,Vector3] = {
@@ -16,7 +16,8 @@ const SIZE: Dictionary[String,Vector3] = {
 	"dog": Vector3(0.39, 0.97, 1.07),
 	"eagle": Vector3(0.36, 0.73, 0.62),
 	"fox": Vector3(0.3, 0.82, 1.2),
-	"fish": Vector3(0.55, 0.55, 1.0)
+	"fish": Vector3(0.55, 0.55, 1.0),
+	"mole": Vector3(0.42, 0.32, 0.66)
 }
 const MORPH: float = 0.76
 const HALF: float = 0.36
@@ -85,7 +86,8 @@ static func habit(key: String) -> Habit:
 			"dog": Habit.new([1.14, 1.05, 0.52, 0.8, 0.47, 0.88, 0.42]),
 			"eagle": Habit.new([1.2, 1.1, 0.6, 0.78, 0.0, 0.62, 0.0]),
 			"fox": Habit.new([1.12, 1.12, 0.64, 0.74, 0.37, 0.7, 0.24]),
-			"fish": Habit.new([0.75, 0.82, 1.18, 0.65, 0.25, 0.58, 0.0])
+			"fish": Habit.new([0.75, 0.82, 1.18, 0.65, 0.25, 0.58, 0.0]),
+			"mole": Habit.new([0.88, 0.72, 0.94, 0.55, 0.125, 0.46, 0.16])
 		}
 	return _habits[key]
 

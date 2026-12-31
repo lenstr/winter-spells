@@ -58,6 +58,8 @@ var jetty: MeetingSpot
 var now: float = 0
 var _takeoff: float = 0
 var _spring: float = JUMP
+## Displacement still owed by a blow, measured along the ground.
+var _recoil: Vector2
 var _recovery: float = 0.2
 var boom: GroundLens = GroundLens.new()
 var doors: Array[SchoolDoor] = []
@@ -167,6 +169,7 @@ func place(at: Vector2, angle: float = 0, storey: int = 0) -> void:
 	heading = angle
 	tilt = 0.02
 	velocity = Vector2.ZERO
+	_recoil = Vector2.ZERO
 	air_time = 0
 	jump_height = 0
 	swimming = 0
@@ -207,6 +210,16 @@ func jump(spring: float = JUMP) -> void:
 	hero.lead = 1 if sin(hero.phase) > 0 else 0
 	_takeoff = floor_y
 	_spring = spring * habit().spring if spring == JUMP else spring
+	air_time = 0.0001
+
+
+## Arc for half a second on level ground, also when a late jump caught
+## the blow. Horizontal motion goes through the usual walls and slopes.
+func knock_back(displacement: Vector2) -> void:
+	cancel()
+	_recoil = displacement
+	_takeoff = floor_y + jump_height
+	_spring = 4.2
 	air_time = 0.0001
 
 
@@ -441,8 +454,13 @@ func walk(delta: float) -> void:
 	orbit(right * Vector2(445, 340) * delta)
 	var run: bool = controls.held(&"sprint") or controls.stick.length() > 0.87
 	var old: Vector2 = point
-	var guided: bool = guidance(delta)
-	if not guided:
+	var thrown: bool = not _recoil.is_zero_approx()
+	var guided: bool = not thrown and guidance(delta)
+	if thrown:
+		var displacement: Vector2 = _recoil.limit_length(10.0 * delta)
+		_recoil -= displacement
+		velocity = displacement / maxf(delta, 0.0001)
+	elif not guided:
 		var step: Vector2 = controls.movement().rotated(-yaw)
 		var sprint: float = 10.2 if highroad else 7.35
 		var speed: float = (sprint if run else 4.12) * (1.0 - 0.42 * swimming)
@@ -456,7 +474,7 @@ func walk(delta: float) -> void:
 		var cap: float = clampf(2.6 / maxf(0.05, grade), 2.65, 4.35)
 		velocity = velocity.limit_length(cap)
 	var next: Vector2 = point + velocity * delta
-	if not guided:
+	if not guided and not thrown:
 		next = paths.align_stride(next, floor_y, velocity, delta)
 	for door: SchoolDoor in doors:
 		door.advance(hero.position, delta, velocity)
@@ -464,6 +482,8 @@ func walk(delta: float) -> void:
 			next = old
 			velocity = Vector2.ZERO
 	point = paths.slide(point, next - old, secret_mask)
+	if thrown and _recoil.is_zero_approx():
+		velocity = Vector2.ZERO
 	update_location()
 	var was_airborne: bool = air_time > 0
 	_jump_frame(delta)

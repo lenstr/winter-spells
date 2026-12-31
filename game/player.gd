@@ -444,6 +444,8 @@ func hint() -> String:
 		return training
 	if world.clock.current:
 		return ""
+	if MoleBurrow.available(world):
+		return "Зарыться в землю"
 	if world.locals.nearest:
 		return world.locals.nearest.label()
 	var travel_hint: String = world.rail.hint()
@@ -456,9 +458,15 @@ func hint() -> String:
 		return travel_hint
 	if world.depths.river.messenger.near():
 		return "Весточка от Нимфадоры"
+	var errand_hint: String = world.thicket.hint()
+	if errand_hint:
+		return errand_hint
 	var thorns: String = world.grove.hint()
 	if thorns:
 		return thorns
+	var spire_hint: String = world.spire.hint()
+	if spire_hint:
+		return spire_hint
 	var light: String = world.north.hint()
 	if light:
 		return light
@@ -468,6 +476,9 @@ func hint() -> String:
 	var event: SchoolTrigger = world.chime.nearby()
 	if event:
 		return event.caption
+	var forest_hint: String = world.forest.hint()
+	if forest_hint:
+		return forest_hint
 	if world.forest.nearest:
 		return "Поговорить · " + world.forest.nearest.name
 	if world.buildings.near():
@@ -478,6 +489,8 @@ func hint() -> String:
 	var closed: String = world.seals.hint()
 	if closed:
 		return closed
+	if world.studios.nearby:
+		return world.studios.hint()
 	if world.pupils.addressed():
 		return "Поговорить · " + world.pupils.title(world.target)
 	var craft: String = world.studios.hint()
@@ -513,6 +526,10 @@ func _spell(cursor: Vector2, assist: bool) -> void:
 	if not assist and world.depths.river.messenger.pick(self, cursor):
 		return
 	if not assist and world.can_aim():
+		if world.thicket.tap(self, cursor):
+			return
+		if world.spire.tap(self, cursor):
+			return
 		if world.grove.tap(self, cursor) or world.north.tap(self, cursor):
 			return
 	if not assist and world.depths.captive and not world.depths.staged and not world.traveller.form:
@@ -569,6 +586,9 @@ func _interact() -> void:
 		if world.clock.current.place == "bells":
 			world.clock.current.replay()
 		return
+	if MoleBurrow.available(world):
+		MoleBurrow.enter(self)
+		return
 	if world.locals.open(self):
 		return
 	if world.rail.use(self):
@@ -580,7 +600,9 @@ func _interact() -> void:
 	if world.depths.river.messenger.near():
 		world.depths.river.messenger.open(self)
 		return
-	if world.grove.use(self) or world.north.use(self):
+	if world.thicket.use(self):
+		return
+	if world.grove.use(self) or world.north.use(self) or world.spire.use(self):
 		return
 	if world.friends.use(self):
 		return
@@ -592,6 +614,8 @@ func _interact() -> void:
 	if world.errands.cast(Vector2(viewport.size) * 0.5, true):
 		return
 	if world.seals.use(self):
+		return
+	if world.studios.nearby and world.studios.use(self):
 		return
 	if world.pupils.addressed():
 		conversation(world.target)
@@ -1128,6 +1152,15 @@ func _handle_context_action(key: String, action: String, value: String) -> bool:
 		world.locals.again(self)
 		return true
 	if world.pupils.talk.command(self, action):
+		return true
+	if action == "forest-lights":
+		world.forest.guide(self)
+		return true
+	if action.begins_with("thicket-"):
+		world.thicket.command(self, key)
+		return true
+	if action == "spire-go" and menu.has_action(key):
+		world.spire.guide(self, value.to_int())
 		return true
 	if action == "north-answer":
 		NorthRiddles.answer(self, key)

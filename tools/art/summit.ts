@@ -1335,6 +1335,8 @@ const signs: Record<string, [string, string?, string?]> = {
   signGarden: ["Сад светлячков"],
   signStars: ["Башня звёзд"],
   signWinds: ["Башня ветров"],
+  signCharms: ["Чары"],
+  signHerbology: ["Травология"],
   signUp: ["На четвёртый этаж"],
   signThird: ["На третий этаж"],
   signChange: ["Превращения"],

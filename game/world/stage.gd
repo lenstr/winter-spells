@@ -63,6 +63,8 @@ var lake: MoonLake
 var errands: ValleyErrands
 var forest: ForbiddenForest
 var grove: BriarGrove
+var thicket: ThicketQuest
+var spire: HighSpire = HighSpire.new()
 var north: NorthCourt = NorthCourt.new()
 var friends: FriendshipStory
 var depths: LakeDive
@@ -224,6 +226,7 @@ func _setup_activities() -> void:
 	buildings = ValleyBuildings.new(self)
 	forest = ForbiddenForest.new(self)
 	grove = BriarGrove.new(self)
+	thicket = ThicketQuest.new(self)
 	LoadTrace.mark("interiors")
 	chime = ChimeStory.new(self)
 	flight = Pilot.new(self)
@@ -257,6 +260,8 @@ func _setup_season() -> void:
 	heritage.setup(self)
 	add_child(north)
 	north.setup(self)
+	add_child(spire)
+	spire.setup(self)
 	var workshop_art: WorkshopDecor = WorkshopDecor.new()
 	add_child(workshop_art)
 	workshop_art.setup(self)
@@ -1176,6 +1181,7 @@ func advance(delta: float) -> void:
 		lodging.advance(delta)
 		keep.advance(delta)
 		north.advance()
+		spire.advance()
 		_stream_school(delta)
 		for sector: Campus in zones:
 			sector.animate(time)
@@ -1191,6 +1197,7 @@ func advance(delta: float) -> void:
 		wildlife.advance(time, delta, traveller.hero.position, _season)
 		forest.advance(delta)
 		grove.advance(delta)
+		thicket.advance(delta)
 		depths.river.messenger.advance(delta)
 		chime.walk()
 	airschool.advance(delta)

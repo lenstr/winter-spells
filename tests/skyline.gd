@@ -222,10 +222,13 @@ func _east_meadow() -> void:
 			var floor_level: float = paths.height(at)
 			heights.append(floor_level)
 			_check(paths.immersion(at) == 0 and paths.takeoff(at), "dry meadow at " + str(at))
-			_check(
-				is_equal_approx(paths.altitude(at), floor_level + 14),
-				"air over grass at " + str(at)
-			)
+			# The meadow lies north of the amber grove and beside the silver one.
+			# Keep both open grass and the climb over the treetops in the sample.
+			var amber: float = (Vector2(31, 277) - at).max(Vector2.ZERO).length()
+			var silver: float = maxf(0, 49 - x)
+			var approach: float = 28 - minf(amber, silver) * 0.85
+			var expected: float = maxf(floor_level + 14, approach)
+			_check(is_equal_approx(paths.altitude(at), expected), "forest approach at " + str(at))
 			_check(paths.nearest(at, 7, true).is_equal_approx(at), "direct landing at " + str(at))
 	heights.sort()
 	_check(heights[-1] - heights[0] > 1, "natural slope")

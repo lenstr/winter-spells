@@ -56,7 +56,7 @@ class Fugitive:
 		)
 		root.position.y += leaving * 1.6
 		root.scale = Vector3.ONE * maxf(0.001, 1.25 * (1 - leaving))
-		var view: Vector3 = hero - root.global_position
+		var view: Vector3 = root.get_parent_node_3d().to_local(hero) - root.position
 		root.rotation.y = lerp_angle(root.rotation.y, atan2(view.x, view.z), 1 - exp(-delta * 4))
 		var flap: float = 0.62 * sin(time * 17 + index)
 		wings[0].rotation.y = flap
@@ -123,7 +123,7 @@ func turn(delta: float) -> void:
 		return
 	engine.tick(_stage.save.player, delta)
 	for flight: SwingStair in _flights:
-		flight.rotation.y = _flights[flight].angle
+		flight.rotation.y = _flights[flight].local_angle()
 	for gate: StairDock in _gates:
 		var bars: Node3D = _bars[gate]
 		var low: float = -1.02 if _gates[gate].open else 0.0

@@ -344,7 +344,8 @@ func skyline() -> void:
 	_beam(Vector3(0, 8.15, -170.5), Vector3(76.4, 0.44, 8.4), BRASS)
 	_beam(Vector3(0, -0.35, -170.5), Vector3(76, 0.48, 8.4), STONE)
 	for side: int in [-1, 1]:
-		_beam(Vector3(0, 4, -170.5 + 4.17 * side), Vector3(76, 8.1, 0.19), SLATE)
+		_beam(Vector3(side * 19.9, 4, -174.67), Vector3(36.2, 8.1, 0.19), SLATE)
+	_beam(Vector3(0, 4, -166.33), Vector3(76, 8.1, 0.19), SLATE)
 
 
 func fittings(theme: int, tint: Color) -> void:

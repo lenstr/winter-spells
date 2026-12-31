@@ -3,30 +3,30 @@
     {
       "title": "Травология",
       "teacher": "Профессор Липа",
-      "side": -1,
+      "side": 1,
       "index": 0,
-      "floor": 2
+      "floor": 3
     },
     {
       "title": "Чары",
       "teacher": "Профессор Светлин",
-      "side": 1,
+      "side": -1,
       "index": 1,
-      "floor": 2
+      "floor": 3
     },
     {
       "title": "Башня звёзд",
       "teacher": "Профессор Астра",
-      "side": -1,
+      "side": 1,
       "index": 2,
-      "floor": 3
+      "floor": 2
     },
     {
       "title": "Башня ветров",
       "teacher": "Профессор Вихрь",
-      "side": 1,
+      "side": -1,
       "index": 3,
-      "floor": 3
+      "floor": 2
     },
     {
       "title": "Сад светлячков",
@@ -38,8 +38,8 @@
     {
       "id": 0,
       "title": "Совиная почта",
-      "teacher": "Западное крыло",
-      "side": -1,
+      "teacher": "Восточное крыло",
+      "side": 1,
       "index": 0,
       "floor": 1,
       "icon": "wing",
@@ -48,8 +48,8 @@
     {
       "id": 1,
       "title": "Мастерская карт",
-      "teacher": "Западное крыло",
-      "side": -1,
+      "teacher": "Восточное крыло",
+      "side": 1,
       "index": 1,
       "floor": 2,
       "icon": "compass",
@@ -68,8 +68,8 @@
     {
       "id": 3,
       "title": "Чайная с камином",
-      "teacher": "Восточное крыло",
-      "side": 1,
+      "teacher": "Западное крыло",
+      "side": -1,
       "index": 0,
       "floor": 1,
       "icon": "potion",
@@ -78,8 +78,8 @@
     {
       "id": 4,
       "title": "Зимний сад",
-      "teacher": "Восточное крыло",
-      "side": 1,
+      "teacher": "Западное крыло",
+      "side": -1,
       "index": 1,
       "floor": 2,
       "icon": "spring",
@@ -136,7 +136,7 @@
     {
       "title": "Странствующие лестницы",
       "teacher": "За Большим залом",
-      "side": -1,
+      "side": 1,
       "floor": 1,
       "icon": "ascend",
       "action": "Лестницы меняются"
@@ -144,7 +144,7 @@
     {
       "title": "Часовая галерея",
       "teacher": "За Большим залом",
-      "side": 1,
+      "side": -1,
       "floor": 1,
       "icon": "hourglass",
       "action": "Мосты-стрелки"
@@ -152,7 +152,7 @@
     {
       "title": "Зал гобеленов",
       "teacher": "За Часовой галереей",
-      "side": 1,
+      "side": -1,
       "floor": 1,
       "icon": "stars",
       "action": "Тихий лабиринт"
@@ -160,7 +160,7 @@
     {
       "title": "Превращения",
       "teacher": "Профессор Рысь",
-      "side": -1,
+      "side": 1,
       "floor": 4,
       "icon": "paw",
       "action": "Облики зверей"
@@ -168,7 +168,7 @@
     {
       "title": "Защита от тёмных сил",
       "teacher": "Профессор Оберег",
-      "side": 1,
+      "side": -1,
       "floor": 4,
       "icon": "shield",
       "action": "Щит света"

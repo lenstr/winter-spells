@@ -231,6 +231,7 @@ shape = SubResource("Round10")
 [node name="Compass" type="Marker3D" parent="Hall"]
 position = Vector3(17.1, 0, 5)
 rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(-1, 1, 1)
 script = ExtResource("4")
 kind = 6
 key = "class17"

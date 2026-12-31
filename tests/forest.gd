@@ -64,11 +64,15 @@ func _rounds(index: int) -> void:
 	_expect(duel.phase == Duel.Phase.LOST, "lose")
 	duel.start()
 	_expect(duel.hits == 0 and duel.misses == 0, "reset scores")
-	for i: int in range(3):
+	duel.advance(duel.windup())
+	_expect(not duel.cast() and duel.mistimed and duel.misses == 1, "spamming costs a heart")
+	duel.advance(1.25)
+	for i: int in range(Duel.GOAL):
 		_expect(not duel.cast(), "early swing")
 		duel.advance(duel.windup())
-		duel.advance(duel.flight() * 0.6)
-		_expect(duel.cast() and is_equal_approx(duel.intercepted, 0.6), "intercept")
+		var beat: float = duel.beat()
+		duel.advance(duel.flight() * beat)
+		_expect(duel.cast() and is_equal_approx(duel.intercepted, beat), "intercept")
 		_expect(not duel.cast() and duel.hits == i + 1, "one swing per shot")
 		duel.advance(1.1)
 	duel.advance(90)

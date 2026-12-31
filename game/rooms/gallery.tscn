@@ -326,7 +326,13 @@ shape = SubResource("Shape_36")
 position = Vector3(0, 0, -8.53)
 script = ExtResource("4")
 kind = 5
-key = "classroom0"
+key = "classroom3"
+
+[node name="Sign" type="Node3D" parent="SecondFloor/West"]
+position = Vector3(0, 4.65, -7.42)
+script = ExtResource("2")
+archive = "res://assets/art/summit.wsp"
+model = "signWinds"
 
 [node name="Body" type="StaticBody3D" parent="SecondFloor/West"]
 collision_layer = 3
@@ -380,7 +386,13 @@ shape = SubResource("Shape_54")
 position = Vector3(0, 0, -8.53)
 script = ExtResource("4")
 kind = 5
-key = "classroom1"
+key = "classroom2"
+
+[node name="Sign" type="Node3D" parent="SecondFloor/East"]
+position = Vector3(0, 4.65, -7.42)
+script = ExtResource("2")
+archive = "res://assets/art/summit.wsp"
+model = "signStars"
 
 [node name="Body" type="StaticBody3D" parent="SecondFloor/East"]
 collision_layer = 3

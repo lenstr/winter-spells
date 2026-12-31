@@ -57,6 +57,9 @@ func refresh(save: Progress) -> void:
 			save.deeds.size(),
 			save.rescue,
 			save.reunited,
+			save.heist,
+			save.thicket,
+			save.borrowed_broom,
 			save.broom,
 			save.letter,
 			save.seals,
@@ -100,6 +103,17 @@ func refresh(save: Progress) -> void:
 			papers += int("note%d" % i in save.deeds)
 		if papers:
 			_add("scroll", "Записки рецепта", "Найдено %d из 3" % papers)
+	match save.heist:
+		"bracelet", "gallery", "chamber":
+			_add("bracelet", "Браслет правды", "Подмени им браслет Эммы в покоях Нерея")
+		"return":
+			_add("bracelet", "Браслет Эммы", "Отнеси его Эмме")
+		"done":
+			_add("bracelet", "Браслет возвращён Эмме", "Проклятие снято")
+	if save.borrowed_broom:
+		_add("broom", "Метла Лады", "Фиолетовая · вернуть после поисков")
+	if save.thicket == "return":
+		_add("bag", "Шляпка гнома", "Верни её гному в чаще")
 	if save.broom:
 		_add("broom", "Метла факультета", "Для полётов и турниров")
 	if save.letter and not "letter" in save.medals:

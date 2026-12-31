@@ -14,7 +14,7 @@ static func open(player: PlayerScreen, wanted: String = "") -> void:
 		if id not in ahead:
 			known.append(id)
 	known.append_array(book.forms())
-	var total: int = Spellbook.LESSONS.size()
+	var total: int = Spellbook.SUMMONS.size() + Spellbook.CHARMS.size() + Spellbook.FORMS.size()
 	var story: String = ""
 	if wanted in ahead:
 		story = "«%s» ты пока не умеешь. Этому учат на уроке." % Spellbook.TITLES[wanted]

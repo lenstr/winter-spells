@@ -19,6 +19,7 @@ func _initialize() -> void:
 	engine = paths.machine()
 	_expect(engine != null, "the school has turning flights")
 	if engine:
+		_entrances()
 		_stops()
 		_posts()
 		_layers()
@@ -28,6 +29,23 @@ func _initialize() -> void:
 		_descent()
 	print("Galleries, failed ", failures, ", ", Time.get_ticks_msec() - started, " ms")
 	quit(1 if failures else 0)
+
+
+## The archive keys describe the original models. In the school, the
+## stairs are now to the right of the entrance and the clock to the left.
+func _entrances() -> void:
+	var hall: Vector2 = SchoolPaths.flat(School.point(paths.site("hall")))
+	var sectors: Array[String] = ["keep_west", "keep_east", "keep_parlour"]
+	var angles: Array[float] = [-0.82, 0.82, PI]
+	for i: int in range(sectors.size()):
+		var stop: Dictionary = paths.stop(15 + i)
+		var foot: Vector2 = SchoolPaths.flat(School.point(stop))
+		_expect(paths.zone(foot) == sectors[i], "compass reaches " + sectors[i])
+		_expect(foot.x > 0 if i == 0 else foot.x < 0, "side of " + sectors[i])
+		var angle: float = angle_difference(angles[i], School.number(stop.angle))
+		_expect(absf(angle) < 0.001, "look into " + sectors[i])
+		_expect(not paths.route(hall, foot).is_empty(), "walk from the hall to " + sectors[i])
+		_expect(not paths.route(foot, hall).is_empty(), "return from " + sectors[i])
 
 
 ## The thin corner columns can fill the screen during a quarter turn.
@@ -200,10 +218,10 @@ func _sharing() -> void:
 
 ## The camera and the wand meet the same floors as the feet.
 func _descent() -> void:
-	var centre: Vector2 = Vector2(-17.1, -53.26)
+	var centre: Vector2 = Vector2(17.1, -53.26)
 	for level: int in range(4):
 		var mask: int = StairEngine.LEVELS[level]
-		var at: Vector2 = centre + Vector2(7.4, 0)
+		var at: Vector2 = centre + Vector2(-7.4, 0)
 		var y: float = engine.base + level * StairEngine.STOREY
 		if not paths.can_step(at, mask):
 			continue

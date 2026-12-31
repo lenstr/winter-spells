@@ -71,7 +71,7 @@ shape = SubResource("Note")
 script = ExtResource("3")
 kind = 0
 key = "bells"
-chart_position = Vector2(78, 48)
+chart_position = Vector2(22, 48)
 caption = "Колокольня"
 symbol = "bells"
 

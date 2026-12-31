@@ -472,6 +472,7 @@ model = "dialMinute"
 
 [node name="SignTwo" type="Node3D" parent="Hall"]
 position = Vector3(0, 8.92, -15.75)
+rotation = Vector3(0, 3.141592653589793, 0)
 script = ExtResource("2")
 archive = "res://assets/art/keep.wsp"
 model = "signTwo"
@@ -485,6 +486,7 @@ model = "signClasses"
 
 [node name="SignThree" type="Node3D" parent="Hall"]
 position = Vector3(0, 12.75, -12.3)
+rotation = Vector3(0, 3.141592653589793, 0)
 scale = Vector3(0.75, 0.75, 0.75)
 script = ExtResource("2")
 archive = "res://assets/art/keep.wsp"
@@ -492,6 +494,7 @@ model = "signThree"
 
 [node name="SignFour" type="Node3D" parent="Hall"]
 position = Vector3(0, 17.75, -4.4)
+rotation = Vector3(0, 3.141592653589793, 0)
 scale = Vector3(0.75, 0.75, 0.75)
 script = ExtResource("2")
 archive = "res://assets/art/keep.wsp"

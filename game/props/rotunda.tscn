@@ -52,7 +52,7 @@ rotation = Vector3(0, 1.57079633, 0)
 script = ExtResource("3")
 kind = 0
 key = "stars"
-chart_position = Vector2(22, 48)
+chart_position = Vector2(78, 48)
 caption = "Обсерватория"
 symbol = "stars"
 

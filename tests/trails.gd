@@ -29,7 +29,7 @@ func _run() -> void:
 	_expect(
 		(
 			paths.trails.routes.size() == 4
-			and paths.trails.woods.size() == 5
+			and paths.trails.woods.size() == 6
 			and paths.trails.lanes.size() == 8
 		),
 		"authored route count"

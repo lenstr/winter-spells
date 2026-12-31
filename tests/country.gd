@@ -51,6 +51,10 @@ func _school_end() -> void:
 	for hall: NorthPlan.Room in NorthPlan.rooms():
 		_expect(paths.road.region(hall.at) == 0, "campus boundary " + hall.title)
 		_expect(paths.zone(hall.at) == hall.zone(), "intercity map " + hall.title)
+	for id: int in range(SpirePlan.NAMES.size()):
+		var centre: Vector2 = SpirePlan.centre(id)
+		_expect(paths.road.region(centre) == 0, "campus boundary " + SpirePlan.NAMES[id])
+		_expect(paths.zone(centre) == "spire%d" % id, "intercity map " + SpirePlan.NAMES[id])
 	for index: int in range(4):
 		var id: String = School.HOUSES[index]
 		var inside: String = id + "_inside"

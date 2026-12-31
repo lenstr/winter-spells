@@ -2,8 +2,8 @@ extends SchoolProbe
 
 ## A real walk through the tall halls with the ordinary controls. Climb,
 ## ride on turning flights, call them, get lost and return by compass.
-const WEST: Vector2 = Vector2(-17.1, -53.26)
-const EAST: Vector2 = Vector2(17.1, -53.26)
+const STAIRS: Vector2 = Vector2(17.1, -53.26)
+const CLOCK: Vector2 = Vector2(-17.1, -53.26)
 const NORTH: Vector2 = Vector2(0, -1)
 const SOUTH: Vector2 = Vector2(0, 1)
 const BESIDE: float = 7.2
@@ -22,8 +22,8 @@ func exercise() -> void:
 	# The two halves are independent and may run side by side.
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--lost" not in args:
-		await _west(player)
-		await _east(player)
+		await _stairs(player)
+		await _clock(player)
 	if "--climb" not in args:
 		await _quiet(player)
 		await _minutes(player)
@@ -141,6 +141,13 @@ func _ride(player: PlayerScreen, key: String) -> void:
 		pet_gap = maxf(pet_gap, walker.pet.position.distance_to(walker.hero.position))
 		if not shown and span.wheel.progress > 0.45:
 			shown = true
+			var flights: Dictionary[SwingStair, StairEngine.Span] = player.world.keep._flights
+			for stair: SwingStair in flights:
+				var foot: Vector2 = SchoolPaths.flat(stair.global_basis.z).normalized()
+				_expect(
+					foot.distance_to(flights[stair].toward_foot()) < 0.001,
+					"visible and walkable flight turn together " + stair.key
+				)
 			await _capture("turning_" + key)
 	_step(player)
 	_expect(drift < 0.03, "%s carries the hero, drift %.3f" % [key, drift])
@@ -152,25 +159,25 @@ func _ride(player: PlayerScreen, key: String) -> void:
 	_expect(pet_gap < 4.5, "the companion stays near on %s, %.1f m" % [key, pet_gap])
 
 
-func _west(player: PlayerScreen) -> void:
+func _stairs(player: PlayerScreen) -> void:
 	var walker: Traveller = player.world.traveller
 	_expect(journey(player, "school/15", 40), "compass to the wandering stairs")
-	_expect(walker.paths.zone(walker.point, walker.secret_mask) == "keep_west", "west hall")
-	_expect(player.world.academy.sector("keep_west").visible, "west hall is loaded")
+	_expect(walker.paths.zone(walker.point, walker.secret_mask) == "keep_west", "wandering stairs")
+	_expect(player.world.academy.sector("keep_west").visible, "wandering stairs is loaded")
 	await _capture("west_hall")
-	_expect(_go(player, WEST + Vector2(6.7, 0)), "walk to the first flight")
+	_expect(_go(player, STAIRS + Vector2(-6.7, 0)), "walk to the first flight")
 	_expect(_cross(player, "west1", true), "climb the first flight")
 	_expect(absf(walker.floor_y - 9) < 0.02 and _storey(player) == 1, "second storey")
 	await _capture("second_storey")
 	# Follow the gallery to the gate where the next flight stands now.
 	var wheel: StairEngine.Wheel = _engine().wheel("west")
-	_expect(_go(player, WEST + Vector2(-8, -7.4), 9), "gallery to the north")
-	_expect(_go(player, WEST + NORTH * BESIDE), "north gate")
+	_expect(_go(player, STAIRS + Vector2(8, -7.4), 9), "gallery to the north")
+	_expect(_go(player, STAIRS + NORTH * BESIDE), "north gate")
 	if not _engine().wheel("west").docked(0):
 		_expect(player.hint() == KeepLife.CALL, "offer to call the stairs")
 		player.press(&"use", true)
 	_expect(_wait(player, wheel.docked.bind(0), 22), "the called flight arrives")
-	_expect(_go(player, WEST + NORTH * 4.4, 6), "step on the flight")
+	_expect(_go(player, STAIRS + NORTH * 4.4, 6), "step on the flight")
 	await _ride(player, "west2")
 	_expect(_storey(player) == 1, "still at the foot")
 	_expect(_cross(player, "west2", true), "leave at another gallery")
@@ -179,19 +186,19 @@ func _west(player: PlayerScreen) -> void:
 	_expect(player.world.traveller.pet.position.y > 11.4, "the companion climbs with the hero")
 
 
-func _east(player: PlayerScreen) -> void:
+func _clock(player: PlayerScreen) -> void:
 	var walker: Traveller = player.world.traveller
-	walker.place(Vector2(9.4, -57), 0, 2)
+	walker.place(Vector2(-9.4, -57), 0, 2)
 	simulate(player, 0.5)
 	_expect(absf(walker.floor_y - 14) < 0.02, "place the hero on an upper gallery")
 	_expect(walker.location.begins_with("Часовая галерея"), "name of the storey")
 	var wheel: StairEngine.Wheel = _engine().wheel("east")
-	_expect(_go(player, EAST + Vector2(-BESIDE, 0)), "west gate of the clock hall")
+	_expect(_go(player, CLOCK + Vector2(BESIDE, 0)), "east gate of the clock hall")
 	_expect(
 		_wait(player, func() -> bool: return wheel.docked(1), 40),
 		"the hand comes by itself without any call"
 	)
-	_expect(_go(player, EAST + Vector2(-3.5, 0), 6), "step on the hand")
+	_expect(_go(player, CLOCK + Vector2(3.5, 0), 6), "step on the hand")
 	await _ride(player, "east2")
 	_expect(_cross(player, "east2", true), "cross to the far end")
 	_expect(absf(walker.floor_y - 14) < 0.02, "the hand is level")
@@ -200,21 +207,21 @@ func _east(player: PlayerScreen) -> void:
 
 func _quiet(player: PlayerScreen) -> void:
 	var walker: Traveller = player.world.traveller
-	walker.place(Vector2(4.6, -60), 0)
+	walker.place(Vector2(-4.6, -60), 0)
 	simulate(player, 0.4)
 	_expect(journey(player, "school/17", 40), "compass to the tapestry room")
 	_expect(walker.paths.zone(walker.point, walker.secret_mask) == "keep_parlour", "tapestry room")
 	await _capture("tapestries")
 	# The way below the stair joins both halls under another walkable floor.
-	walker.place(Vector2(4.4, -63.86), PI / 2)
+	walker.place(Vector2(-4.4, -63.86), -PI / 2)
 	simulate(player, 0.4)
 	_expect(_go(player, Vector2(0, -63.86), 6), "enter the hidden passage")
 	_expect(absf(walker.floor_y - 4) < 0.01, "stay below the landing")
 	_expect(walker.location == "Тайный ход под лестницей", "name of the passage")
 	await _capture("passage")
 	_expect(journey(player, "to/hall", 30), "compass finds the way out of the passage")
-	walker.place(Vector2(4.4, -63.86), PI / 2)
-	_expect(_go(player, Vector2(-4.4, -63.86), 8), "leave on the other side")
+	walker.place(Vector2(-4.4, -63.86), -PI / 2)
+	_expect(_go(player, Vector2(4.4, -63.86), 8), "leave on the other side")
 
 
 func _minutes(player: PlayerScreen) -> void:
@@ -241,7 +248,7 @@ func _minutes(player: PlayerScreen) -> void:
 		if not spot.is_finite():
 			continue
 		if fugitive.index == 5:
-			walker.place(Vector2(4.2, -63.86), 0)
+			walker.place(Vector2(-4.2, -63.86), 0)
 			_go(player, spot, 6)
 		else:
 			walker.place(spot, 0, level)
@@ -263,11 +270,11 @@ func _minutes(player: PlayerScreen) -> void:
 func _lost(player: PlayerScreen) -> void:
 	var walker: Traveller = player.world.traveller
 	for start: Array in [
-		[Vector2(-15.4, -60.8), 3, "to/hall"],
-		[Vector2(-9.4, -53.2), 2, "school/0"],
-		[Vector2(24.8, -50.8), 3, "school/4"],
-		[Vector2(24.8, -53.2), 2, "to/yard"],
-		[Vector2(15.8, -60.9), 3, "school/15"]
+		[Vector2(15.4, -60.8), 3, "to/hall"],
+		[Vector2(9.4, -53.2), 2, "school/0"],
+		[Vector2(-24.8, -50.8), 3, "school/4"],
+		[Vector2(-24.8, -53.2), 2, "to/yard"],
+		[Vector2(-15.8, -60.9), 3, "school/15"]
 	]:
 		var at: Vector2 = start[0]
 		var level: int = start[1]
@@ -296,8 +303,8 @@ func _lost(player: PlayerScreen) -> void:
 func _pair(first: PlayerScreen, second: PlayerScreen) -> void:
 	var a: Traveller = first.world.traveller
 	var b: Traveller = second.world.traveller
-	a.place(WEST + NORTH * BESIDE, PI, 1)
-	b.place(WEST + SOUTH * BESIDE, 0, 2)
+	a.place(STAIRS + NORTH * BESIDE, PI, 1)
+	b.place(STAIRS + SOUTH * BESIDE, 0, 2)
 	var wheel: StairEngine.Wheel = _engine().wheel("west")
 	for i: int in range(24 * 60):
 		if wheel.docked(0):
@@ -306,7 +313,7 @@ func _pair(first: PlayerScreen, second: PlayerScreen) -> void:
 		first.tick(1.0 / 60)
 		second.tick(1.0 / 60)
 	_expect(wheel.docked(0), "one flight for both players")
-	_expect(_go(first, WEST + NORTH * 4.4, 6), "left steps on the flight")
+	_expect(_go(first, STAIRS + NORTH * 4.4, 6), "left steps on the flight")
 	second.press(&"use", true)
 	for i: int in range(5 * 60):
 		if wheel.moving() and wheel.progress > 0.4:
@@ -331,7 +338,7 @@ func _pair(first: PlayerScreen, second: PlayerScreen) -> void:
 		second.tick(1.0 / 60)
 	_expect(_cross(first, "west2", true), "left reaches the next storey")
 	_expect(absf(a.floor_y - 14) < 0.02 and absf(b.floor_y - 14) < 0.02, "both on one storey")
-	b.place(a.point + Vector2(1.7, 0.4), 0, 2)
+	b.place(a.point + Vector2(-1.7, 0.4), 0, 2)
 	simulate(second, 0.4)
 	first.world.refresh_partner(second.world)
 	second.world.refresh_partner(first.world)

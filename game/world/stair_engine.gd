@@ -142,6 +142,8 @@ class Span:
 	var first: float
 	var sweep: int
 	var angle: float
+	var local_rest: float
+	var handedness: int
 	var floors: Array[SceneLayout.Shape] = []
 	var _frames: Array[Transform2D] = []
 
@@ -169,6 +171,11 @@ class Span:
 
 	func toward_foot() -> Vector2:
 		return Vector2(sin(angle), cos(angle))
+
+	## The rider and the collision surfaces turn in world space. A
+	## mirrored hall reverses the turn again in the mesh's local frame.
+	func local_angle() -> float:
+		return local_rest + (angle - first) * handedness
 
 	## Points along the flight. A short side step goes round the pillar.
 	func crossing(from: Vector2, to: Vector2) -> PackedVector2Array:
@@ -252,9 +259,11 @@ func add_span(node: SwingStair, pose: Transform3D, wheel: Wheel) -> Span:
 	span.centre = SchoolPaths.flat(pose.origin)
 	span.reach = node.reach
 	span.side = node.side_step
-	span.first = pose.basis.get_euler().y
+	span.first = atan2(pose.basis.z.x, pose.basis.z.z)
+	span.local_rest = node.rotation.y
+	span.handedness = -1 if pose.basis.determinant() < 0 else 1
 	span.angle = span.first
-	span.sweep = node.sweep
+	span.sweep = node.sweep * span.handedness
 	wheel.spans.append(span)
 	spans.append(span)
 	var size: Vector2 = Vector2.ONE * (span.reach + 1.2)

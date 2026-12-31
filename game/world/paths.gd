@@ -12,10 +12,10 @@ const FAMILY: int = 60
 const STUDENT: int = 64
 const UPSTAIRS: int = 128
 const STEP: float = 0.5
-const GRID: Rect2i = Rect2i(-224, -422, 449, 1097)
+const GRID: Rect2i = Rect2i(-224, -960, 449, 1635)
 ## Rows north of the surveyed ground. Only the upper floors of the school
 ## stand there, everything beside them stays closed.
-const NORTH: Rect2i = Rect2i(-224, -422, 449, 214)
+const NORTH: Rect2i = Rect2i(-224, -960, 449, 752)
 const COURT: String = "res://game/scenes/courtyard.tscn"
 
 var _isolated: bool = false
@@ -108,6 +108,7 @@ func _init(
 	register_scene(load("res://game/scenes/academy.tscn") as PackedScene)
 	register_scene(load("res://game/scenes/wings.tscn") as PackedScene)
 	NorthPlan.register(layout)
+	SpirePlan.register(layout)
 	if layout.machine:
 		galleries = GalleryRoutes.new(self)
 	soil = GroundProfile.current()
@@ -396,6 +397,8 @@ func altitude(at: Vector2) -> float:
 	var border: float = 16.4 - maxf(0, 76 - absf(at.x)) * 0.6
 	var natural: float = 14 + (_base_height(at) if at.y > 180 else ridge)
 	var minimum: float = roofs.clearance(at, maxf(natural, border))
+	var tower: Vector2 = ((at - Vector2(0, -68)).abs() - Vector2(29, 16)).max(Vector2.ZERO)
+	minimum = maxf(minimum, 98.0 - 1.85 * tower.length())
 	for zone_limit: Airspace.Zone in _airspace:
 		if zone_limit.clearance > minimum:
 			minimum = maxf(

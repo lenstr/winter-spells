@@ -41,9 +41,13 @@ func select_broom(key: String) -> void:
 			broom.queue_free()
 			broom.hide()
 		broom_id = key
-		broom = ArtPack.get_pack("mounts").make(key)
-		add_child(broom)
-		_dye = Color("72efff") if key == "school" else School.color(School.house(key).tint)
+		if key == "lada":
+			broom = ThicketCraft.make(self, "broom")
+			_dye = Color("d486ff")
+		else:
+			broom = ArtPack.get_pack("mounts").make(key)
+			add_child(broom)
+			_dye = Color("72efff") if key == "school" else School.color(School.house(key).tint)
 	broom.show()
 
 

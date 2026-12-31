@@ -19,13 +19,17 @@ func _initialize() -> void:
 		if tile.zone in ["mill", "yard"] or tile.bounds.position.y > 0:
 			continue
 		var area: float = tile.extent.x * tile.extent.y * 4
-		if tile.zone.begins_with("north"):
+		if tile.zone.begins_with("north") or tile.zone.begins_with("spire"):
 			added += area
 		else:
 			old += area
 	_expect(old > 9000 and added >= 2.0 * old, "triple the floor area of the castle")
 	print("Castle floor regions (m²) ", old, " + ", added, " = ", old + added)
 	_expect(NorthPlan.NAMES.size() == NorthRiddles.VERSES.size(), "one question per lantern")
+	var exhibits: Array[int] = NorthPlan.EXHIBITS.duplicate()
+	exhibits.sort()
+	_expect(exhibits == range(40), "each exhibit has its own room")
+	_expect(NorthPlan.room(12).at.x < 0 and NorthPlan.room(32).at.x > 0, "west and east arcades")
 	var start: Vector2 = SchoolPaths.flat(paths.spawns[0])
 	var doors: int = 0
 	for hall: NorthPlan.Room in NorthPlan.rooms():

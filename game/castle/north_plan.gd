@@ -14,6 +14,12 @@ const DEPTH: float = 25.0
 const ENTRANCE: float = -95.5
 const CABINET: Vector3 = Vector3(1.74, 3.8, 2.66)
 const CORNER: Vector3 = Vector3(7.98, 0, 10.83)
+## Cell order on the four sheets of the atlas. Saved lights, riddles and
+## keys belong to the exhibits, so moving a room never changes a reward.
+const EXHIBITS: Array[int] = [
+	12, 27, 6, 39, 20, 37, 11, 30, 0, 14, 25, 36, 16, 31, 9, 38, 19, 28, 21, 24,
+	1, 13, 5, 3, 10, 33, 15, 2, 8, 17, 35, 7, 18, 34, 4, 32, 22, 26, 29, 23
+]
 const LOCKS: Array[int] = [3, 23, 39]
 const KEYS: Array[int] = [5, 3, 23]
 const PASS_BITS: Array[int] = [8192, 16384, 32768]
@@ -85,26 +91,27 @@ class Room:
 
 
 static func room(index: int) -> Room:
-	var side: int = -1 if index < 20 else 1
-	var col: int = index % 4
-	var row: int = floori((index % 20) / 4.0)
+	var cell: int = EXHIBITS.find(index)
+	var side: int = -1 if cell < 20 else 1
+	var col: int = cell % 4
+	var row: int = floori((cell % 20) / 4.0)
 	var centre: Vector2 = Vector2(side * (47 + WIDTH * col), ENTRANCE - DEPTH * row)
 	var exits: int = 0
 	if col < 3 and not (row == 2 and col == 1):
 		exits |= WEST if side < 0 else EAST
 	if (col > 0 and not (row == 2 and col == 2)) or (col == 0 and row in [0, 3]):
 		exits |= EAST if side < 0 else WEST
-	if row < 4 and _north_exit(index):
+	if row < 4 and _north_exit(cell):
 		exits |= NORTH
-	if row > 0 and _north_exit(index - 4):
+	if row > 0 and _north_exit(cell - 4):
 		exits |= SOUTH
 	return Room.new(index, centre, Vector2(WIDTH, DEPTH), exits, NAMES[index])
 
 
-static func _north_exit(index: int) -> bool:
-	if index in LOCKS or (index + 4) in LOCKS:
+static func _north_exit(cell: int) -> bool:
+	if EXHIBITS[cell] in LOCKS or EXHIBITS[cell + 4] in LOCKS:
 		return false
-	return index % 20 not in [1, 6, 9, 14]
+	return cell % 20 not in [1, 6, 9, 14]
 
 
 static func rooms() -> Array[Room]:
@@ -118,7 +125,7 @@ static func rooms() -> Array[Room]:
 		var name: String = "Вестибюль механиков" if side < 0 else "Галерея струн"
 		result.append(Room.new(-1, Vector2(33 * side, -77.96), Vector2(10, 10), exits, name))
 		result.append(Room.new(-2, Vector2(33 * side, -86.73), Vector2(4, 7.54), NORTH | SOUTH, name))
-	result.append(Room.new(-3, Vector2(0, -170.5), Vector2(76, 8), WEST | EAST, "Мост двух лун"))
+	result.append(Room.new(-3, Vector2(0, -170.5), Vector2(76, 8), WEST | EAST | NORTH, "Мост двух лун"))
 	return result
 
 

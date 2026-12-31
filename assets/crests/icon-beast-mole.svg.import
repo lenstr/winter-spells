@@ -2,29 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt0w3nu34tbbw"
-path="res://.godot/imported/p35e7lk9kulr0x.webp-2ca3747b04f4c0b0f762ef66a51a1801.ctex"
+uid="uid://b46856y3m8g8h"
+path="res://.godot/imported/icon-beast-mole.svg-92286fefe23ef0bf708403acbb11f23d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/p35e7lk9kulr0x.webp"
-dest_files=["res://.godot/imported/p35e7lk9kulr0x.webp-2ca3747b04f4c0b0f762ef66a51a1801.ctex"]
+source_file="res://assets/crests/icon-beast-mole.svg"
+dest_files=["res://.godot/imported/icon-beast-mole.svg-92286fefe23ef0bf708403acbb11f23d.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.92
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -40,4 +40,7 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

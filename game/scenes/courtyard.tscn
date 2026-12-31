@@ -146,10 +146,12 @@ position = Vector3(0, 0, 0)
 position = Vector3(0, 4, -19.35)
 
 [node name="Observatory" instance=ExtResource("6") parent="Architecture"]
-position = Vector3(-26, 0, 1.5)
+position = Vector3(26, 0, 1.5)
+rotation = Vector3(0, 3.141592653589793, 0)
 
 [node name="Belfry" instance=ExtResource("7") parent="Architecture"]
-position = Vector3(26, 0, 1.5)
+position = Vector3(-26, 0, 1.5)
+rotation = Vector3(0, 3.141592653589793, 0)
 
 [node name="Terrace" type="Node3D" parent="Architecture"]
 script = ExtResource("2")
@@ -157,11 +159,14 @@ archive = "res://assets/art/stonework.wsp"
 model = "terrace"
 
 [node name="Library" type="Node3D" parent="Architecture"]
+position = Vector3(0, 4, -37.4)
+
+[node name="Shell" type="Node3D" parent="Architecture/Library"]
+scale = Vector3(-1, 1, 1)
 script = ExtResource("2")
 archive = "res://assets/art/stonework.wsp"
 model = "library"
 flight_margin = 6.65
-position = Vector3(0, 4, -37.4)
 
 [node name="ReadingRoom" parent="Architecture/Library" instance=ExtResource("23")]
 
@@ -802,6 +807,7 @@ strength = 0.65
 [editable path="Architecture/EastArcade/Passage"]
 
 [node name="Следы Рыжика" parent="." instance=ExtResource("kitten_trail")]
+scale = Vector3(-1, 1, 1)
 
 [node name="Pupils" type="Node3D" parent="."]
 script = ExtResource("pupil_venue")

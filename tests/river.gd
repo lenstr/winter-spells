@@ -32,6 +32,7 @@ func _test() -> void:
 	_routes(paths, scene, upstream, to)
 	_people(paths, scene, upstream, to)
 	_saves()
+	_palace()
 	_checkpoints(upstream, from)
 	scene.free()
 	print("River failures ", failures)
@@ -126,6 +127,31 @@ func _saves() -> void:
 	legacy.erase("riverLetter")
 	var migrated: Progress = Progress.decode(legacy, 0)
 	_expect(migrated.river_letter == "waiting", "the old ending receives a letter too")
+	for step: String in ["bracelet", "gallery", "chamber", "return", "done"]:
+		save.heist = step
+		var restored: Progress = Progress.decode(save.encode(), 0)
+		_expect(restored.heist == step, "palace checkpoint " + step)
+		_expect(restored.reunited == (step == "done"), "handover required " + step)
+	save.river_letter = "arrived"
+	var early: Progress = Progress.decode(save.encode(), 0)
+	_expect(early.heist.is_empty() and not early.reunited, "no bracelet before reading the letter")
+
+
+func _palace() -> void:
+	for inner: bool in [false, true]:
+		var maze: PalaceMaze = PalaceMaze.new(inner)
+		_expect(maze.watches.size() >= 5, "a full patrol in each wing")
+		_expect(not maze.move(Vector2i.DOWN) and maze.turn == 0, "walls do not spend a turn")
+		for watch: PalaceMaze.Patrol in maze.watches:
+			for turn: int in range(watch.length * 2):
+				_expect(maze.floor_at(watch.at(turn)), "guards stay in corridors")
+		for turn: int in range(120):
+			_expect(maze.start not in maze.lit and maze.gate not in maze.lit, "safe entrances")
+			for watch: PalaceMaze.Patrol in maze.watches:
+				_expect(watch.at(turn + 1) in maze.lit, "the lamp predicts the next step")
+			maze.move(Vector2i.ZERO)
+		maze.reset()
+		_expect(maze.turn == 0 and maze.position == maze.start, "caught in the same wing")
 
 
 func _checkpoints(origin: float, arrival: float) -> void:

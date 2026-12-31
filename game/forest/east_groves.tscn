@@ -1,0 +1,1449 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/authoring/forest_glade.gd" id="1"]
+[ext_resource type="Script" path="res://game/authoring/airspace.gd" id="2"]
+[ext_resource type="Script" path="res://game/authoring/world_anchor.gd" id="4"]
+[ext_resource type="Script" path="res://game/authoring/batched_scenery.gd" id="6"]
+[ext_resource type="PackedScene" path="res://game/props/glade_oak.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/props/glade_fir.tscn" id="8"]
+
+[ext_resource type="Script" path="res://game/authoring/estate_trail.gd" id="trail"]
+
+[sub_resource type="Curve3D" id="Loop"]
+resource_local_to_scene = true
+bake_interval = 0.21
+_data = {
+"points": PackedVector3Array(-1.3140, -0.0223, 0.0730, 1.3140, 0.0223, -0.0730, 21.0000, 2.6455, 36.6000, -2.1900, -0.0161, 0.0876, 2.1900, 0.0161, -0.0876, 30.0000, 2.7985, 36.1000, -2.0440, 0.0246, 0.2774, 2.0440, -0.0246, -0.2774, 36.0000, 2.7559, 36.0000, -2.1900, -0.0031, 0.6716, 2.1900, 0.0031, -0.6716, 44.0000, 2.6301, 34.2000, -2.3360, -0.0761, 0.7592, 2.3360, 0.0761, -0.7592, 51.0000, 2.7773, 31.4000, -2.6280, 0.0007, -0.0000, 2.6280, -0.0007, 0.0000, 60.0000, 3.1514, 29.0000, -1.8980, 0.1129, -0.7592, 1.8980, -0.1129, 0.7592, 69.0000, 2.7727, 31.4000, -1.7520, 0.1311, -0.8176, 1.7520, -0.1311, 0.8176, 73.0000, 2.3781, 34.2000, -3.6500, 0.2739, 0.4672, 3.6500, -0.2739, -0.4672, 81.0000, 1.8750, 37.0000, -3.6500, 0.1681, -0.0000, 3.6500, -0.1681, 0.0000, 98.0000, 0.5020, 31.0000, -2.9200, -0.1241, -1.0512, 2.9200, 0.1241, 1.0512, 106.0000, 0.7236, 37.0000, -3.6500, -0.2740, 0.5840, 3.6500, 0.2740, -0.5840, 118.0000, 1.3518, 38.2000, -3.7960, -0.3041, 1.4892, 3.7960, 0.3041, -1.4892, 131.0000, 2.6006, 33.0000, -2.4820, 0.0672, 2.0440, 2.4820, -0.0672, -2.0440, 144.0000, 3.4346, 28.0000, 0.4380, 0.4143, 3.2120, -0.4380, -0.4143, -3.2120, 148.0000, 2.1406, 19.0000, 1.8980, 0.1564, 4.0880, -1.8980, -0.1564, -4.0880, 141.0000, 0.5967, 6.0000, 1.3140, -0.1729, 3.2120, -1.3140, 0.1729, -3.2120, 135.0000, 1.0693, -9.0000, 2.4820, -0.2166, 2.7740, -2.4820, 0.2166, -2.7740, 132.0000, 1.7812, -16.0000, 3.3580, -0.1413, 0.7300, -3.3580, 0.1413, -0.7300, 118.0000, 2.5527, -28.0000, 2.6280, -0.2072, -2.3360, -2.6280, 0.2072, 2.3360, 109.0000, 2.7490, -21.0000, 2.6280, 0.0050, -4.0880, -2.6280, -0.0050, 4.0880, 100.0000, 3.9717, -12.0000, 2.3360, 0.3000, -5.1100, -2.3360, -0.3000, 5.1100, 91.0000, 2.7148, 7.0000, 1.4600, 0.1226, -4.3800, -1.4600, -0.1226, 4.3800, 84.0000, 1.9170, 23.0000, 0.4380, 0.0061, -2.0440, -0.4380, -0.0061, 2.0440, 81.0000, 1.8750, 37.0000),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 24
+
+[node name="Восточный лес" type="Node3D"]
+
+[node name="Тропа светлячков" type="Path3D" parent="."]
+curve = SubResource("Loop")
+script = ExtResource("trail")
+role = 4
+width = 3.28
+
+[node name="Звонкая роща" type="Node3D" parent="."]
+position = Vector3(76.0, 0.0, 32.0)
+script = ExtResource("1")
+key = "mushroom_glade"
+visible_distance = 164
+warm_distance = 16
+title = "Звонкая роща"
+canopy = Vector2(31, 24)
+
+[node name="Canopy" type="Marker3D" parent="Звонкая роща"]
+script = ExtResource("2")
+block_takeoff = false
+footprint = Vector2(62, 48)
+clearance = 28
+slope = 0.85
+
+[node name="Светлячки" type="Marker3D" parent="Звонкая роща"]
+position = Vector3(-2.0, 2.503906, 0.0)
+
+[node name="Поворот" type="Marker3D" parent="Звонкая роща"]
+position = Vector3(-3.0, 2.378124, 2.200012)
+script = ExtResource("4")
+kind = 6
+key = "mushroom_glade"
+caption = "Звонкая роща"
+
+[node name="Деревья" type="Node3D" parent="Звонкая роща"]
+script = ExtResource("6")
+patch_size = 57
+draw_distance = 151
+cast_shadows = false
+
+[node name="Дуб001" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-6.528682, 1.611005, 12.80771)
+rotation = Vector3(0, 1.8508, 0)
+scale = Vector3(0.9613, 0.9613, 0.9613)
+model = "oak0"
+
+[node name="Ель002" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(5.936428, 3.090481, -23.43182)
+rotation = Vector3(0, -0.5446, 0)
+scale = Vector3(1.0519, 1.0519, 1.0519)
+model = "fir1"
+
+[node name="Дуб003" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-3.308626, 3.549478, -15.59641)
+rotation = Vector3(0, -2.7559, 0)
+scale = Vector3(1.2379, 1.2379, 1.2379)
+model = "oak2"
+
+[node name="Дуб004" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(20.59109, 1.051895, 21.9353)
+rotation = Vector3(0, -1.0005, 0)
+scale = Vector3(0.8656, 0.8656, 0.8656)
+model = "oak0"
+
+[node name="Дуб005" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(10.78093, 1.52683, -7.517639)
+rotation = Vector3(0, 0.1120, 0)
+scale = Vector3(0.9012, 0.9012, 0.9012)
+model = "oak1"
+
+[node name="Дуб006" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-22.26546, 3.924397, -11.69604)
+rotation = Vector3(0, -1.8695, 0)
+scale = Vector3(1.0247, 1.0247, 1.0247)
+model = "oak2"
+
+[node name="Ель007" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-6.41728, 4.0085, -21.89758)
+rotation = Vector3(0, 0.9153, 0)
+scale = Vector3(0.8586, 0.8586, 0.8586)
+model = "fir0"
+
+[node name="Ель008" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(26.22261, 0.743035, -14.86444)
+rotation = Vector3(0, -2.5194, 0)
+scale = Vector3(0.8202, 0.8202, 0.8202)
+model = "fir1"
+
+[node name="Ель009" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(6.51963, 0.691622, 23.10385)
+rotation = Vector3(0, -0.7335, 0)
+scale = Vector3(1.3150, 1.3150, 1.3150)
+model = "fir0"
+
+[node name="Дуб010" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-19.44571, 2.124932, 11.33597)
+rotation = Vector3(0, 2.7733, 0)
+scale = Vector3(1.2227, 1.2227, 1.2227)
+model = "oak0"
+
+[node name="Дуб011" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-1.818489, 3.172259, -10.6666)
+rotation = Vector3(0, -2.9161, 0)
+scale = Vector3(1.0962, 1.0962, 1.0962)
+model = "oak1"
+
+[node name="Ель012" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(9.999786, 1.45725, 14.32974)
+rotation = Vector3(0, 0.7599, 0)
+scale = Vector3(1.1275, 1.1275, 1.1275)
+model = "fir1"
+
+[node name="Ель013" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-17.40518, 1.201954, 22.60913)
+rotation = Vector3(0, 1.2337, 0)
+scale = Vector3(1.1634, 1.1634, 1.1634)
+model = "fir0"
+
+[node name="Ель014" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(1.505863, 0.982627, 19.45792)
+rotation = Vector3(0, -0.5731, 0)
+scale = Vector3(0.9109, 0.9109, 0.9109)
+model = "fir1"
+
+[node name="Дуб015" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-7.610102, 3.260195, -5.421509)
+rotation = Vector3(0, 0.3329, 0)
+scale = Vector3(0.9691, 0.9691, 0.9691)
+model = "oak2"
+
+[node name="Дуб016" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(15.56186, 1.327189, -14.25266)
+rotation = Vector3(0, 1.8762, 0)
+scale = Vector3(1.2888, 1.2888, 1.2888)
+model = "oak0"
+
+[node name="Ель017" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(7.805195, 2.349048, -16.83237)
+rotation = Vector3(0, -2.0327, 0)
+scale = Vector3(0.8641, 0.8641, 0.8641)
+model = "fir0"
+
+[node name="Дуб018" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-9.187925, 0.940828, 22.52432)
+rotation = Vector3(0, 1.1922, 0)
+scale = Vector3(0.8453, 0.8453, 0.8453)
+model = "oak2"
+
+[node name="Дуб019" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(17.40252, 2.146937, -22.13419)
+rotation = Vector3(0, -1.0606, 0)
+scale = Vector3(1.2683, 1.2683, 1.2683)
+model = "oak0"
+
+[node name="Ель020" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(17.42319, 1.387448, 17.29001)
+rotation = Vector3(0, 0.4007, 0)
+scale = Vector3(1.1278, 1.1278, 1.1278)
+model = "fir1"
+
+[node name="Дуб021" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-8.415781, 1.235144, 18.27856)
+rotation = Vector3(0, -0.7622, 0)
+scale = Vector3(0.9500, 0.9500, 0.9500)
+model = "oak2"
+
+[node name="Дуб022" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(15.86816, 1.325448, 6.036377)
+rotation = Vector3(0, -2.3056, 0)
+scale = Vector3(1.0768, 1.0768, 1.0768)
+model = "oak0"
+
+[node name="Дуб023" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-11.2912, 1.774012, 12.15649)
+rotation = Vector3(0, -2.4156, 0)
+scale = Vector3(0.8572, 0.8572, 0.8572)
+model = "oak1"
+
+[node name="Ель024" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-6.582169, 3.63643, -11.16342)
+rotation = Vector3(0, 3.0087, 0)
+scale = Vector3(1.0737, 1.0737, 1.0737)
+model = "fir1"
+
+[node name="Дуб025" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-24.7867, 2.429089, 8.451324)
+rotation = Vector3(0, -0.4307, 0)
+scale = Vector3(0.9640, 0.9640, 0.9640)
+model = "oak0"
+
+[node name="Дуб026" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-16.13732, 2.699902, 1.153107)
+rotation = Vector3(0, 2.8692, 0)
+scale = Vector3(1.1544, 1.1544, 1.1544)
+model = "oak1"
+
+[node name="Дуб027" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-14.40035, 3.751885, -8.493408)
+rotation = Vector3(0, -0.3804, 0)
+scale = Vector3(0.8414, 0.8414, 0.8414)
+model = "oak2"
+
+[node name="Дуб028" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-0.244346, 3.379625, -19.37875)
+rotation = Vector3(0, -1.3018, 0)
+scale = Vector3(0.8350, 0.8350, 0.8350)
+model = "oak0"
+
+[node name="Дуб029" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(23.79982, 1.545619, -20.29846)
+rotation = Vector3(0, -1.3198, 0)
+scale = Vector3(1.0119, 1.0119, 1.0119)
+model = "oak1"
+
+[node name="Ель030" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-19.29443, 1.885416, 15.52045)
+rotation = Vector3(0, 0.8887, 0)
+scale = Vector3(0.9253, 0.9253, 0.9253)
+model = "fir1"
+
+[node name="Дуб031" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(6.813423, 1.135904, 17.97742)
+rotation = Vector3(0, -1.6361, 0)
+scale = Vector3(0.8791, 0.8791, 0.8791)
+model = "oak0"
+
+[node name="Ель032" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(17.98642, 1.514535, 10.99219)
+rotation = Vector3(0, -1.8881, 0)
+scale = Vector3(0.8254, 0.8254, 0.8254)
+model = "fir1"
+
+[node name="Ель033" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(14.07449, 1.554174, 12.46127)
+rotation = Vector3(0, 0.4078, 0)
+scale = Vector3(1.1912, 1.1912, 1.1912)
+model = "fir0"
+
+[node name="Дуб034" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(21.17598, 1.078529, 6.178345)
+rotation = Vector3(0, -2.3726, 0)
+scale = Vector3(0.9436, 0.9436, 0.9436)
+model = "oak0"
+
+[node name="Дуб035" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-22.48607, 1.509467, 21.40118)
+rotation = Vector3(0, -0.8239, 0)
+scale = Vector3(1.0480, 1.0480, 1.0480)
+model = "oak1"
+
+[node name="Дуб036" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(20.75365, 0.993625, -14.94513)
+rotation = Vector3(0, 0.2252, 0)
+scale = Vector3(1.0099, 1.0099, 1.0099)
+model = "oak2"
+
+[node name="Дуб037" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-13.35168, 1.505512, 17.01639)
+rotation = Vector3(0, 2.0793, 0)
+scale = Vector3(1.0444, 1.0444, 1.0444)
+model = "oak0"
+
+[node name="Дуб038" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(29.04641, 1.621702, 14.25183)
+rotation = Vector3(0, 0.2306, 0)
+scale = Vector3(1.1038, 1.1038, 1.1038)
+model = "oak1"
+
+[node name="Дуб039" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-21.48928, 2.375901, 6.137238)
+rotation = Vector3(0, 0.6302, 0)
+scale = Vector3(1.1175, 1.1175, 1.1175)
+model = "oak2"
+
+[node name="Дуб040" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(12.95642, 1.239218, -3.823181)
+rotation = Vector3(0, -1.4716, 0)
+scale = Vector3(0.8226, 0.8226, 0.8226)
+model = "oak0"
+
+[node name="Дуб041" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-17.50531, 4.434764, -17.7381)
+rotation = Vector3(0, -2.2618, 0)
+scale = Vector3(1.1471, 1.1471, 1.1471)
+model = "oak1"
+
+[node name="Ель042" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-13.4405, 0.963116, 23.71555)
+rotation = Vector3(0, -0.2418, 0)
+scale = Vector3(1.0949, 1.0949, 1.0949)
+model = "fir1"
+
+[node name="Ель043" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-3.626957, 1.287802, 16.1575)
+rotation = Vector3(0, 1.1120, 0)
+scale = Vector3(1.2991, 1.2991, 1.2991)
+model = "fir0"
+
+[node name="Дуб044" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(2.929487, 2.52493, -8.282257)
+rotation = Vector3(0, 0.7187, 0)
+scale = Vector3(0.9596, 0.9596, 0.9596)
+model = "oak1"
+
+[node name="Дуб045" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-17.05781, 2.264914, 6.612335)
+rotation = Vector3(0, -0.4135, 0)
+scale = Vector3(1.0492, 1.0492, 1.0492)
+model = "oak2"
+
+[node name="Дуб046" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-24.34303, 4.143536, -15.65952)
+rotation = Vector3(0, 0.0685, 0)
+scale = Vector3(1.0693, 1.0693, 1.0693)
+model = "oak0"
+
+[node name="Ель047" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(25.11235, 0.228987, -6.524292)
+rotation = Vector3(0, 2.6452, 0)
+scale = Vector3(1.0688, 1.0688, 1.0688)
+model = "fir0"
+
+[node name="Дуб048" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(2.421383, 2.879096, -15.04218)
+rotation = Vector3(0, 2.1985, 0)
+scale = Vector3(0.9655, 0.9655, 0.9655)
+model = "oak2"
+
+[node name="Дуб049" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-25.29739, 2.250376, 14.55209)
+rotation = Vector3(0, 1.3979, 0)
+scale = Vector3(0.8802, 0.8802, 0.8802)
+model = "oak0"
+
+[node name="Дуб050" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-20.57363, 3.45935, -6.49173)
+rotation = Vector3(0, -1.3641, 0)
+scale = Vector3(0.9884, 0.9884, 0.9884)
+model = "oak1"
+
+[node name="Дуб051" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-8.466141, 2.266395, 4.991272)
+rotation = Vector3(0, -0.6334, 0)
+scale = Vector3(0.9850, 0.9850, 0.9850)
+model = "oak2"
+
+[node name="Дуб052" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(0.243122, 1.449733, 13.88211)
+rotation = Vector3(0, 0.9118, 0)
+scale = Vector3(1.1624, 1.1624, 1.1624)
+model = "oak0"
+
+[node name="Дуб053" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-2.873549, 0.832152, 21.98206)
+rotation = Vector3(0, 1.6615, 0)
+scale = Vector3(0.8443, 0.8443, 0.8443)
+model = "oak1"
+
+[node name="Дуб054" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-11.62256, 4.339601, -22.83981)
+rotation = Vector3(0, -0.0693, 0)
+scale = Vector3(0.8487, 0.8487, 0.8487)
+model = "oak2"
+
+[node name="Ель055" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-2.921156, 2.054947, 6.401703)
+rotation = Vector3(0, -2.7403, 0)
+scale = Vector3(1.0632, 1.0632, 1.0632)
+model = "fir0"
+
+[node name="Ель056" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(14.9137, 1.050413, -7.865997)
+rotation = Vector3(0, -3.0055, 0)
+scale = Vector3(1.2933, 1.2933, 1.2933)
+model = "fir1"
+
+[node name="Ель057" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(14.37181, 1.012929, 20.85474)
+rotation = Vector3(0, 0.3131, 0)
+scale = Vector3(1.3064, 1.3064, 1.3064)
+model = "fir0"
+
+[node name="Дуб058" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(28.19403, 0.145981, -3.922485)
+rotation = Vector3(0, -2.2873, 0)
+scale = Vector3(1.0852, 1.0852, 1.0852)
+model = "oak0"
+
+[node name="Дуб059" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(22.32544, 1.412728, 10.35406)
+rotation = Vector3(0, 2.4199, 0)
+scale = Vector3(1.1258, 1.1258, 1.1258)
+model = "oak1"
+
+[node name="Дуб060" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(-26.38686, 3.300615, -7.285583)
+rotation = Vector3(0, -1.3046, 0)
+scale = Vector3(0.8745, 0.8745, 0.8745)
+model = "oak2"
+
+[node name="Дуб061" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(6.734772, 1.682624, 10.13452)
+rotation = Vector3(0, 1.0465, 0)
+scale = Vector3(1.2734, 1.2734, 1.2734)
+model = "oak0"
+
+[node name="Дуб062" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(11.19622, 1.591368, 7.276337)
+rotation = Vector3(0, 0.8154, 0)
+scale = Vector3(0.9776, 0.9776, 0.9776)
+model = "oak1"
+
+[node name="Дуб063" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(1.96946, 1.790776, 9.295227)
+rotation = Vector3(0, 0.6137, 0)
+scale = Vector3(1.2054, 1.2054, 1.2054)
+model = "oak2"
+
+[node name="Ель064" instance=ExtResource("8") parent="Звонкая роща/Деревья"]
+position = Vector3(-15.58543, 1.886069, 12.70081)
+rotation = Vector3(0, -0.5142, 0)
+scale = Vector3(0.8395, 0.8395, 0.8395)
+model = "fir1"
+
+[node name="Дуб065" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(29.59439, 0.318367, 0.457611)
+rotation = Vector3(0, 1.5231, 0)
+scale = Vector3(1.2537, 1.2537, 1.2537)
+model = "oak1"
+
+[node name="Дуб066" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(23.77068, 0.44161, -10.45758)
+rotation = Vector3(0, -1.4266, 0)
+scale = Vector3(0.9987, 0.9987, 0.9987)
+model = "oak2"
+
+[node name="Дуб067" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(18.67353, 0.652448, -4.522888)
+rotation = Vector3(0, -2.3484, 0)
+scale = Vector3(0.8989, 0.8989, 0.8989)
+model = "oak0"
+
+[node name="Дуб068" instance=ExtResource("7") parent="Звонкая роща/Деревья"]
+position = Vector3(4.697975, 1.404126, 14.5043)
+rotation = Vector3(0, -2.1728, 0)
+scale = Vector3(0.8633, 0.8633, 0.8633)
+model = "oak1"
+
+[node name="Янтарная поляна" type="Node3D" parent="."]
+position = Vector3(126.0, 0.0, 33.0)
+script = ExtResource("1")
+key = "amber_glade"
+visible_distance = 164
+warm_distance = 16
+title = "Янтарная поляна"
+canopy = Vector2(35, 26)
+
+[node name="Canopy" type="Marker3D" parent="Янтарная поляна"]
+script = ExtResource("2")
+block_takeoff = false
+footprint = Vector2(70, 52)
+clearance = 28
+slope = 0.85
+
+[node name="Светлячки" type="Marker3D" parent="Янтарная поляна"]
+position = Vector3(-7.0, 1.254883, 3.0)
+
+[node name="Поворот" type="Marker3D" parent="Янтарная поляна"]
+position = Vector3(-8.0, 1.351759, 5.200012)
+script = ExtResource("4")
+kind = 6
+key = "amber_glade"
+caption = "Янтарная поляна"
+
+[node name="Деревья" type="Node3D" parent="Янтарная поляна"]
+script = ExtResource("6")
+patch_size = 57
+draw_distance = 151
+cast_shadows = false
+
+[node name="Дуб001" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(30.31104, 2.197312, -7.00119)
+rotation = Vector3(0, -1.1670, 0)
+scale = Vector3(0.8409, 0.8409, 0.8409)
+model = "oak0"
+
+[node name="Дуб002" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-21.54663, 1.48094, 18.50278)
+rotation = Vector3(0, -1.3371, 0)
+scale = Vector3(0.9158, 0.9158, 0.9158)
+model = "oak1"
+
+[node name="Дуб003" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(20.45699, 1.045734, -23.89111)
+rotation = Vector3(0, 0.3034, 0)
+scale = Vector3(1.2515, 1.2515, 1.2515)
+model = "oak2"
+
+[node name="Дуб004" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(29.8291, 3.332681, 8.572083)
+rotation = Vector3(0, -1.7014, 0)
+scale = Vector3(1.1948, 1.1948, 1.1948)
+model = "oak0"
+
+[node name="Ель005" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(0.6399, 1.212073, -14.65982)
+rotation = Vector3(0, -2.9805, 0)
+scale = Vector3(0.9699, 0.9699, 0.9699)
+model = "fir0"
+
+[node name="Дуб006" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(21.08308, 4.112916, -0.698212)
+rotation = Vector3(0, 0.7340, 0)
+scale = Vector3(1.0260, 1.0260, 1.0260)
+model = "oak2"
+
+[node name="Дуб007" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-8.703732, 0.706479, -4.460358)
+rotation = Vector3(0, 0.7546, 0)
+scale = Vector3(1.2809, 1.2809, 1.2809)
+model = "oak0"
+
+[node name="Дуб008" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(27.66171, 1.506294, -18.93518)
+rotation = Vector3(0, -1.3829, 0)
+scale = Vector3(1.2520, 1.2520, 1.2520)
+model = "oak1"
+
+[node name="Ель009" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-16.37237, 0.229665, -8.648651)
+rotation = Vector3(0, -1.4200, 0)
+scale = Vector3(1.2579, 1.2579, 1.2579)
+model = "fir0"
+
+[node name="Дуб010" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(11.5365, 1.880332, -13.10657)
+rotation = Vector3(0, 2.3897, 0)
+scale = Vector3(1.2044, 1.2044, 1.2044)
+model = "oak0"
+
+[node name="Ель011" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(32.92938, 2.094402, -0.069702)
+rotation = Vector3(0, 0.3179, 0)
+scale = Vector3(1.2906, 1.2906, 1.2906)
+model = "fir0"
+
+[node name="Дуб012" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(19.31097, 4.518497, 3.901306)
+rotation = Vector3(0, 2.3202, 0)
+scale = Vector3(1.0807, 1.0807, 1.0807)
+model = "oak2"
+
+[node name="Дуб013" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-3.057697, 1.948493, 18.09372)
+rotation = Vector3(0, 0.1405, 0)
+scale = Vector3(1.2560, 1.2560, 1.2560)
+model = "oak0"
+
+[node name="Дуб014" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(2.832359, 2.107508, 18.46915)
+rotation = Vector3(0, 1.9224, 0)
+scale = Vector3(1.0757, 1.0757, 1.0757)
+model = "oak1"
+
+[node name="Ель015" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-3.722218, 2.192634, 12.27136)
+rotation = Vector3(0, 0.6662, 0)
+scale = Vector3(1.1847, 1.1847, 1.1847)
+model = "fir0"
+
+[node name="Ель016" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(9.572762, 3.584729, 10.16373)
+rotation = Vector3(0, -2.3574, 0)
+scale = Vector3(0.9771, 0.9771, 0.9771)
+model = "fir1"
+
+[node name="Дуб017" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-7.096554, 1.142414, 23.57867)
+rotation = Vector3(0, 1.7723, 0)
+scale = Vector3(0.8241, 0.8241, 0.8241)
+model = "oak1"
+
+[node name="Ель018" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-28.42249, 1.555076, 13.85025)
+rotation = Vector3(0, 1.0096, 0)
+scale = Vector3(1.1306, 1.1306, 1.1306)
+model = "fir1"
+
+[node name="Дуб019" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-7.56525, 1.938743, 16.21854)
+rotation = Vector3(0, 1.8687, 0)
+scale = Vector3(1.0791, 1.0791, 1.0791)
+model = "oak0"
+
+[node name="Дуб020" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-10.54095, 0.769507, -15.43536)
+rotation = Vector3(0, 2.9964, 0)
+scale = Vector3(0.9953, 0.9953, 0.9953)
+model = "oak1"
+
+[node name="Дуб021" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(24.82403, 1.336442, -21.98862)
+rotation = Vector3(0, 1.7015, 0)
+scale = Vector3(0.9304, 0.9304, 0.9304)
+model = "oak2"
+
+[node name="Ель022" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-21.6985, 1.370407, -21.2287)
+rotation = Vector3(0, 0.4286, 0)
+scale = Vector3(0.9390, 0.9390, 0.9390)
+model = "fir1"
+
+[node name="Дуб023" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-1.485542, 1.376603, -7.33139)
+rotation = Vector3(0, 2.1741, 0)
+scale = Vector3(1.0407, 1.0407, 1.0407)
+model = "oak1"
+
+[node name="Дуб024" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(23.28361, 3.495713, -4.534241)
+rotation = Vector3(0, 0.6930, 0)
+scale = Vector3(1.1846, 1.1846, 1.1846)
+model = "oak2"
+
+[node name="Дуб025" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-14.07043, 1.118971, -20.64856)
+rotation = Vector3(0, -3.0271, 0)
+scale = Vector3(1.0037, 1.0037, 1.0037)
+model = "oak0"
+
+[node name="Ель026" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(13.77716, 0.929489, -21.37897)
+rotation = Vector3(0, 2.9733, 0)
+scale = Vector3(1.1316, 1.1316, 1.1316)
+model = "fir1"
+
+[node name="Дуб027" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(16.6631, 4.365309, 10.11014)
+rotation = Vector3(0, 1.4359, 0)
+scale = Vector3(0.9946, 0.9946, 0.9946)
+model = "oak2"
+
+[node name="Дуб028" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(32.63233, 2.386701, 4.485657)
+rotation = Vector3(0, 0.4877, 0)
+scale = Vector3(1.2669, 1.2669, 1.2669)
+model = "oak0"
+
+[node name="Дуб029" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-0.435242, 0.967983, -19.45096)
+rotation = Vector3(0, -0.7730, 0)
+scale = Vector3(0.9130, 0.9130, 0.9130)
+model = "oak1"
+
+[node name="Дуб030" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-24.05784, 0.791263, 24.14096)
+rotation = Vector3(0, -0.0801, 0)
+scale = Vector3(0.9460, 0.9460, 0.9460)
+model = "oak2"
+
+[node name="Дуб031" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(11.84583, 3.882032, 6.37207)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.0555, 1.0555, 1.0555)
+model = "oak0"
+
+[node name="Дуб032" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(23.30334, 2.046931, 21.54898)
+rotation = Vector3(0, -2.4643, 0)
+scale = Vector3(1.2552, 1.2552, 1.2552)
+model = "oak1"
+
+[node name="Дуб033" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-14.76749, 1.016834, 23.71997)
+rotation = Vector3(0, -1.8174, 0)
+scale = Vector3(1.1901, 1.1901, 1.1901)
+model = "oak2"
+
+[node name="Дуб034" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-11.03033, 1.35657, -25.32184)
+rotation = Vector3(0, -0.5524, 0)
+scale = Vector3(1.1809, 1.1809, 1.1809)
+model = "oak0"
+
+[node name="Дуб035" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(25.73682, 3.789761, 0.471893)
+rotation = Vector3(0, 0.8691, 0)
+scale = Vector3(1.1855, 1.1855, 1.1855)
+model = "oak1"
+
+[node name="Дуб036" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-3.45372, 1.011563, -15.79788)
+rotation = Vector3(0, -2.8787, 0)
+scale = Vector3(1.1268, 1.1268, 1.1268)
+model = "oak2"
+
+[node name="Дуб037" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-4.042953, 0.962921, -21.84412)
+rotation = Vector3(0, -2.0382, 0)
+scale = Vector3(1.1784, 1.1784, 1.1784)
+model = "oak0"
+
+[node name="Дуб038" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(21.86511, 4.792895, 9.20282)
+rotation = Vector3(0, -0.6234, 0)
+scale = Vector3(0.8599, 0.8599, 0.8599)
+model = "oak1"
+
+[node name="Дуб039" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(5.758987, 2.449016, -3.553589)
+rotation = Vector3(0, 0.6454, 0)
+scale = Vector3(1.2157, 1.2157, 1.2157)
+model = "oak2"
+
+[node name="Дуб040" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(5.305702, 0.957998, -19.79614)
+rotation = Vector3(0, 2.2404, 0)
+scale = Vector3(0.9801, 0.9801, 0.9801)
+model = "oak0"
+
+[node name="Дуб041" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(16.48801, 4.00186, 0.556946)
+rotation = Vector3(0, 0.1998, 0)
+scale = Vector3(0.9817, 0.9817, 0.9817)
+model = "oak1"
+
+[node name="Дуб042" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(0.431404, 1.191842, 23.7612)
+rotation = Vector3(0, -2.5789, 0)
+scale = Vector3(0.8672, 0.8672, 0.8672)
+model = "oak2"
+
+[node name="Дуб043" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(31.57639, 1.544895, -13.40576)
+rotation = Vector3(0, 2.0261, 0)
+scale = Vector3(1.1867, 1.1867, 1.1867)
+model = "oak0"
+
+[node name="Дуб044" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(4.671707, 2.958984, 11.44199)
+rotation = Vector3(0, -1.3647, 0)
+scale = Vector3(1.2508, 1.2508, 1.2508)
+model = "oak1"
+
+[node name="Дуб045" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(16.3404, 2.511725, -10.45279)
+rotation = Vector3(0, 0.0686, 0)
+scale = Vector3(1.0220, 1.0220, 1.0220)
+model = "oak2"
+
+[node name="Дуб046" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(12.92375, 3.108505, 15.89346)
+rotation = Vector3(0, -0.9076, 0)
+scale = Vector3(1.0780, 1.0780, 1.0780)
+model = "oak0"
+
+[node name="Дуб047" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(13.68166, 1.157134, 24.5752)
+rotation = Vector3(0, 2.0876, 0)
+scale = Vector3(0.9134, 0.9134, 0.9134)
+model = "oak1"
+
+[node name="Дуб048" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(2.053703, 0.67998, -25.38242)
+rotation = Vector3(0, 1.8564, 0)
+scale = Vector3(0.8653, 0.8653, 0.8653)
+model = "oak2"
+
+[node name="Ель049" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(3.140419, 1.645799, -10.37918)
+rotation = Vector3(0, 1.3145, 0)
+scale = Vector3(0.9924, 0.9924, 0.9924)
+model = "fir0"
+
+[node name="Дуб050" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-20.23622, 0.347194, -12.142)
+rotation = Vector3(0, -0.2986, 0)
+scale = Vector3(1.1165, 1.1165, 1.1165)
+model = "oak1"
+
+[node name="Дуб051" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-6.963287, 0.940751, -17.9108)
+rotation = Vector3(0, 1.8340, 0)
+scale = Vector3(0.9162, 0.9162, 0.9162)
+model = "oak2"
+
+[node name="Ель052" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(34.44599, 1.973784, 8.608337)
+rotation = Vector3(0, 2.3495, 0)
+scale = Vector3(1.1000, 1.1000, 1.1000)
+model = "fir1"
+
+[node name="Дуб053" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(26.66942, 4.169091, 11.12781)
+rotation = Vector3(0, -0.5206, 0)
+scale = Vector3(0.9564, 0.9564, 0.9564)
+model = "oak1"
+
+[node name="Дуб054" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(30.60095, 3.152973, 13.19925)
+rotation = Vector3(0, 0.5075, 0)
+scale = Vector3(0.9698, 0.9698, 0.9698)
+model = "oak2"
+
+[node name="Ель055" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-24.58908, 0.91871, 5.10199)
+rotation = Vector3(0, 1.5162, 0)
+scale = Vector3(0.9229, 0.9229, 0.9229)
+model = "fir0"
+
+[node name="Дуб056" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-6.389809, 1.093761, -25.55347)
+rotation = Vector3(0, -1.7450, 0)
+scale = Vector3(1.2550, 1.2550, 1.2550)
+model = "oak1"
+
+[node name="Ель057" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(6.250671, 0.590323, -24.98218)
+rotation = Vector3(0, 0.2853, 0)
+scale = Vector3(0.9341, 0.9341, 0.9341)
+model = "fir0"
+
+[node name="Ель058" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-31.10767, 0.717849, -10.59357)
+rotation = Vector3(0, 1.9797, 0)
+scale = Vector3(0.8281, 0.8281, 0.8281)
+model = "fir1"
+
+[node name="Дуб059" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-6.13512, 0.885266, -11.62756)
+rotation = Vector3(0, -0.3622, 0)
+scale = Vector3(1.2468, 1.2468, 1.2468)
+model = "oak1"
+
+[node name="Дуб060" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-2.289936, 1.4442, -3.391266)
+rotation = Vector3(0, -0.9267, 0)
+scale = Vector3(0.8676, 0.8676, 0.8676)
+model = "oak2"
+
+[node name="Дуб061" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(8.30513, 1.209302, 24.07672)
+rotation = Vector3(0, 2.2032, 0)
+scale = Vector3(0.9987, 0.9987, 0.9987)
+model = "oak0"
+
+[node name="Ель062" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-13.95518, 1.529978, 10.0856)
+rotation = Vector3(0, 2.5768, 0)
+scale = Vector3(1.1210, 1.1210, 1.1210)
+model = "fir1"
+
+[node name="Дуб063" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(9.160416, 1.160072, -18.22934)
+rotation = Vector3(0, 2.7891, 0)
+scale = Vector3(0.8685, 0.8685, 0.8685)
+model = "oak2"
+
+[node name="Дуб064" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(17.3239, 2.921862, 17.76617)
+rotation = Vector3(0, -1.2300, 0)
+scale = Vector3(0.8509, 0.8509, 0.8509)
+model = "oak0"
+
+[node name="Ель065" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(27.98669, 3.525176, 16.92087)
+rotation = Vector3(0, 1.4139, 0)
+scale = Vector3(0.9961, 0.9961, 0.9961)
+model = "fir0"
+
+[node name="Дуб066" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(24.72615, 4.305099, 4.650421)
+rotation = Vector3(0, -2.1156, 0)
+scale = Vector3(0.8460, 0.8460, 0.8460)
+model = "oak2"
+
+[node name="Дуб067" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(26.46468, 2.430408, -10.12195)
+rotation = Vector3(0, -1.0365, 0)
+scale = Vector3(1.0586, 1.0586, 1.0586)
+model = "oak0"
+
+[node name="Дуб068" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-11.259, 1.472268, 20.76337)
+rotation = Vector3(0, 0.3558, 0)
+scale = Vector3(1.0733, 1.0733, 1.0733)
+model = "oak1"
+
+[node name="Дуб069" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-8.724567, 1.08627, -21.94363)
+rotation = Vector3(0, 1.6494, 0)
+scale = Vector3(1.0470, 1.0470, 1.0470)
+model = "oak2"
+
+[node name="Ель070" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-16.76236, 1.561128, 18.79892)
+rotation = Vector3(0, -2.8164, 0)
+scale = Vector3(0.8271, 0.8271, 0.8271)
+model = "fir1"
+
+[node name="Ель071" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-12.23378, 0.470471, -10.36435)
+rotation = Vector3(0, -1.2297, 0)
+scale = Vector3(1.1046, 1.1046, 1.1046)
+model = "fir0"
+
+[node name="Дуб072" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(8.425278, 2.30508, -8.092957)
+rotation = Vector3(0, 1.1832, 0)
+scale = Vector3(1.1799, 1.1799, 1.1799)
+model = "oak2"
+
+[node name="Ель073" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-14.51751, 0.588641, 1.500671)
+rotation = Vector3(0, 1.9795, 0)
+scale = Vector3(1.2774, 1.2774, 1.2774)
+model = "fir0"
+
+[node name="Дуб074" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-18.66005, 1.602618, -23.83627)
+rotation = Vector3(0, 0.1613, 0)
+scale = Vector3(0.8373, 0.8373, 0.8373)
+model = "oak1"
+
+[node name="Дуб075" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(-18.02917, 0.997191, -18.9126)
+rotation = Vector3(0, 0.8399, 0)
+scale = Vector3(1.0120, 1.0120, 1.0120)
+model = "oak2"
+
+[node name="Ель076" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(-18.91796, 1.037747, 23.03674)
+rotation = Vector3(0, 1.8367, 0)
+scale = Vector3(0.9949, 0.9949, 0.9949)
+model = "fir1"
+
+[node name="Ель077" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(4.39238, 2.929411, 7.191101)
+rotation = Vector3(0, 0.2339, 0)
+scale = Vector3(1.1581, 1.1581, 1.1581)
+model = "fir0"
+
+[node name="Ель078" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(7.058769, 1.752422, -12.21664)
+rotation = Vector3(0, -1.2634, 0)
+scale = Vector3(0.9042, 0.9042, 0.9042)
+model = "fir1"
+
+[node name="Дуб079" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(23.50186, 3.919024, 15.09738)
+rotation = Vector3(0, -0.4841, 0)
+scale = Vector3(0.8586, 0.8586, 0.8586)
+model = "oak0"
+
+[node name="Ель080" instance=ExtResource("8") parent="Янтарная поляна/Деревья"]
+position = Vector3(26.90092, 1.886201, -14.70444)
+rotation = Vector3(0, 3.0737, 0)
+scale = Vector3(1.1418, 1.1418, 1.1418)
+model = "fir1"
+
+[node name="Дуб081" instance=ExtResource("7") parent="Янтарная поляна/Деревья"]
+position = Vector3(8.274582, 3.201387, 2.386169)
+rotation = Vector3(0, -0.5188, 0)
+scale = Vector3(1.2910, 1.2910, 1.2910)
+model = "oak2"
+
+[node name="Серебряный бор" type="Node3D" parent="."]
+position = Vector3(136.0, 0.0, -13.0)
+script = ExtResource("1")
+key = "silver_glade"
+visible_distance = 164
+warm_distance = 16
+title = "Серебряный бор"
+canopy = Vector2(27, 28)
+
+[node name="Canopy" type="Marker3D" parent="Серебряный бор"]
+script = ExtResource("2")
+block_takeoff = false
+footprint = Vector2(54, 56)
+clearance = 28
+slope = 0.85
+
+[node name="Светлячки" type="Marker3D" parent="Серебряный бор"]
+position = Vector3(0.0, 1.326172, 2.0)
+
+[node name="Поворот" type="Marker3D" parent="Серебряный бор"]
+position = Vector3(-1.0, 1.048241, 4.200012)
+script = ExtResource("4")
+kind = 6
+key = "silver_glade"
+caption = "Серебряный бор"
+
+[node name="Деревья" type="Node3D" parent="Серебряный бор"]
+script = ExtResource("6")
+patch_size = 57
+draw_distance = 151
+cast_shadows = false
+
+[node name="Ель001" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(3.677689, 3.083822, -16.9834)
+rotation = Vector3(0, -0.9576, 0)
+scale = Vector3(1.0232, 1.0232, 1.0232)
+model = "fir0"
+
+[node name="Ель002" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(9.549171, 2.086527, -0.043793)
+rotation = Vector3(0, 1.9290, 0)
+scale = Vector3(1.2193, 1.2193, 1.2193)
+model = "fir1"
+
+[node name="Ель003" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-22.68758, 2.446191, -8.144958)
+rotation = Vector3(0, 2.2907, 0)
+scale = Vector3(1.2406, 1.2406, 1.2406)
+model = "fir0"
+
+[node name="Дуб004" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(12.45878, 3.004567, -16.52785)
+rotation = Vector3(0, 1.3834, 0)
+scale = Vector3(1.2775, 1.2775, 1.2775)
+model = "oak0"
+
+[node name="Ель005" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(19.25726, 2.23357, -19.21674)
+rotation = Vector3(0, -2.1568, 0)
+scale = Vector3(1.1143, 1.1143, 1.1143)
+model = "fir0"
+
+[node name="Ель006" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(24.19626, 1.328718, -16.61478)
+rotation = Vector3(0, 0.0897, 0)
+scale = Vector3(1.2465, 1.2465, 1.2465)
+model = "fir1"
+
+[node name="Дуб007" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(-0.522148, 2.848691, -27.54114)
+rotation = Vector3(0, -2.3003, 0)
+scale = Vector3(1.0541, 1.0541, 1.0541)
+model = "oak0"
+
+[node name="Дуб008" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(17.63142, 2.667523, -25.4984)
+rotation = Vector3(0, 2.2949, 0)
+scale = Vector3(1.1781, 1.1781, 1.1781)
+model = "oak1"
+
+[node name="Ель009" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(4.831337, 0.760041, 10.34952)
+rotation = Vector3(0, 2.9193, 0)
+scale = Vector3(1.2790, 1.2790, 1.2790)
+model = "fir0"
+
+[node name="Ель010" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-5.018921, 2.928585, -23.7263)
+rotation = Vector3(0, -0.1349, 0)
+scale = Vector3(0.9113, 0.9113, 0.9113)
+model = "fir1"
+
+[node name="Дуб011" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(15.5394, 2.812882, -21.82838)
+rotation = Vector3(0, 0.3715, 0)
+scale = Vector3(0.9656, 0.9656, 0.9656)
+model = "oak1"
+
+[node name="Дуб012" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(0.258347, 0.41058, 15.77795)
+rotation = Vector3(0, -1.1886, 0)
+scale = Vector3(0.8960, 0.8960, 0.8960)
+model = "oak2"
+
+[node name="Ель013" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-18.87978, 2.429766, -11.77435)
+rotation = Vector3(0, 1.9660, 0)
+scale = Vector3(1.2878, 1.2878, 1.2878)
+model = "fir0"
+
+[node name="Дуб014" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(24.67891, 0.934771, 14.19403)
+rotation = Vector3(0, 1.4117, 0)
+scale = Vector3(1.2672, 1.2672, 1.2672)
+model = "oak1"
+
+[node name="Ель015" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-1.970612, 0.468287, 11.83493)
+rotation = Vector3(0, -0.3215, 0)
+scale = Vector3(1.0971, 1.0971, 1.0971)
+model = "fir0"
+
+[node name="Ель016" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-3.972397, 2.798142, -13.64236)
+rotation = Vector3(0, -1.1902, 0)
+scale = Vector3(1.0463, 1.0463, 1.0463)
+model = "fir1"
+
+[node name="Дуб017" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(-4.228882, 2.430673, -9.070923)
+rotation = Vector3(0, 1.7056, 0)
+scale = Vector3(0.8381, 0.8381, 0.8381)
+model = "oak1"
+
+[node name="Ель018" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-14.26725, 1.285337, 5.442993)
+rotation = Vector3(0, 1.2864, 0)
+scale = Vector3(1.0300, 1.0300, 1.0300)
+model = "fir1"
+
+[node name="Ель019" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-8.84417, 2.887232, -19.35672)
+rotation = Vector3(0, 0.7171, 0)
+scale = Vector3(1.2719, 1.2719, 1.2719)
+model = "fir0"
+
+[node name="Дуб020" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(1.697403, 2.22094, -4.955612)
+rotation = Vector3(0, -2.2470, 0)
+scale = Vector3(0.9075, 0.9075, 0.9075)
+model = "oak1"
+
+[node name="Ель021" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-21.81532, 1.982598, 8.743896)
+rotation = Vector3(0, -0.5847, 0)
+scale = Vector3(0.8428, 0.8428, 0.8428)
+model = "fir0"
+
+[node name="Ель022" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-12.8156, 1.569685, -0.634705)
+rotation = Vector3(0, 1.0999, 0)
+scale = Vector3(0.8806, 0.8806, 0.8806)
+model = "fir1"
+
+[node name="Ель023" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-0.637581, 3.053161, -19.78036)
+rotation = Vector3(0, 1.8555, 0)
+scale = Vector3(1.2226, 1.2226, 1.2226)
+model = "fir0"
+
+[node name="Ель024" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(14.66311, 2.200438, -1.48587)
+rotation = Vector3(0, -2.2789, 0)
+scale = Vector3(1.0755, 1.0755, 1.0755)
+model = "fir1"
+
+[node name="Ель025" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-13.64225, 2.704793, -25.41327)
+rotation = Vector3(0, 2.8378, 0)
+scale = Vector3(0.8635, 0.8635, 0.8635)
+model = "fir0"
+
+[node name="Дуб026" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(5.748344, 2.10902, -2.221283)
+rotation = Vector3(0, 2.2253, 0)
+scale = Vector3(1.0450, 1.0450, 1.0450)
+model = "oak1"
+
+[node name="Ель027" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(22.3901, 1.21554, 8.095337)
+rotation = Vector3(0, 2.0637, 0)
+scale = Vector3(1.0648, 1.0648, 1.0648)
+model = "fir0"
+
+[node name="Дуб028" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(6.593147, 3.123912, -22.23099)
+rotation = Vector3(0, -1.2798, 0)
+scale = Vector3(0.8497, 0.8497, 0.8497)
+model = "oak0"
+
+[node name="Ель029" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(14.92245, 1.206609, 15.3414)
+rotation = Vector3(0, -2.8427, 0)
+scale = Vector3(0.8927, 0.8927, 0.8927)
+model = "fir0"
+
+[node name="Дуб030" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(17.83106, 2.322099, -13.91586)
+rotation = Vector3(0, -2.8202, 0)
+scale = Vector3(0.8909, 0.8909, 0.8909)
+model = "oak2"
+
+[node name="Ель031" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-15.36836, 1.124907, 14.13425)
+rotation = Vector3(0, -1.2240, 0)
+scale = Vector3(0.9397, 0.9397, 0.9397)
+model = "fir0"
+
+[node name="Ель032" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-24.94567, 2.539987, 2.003662)
+rotation = Vector3(0, -2.8713, 0)
+scale = Vector3(1.2174, 1.2174, 1.2174)
+model = "fir1"
+
+[node name="Ель033" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-10.07612, 1.017805, 5.358307)
+rotation = Vector3(0, 3.0495, 0)
+scale = Vector3(0.8508, 0.8508, 0.8508)
+model = "fir0"
+
+[node name="Ель034" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-19.12604, 2.635079, -21.94232)
+rotation = Vector3(0, -0.1579, 0)
+scale = Vector3(1.1586, 1.1586, 1.1586)
+model = "fir1"
+
+[node name="Ель035" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-20.1738, 1.59913, 14.17899)
+rotation = Vector3(0, 1.3808, 0)
+scale = Vector3(0.8852, 0.8852, 0.8852)
+model = "fir0"
+
+[node name="Ель036" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-8.949554, 0.635741, 13.78564)
+rotation = Vector3(0, 2.2241, 0)
+scale = Vector3(0.8441, 0.8441, 0.8441)
+model = "fir1"
+
+[node name="Дуб037" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(9.110809, 1.186269, 8.804382)
+rotation = Vector3(0, -0.7156, 0)
+scale = Vector3(1.3032, 1.3032, 1.3032)
+model = "oak0"
+
+[node name="Ель038" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-20.65606, 2.094898, -0.207977)
+rotation = Vector3(0, -1.6156, 0)
+scale = Vector3(1.0028, 1.0028, 1.0028)
+model = "fir1"
+
+[node name="Ель039" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(18.71635, 1.420854, 9.72522)
+rotation = Vector3(0, 2.9963, 0)
+scale = Vector3(1.2649, 1.2649, 1.2649)
+model = "fir0"
+
+[node name="Ель040" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(24.76871, 0.994222, 3.721802)
+rotation = Vector3(0, -2.1291, 0)
+scale = Vector3(0.9696, 0.9696, 0.9696)
+model = "fir1"
+
+[node name="Ель041" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(15.63819, 2.386362, -6.492569)
+rotation = Vector3(0, -2.5295, 0)
+scale = Vector3(1.2337, 1.2337, 1.2337)
+model = "fir0"
+
+[node name="Ель042" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(23.13305, 1.684233, -22.54556)
+rotation = Vector3(0, 0.7710, 0)
+scale = Vector3(0.8244, 0.8244, 0.8244)
+model = "fir1"
+
+[node name="Ель043" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(20.73492, 1.765401, -9.43306)
+rotation = Vector3(0, 0.6485, 0)
+scale = Vector3(0.9656, 0.9656, 0.9656)
+model = "fir0"
+
+[node name="Дуб044" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(12.71337, 1.775831, 4.44339)
+rotation = Vector3(0, 1.0929, 0)
+scale = Vector3(0.8337, 0.8337, 0.8337)
+model = "oak1"
+
+[node name="Ель045" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(23.0864, 1.053385, 19.18652)
+rotation = Vector3(0, -1.9294, 0)
+scale = Vector3(0.8248, 0.8248, 0.8248)
+model = "fir0"
+
+[node name="Ель046" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-24.62989, 2.573138, -17.29546)
+rotation = Vector3(0, 0.8444, 0)
+scale = Vector3(1.1889, 1.1889, 1.1889)
+model = "fir1"
+
+[node name="Ель047" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(17.1291, 1.246891, 20.44366)
+rotation = Vector3(0, 2.3827, 0)
+scale = Vector3(1.0501, 1.0501, 1.0501)
+model = "fir0"
+
+[node name="Ель048" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(10.90487, 2.812671, -8.739944)
+rotation = Vector3(0, -2.4275, 0)
+scale = Vector3(1.2855, 1.2855, 1.2855)
+model = "fir1"
+
+[node name="Ель049" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-9.691582, 2.816474, -24.61841)
+rotation = Vector3(0, -2.7785, 0)
+scale = Vector3(1.2926, 1.2926, 1.2926)
+model = "fir0"
+
+[node name="Ель050" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-25.53523, 2.104532, 14.93155)
+rotation = Vector3(0, -1.7281, 0)
+scale = Vector3(1.2371, 1.2371, 1.2371)
+model = "fir1"
+
+[node name="Ель051" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-6.909416, 0.674418, 9.04187)
+rotation = Vector3(0, 1.9151, 0)
+scale = Vector3(0.8273, 0.8273, 0.8273)
+model = "fir0"
+
+[node name="Ель052" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-12.15673, 0.916025, 10.69211)
+rotation = Vector3(0, -0.5909, 0)
+scale = Vector3(1.1494, 1.1494, 1.1494)
+model = "fir1"
+
+[node name="Ель053" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-8.556122, 1.665797, -2.578812)
+rotation = Vector3(0, 0.7853, 0)
+scale = Vector3(0.9035, 0.9035, 0.9035)
+model = "fir0"
+
+[node name="Ель054" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-26.39721, 2.736146, -3.130508)
+rotation = Vector3(0, 1.7097, 0)
+scale = Vector3(1.0546, 1.0546, 1.0546)
+model = "fir1"
+
+[node name="Ель055" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-15.75214, 2.060162, -6.044571)
+rotation = Vector3(0, 1.4802, 0)
+scale = Vector3(1.2826, 1.2826, 1.2826)
+model = "fir0"
+
+[node name="Ель056" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(3.325691, 3.014005, -25.18404)
+rotation = Vector3(0, -2.6127, 0)
+scale = Vector3(1.0559, 1.0559, 1.0559)
+model = "fir1"
+
+[node name="Ель057" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-19.08948, 1.8008, 4.027679)
+rotation = Vector3(0, -2.7170, 0)
+scale = Vector3(1.2383, 1.2383, 1.2383)
+model = "fir0"
+
+[node name="Дуб058" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(-4.660156, 0.447502, 15.46988)
+rotation = Vector3(0, -1.0571, 0)
+scale = Vector3(1.2075, 1.2075, 1.2075)
+model = "oak0"
+
+[node name="Ель059" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(12.72064, 1.237653, 11.75018)
+rotation = Vector3(0, -2.0116, 0)
+scale = Vector3(1.1655, 1.1655, 1.1655)
+model = "fir0"
+
+[node name="Дуб060" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(17.99014, 1.755375, 2.694061)
+rotation = Vector3(0, -1.1167, 0)
+scale = Vector3(1.2858, 1.2858, 1.2858)
+model = "oak2"
+
+[node name="Ель061" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-9.338318, 2.721499, -14.88795)
+rotation = Vector3(0, -1.0081, 0)
+scale = Vector3(0.8923, 0.8923, 0.8923)
+model = "fir0"
+
+[node name="Ель062" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(9.404495, 0.834284, 17.66098)
+rotation = Vector3(0, -1.7102, 0)
+scale = Vector3(1.0196, 1.0196, 1.0196)
+model = "fir1"
+
+[node name="Дуб063" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(5.495102, 2.579204, -7.014236)
+rotation = Vector3(0, 1.1785, 0)
+scale = Vector3(1.0959, 1.0959, 1.0959)
+model = "oak2"
+
+[node name="Ель064" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(18.87969, 1.825414, -1.220337)
+rotation = Vector3(0, 2.0123, 0)
+scale = Vector3(1.1744, 1.1744, 1.1744)
+model = "fir1"
+
+[node name="Дуб065" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(25.32834, 0.97039, -4.657043)
+rotation = Vector3(0, -2.3138, 0)
+scale = Vector3(1.2605, 1.2605, 1.2605)
+model = "oak1"
+
+[node name="Ель066" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(0.390755, 2.882206, -13.10529)
+rotation = Vector3(0, 2.6137, 0)
+scale = Vector3(1.3198, 1.3198, 1.3198)
+model = "fir1"
+
+[node name="Дуб067" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(20.14881, 1.252432, 13.96176)
+rotation = Vector3(0, -2.8835, 0)
+scale = Vector3(1.1492, 1.1492, 1.1492)
+model = "oak0"
+
+[node name="Ель068" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(6.492531, 1.354612, 4.938324)
+rotation = Vector3(0, 0.2950, 0)
+scale = Vector3(0.9339, 0.9339, 0.9339)
+model = "fir1"
+
+[node name="Ель069" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(-6.794861, 1.109225, 2.975677)
+rotation = Vector3(0, -0.0300, 0)
+scale = Vector3(1.0716, 1.0716, 1.0716)
+model = "fir0"
+
+[node name="Дуб070" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(26.55121, 0.754059, 7.681488)
+rotation = Vector3(0, -2.1563, 0)
+scale = Vector3(1.0361, 1.0361, 1.0361)
+model = "oak0"
+
+[node name="Ель071" instance=ExtResource("8") parent="Серебряный бор/Деревья"]
+position = Vector3(21.58779, 1.20743, 24.35117)
+rotation = Vector3(0, -0.4263, 0)
+scale = Vector3(0.8376, 0.8376, 0.8376)
+model = "fir0"
+
+[node name="Дуб072" instance=ExtResource("7") parent="Серебряный бор/Деревья"]
+position = Vector3(13.75446, 3.074188, -26.5519)
+rotation = Vector3(0, -2.6758, 0)
+scale = Vector3(0.9774, 0.9774, 0.9774)
+model = "oak2"

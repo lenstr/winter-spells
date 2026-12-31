@@ -119,21 +119,26 @@ func _hollow() -> void:
 
 
 func _lash() -> void:
-	var last: Vector3 = Vector3.ZERO
-	for i: int in range(1, 13):
-		var t: float = i / 12.0
-		var point: Vector3 = Vector3(0.22 * sin(t * 7), 0.31 * sin(t * 6), 5.5 * t)
-		_rod(last, point, 0.25 - t * 0.14, 0.24 - t * 0.14, RIDGE, 7)
-		if i > 2:
-			var side: int = -1 if i % 2 else 1
-			var thorn: Vector3 = point + Vector3(0.37 * side, 0.3, 0.12)
-			_rod(point, thorn, 0.098, 0, THORN, 5)
-			_leaf(point, point + Vector3(-side * 0.2, -0.25, 0.68), Vector3.RIGHT * 0.14, Vector3.UP * 0.13, LEAF)
-		last = point
-	_ball(last, Vector3(0.29, 0.26, 0.36), BRASS, 8, 4)
-	for i: int in range(6):
-		var axis: Basis = Basis(Vector3.BACK, i * PI / 3)
-		_rod(last, last + axis * Vector3(0, 0.5, 0.55), 0.12, 0.0, THORN, 5)
+	var spine: PackedVector3Array = [
+		Vector3.ZERO, Vector3(-0.2, 0.43, 1.05), Vector3(-0.32, 0.55, 1.82),
+		Vector3(0.14, 0.39, 2.71), Vector3(0.32, -0.16, 3.42),
+		Vector3(0.19, -0.28, 4.2), Vector3(-0.04, -0.18, 4.75), Vector3(0, 0, 5.5),
+	]
+	_vine(spine, 0.39, 0.083, RIDGE)
+	for i: int in range(2, spine.size()):
+		var root: Vector3 = spine[i]
+		var side: float = -1 if i % 2 else 1
+		var spread: float = 1.3 - 0.095 * i
+		var fork: Vector3 = root + Vector3(side * 0.48, 0.24, 0.31) * spread
+		var tip: Vector3 = root + Vector3(side * 0.96, 0.13, 0.84) * spread
+		_vine([root, fork, tip], 0.15 * spread, 0.034, TWIG)
+		_rod(root, root + Vector3(-0.29 * side, 0.48, 0.11), 0.108, 0, THORN, 6)
+		_ball(tip, Vector3(0.12, 0.16, 0.12), SAP, 6, 3)
+		for j: int in range(3):
+			var leaf: Vector3 = fork.lerp(tip, j * 0.45)
+			var end: Vector3 = leaf + Vector3(0.21 * side, -0.76 + j * 0.14, 0.42) * spread
+			var tint: Color = LEAF if j % 2 else CROWN
+			_leaf(leaf, end, Vector3.RIGHT * 0.17, Vector3.UP * 0.18, tint)
 
 
 func _snag() -> void:

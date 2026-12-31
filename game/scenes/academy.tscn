@@ -29,23 +29,23 @@ position = Vector3(0, 0, 0)
 
 [node name="Greenhouse" instance=ExtResource("3") parent="." node_paths=PackedStringArray("visible_from")]
 visible_from = NodePath("../Spells")
-position = Vector3(-11, 5, -23)
-rotation = Vector3(0, 1.5707963267948966, 0)
+position = Vector3(11, 10, -39)
+rotation = Vector3(0, -1.5707963267948966, 0)
 
 [node name="Spells" instance=ExtResource("4") parent="." node_paths=PackedStringArray("visible_from")]
 visible_from = NodePath("../Greenhouse")
-position = Vector3(11, 5, -23)
-rotation = Vector3(0, -1.5707963267948966, 0)
-
-[node name="Sky" instance=ExtResource("5") parent="." node_paths=PackedStringArray("visible_from")]
-visible_from = NodePath("../Winds")
 position = Vector3(-11, 10, -39)
 rotation = Vector3(0, 1.5707963267948966, 0)
 
+[node name="Sky" instance=ExtResource("5") parent="." node_paths=PackedStringArray("visible_from")]
+visible_from = NodePath("../Winds")
+position = Vector3(11, 5, -23)
+rotation = Vector3(0, -1.5707963267948966, 0)
+
 [node name="Winds" instance=ExtResource("6") parent="." node_paths=PackedStringArray("visible_from")]
 visible_from = NodePath("../Sky")
-position = Vector3(11, 10, -39)
-rotation = Vector3(0, -1.5707963267948966, 0)
+position = Vector3(-11, 5, -23)
+rotation = Vector3(0, 1.5707963267948966, 0)
 
 [node name="Garden" instance=ExtResource("7") parent="."]
 position = Vector3(0, 10, -58.1)
@@ -54,15 +54,19 @@ position = Vector3(0, 10, -58.1)
 position = Vector3(0, 8, -8.5)
 
 [node name="WanderingStairs" instance=ExtResource("9") parent="."]
-position = Vector3(-15, 6, -6.5)
+position = Vector3(15, 6, -6.5)
+scale = Vector3(-1, 1, 1)
 
 [node name="ClockHall" instance=ExtResource("10") parent="."]
-position = Vector3(15, 6, -6.5)
+position = Vector3(-15, 6, -6.5)
+scale = Vector3(-1, 1, 1)
 
 [node name="TapestryRoom" instance=ExtResource("11") parent="."]
-position = Vector3(19.5, 3, 8.85)
+position = Vector3(-19.5, 3, 8.85)
+scale = Vector3(-1, 1, 1)
 
 [node name="KeepFacade" type="Node3D" parent="."]
+scale = Vector3(-1, 1, 1)
 script = ExtResource("12")
 archive = "res://assets/art/keep.wsp"
 model = "exterior"
@@ -78,12 +82,12 @@ position = Vector3(0, 15, -73.4)
 position = Vector3(0, 15, -91.6)
 
 [node name="Transfiguration" instance=ExtResource("16") parent="."]
-position = Vector3(-14.3, 15, -73.4)
-rotation = Vector3(0, 1.5707963267948966, 0)
-
-[node name="Defence" instance=ExtResource("17") parent="."]
 position = Vector3(14.3, 15, -73.4)
 rotation = Vector3(0, -1.5707963267948966, 0)
+
+[node name="Defence" instance=ExtResource("17") parent="."]
+position = Vector3(-14.3, 15, -73.4)
+rotation = Vector3(0, 1.5707963267948966, 0)
 
 [node name="Divination" instance=ExtResource("18") parent="."]
 position = Vector3(0, 20, -91.6)
