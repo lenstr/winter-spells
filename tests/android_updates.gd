@@ -29,6 +29,20 @@ func _initialize() -> void:
 	_expect(menu.has_action("obtainium") and menu.has_action("release-page"), "both destinations")
 	updates._completed(HTTPRequest.RESULT_SUCCESS, 403, headers, PackedByteArray())
 	_expect(updates.available == "0.1.10" and not updates.checking, "rate limit keeps known release")
+	_expect(not menu.has_action("download-update"), "older release without a patch")
+	release.assets = [
+		{"name": "WinterSpells.apk", "state": "uploaded", "size": 500, "digest": "sha256:" + "a".repeat(64)},
+		{"name": "from-v0.1.9.delta", "state": "uploaded", "size": 90, "digest": "sha256:" + "b".repeat(64)}
+	]
+	body = JSON.stringify(release).to_utf8_buffer()
+	updates._completed(HTTPRequest.RESULT_SUCCESS, 200, headers, body)
+	updates.show_updates(menu)
+	_expect(menu.has_action("download-update") and menu.has_action("obtainium"), "matching delta")
+	_expect(updates.install() != OK, "unverified file")
+	updates.current = "0.1.8"
+	updates._completed(HTTPRequest.RESULT_SUCCESS, 200, headers, body)
+	updates.show_updates(menu)
+	_expect(not menu.has_action("download-update") and menu.has_action("obtainium"), "wrong base")
 	updates.current = "0.1.10"
 	updates._completed(HTTPRequest.RESULT_SUCCESS, 200, headers, body)
 	updates.show_updates(menu)

@@ -5,6 +5,8 @@ signal refreshed
 
 const ENDPOINT := "https://api.github.com/repos/lenstr/winter-spells/releases/latest"
 const REPO := "https://github.com/lenstr/winter-spells"
+const APK_PATH := "user://WinterSpells.apk"
+const PATCH_PATH := "user://WinterSpells.delta"
 const APK := "WinterSpells.apk"
 
 var current: String = ProjectSettings.get_setting("application/config/version", "0.1.0")
@@ -12,10 +14,18 @@ var available: String = ""
 var notes: String = ""
 var status: String = ""
 var checking: bool = false
+var _apk_size := 0
+var _apk_digest := ""
+var _patch_size := 0
+var _patch_digest := ""
+var _verified := ""
+var _worker := Thread.new()
 var _next_check: int = 0
 
 
 func _ready() -> void:
+	DirAccess.remove_absolute(APK_PATH)
+	DirAccess.remove_absolute(PATCH_PATH)
 	timeout = 8.0
 	body_size_limit = 262144
 	request_completed.connect(_completed)
@@ -53,25 +63,127 @@ func _completed(result: int, code: int, _headers: PackedStringArray, body: Packe
 		_failed()
 		return
 	var tag := str(release.get("tag_name", ""))
-	var has_apk := false
-	for asset: Variant in release.assets:
-		if not asset is Dictionary:
+	var apk: Dictionary = {}
+	var patch: Dictionary = {}
+	for item: Variant in release.assets:
+		if not item is Dictionary:
 			continue
-		var file: Dictionary = asset
-		if file.get("name") == APK and file.get("state") == "uploaded":
-			has_apk = true
-	if not has_apk or not tag.begins_with("v0.1.") or not tag.substr(5).is_valid_int():
+		var asset: Dictionary = item
+		if asset.get("state") != "uploaded":
+			continue
+		if asset.get("name") == APK:
+			apk = asset
+		elif asset.get("name") == "from-v%s.delta" % current:
+			patch = asset
+	if apk.is_empty() or not tag.begins_with("v0.1.") or not tag.substr(5).is_valid_int():
 		_failed()
 		return
 	checking = false
 	status = "Установлена последняя версия."
 	available = ""
 	notes = ""
+	_patch_size = 0
+	_apk_digest = ""
 	if tag.substr(5).to_int() > current.get_slice(".", 2).to_int():
 		available = tag.substr(1)
+		_select_patch(apk, patch)
 		status = "Доступно обновление " + available
 		notes = str(release.get("body", "")).get_slice("\n\n", 0).strip_edges().left(200)
 	refreshed.emit()
+
+
+func _select_patch(apk: Dictionary, patch: Dictionary) -> void:
+	var size: int = apk.get("size", 0)
+	var length: int = patch.get("size", 0)
+	var digest := str(apk.get("digest", "")).trim_prefix("sha256:")
+	var patch_hash := str(patch.get("digest", "")).trim_prefix("sha256:")
+	if size <= 0 or size > ApkDelta.MAX_APK or length <= 0 or length >= size:
+		return
+	if digest.length() != 64 or patch_hash.length() != 64:
+		return
+	_apk_size = size
+	_apk_digest = digest
+	_patch_size = length
+	_patch_digest = patch_hash
+
+
+func download_patch() -> void:
+	if checking or not _patch_size or not available:
+		return
+	var runtime := Engine.get_singleton("AndroidRuntime")
+	if not runtime:
+		_patch_failed()
+		return
+	var activity: Object = runtime.call("getActivity")
+	if not activity:
+		_patch_failed()
+		return
+	var base := str(activity.call("getPackageCodePath"))
+	if not FileAccess.file_exists(base):
+		_patch_failed()
+		return
+	_download(base)
+
+
+func _download(base: String) -> void:
+	checking = true
+	status = "Загружаем обновление…"
+	refreshed.emit()
+	var transfer := HTTPRequest.new()
+	add_child(transfer)
+	transfer.timeout = 120
+	transfer.body_size_limit = _patch_size
+	transfer.download_file = PATCH_PATH
+	var url := REPO + "/releases/download/v%s/from-v%s.delta" % [available, current]
+	var ok := false
+	if transfer.request(url) == OK:
+		var result: Array = await transfer.request_completed
+		ok = result[0] == RESULT_SUCCESS and result[1] == 200
+	transfer.queue_free()
+	if not ok:
+		_patch_failed()
+		return
+	status = "Собираем и проверяем APK…"
+	refreshed.emit()
+	if _worker.start(_restore.bind(base)) != OK:
+		_patch_failed()
+
+
+func _restore(base: String) -> void:
+	var ok := FileAccess.get_sha256(PATCH_PATH) == _patch_digest
+	if ok:
+		ok = ApkDelta.restore(base, PATCH_PATH, APK_PATH, _apk_size, _apk_digest)
+	_restored.call_deferred(ok)
+
+
+func _restored(ok: bool) -> void:
+	_worker.wait_to_finish()
+	if not ok:
+		_patch_failed()
+		return
+	DirAccess.remove_absolute(PATCH_PATH)
+	checking = false
+	_verified = _apk_digest
+	status = "Версия %s готова к установке." % available
+	refreshed.emit()
+
+
+func _patch_failed() -> void:
+	DirAccess.remove_absolute(PATCH_PATH)
+	checking = false
+	status = "Не удалось собрать APK. Попробуйте ещё раз или откройте Obtainium."
+	refreshed.emit()
+
+
+func _exit_tree() -> void:
+	if _worker.is_started():
+		_worker.wait_to_finish()
+
+
+func install() -> Error:
+	if not _verified or _verified != _apk_digest or not FileAccess.file_exists(APK_PATH):
+		return ERR_UNAVAILABLE
+	return OS.shell_open(ProjectSettings.globalize_path(APK_PATH))
 
 
 func show_updates(menu: SchoolMenu) -> void:
@@ -79,8 +191,13 @@ func show_updates(menu: SchoolMenu) -> void:
 	if notes:
 		details += "\n" + notes
 	menu.open("updates", "Обновления", "Версия " + current, details, "pause")
-	if available:
-		menu.add("obtainium", "Обновить", "switch", "Открыть в Obtainium", true)
+	if available and not checking:
+		if _verified and _verified == _apk_digest:
+			menu.add("install-update", "Установить", "switch", "Подтвердите установку в Android", true)
+		elif _patch_size:
+			var label := "Обновить · %.2f МБ" % (_patch_size / 1000000.0)
+			menu.add("download-update", label, "switch", "Скачать только изменения", true)
+		menu.add("obtainium", "Открыть в Obtainium", "switch", "Полный APK", not _patch_size)
 		menu.add("release-page", "Открыть релиз в браузере", "journal")
 	if not checking:
 		menu.add("check-updates", "Проверить обновления", "switch")

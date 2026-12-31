@@ -68,6 +68,7 @@ jobs:
           tools/export Android
           aapt dump badging dist/android/WinterSpells.apk > build/badging.txt
           grep -F "uses-permission: name='android.permission.INTERNET'" build/badging.txt
+          grep -F "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'" build/badging.txt
           grep -F "package: name='dev.lenstr.winterspells' versionCode='$code' versionName='$version'" build/badging.txt
       - name: Sign and verify
         env:
@@ -82,10 +83,30 @@ jobs:
             --out WinterSpells.apk build/aligned.apk
           apksigner verify --verbose --print-certs WinterSpells.apk | tee build/signature.txt
           grep -F 'Signer #1 certificate SHA-256 digest: 4c7f18c717e3a88e5b352a2970526c8c006c117397dcfcecb31536d8032a46b5' build/signature.txt
+      - name: Build and verify incremental updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/deltas
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=10" --jq '
+            [.[] | select(.draft == false and .prerelease == false)
+             | select(any(.assets[]; .name == "WinterSpells.apk"))
+             | .tag_name | select(test("^v0[.]1[.][0-9]+$"))][:3][]' > build/bases.txt
+          while read -r tag; do
+            base="$PWD/build/base.apk"
+            patch="$PWD/build/deltas/from-$tag.delta"
+            curl -fsSL --retry 3 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/WinterSpells.apk" -o "$base"
+            bun tools/android/delta.ts "$base" WinterSpells.apk "$patch"
+            tools/godot --headless --script tools/android/verify_delta.gd -- "$base" "$PWD/WinterSpells.apk" "$patch"
+            if (( $(stat -c%s "$patch") >= $(stat -c%s WinterSpells.apk) )); then
+              rm "$patch"
+            fi
+          done < build/bases.txt
       - name: Publish for Obtainium
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git log -1 --format='%s%n%n%H' > build/notes.txt
-          gh release create "v$VERSION" WinterSpells.apk --target "$GITHUB_SHA" \
+          shopt -s nullglob
+          gh release create "v$VERSION" WinterSpells.apk build/deltas/*.delta --target "$GITHUB_SHA" \
             --title "Зимние чары $VERSION" --notes-file build/notes.txt

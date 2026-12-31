@@ -1293,6 +1293,14 @@ func _dispatch_action(key: String, action: String, value: String) -> void:
 			context.updates.show_updates(menu)
 		"check-updates":
 			context.updates.check(true)
+		"download-update":
+			context.updates.download_patch()
+		"install-update":
+			if not context.ledger.store():
+				menu.description = "Не удалось сохранить игру."
+			elif context.updates.install() != OK:
+				menu.description = "Не удалось открыть установщик. Попробуйте Obtainium."
+			menu.queue_redraw()
 		"obtainium", "release-page":
 			if not context.ledger.store():
 				menu.description = "Не удалось сохранить игру."
