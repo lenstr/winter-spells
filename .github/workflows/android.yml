@@ -102,7 +102,7 @@ jobs:
               rm "$patch"
             fi
           done < build/bases.txt
-      - name: Publish for Obtainium
+      - name: Publish APK and patches
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

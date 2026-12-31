@@ -1299,12 +1299,12 @@ func _dispatch_action(key: String, action: String, value: String) -> void:
 			if not context.ledger.store():
 				menu.description = "Не удалось сохранить игру."
 			elif context.updates.install() != OK:
-				menu.description = "Не удалось открыть установщик. Попробуйте Obtainium."
+				menu.description = "Не удалось открыть установщик. Скачайте полный APK."
 			menu.queue_redraw()
-		"obtainium", "release-page":
+		"release-page":
 			if not context.ledger.store():
 				menu.description = "Не удалось сохранить игру."
-			elif context.updates.open_release(action == "release-page") != OK:
+			elif context.updates.open_release() != OK:
 				menu.description = "Не удалось открыть ссылку."
 			menu.queue_redraw()
 		"web-install", "web-update":

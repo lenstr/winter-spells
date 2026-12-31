@@ -171,7 +171,7 @@ func _restored(ok: bool) -> void:
 func _patch_failed() -> void:
 	DirAccess.remove_absolute(PATCH_PATH)
 	checking = false
-	status = "Не удалось собрать APK. Попробуйте ещё раз или откройте Obtainium."
+	status = "Не удалось собрать APK. Попробуйте ещё раз или скачайте полный APK."
 	refreshed.emit()
 
 
@@ -197,14 +197,11 @@ func show_updates(menu: SchoolMenu) -> void:
 		elif _patch_size:
 			var label := "Обновить · %.2f МБ" % (_patch_size / 1000000.0)
 			menu.add("download-update", label, "switch", "Скачать только изменения", true)
-		menu.add("obtainium", "Открыть в Obtainium", "switch", "Полный APK", not _patch_size)
-		menu.add("release-page", "Открыть релиз в браузере", "journal")
+		menu.add("release-page", "Скачать полный APK", "journal", "Открыть в браузере", not _patch_size)
 	if not checking:
 		menu.add("check-updates", "Проверить обновления", "switch")
 	menu.add("pause", "Назад", "left")
 
 
-func open_release(browser: bool) -> Error:
-	if not browser and OS.shell_open("obtainium://add/" + REPO) == OK:
-		return OK
-	return OS.shell_open(REPO + "/releases/latest")
+func open_release() -> Error:
+	return OS.shell_open(REPO + "/releases/latest/download/" + APK)
