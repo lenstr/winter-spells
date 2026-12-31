@@ -15,6 +15,7 @@ const PET_SPOTS: Array[Vector2] = [
 	Vector2(0, 1.16)
 ]
 
+var wind: WindMagic
 var feet: Footwork = Footwork.new()
 var snow: SnowTracks = SnowTracks.new()
 var hero: SchoolActor
@@ -58,6 +59,7 @@ var jetty: MeetingSpot
 var now: float = 0
 var _takeoff: float = 0
 var _spring: float = JUMP
+var _float_down: bool = false
 ## Displacement still owed by a blow, measured along the ground.
 var _recoil: Vector2
 var _recovery: float = 0.2
@@ -117,6 +119,8 @@ func change_form(id: String) -> void:
 	if not id.is_empty() and id not in HeroForm.IDS:
 		push_error("Нет облика " + id)
 		return
+	if wind:
+		wind.dispel()
 	_dye_scarf()
 	hero.disguise().become(id)
 	form_changed.emit(id)
@@ -161,6 +165,8 @@ func home() -> void:
 
 func place(at: Vector2, angle: float = 0, storey: int = 0) -> void:
 	cancel()
+	if wind:
+		wind.dispel()
 	secret_mask = secret_mask & ~StairEngine.TRANSIENT | StairEngine.LEVELS[storey]
 	_span = null
 	feet.reset()
@@ -203,13 +209,16 @@ func update_location() -> void:
 	highroad = paths is CountryPaths and paths.zone(point, secret_mask) == "highroad"
 
 
-## A trampoline throws higher. The same arc is used for every jump.
+## Magic only changes a pupil's own jump. A trampoline supplies its own arc.
 func jump(spring: float = JUMP) -> void:
 	if air_time > 0 or swimming > 0.1:
 		return
 	hero.lead = 1 if sin(hero.phase) > 0 else 0
 	_takeoff = floor_y
 	_spring = spring * habit().spring if spring == JUMP else spring
+	_float_down = spring == JUMP and wind and wind.grants("starstep")
+	if _float_down:
+		_spring = WindMagic.SPRING
 	air_time = 0.0001
 
 
@@ -220,6 +229,7 @@ func knock_back(displacement: Vector2) -> void:
 	_recoil = displacement
 	_takeoff = floor_y + jump_height
 	_spring = 4.2
+	_float_down = false
 	air_time = 0.0001
 
 
@@ -349,6 +359,8 @@ func guidance(delta: float) -> bool:
 		return false
 	var turn: Vector2 = route[0] - point
 	var speed: float = (11.0 if highroad else 8.5) * (1.0 - 0.42 * swimming)
+	if wind and wind.grants("tailwind"):
+		speed *= WindMagic.QUICKEN
 	# On a U-turn the camera must come around with the body before the
 	# next doorway. Keep moving, but take short steps until facing forward.
 	if turn.length() > 1.5 or route.size() > 1:
@@ -422,7 +434,13 @@ func _jump_frame(delta: float) -> void:
 	hero.jump = 0
 	hero.landing = 0
 	if air_time > 0.0:
-		air_time += delta
+		# Slow the arc past its apex, where the vertical speed is zero.
+		# A spell expiring in mid-air still carries this jump to the ground.
+		if _float_down:
+			var rise: float = clampf(_spring / 16.8 - air_time, 0, delta)
+			air_time += rise + (delta - rise) * 0.52
+		else:
+			air_time += delta
 		jump_height = _takeoff + air_time * (_spring - 8.4 * air_time) - floor_y
 		if jump_height <= 0.0:
 			jump_height = 0
@@ -465,6 +483,8 @@ func walk(delta: float) -> void:
 		var sprint: float = 10.2 if highroad else 7.35
 		var speed: float = (sprint if run else 4.12) * (1.0 - 0.42 * swimming)
 		speed *= form_speed(swimming)
+		if wind and wind.grants("tailwind"):
+			speed *= WindMagic.QUICKEN
 		var traction: float = 3.4 if air_time > 0 else 14.0 - 10.43 * skating
 		velocity = velocity.lerp(step * speed, 1.0 - exp(-traction * delta))
 	var floor_piece: SceneLayout.Shape = paths.surface(point, secret_mask)
@@ -476,11 +496,19 @@ func walk(delta: float) -> void:
 	var next: Vector2 = point + velocity * delta
 	if not guided and not thrown:
 		next = paths.align_stride(next, floor_y, velocity, delta)
+	# On a slow frame a gust can move a pupil farther than the thickness
+	# of a shut door. Sample the step halfway as well, even in mid-jump.
+	var long_step: bool = old.distance_squared_to(next) > 0.7 * 0.7
+	var halfway: Vector2 = (old + next) * 0.5
 	for door: SchoolDoor in doors:
 		door.advance(hero.position, delta, velocity)
-		if door.blocks(Vector3(next.x, floor_y, next.y)):
+		if (
+			door.blocks(Vector3(next.x, floor_y, next.y))
+			or (long_step and door.blocks(Vector3(halfway.x, floor_y, halfway.y)))
+		):
 			next = old
 			velocity = Vector2.ZERO
+			long_step = false
 	point = paths.slide(point, next - old, secret_mask)
 	if thrown and _recoil.is_zero_approx():
 		velocity = Vector2.ZERO

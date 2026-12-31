@@ -342,7 +342,10 @@ func command(player: PlayerScreen, key: String) -> void:
 
 
 func _emma(player: PlayerScreen, key: String) -> void:
-	if key == "friend-accept" and _save.friendship.is_empty():
+	if key == "friend-sky" and _save.reunited:
+		CloudRealm.invitation(player)
+		world.reply()
+	elif key == "friend-accept" and _save.friendship.is_empty():
 		_save.friendship = "sonya"
 		_save.deeds.clear()
 		store()
@@ -357,28 +360,26 @@ func _emma(player: PlayerScreen, key: String) -> void:
 		store()
 		player.menu.open(
 			"friendship", "Эмма", TITLE,
-			"Спасибо! Один колокольчик за меня, второй за Соню… Завтра вплетём третий, за тебя. Слышишь, Соня уже звенит в ответ!"
+			"Спасибо! Один колокольчик за меня, второй за Соню… Завтра вплетём третий, за тебя. "
+			+ "Слышишь, Соня уже звенит в ответ! Так уж и быть, я тебе кое-что покажу…"
 		)
 		player.menu.conversation = true
-		player.menu.add("close", "До завтра!", "heart", "", true)
+		player.menu.add("friend-sky", "Что ты хочешь показать?", "wing", "", true)
 		world.people[EMMA].sad = false
 		world.reply()
 		player.sound.cue("jingle")
 	elif key == "friend-show" and _save.rescue == "pearl" and not _save.reunited:
 		_save.reunited = true
 		store()
-		(
-			player
-			. menu
-			. open(
-				"friendship",
-				"Эмма",
-				TITLE,
-				"Два колокольчика! Это наш браслет! Оставь его у себя на память. А мы с Соней сплетём ещё один, с тремя колокольчиками. Теперь нас трое!"
-			)
+		player.menu.open(
+			"friendship", "Эмма", TITLE,
+			"Два колокольчика! Это наш браслет! Оставь его у себя на память. "
+			+ "А мы с Соней сплетём ещё один, с тремя колокольчиками. Теперь нас трое! "
+			+ "Так уж и быть, я тебе кое-что покажу…"
 		)
 		player.menu.conversation = true
-		player.menu.add("inventory", "Открыть инвентарь", "satchel", "", true)
+		player.menu.add("friend-sky", "Что ты хочешь показать?", "wing", "", true)
+		player.menu.add("inventory", "Открыть инвентарь", "satchel")
 		world.people[EMMA].sad = false
 		world.reply()
 		player.sound.play("seal")

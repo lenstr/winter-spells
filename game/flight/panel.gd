@@ -43,7 +43,10 @@ static func draw(page: GameOverlay, flight: Pilot) -> void:
 	page.icon(stamp, button.get_center(), 30)
 	page.hit("broom" if flight.broom else "griffin", button)
 	page.keycap(button, "B" if flight.broom else "Y")
-	if not race.active and flight.hint():
+	var action_text: String = flight.hint()
+	if flight.stage.clouds.can_dock():
+		action_text = flight.stage.clouds.hint()
+	if not race.active and action_text:
 		var max_width: float = maxf(148, page.size.x - 328)
 		var span: float = minf(page.size.x - 24, minf(252, max_width))
 		if page.size.x < 515:
@@ -56,10 +59,10 @@ static func draw(page: GameOverlay, flight: Pilot) -> void:
 			var width: float = minf(page.size.x - 171, 210)
 			action = Rect2(97, page.size.y - 60, width, 45)
 			page.frame(action, page.INK, page.GOLD, 18, 1, 6)
-			page.prompt(action.grow_individual(-6, 0, -6, 0), flight.hint())
+			page.prompt(action.grow_individual(-6, 0, -6, 0), action_text)
 			page.hit("use", action)
 		else:
-			page.button("use", action, flight.hint(), true, "" if small else stamp, 16)
+			page.button("use", action, action_text, true, "" if small else stamp, 16)
 	page.draw_stick()
 
 
@@ -83,10 +86,14 @@ static func _caption(page: GameOverlay, flight: Pilot, y: float, stamp: String) 
 	var title: String = (
 		"Лети сквозь кольца" if short and race.active and race.elapsed < 3.2 else flight.title()
 	)
+	if flight.at.y >= CloudRealm.AIR and flight.broom and flight.stage.save.reunited:
+		title = "В замок на грифоне"
 	page.words(
 		heading, title, 16 if short else 19, page.GOLD, page.DISPLAY, HORIZONTAL_ALIGNMENT_LEFT
 	)
 	var status: String = "Высота · %d м" % roundi(flight.altitude())
+	if flight.at.y > 130:
+		status = "Высота · %d / %d м" % [roundi(flight.at.y), Pilot.CEILING]
 	if flight.voyage >= -1:
 		status = "Осталось · %d м" % ceili(flight.landing.distance_to(flight.walker.point))
 	elif race.active:

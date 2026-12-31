@@ -2,6 +2,9 @@ class_name Pilot
 extends RefCounted
 
 ## Shared flight dynamics for the griffin, brooms and the eagle.
+const CEILING: float = 720.0
+const PRACTICE_CEILING: float = 72.0
+
 var stage: Stage
 var walker: Traveller
 var paths: SchoolPaths
@@ -171,6 +174,18 @@ func _launch(on_broom: bool, team: String, as_eagle: bool) -> bool:
 		return false
 	if walker.area & SchoolPaths.INSIDE:
 		return false
+	at = walker.hero.position
+	_base = walker.floor_y
+	yaw = walker.yaw
+	_take_seat(on_broom, team, as_eagle)
+	target_height = at.y + (6 if broom else 17)
+	_pose(0)
+	stage.sound.play("lift", 0.73, 1.14 if broom else 0.96)
+	stage.effects.burst(at + Vector3.UP * 0.5, Color("79f6ff"), 61, 1.4, 1.2)
+	return true
+
+
+func _take_seat(on_broom: bool, team: String, as_eagle: bool) -> void:
 	eagle = as_eagle
 	if not eagle:
 		walker.restore()
@@ -194,13 +209,9 @@ func _launch(on_broom: bool, team: String, as_eagle: bool) -> bool:
 	stage.target = -1
 	stage.reachable.clear()
 	stage.effects.show_wand = not broom and not eagle
-	at = walker.hero.position
-	_base = walker.floor_y
 	view.launch(self)
 	age = 0
 	returning = 0
-	yaw = walker.yaw
-	target_height = at.y + (6 if broom else 17)
 	bank = 0
 	speed = 0
 	lift = 0
@@ -210,12 +221,48 @@ func _launch(on_broom: bool, team: String, as_eagle: bool) -> bool:
 	climb = 0
 	velocity = Vector2.ZERO
 	landing = Vector2.INF
+	voyage = -2
+	mount.show()
 	if not eagle:
 		mount.start(self)
+
+
+## The floating island has its own paths. Keep the point and heading of
+## arrival in the pilot while the traveller walks around the palace.
+func visit_clouds() -> void:
+	_controls.clear()
+	walker.cancel()
+	active = false
+	returning = 0
+	voyage = -2
+	landing = Vector2.INF
+	race.cancel()
+	field.reset()
+	mount.settle(self)
+	mount.griffin.hide()
+	mount.hide()
+	_reset_hero()
+	walker.pet.show()
+
+
+func depart_clouds() -> void:
+	walker.cancel()
+	at.y = CEILING
+	yaw = wrapf(yaw + PI, -PI, PI)
+	walker.point = SchoolPaths.flat(at)
+	walker.floor_y = _base
+	walker.yaw = yaw
+	walker.heading = yaw
+	walker.air_time = 0
+	walker.jump_height = 0
+	_take_seat(false, "", false)
+	target_height = CEILING
+	# The griffin is already airborne. Skip the leap up from the ground
+	# and the camera blend from the island's coordinate system.
+	age = 1.2
+	lift = 1
 	_pose(0)
-	stage.sound.play("lift", 0.73, 1.14 if broom else 0.96)
-	stage.effects.burst(at + Vector3.UP * 0.5, Color("79f6ff"), 61, 1.4, 1.2)
-	return true
+	view.follow(self, 0)
 
 
 func travel(stop: int) -> bool:
@@ -293,6 +340,29 @@ func ground(point: Vector2) -> float:
 	return paths.height(point, walker.secret_mask)
 
 
+func _ceiling() -> float:
+	if broom and field.confined:
+		return 19.0
+	if eagle or race.active or stage.airschool.active or stage.cup.playing:
+		return PRACTICE_CEILING
+	return CEILING
+
+
+func _change_height(rise: float, delta: float) -> void:
+	var limit: float = _ceiling()
+	var rate: float = 8.0 if broom else 14.0
+	if limit == CEILING:
+		# Fine control around the hoops and trees, then a faster climb.
+		# Ease off again on the final approach to the island.
+		rate = lerpf(rate, 55.0 if rise > 0 else 66.0, smoothstep(25, 113, at.y))
+		if rise > 0:
+			rate = lerpf(rate, 19.0, smoothstep(650, CEILING, target_height))
+	var initial: float = target_height
+	if rise > 0 and (broom or limit == CEILING):
+		initial = maxf(initial, at.y)
+	target_height = clampf(initial + rise * delta * rate, 0.78 if broom else 5.0, limit)
+
+
 func _manual(turn: float, forward: float, rise: float, cruise: float, delta: float) -> Vector3:
 	var rate: float = turn * (2.05 if broom else 1.72)
 	if race.active and forward > 0 and absf(turn) < 0.035:
@@ -303,11 +373,8 @@ func _manual(turn: float, forward: float, rise: float, cruise: float, delta: flo
 	var speed_goal: float = clampf(forward, -0.68 if broom else -0.65, 1) * cruise
 	if race.active and is_zero_approx(rise):
 		target_height = lerpf(target_height, race.target().y - 1.6, 1 - exp(-delta * 2.4))
-	elif broom:
-		var initial: float = maxf(at.y, target_height) if rise > 0 else target_height
-		target_height = clampf(initial + rise * delta * 8, 0.78, 19 if field.confined else 72)
 	else:
-		target_height = clampf(target_height + rise * delta * 14, 5, 72)
+		_change_height(rise, delta)
 	return Vector3(-sin(heading) * speed_goal, rate, -cos(heading) * speed_goal)
 
 
@@ -443,13 +510,15 @@ func _glide(delta: float) -> bool:
 		plan = lerpf(21, 56, smoothstep(18, 141, gap))
 		if gap < 12:
 			yaw = lerp_angle(yaw, 0, 1 - exp(-delta * 3))
+	elif landing.is_finite() and plan > PRACTICE_CEILING:
+		# Lose height on the way to the clearing. The normal roof check
+		# still applies until the mount is directly over the landing site.
+		plan = minf(plan, maxf(31, gap))
 	if broom and not landing.is_finite():
 		plan = field.align(self, initial, plan, rise, delta)
 	_base = ground(SchoolPaths.flat(at))
 	var aim: float = _base if descend else maxf(plan, minimum)
-	var power: float = smoothstep(0.08, 0.45, age) if broom else School.smooth(0.35, 0.77, age)
-	climb = clampf((aim - at.y) * (5 if broom else 3), -13, 23 * power)
-	at.y = maxf(_base, at.y + climb * delta)
+	_vertical(aim, delta)
 	var full_speed: float = 13.0 if eagle else 21.0 if broom else 25.0
 	speed = minf(1, velocity.length() / full_speed)
 	var spread: float = School.smooth(0.21, 0.8, age)
@@ -458,6 +527,28 @@ func _glide(delta: float) -> bool:
 	)
 	momentum = lerpf(momentum, speed * lift, 1 - exp(-3.6 * delta))
 	return descend and altitude() < 0.12
+
+
+func _vertical(aim: float, delta: float) -> void:
+	var power: float = smoothstep(0.08, 0.45, age) if broom else School.smooth(0.35, 0.77, age)
+	# Use absolute height, so crossing a ridge or entering a town cannot
+	# abruptly change the climb rate. A race begun up high also descends.
+	var sky: float = 0.0
+	if _ceiling() == CEILING:
+		sky = smoothstep(25, 113, at.y)
+	elif race.active:
+		sky = smoothstep(PRACTICE_CEILING, 134, at.y)
+	var response: float = lerpf(5.0 if broom else 3.0, 5.0, sky)
+	var ascent: float = lerpf(23, 66, sky) * power
+	var descent: float = lerpf(13, 96, sky)
+	var desired: float = clampf((aim - at.y) * response, -descent, ascent)
+	# A landing request can come while still climbing at full speed.
+	var eased: float = move_toward(climb, desired, 265 * delta)
+	climb = lerpf(desired, eased, sky)
+	at.y = clampf(at.y + climb * delta, _base, CEILING)
+	if aim == CEILING and at.y > CEILING - 0.01:
+		at.y = CEILING
+		climb = 0
 
 
 func advance(delta: float) -> void:
@@ -566,7 +657,8 @@ func _reset_hero() -> void:
 
 
 func idle(delta: float) -> void:
-	mount.idle(walker.hero, delta)
+	if mount.visible:
+		mount.idle(walker.hero, delta)
 	if returning <= 0:
 		return
 	returning = maxf(0, returning - delta)
@@ -590,6 +682,7 @@ func reset() -> void:
 	field.reset()
 	_reset_hero()
 	walker.pet.show()
+	mount.show()
 	mount.settle(self)
 	if mount.roost:
 		mount.griffin.global_transform = mount.roost.global_transform

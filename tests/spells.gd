@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_shield()
 	_vision()
 	_order()
+	_sky_rewards()
 	_places()
 	_seal()
 	print("Spells ", _checks, " checks, failures ", _failures)
@@ -169,6 +170,22 @@ func _order() -> void:
 	_expect(save.knows("mouse") and save.lessons.is_empty(), "a spell outlives the day")
 	var restored: Progress = Progress.decode(save.encode(), 0)
 	_expect(restored.knows("fish") and SpellCourse.complete(restored, 0), "fish survives reload")
+
+
+func _sky_rewards() -> void:
+	var save := Progress.new(0)
+	for id: String in Spellbook.SKY_CHARMS:
+		_expect(not save.knows(id), "reward starts locked " + id)
+		_expect(not Spellbook.LESSONS.has(id), "no lesson " + id)
+		var crest: String = "res://assets/crests/icon-%s.svg" % Spellbook.symbol(id)
+		_expect(ResourceLoader.exists(crest), "icon " + id)
+		save.learn(id)
+		save.learn(id)
+	save.change_day(1)
+	var restored: Progress = Progress.decode(save.encode(), 0)
+	for id: String in Spellbook.SKY_CHARMS:
+		_expect(restored.skills.count(id) == 1, "one permanent unlock " + id)
+	_expect(SpellCourse.total(restored) == 0, "rewards do not count as school subjects")
 
 
 func _places() -> void:

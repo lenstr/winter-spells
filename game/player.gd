@@ -432,6 +432,8 @@ func tick(delta: float) -> void:
 
 
 func hint() -> String:
+	if world.clouds.active or world.clouds.can_dock():
+		return world.clouds.hint()
 	if world.depths.active or world.depths.can_enter():
 		return world.depths.hint()
 	if world.flight.active:
@@ -523,6 +525,12 @@ func hint() -> String:
 
 
 func _spell(cursor: Vector2, assist: bool) -> void:
+	if world.clouds.active:
+		if not assist and world.clouds.tap(self, cursor):
+			return
+		if not world.traveller.form:
+			world.cast(cursor, assist)
+		return
 	if not assist and world.depths.river.messenger.pick(self, cursor):
 		return
 	if not assist and world.can_aim():
@@ -568,6 +576,9 @@ func _spell(cursor: Vector2, assist: bool) -> void:
 
 
 func _interact() -> void:
+	if world.clouds.active or world.clouds.can_dock():
+		world.clouds.use(self)
+		return
 	if world.depths.active or world.depths.can_enter():
 		world.depths.use(self)
 		return
@@ -734,6 +745,15 @@ func _pause() -> void:
 		subtitle += " · Факультет «" + str(School.house(save.house).name) + "»"
 	menu.open("pause", "Пауза", subtitle)
 	menu.add("close", "Продолжить", "right", "", true)
+	if world.clouds.active:
+		menu.add("cloud-map", "Воздушный замок", "map", world.clouds.caption())
+		menu.add("cloud-leave", "Покинуть замок", "wing", "Взлететь на грифоне")
+		menu.add("photo", "Фоторежим", "camera")
+		menu.add("saves", "Сохранения", "journal")
+		menu.add("controls", "Управление", "keys")
+		_graphics_button()
+		menu.add("mix", "Громкость", "levels")
+		return
 	if world.depths.staged:
 		_scene_pause()
 		return
@@ -892,6 +912,9 @@ func guide_house() -> void:
 
 
 func go_to(id: String, title: String, data: Dictionary) -> void:
+	if world.clouds.active:
+		world.clouds.map(menu)
+		return
 	world.cup.stands.stand()
 	world.finale.pending = false
 	world.attending = false
@@ -956,6 +979,32 @@ func command(key: String) -> void:
 
 
 func _handle_context_action(key: String, action: String, value: String) -> bool:
+	if world.clouds.in_transit():
+		return true
+	if action.begins_with("cloud-"):
+		world.clouds.command(self, key)
+		return true
+	if world.clouds.active:
+		match action:
+			"map", "atlas", "journal", "journal_card", "schedule", "calendar", "friend-notes":
+				world.close_talk()
+				world.clouds.map(menu)
+				return true
+			"griffin":
+				_close()
+				world.clouds.depart()
+				return true
+			"broom":
+				_close()
+				ui.toast("Из Воздушного замка можно вылететь на грифоне")
+				return true
+			"jump":
+				world.traveller.jump()
+				return true
+			"wind", "learn", "to", "school", "travel_day", "walk", "fly", "residence", "finale":
+				_close()
+				ui.toast("Вернись к грифону у южной арки, чтобы спуститься к школе")
+				return true
 	if world.depths.staged and action not in SCENE_ACTIONS:
 		return true
 	if world.depths.battling and world.depths.mission.control(self, key):

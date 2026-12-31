@@ -97,6 +97,10 @@ func exercise() -> void:
 	_checkpoint("done")
 	_expect(save.reunited and _player.world.friends.task() == "friends", "friendship restored")
 	await _capture("palace_emma")
+	_expect(_player.menu.has_action("friend-sky"), "Emma has a secret")
+	_player.command("friend-sky")
+	_expect("720" in _player.menu.description, "Emma reveals the castle altitude")
+	await _capture("emma_sky")
 
 
 func _route(keys: String) -> void:

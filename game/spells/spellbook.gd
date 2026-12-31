@@ -4,13 +4,17 @@ extends RefCounted
 ## Learned magic of one pupil. The wand itself is not a spell here. It
 ## always lights lanterns, collects and opens things without a lesson.
 const SUMMONS: Array[String] = ["broom", "griffin"]
-const CHARMS: Array[String] = ["shield", "vision"]
+const LESSON_CHARMS: Array[String] = ["shield", "vision"]
+const SKY_CHARMS: Array[String] = ["tailwind", "starstep"]
+const CHARMS: Array[String] = LESSON_CHARMS + SKY_CHARMS
 const FORMS: Array[String] = HeroForm.IDS
 const TITLES: Dictionary[String, String] = {
 	"broom": "Метла",
 	"griffin": "Грифон",
 	"shield": "Защита",
 	"vision": "Прорицание",
+	"tailwind": "Попутный ветер",
+	"starstep": "Звёздный шаг",
 	"form": "Облик",
 	"mouse": "Мышка",
 	"cat": "Кошка",
@@ -26,6 +30,8 @@ const NOTES: Dictionary[String, String] = {
 	"griffin": "Прилетает на открытом месте",
 	"shield": "Щит вокруг героя",
 	"vision": "Показывает путь к цели",
+	"tailwind": "Беги на 65 % быстрее · 20 с",
+	"starstep": "Высокий прыжок и плавный спуск · 20 с",
 	"mouse": "Пролезет в самую узкую щель",
 	"cat": "Кошачий облик",
 	"dog": "Собачий облик",
@@ -39,6 +45,8 @@ const SYMBOLS: Dictionary[String, String] = {
 	"griffin": "wing",
 	"shield": "shield",
 	"vision": "vision",
+	"tailwind": "wind",
+	"starstep": "jump",
 	"form": "form",
 	"book": "spellbook",
 }
@@ -47,6 +55,8 @@ const TINTS: Dictionary[String, Color] = {
 	"griffin": Color("f7e3b0"),
 	"shield": Color("8fd8ff"),
 	"vision": Color("d9adff"),
+	"tailwind": Color("7ffff3"),
+	"starstep": Color("ffce66"),
 	"form": Color("8ff0c4"),
 	"book": Color("ffd28b"),
 }
@@ -108,7 +118,7 @@ func forms() -> Array[String]:
 ## fixed order, so only the nearest one is offered.
 func ahead() -> Array[String]:
 	var result: Array[String] = []
-	for id: String in SUMMONS + CHARMS:
+	for id: String in SUMMONS + LESSON_CHARMS:
 		if not knows(id):
 			result.append(id)
 	for id: String in SpellCourse.FORMS:
@@ -124,12 +134,19 @@ func active(id: String) -> bool:
 
 ## Fraction of the time remaining.
 func left(id: String) -> float:
+	if id in SKY_CHARMS:
+		var sky: WindMagic = _stage.traveller.wind
+		return sky.left(id) if sky else 0
 	return _left.get(id, 0.0) / (SHIELD_TIME if id == "shield" else VISION_TIME)
 
 
 func charm(player: PlayerScreen, id: String) -> void:
 	if _stage.traveller.form:
 		player.ui.toast("Сначала вернись в свой облик")
+		return
+	if id in SKY_CHARMS:
+		if knows(id):
+			WindMagic.cast(player, id)
 		return
 	if _handled(player, id):
 		return
@@ -156,7 +173,7 @@ func transform(player: PlayerScreen, id: String) -> void:
 	if id and id != walker.form and _handled(player, id):
 		return
 	walker.change_form("" if id == walker.form else id)
-	if walker.form == "eagle" and not _stage.depths.active:
+	if walker.form == "eagle" and not _stage.depths.active and not _stage.clouds.active:
 		player.ui.toast("Орёл · На открытом месте нажми прыжок для взлёта", 4.2)
 		return
 	if walker.form:
@@ -200,6 +217,8 @@ func _foresee(player: PlayerScreen) -> bool:
 
 
 func advance(delta: float) -> void:
+	if _stage.traveller.wind:
+		_stage.traveller.wind.advance(delta)
 	for id: String in _left.keys():
 		_left[id] = maxf(0, _left[id] - delta)
 		if _left[id] == 0:

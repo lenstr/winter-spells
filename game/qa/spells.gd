@@ -23,6 +23,7 @@ func exercise() -> void:
 	await _dock(player)
 	await _charms(player)
 	await _pad(player)
+	await _wind(player)
 	_belfry(player)
 	await _cell(player)
 
@@ -199,8 +200,85 @@ func _button(player: PlayerScreen, code: JoyButton) -> void:
 	simulate(player, 0.05)
 
 
+func _wind(player: PlayerScreen) -> void:
+	var walker: Traveller = player.world.traveller
+	var book: Spellbook = player.world.spells
+	walker.home()
+	player.command("spell/tailwind")
+	_expect(player.menu.page == "spellbook" and not walker.wind, "locked reward stays locked")
+	_expect(not player.menu.has_action("learn/tailwind"), "no school shortcut")
+	player.command("close")
+	player.save.learn("tailwind")
+	player.save.learn("starstep")
+	simulate(player, 0.2)
+	await _check(player, "wind")
+	_expect(
+		_slots(player) == (["broom", "griffin", "shield", "vision", "form", "book"] as Array[String]),
+		"one book slot for both rewards"
+	)
+	await _tap(player, "spellbook")
+	await _capture("spells_sky_book")
+	await _tap(player, "spell/tailwind")
+	_expect(book.active("tailwind") and not book.active("starstep"), "wind from the book")
+	player.controls.keys[&"up"] = true
+	simulate(player, 0.37)
+	_expect(absf(walker.velocity.length() - 4.12 * 1.65) < 0.1, "quicker stride")
+	await _capture("spells_tailwind")
+	player.controls.keys.clear()
+	simulate(player, 0.42)
+	await _tap(player, "spellbook")
+	await _tap(player, "spell/starstep")
+	_expect(book.active("tailwind") and book.active("starstep"), "both spells together")
+	player.command("jump")
+	simulate(player, 0.58)
+	_expect(walker.jump_height > 2.6, "high jump")
+	await _capture("spells_starstep")
+	_shut_door(player)
+	simulate(player, 0.61)
+	_expect(walker.jump_height > 1.4, "gentle descent")
+	simulate(player, 0.71)
+	_expect(walker.air_time == 0, "back on the ground")
+	book.advance(WindMagic.DURATION)
+	_expect(not book.active("tailwind") and not book.active("starstep"), "both expire")
+	_expect(walker.wind and not walker.wind.visible, "sparks go out")
+	player.command("jump")
+	simulate(player, 0.83)
+	_expect(walker.air_time == 0, "ordinary jump after expiry")
+	walker.home()
+	player.command("spell/tailwind")
+	_expect(book.active("tailwind"), "can reuse learned magic")
+	player.command("broom")
+	simulate(player, 0.51)
+	_expect(player.world.flight.active and not book.active("tailwind"), "no boost on a broom")
+	player.world.flight.land()
+	simulate(player, 4)
+	_expect(not player.world.flight.active, "back from flight")
+	walker.home()
+
+
+func _shut_door(player: PlayerScreen) -> void:
+	var walker: Traveller = player.world.traveller
+	var start: Vector2 = walker.point
+	var door := SchoolDoor.new()
+	door.locked = true
+	door.rotation.y = walker.yaw
+	door.position = Vector3(start.x, walker.floor_y, start.y) + door.basis * Vector3.FORWARD * 0.48
+	player.world.add_child(door)
+	walker.doors.append(door)
+	player.controls.keys[&"up"] = true
+	player.controls.keys[&"sprint"] = true
+	walker.velocity = Vector2.UP.rotated(-walker.yaw) * 7.35 * WindMagic.QUICKEN
+	player.tick(0.08)
+	player.controls.keys.clear()
+	_expect(walker.point.is_equal_approx(start), "wind and high jump cannot skip a locked door")
+	walker.doors.erase(door)
+	door.free()
+
+
 func _belfry(player: PlayerScreen) -> void:
 	_expect(journey(player, "to/bells", 60), "walk to the belfry")
+	player.world.spells.charm(player, "starstep")
+	_expect(not player.world.spells.active("starstep"), "no high jumps in the tower")
 	player.press(&"1", true)
 	_expect(not player.world.spells.active("shield"), "digits ring the bells")
 	player.world.spells.transform(player, "cat")
@@ -216,6 +294,9 @@ func _cell(player: PlayerScreen) -> void:
 	simulate(player, 2)
 	player.ui.toast("", 0)
 	_expect(player.world.depths.captive and player.is_playing(), "in the cell")
+	player.command("spell/starstep")
+	_expect(not player.world.spells.active("starstep"), "no high jumps in the cell")
+	player.ui.toast("", 0)
 	await _check(player, "cell")
 	_expect(
 		_slots(player) == (["shield", "vision", "form"] as Array[String]), "no flight in the cell"

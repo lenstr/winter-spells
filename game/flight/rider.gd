@@ -112,6 +112,7 @@ func _broom(pilot: Pilot, hero: SchoolActor) -> void:
 	var mount: float = smoothstep(0, 0.42, pilot.age)
 	var sway: float = 0.06 * sin(pilot.stage.time * 3.1) * smoothstep(0, 1.6, pilot.altitude())
 	var tilt: float = clampf(pilot.climb * 0.016, -0.22, 0.24)
+	tilt += _steep_pitch(pilot.climb)
 	var basis_now: Basis = Basis.from_euler(Vector3(tilt, pilot.yaw, pilot.bank * 0.44))
 	broom.position = pilot.at + Vector3.UP * (0.41 + 0.145 * mount + sway)
 	broom.basis = basis_now.scaled(Vector3.ONE * (0.01 + 0.99 * mount))
@@ -128,6 +129,7 @@ func _griffin(pilot: Pilot, hero: SchoolActor, delta: float) -> void:
 	var spot: Vector3 = mount_start.lerp(pilot.at, mount) if approach else pilot.at
 	spot.y += pilot.lift * 0.19 * sin(pilot.stage.time * 2.7)
 	var tilt: float = clampf(pilot.climb * 0.014, -0.18, 0.19)
+	tilt += _steep_pitch(pilot.climb)
 	var angle: Basis = Basis.from_euler(Vector3(tilt, pilot.yaw, pilot.bank * 0.38))
 	griffin.transform = Transform3D(angle.scaled(Vector3.ONE * size), spot)
 	griffin.riding = School.smooth(0, 1, pilot.lift)
@@ -146,6 +148,10 @@ func _griffin(pilot: Pilot, hero: SchoolActor, delta: float) -> void:
 			"wing_%d" % i, Vector3(3.21, 0.66 * griffin.wing_flex, 0.24)
 		)
 		_trail(_left if i == 0 else _right, tip, pilot.speed * pilot.lift, _wing_tone, 39)
+
+
+func _steep_pitch(climb: float) -> float:
+	return signf(climb) * 0.26 * smoothstep(23, 58, absf(climb))
 
 
 func _trail(

@@ -11,6 +11,7 @@ func expect(condition: bool, label: String) -> void:
 
 func _initialize() -> void:
 	_studies()
+	_sky()
 	var profile: HeroProfile = HeroProfile.fresh(0)
 	profile.name = "Мира-Светлая"
 	var save: Progress = Progress.new(0)
@@ -149,3 +150,28 @@ func _escape(data: Dictionary) -> void:
 	expect(current.river_crabs == [0, 2] and current.cell_seconds == 0, "remember distinct crabs")
 	current.river_step = "surfaced"
 	expect(not Progress.decode(current.encode(), 0).captive, "surface ends confinement")
+
+
+func _sky() -> void:
+	var save := Progress.new()
+	save.friendship = "dive"
+	save.rescue = "pearl"
+	save.met_sky_king = true
+	save.cloud_seals = [1, 3, 5]
+	save.sky_friends = [1, 2]
+	var before: Progress = Progress.decode(save.encode(), 0)
+	expect(not before.met_sky_king and before.cloud_seals.is_empty(), "Emma must receive her bracelet")
+	save.reunited = true
+	save.learn("tailwind")
+	var old: Progress = Progress.decode(save.encode(), 0)
+	expect(old.met_sky_king and old.sky_friends == [1, 2] and old.knows("tailwind"), "old ending")
+	save.rescue = "prison"
+	save.river_step = "surfaced"
+	save.river_letter = "read"
+	save.heist = "return"
+	var earlier: Progress = Progress.decode(save.encode(), 0)
+	expect(not earlier.reunited and earlier.sky_friends.is_empty(), "no castle after the heist alone")
+	save.heist = "done"
+	var latest: Progress = Progress.decode(save.encode(), 0)
+	expect(latest.reunited and latest.cloud_seals == [1, 3, 5], "new ending")
+	expect(not latest.reset().met_sky_king, "a new game hides the castle")

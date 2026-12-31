@@ -26,6 +26,8 @@ static func open(player: PlayerScreen) -> void:
 	if save.has_all():
 		menu.add("finale", "Семь огней · Посмотреть финал", "star8", "", true)
 	MoonRescue.journal(menu, save)
+	if save.reunited:
+		menu.add("cloud-letter", "Воздушный замок", "wing", "Секрет Эммы · " + world.clouds.caption())
 	world.thicket.journal(menu)
 	world.forest.journal(menu)
 	world.friends.journal(menu)

@@ -64,14 +64,18 @@ func refresh(stage: Stage) -> void:
 	var book: Spellbook = stage.spells
 	if not stage.depths.active:
 		for id: String in Spellbook.SUMMONS:
+			if id == "broom" and stage.clouds and stage.clouds.active:
+				continue
 			if book.knows(id) or (id == "broom" and ThicketQuest.can_fly(stage.save)):
 				slots.append(id)
-	for id: String in Spellbook.CHARMS:
+	for id: String in Spellbook.LESSON_CHARMS:
 		if book.knows(id):
 			slots.append(id)
 	if book.forms():
 		slots.append("form")
-	if book.ahead():
+	# Both rewards share the book slot, including after the last lesson.
+	var awarded: bool = book.knows("tailwind") or book.knows("starstep")
+	if book.ahead() or (awarded and not stage.depths.active):
 		slots.append("book")
 	picked = clampi(picked, 0, maxi(0, slots.size() - 1))
 
@@ -210,6 +214,13 @@ func _slot(page: GameOverlay, index: int) -> void:
 	if book.active(id):
 		var width: float = (cell.size.x - 18) * book.left(id)
 		page.draw_rect(Rect2(cell.position.x + 9, cell.end.y - 6, width, 2.5), tint)
+	elif id == "book":
+		for i: int in range(Spellbook.SKY_CHARMS.size()):
+			var charm: String = Spellbook.SKY_CHARMS[i]
+			if book.active(charm):
+				var width: float = (cell.size.x - 14) * book.left(charm)
+				var bar: Rect2 = Rect2(cell.position.x + 7, cell.end.y - 5 - i * 3, width, 2)
+				page.draw_rect(bar, Spellbook.tint(charm))
 	page.hit(action, cell)
 	_badge(page, id, cell, chosen)
 

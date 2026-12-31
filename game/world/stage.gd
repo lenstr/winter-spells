@@ -64,6 +64,7 @@ var errands: ValleyErrands
 var forest: ForbiddenForest
 var grove: BriarGrove
 var thicket: ThicketQuest
+var clouds: CloudRealm
 var spire: HighSpire = HighSpire.new()
 var north: NorthCourt = NorthCourt.new()
 var friends: FriendshipStory
@@ -230,6 +231,8 @@ func _setup_activities() -> void:
 	LoadTrace.mark("interiors")
 	chime = ChimeStory.new(self)
 	flight = Pilot.new(self)
+	clouds = CloudRealm.new(self)
+	add_child(clouds)
 	cup = HouseCup.new(self)
 	airschool = AirSchool.new(self)
 	wildlife = Wildlife.new(valley, context.paths)
@@ -1091,7 +1094,10 @@ func free_cast(cursor: Vector2) -> SpellImpact:
 
 
 func _weather(delta: float) -> void:
-	weather.visible = not depths.active and not rail.riding() and not finale.active
+	weather.visible = (
+		not depths.active and not rail.riding() and not finale.active
+		and not clouds.active and (not flight.active or flight.at.y < 185)
+	)
 	if not weather.visible:
 		return
 	var paths: SchoolPaths = traveller.paths
@@ -1115,6 +1121,20 @@ func advance(delta: float) -> void:
 	_weather(delta)
 	keep.turn(delta)
 	traveller.snow.advance(delta)
+	if clouds.active or clouds.in_transit():
+		if clouds.in_transit():
+			clouds.approach(delta)
+		else:
+			if in_dialogue():
+				_portrait(delta)
+			else:
+				traveller.walk(delta)
+				_back_to_path(delta)
+			clouds.walk(delta)
+		contact.update(self)
+		effects.advance(delta, traveller.hero)
+		_light(delta)
+		return
 	var angle: float = time * TAU / 180.0
 	if _hour:
 		_hour.rotation.z = 1.063 - angle / 12.0 if save.seals.size() < 3 else 0.0
@@ -1149,6 +1169,7 @@ func advance(delta: float) -> void:
 		_update_stars()
 	elif flight.active:
 		flight.advance(delta)
+		clouds.sky(delta)
 		if not rail.away():
 			_crowd(delta)
 			_update_stars()

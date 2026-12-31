@@ -18,6 +18,10 @@ static func together(stage: Stage, other: Stage) -> bool:
 		return stage.assembly != null and other.assembly != null
 	if not stage.traveller.hero.visible or not other.traveller.hero.visible:
 		return false
+	if stage.clouds.in_transit() or other.clouds.in_transit():
+		return false
+	if stage.clouds.active or other.clouds.active:
+		return stage.clouds.active and other.clouds.active
 	if stage.depths.below or other.depths.below:
 		return (
 			stage.depths.below

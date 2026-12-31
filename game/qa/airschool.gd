@@ -98,11 +98,27 @@ func _steer(player: PlayerScreen, goal: Vector3, near: float, fast: bool = false
 	keys[&"cast"] = pilot.target_height > goal.y + 0.5
 
 
+## The griffin can land next to trees or crystals. Pick a clear direction
+## from the actual dismount point and walk the whole distance with the keys.
+func _walk_away(walker: Traveller) -> void:
+	var distance: float = FlightLesson.STEPS_AWAY + 2.0
+	for i: int in range(8):
+		var direction: Vector2 = Vector2.UP.rotated(i * PI / 4.0)
+		var goal: Vector2 = walker.point + direction.rotated(-walker.yaw) * distance
+		if not walker.paths.clear_segment(walker.point, goal, walker.secret_mask):
+			continue
+		walker.controls.keys[&"up"] = direction.y < -0.5
+		walker.controls.keys[&"down"] = direction.y > 0.5
+		walker.controls.keys[&"left"] = direction.x < -0.5
+		walker.controls.keys[&"right"] = direction.x > 0.5
+		return
+	walker.controls.keys[&"up"] = true
+
+
 func _course(player: PlayerScreen, seconds: float) -> void:
 	var school: AirSchool = player.world.airschool
 	var pilot: Pilot = player.world.flight
 	var seen: int = -1
-	var home: Vector2 = player.world.traveller.point
 	var landing: bool = false
 	for i: int in range(ceili(seconds * 60)):
 		if not school.course:
@@ -138,13 +154,11 @@ func _course(player: PlayerScreen, seconds: float) -> void:
 				var gap: float = SchoolPaths.flat(pilot.at - goal).length()
 				if not landing and gap < 3 and school.action_label():
 					landing = true
-					home = pilot.walker.point
 					player.controls.clear()
 					player.press(&"use", true)
 			FlightLesson.Goal.WALK:
-				player.controls.keys[&"up"] = true
-				if player.world.traveller.point.distance_to(home) > 3 and i % 90 == 0:
-					player.controls.keys[&"left"] = not player.controls.held(&"left")
+				if player.controls.keys.is_empty():
+					_walk_away(pilot.walker)
 			FlightLesson.Goal.SUMMON:
 				player.controls.clear()
 				if not pilot.active and pilot.returning <= 0:

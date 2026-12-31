@@ -25,7 +25,8 @@ const DEEDS: Array[String] = [
 ]
 const RESCUE: Array[String] = ["crabs", "shark", "return", "pearl", "prison"]
 const SKILLS: Array[String] = [
-	"broom", "griffin", "team", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox", "fish", "mole"
+	"broom", "griffin", "team", "shield", "vision", "mouse", "cat", "dog", "eagle", "fox", "fish", "mole",
+	"tailwind", "starstep"
 ]
 const RIVER: Array[String] = ["current", "aunt", "crabs", "brewed", "surfaced"]
 const HIDDEN_ROOMS: Array[String] = ["paintings", "burrow", "nest", "shadows"]
@@ -61,6 +62,9 @@ var friendship: String = ""
 var deeds: Array[String] = []
 var rescue: String = ""
 var reunited: bool = false
+var met_sky_king: bool = false
+var cloud_seals: Array[int] = []
+var sky_friends: Array[int] = []
 ## Resume inside the cell or along the river instead of in the courtyard.
 var captive: bool = false
 var cell_seconds: float = 0.0
@@ -260,6 +264,10 @@ static func decode(data: Variant, slot: int) -> Progress:
 		save.reunited = save.rescue == "pearl" and _flag(src.get("reunited"))
 		if save.rescue == "prison":
 			save._restore_escape(src)
+	if save.reunited:
+		save.met_sky_king = _flag(src.get("metSkyKing"))
+		save.cloud_seals = _numbers(src.get("cloudSeals"), range(6))
+		save.sky_friends = _numbers(src.get("skyFriends"), range(4))
 	save.chime = _enum(src.get("chime"), CHIME)
 	save.errands = _flag(src.get("errands"))
 	save.letter = _flag(src.get("letter"))
@@ -339,6 +347,9 @@ func encode() -> Dictionary:
 		"friendDeeds": deeds,
 		"rescue": rescue,
 		"reunited": reunited,
+		"metSkyKing": met_sky_king,
+		"cloudSeals": cloud_seals,
+		"skyFriends": sky_friends,
 		"captive": captive,
 		"cellElapsed": cell_seconds,
 		"riverStep": river_step,

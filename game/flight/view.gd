@@ -6,6 +6,8 @@ var reach: float = 1
 var start: Transform3D
 var from_y: float = 0
 var lift_fov: float = 0.0
+var _rest_pitch: float
+var _dive: float = 0.0
 
 
 func launch(rider: Pilot) -> void:
@@ -13,7 +15,9 @@ func launch(rider: Pilot) -> void:
 	lift_fov = rider.stage.camera.fov
 	from_y = rider.at.y
 	reach = 1
-	pitch = 0.19 if rider.broom else 0.37
+	_rest_pitch = 0.19 if rider.broom else 0.37
+	pitch = _rest_pitch
+	_dive = 0.0
 
 
 func follow(rider: Pilot, delta: float) -> void:
@@ -22,9 +26,18 @@ func follow(rider: Pilot, delta: float) -> void:
 	var low: float = rider.altitude()
 	var narrow: bool = lens.get_viewport().get_visible_rect().size.aspect() < 1
 	var height: float = rider.at.y
-	var overhead: float = smoothstep(75, 192, rider.at.x) * smoothstep(24, 51, height)
+	var sky: float = smoothstep(104, 232, height)
+	var overhead: float = smoothstep(75, 192, rider.at.x) * smoothstep(24, 51, height) * (1 - sky)
 	var roll: float = 0.055 if broom else 0.084
 	var above: float = pitch + (0.44 * smoothstep(8, 41, low) if broom else 0.46 * overhead)
+	# Above the spires, keep a destination at the same elevation in view
+	# regardless of the terrain below. Preserve manual pitch adjustments.
+	var horizon: float = pitch - _rest_pitch + 0.18
+	if rider.stage.save.reunited:
+		horizon -= 0.15 * smoothstep(555, 700, height)
+	var descending: float = smoothstep(12, 86, -rider.climb)
+	_dive = lerpf(_dive, descending, 1 - exp(-delta * 4.5))
+	above = lerpf(above, horizon + 0.37 * _dive, sky)
 	var length: float = 6.2 + rider.speed * 1.2 if broom else 10.18 + rider.momentum * 1.51
 	if narrow:
 		length += 1.8 if broom else 3.5

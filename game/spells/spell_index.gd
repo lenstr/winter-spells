@@ -10,13 +10,16 @@ static func open(player: PlayerScreen, wanted: String = "") -> void:
 	var menu: SchoolMenu = player.menu
 	var ahead: Array[String] = book.ahead()
 	var known: Array[String] = []
-	for id: String in Spellbook.SUMMONS + Spellbook.CHARMS:
-		if id not in ahead:
+	# Both rewards are cast here, so put them above the quick-slot spells.
+	for id: String in Spellbook.SKY_CHARMS + Spellbook.SUMMONS + Spellbook.LESSON_CHARMS:
+		if book.knows(id):
 			known.append(id)
 	known.append_array(book.forms())
 	var total: int = Spellbook.SUMMONS.size() + Spellbook.CHARMS.size() + Spellbook.FORMS.size()
 	var story: String = ""
-	if wanted in ahead:
+	if wanted in Spellbook.SKY_CHARMS and not book.knows(wanted):
+		story = "За разгадку в Воздушном замке можно получить «%s»." % Spellbook.TITLES[wanted]
+	elif wanted in ahead:
 		story = "«%s» ты пока не умеешь. Этому учат на уроке." % Spellbook.TITLES[wanted]
 	elif known.is_empty():
 		story = "Палочка уже слушается тебя. Новым заклинаниям учат на уроках."
@@ -24,7 +27,13 @@ static func open(player: PlayerScreen, wanted: String = "") -> void:
 	if wanted in ahead:
 		_lesson(menu, world, wanted, true)
 	for id: String in known:
-		menu.add(_action(id), Spellbook.TITLES[id], Spellbook.symbol(id), Spellbook.NOTES[id])
+		var note: String = Spellbook.NOTES[id]
+		if world.clouds.active and id in Spellbook.SUMMONS:
+			note = "Покинуть замок" if id == "griffin" else "Доступна у школы"
+		if id in Spellbook.SKY_CHARMS and book.active(id):
+			var seconds: int = ceili(book.left(id) * WindMagic.DURATION)
+			note = "Осталось %d с · Продлить" % seconds
+		menu.add(_action(id), Spellbook.TITLES[id], Spellbook.symbol(id), note)
 	for id: String in ahead:
 		if id != wanted:
 			_lesson(menu, world, id, false)
