@@ -6,6 +6,7 @@ signal refreshed
 const ENDPOINT := "https://api.github.com/repos/lenstr/winter-spells/releases/latest"
 const REPO := "https://github.com/lenstr/winter-spells"
 const APK_PATH := "user://WinterSpells.apk"
+const BASE_PATH := "user://WinterSpells.base"
 const PATCH_PATH := "user://WinterSpells.delta"
 const APK := "WinterSpells.apk"
 
@@ -24,6 +25,7 @@ var _next_check: int = 0
 
 
 func _ready() -> void:
+	DirAccess.remove_absolute(BASE_PATH)
 	DirAccess.remove_absolute(APK_PATH)
 	DirAccess.remove_absolute(PATCH_PATH)
 	timeout = 8.0
@@ -119,7 +121,7 @@ func download_patch() -> void:
 		_patch_failed()
 		return
 	var base := str(activity.call("getPackageCodePath"))
-	if not FileAccess.file_exists(base):
+	if not base.begins_with("/"):
 		_patch_failed()
 		return
 	_download(base)
@@ -141,25 +143,58 @@ func _download(base: String) -> void:
 		ok = result[0] == RESULT_SUCCESS and result[1] == 200
 	transfer.queue_free()
 	if not ok:
-		_patch_failed()
+		_patch_failed("Не удалось скачать патч.")
 		return
 	status = "Собираем и проверяем APK…"
 	refreshed.emit()
 	if _worker.start(_restore.bind(base)) != OK:
-		_patch_failed()
+		_patch_failed("Не удалось запустить сборку APK.")
+
+
+## Godot's Android file backend cannot open /data/app/.../base.apk.
+## Android can read our own package without storage permissions.
+static func copy_installed(base: String, destination: String) -> bool:
+	var input_class := JavaClassWrapper.wrap("java.io.FileInputStream")
+	var output_class := JavaClassWrapper.wrap("java.io.FileOutputStream")
+	var source: Object = input_class.call("FileInputStream", base)
+	if not source:
+		return false
+	var target: Object = output_class.call("FileOutputStream", ProjectSettings.globalize_path(destination))
+	if not target:
+		source.call("close")
+		return false
+	var reader: Object = source.call("getChannel")
+	var writer: Object = target.call("getChannel")
+	var size: int = reader.call("size")
+	var offset := 0
+	while offset < size:
+		var count: Variant = reader.call("transferTo", offset, size - offset, writer)
+		if not count is int or count <= 0:
+			break
+		offset += count
+	target.call("close")
+	source.call("close")
+	return size > 0 and offset == size
 
 
 func _restore(base: String) -> void:
-	var ok := FileAccess.get_sha256(PATCH_PATH) == _patch_digest
-	if ok:
-		ok = ApkDelta.restore(base, PATCH_PATH, APK_PATH, _apk_size, _apk_digest)
-	_restored.call_deferred(ok)
+	var error := ""
+	if FileAccess.get_sha256(PATCH_PATH) != _patch_digest:
+		error = "Не совпала контрольная сумма патча."
+	elif OS.has_feature("android") and not copy_installed(base, BASE_PATH):
+		error = "Не удалось скопировать установленную игру. Проверьте свободное место."
+	else:
+		var original := BASE_PATH if OS.has_feature("android") else base
+		if not ApkDelta.restore(original, PATCH_PATH, APK_PATH, _apk_size, _apk_digest):
+			error = "Не удалось восстановить или проверить APK."
+	DirAccess.remove_absolute(BASE_PATH)
+	_restored.call_deferred(error)
 
 
-func _restored(ok: bool) -> void:
+func _restored(error: String) -> void:
 	_worker.wait_to_finish()
-	if not ok:
-		_patch_failed()
+	if error:
+		_patch_failed(error)
 		return
 	DirAccess.remove_absolute(PATCH_PATH)
 	checking = false
@@ -168,10 +203,10 @@ func _restored(ok: bool) -> void:
 	refreshed.emit()
 
 
-func _patch_failed() -> void:
+func _patch_failed(reason: String = "Не удалось найти установленную игру.") -> void:
 	DirAccess.remove_absolute(PATCH_PATH)
 	checking = false
-	status = "Не удалось собрать APK. Попробуйте ещё раз или скачайте полный APK."
+	status = reason + " Можно скачать полный APK."
 	refreshed.emit()
 
 
