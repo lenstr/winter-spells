@@ -10,6 +10,7 @@ var near_gate: bool = false
 var room: int = HourPlan.ENTRY
 var games := HourGames.new()
 var people := HourPeople.new()
+var reading := ReadingRooms.new()
 var _world: Stage
 var _survey: SchoolPaths
 var _school: SchoolPaths
@@ -30,6 +31,8 @@ var _next_note: float = 0
 
 func setup(stage: Stage) -> void:
 	_world = stage
+	reading.hide()
+	add_child(reading)
 	add_child(_inside)
 	_inside.hide()
 	_inside.add_child(games)
@@ -42,8 +45,13 @@ func approach() -> void:
 	near_gate = false
 	if hero.paths != _world.context.paths or _world.flight.active or _world.rail.away():
 		return
-	if LibraryLoft.through(hero):
-		enter(true)
+	if not reading.paths and hero.point.distance_squared_to(LibraryLoft.CENTRE) < 64:
+		if hero.paths.zone(hero.point, hero.secret_mask) == "library_stair":
+			reading.prepare()
+	if LibraryLoft.at_door(hero):
+		_from_school()
+		reading.arrive(hero, false)
+		_world.advice.emit("", 0)
 		return
 	var gate: Vector2 = hero.paths.passage
 	var gap: Vector2 = hero.point - gate
@@ -69,7 +77,7 @@ func approach() -> void:
 	# Crossing from one gallery to the other must never take the player
 	# away from the flying minute. Only walking into the face opens it.
 	if near_gate and gap.y < -0.65 and hero.velocity.y < -0.65:
-		enter(false)
+		_enter_halls()
 
 
 func _build(index: int) -> void:
@@ -128,14 +136,10 @@ func _stream(hero: Traveller) -> void:
 		HourClock.animate(marker, _world.time + id, hero.hero.position)
 
 
-func enter(from_library: bool) -> void:
-	if active:
-		return
+## Both entrances share the school return state. Crossing the secret wall
+## or walking back through it must not overwrite that state.
+func _from_school() -> void:
 	var hero: Traveller = _world.traveller
-	if not _survey:
-		_survey = HourPlan.survey()
-		for index: int in range(HourPlan.NAMES.size()):
-			_halls.append(HourPlan.hall(index))
 	_school = hero.paths
 	_access = hero.secret_mask
 	_valley = _world.valley.visible
@@ -144,10 +148,23 @@ func enter(from_library: bool) -> void:
 	_world.spire.hide()
 	_world.target = -1
 	_world.reachable.clear()
-	hero.paths = _survey
 	active = true
-	_inside.show()
 	near_gate = false
+
+
+func _enter_halls() -> void:
+	var from_library: bool = reading.visible
+	if from_library:
+		reading.hide()
+	else:
+		_from_school()
+	if not _survey:
+		_survey = HourPlan.survey()
+		for index: int in range(HourPlan.NAMES.size()):
+			_halls.append(HourPlan.hall(index))
+	var hero: Traveller = _world.traveller
+	hero.paths = _survey
+	_inside.show()
 	var id: int = HourPlan.READING if from_library else HourPlan.ENTRY
 	var side: int = -1 if from_library else 1
 	_arrival(id, from_library)
@@ -158,31 +175,45 @@ func enter(from_library: bool) -> void:
 	_world.advice.emit("Палаты времени · Подойди к крылатым часам в любом из 20 залов", 4.7)
 
 
-func leave(to_library: bool = false) -> void:
-	if not active:
-		return
+func _close_halls() -> void:
 	games.stop()
 	_chimes = 0
 	people.clear()
 	_inside.hide()
+
+
+func leave() -> void:
+	if not active:
+		return
+	_close_halls()
 	active = false
 	_world.valley.visible = _valley
 	_world.north.show()
 	_world.spire.show()
 	var hero: Traveller = _world.traveller
-	hero.controls.clear()
 	hero.paths = _school
 	hero.secret_mask = _access
-	if to_library:
-		hero.place(LibraryLoft.return_point(), LibraryLoft.return_angle())
+	if reading.visible:
+		reading.hide()
+		hero.place(LibraryLoft.return_point(), PI)
+		_world.advice.emit("", 0)
 	else:
+		hero.controls.clear()
 		hero.place(_school.passage, PI * 0.5)
-	_world.advice.emit(hero.location, 2.1)
-	_world.sound.play("moonray", 0.76)
+		_world.advice.emit(hero.location, 2.1)
+		_world.sound.play("moonray", 0.76)
 
 
 func advance(delta: float) -> void:
 	var walker: Traveller = _world.traveller
+	if reading.visible:
+		if ReadingRooms.by_stairs(walker.point):
+			leave()
+		elif ReadingRooms.behind_banner(walker.point):
+			_enter_halls()
+		else:
+			reading.advance(walker.point)
+		return
 	var zone: String = walker.paths.zone(walker.point)
 	room = zone.trim_prefix("hour").to_int()
 	if games.active and games.room != room:
@@ -193,7 +224,11 @@ func advance(delta: float) -> void:
 		leave()
 		return
 	if room == HourPlan.READING and absf(local.x) < 1.15 and local.y < -8.06:
-		leave(true)
+		_close_halls()
+		walker.controls.clear()
+		reading.arrive(walker, true)
+		_world.advice.emit(walker.location, 1.6)
+		_world.sound.play("moonray", 0.76)
 		return
 	_by_clock = local.distance_to(_halls[room].focus) < CLOCK_REACH
 	if games.active and _framing > 0:
@@ -221,6 +256,8 @@ func _frame_game(walker: Traveller, local: Vector2, delta: float) -> void:
 
 
 func hint() -> String:
+	if reading.visible:
+		return ""
 	if near_gate:
 		return "Войти в Палаты времени"
 	if _at_exit:
@@ -233,14 +270,18 @@ func hint() -> String:
 
 
 func progress() -> String:
+	if reading.visible:
+		return "Верхняя библиотека"
 	if games.active:
 		return games.progress()
 	return "%s · Огни %d из 20" % [HourPlan.TIMES[HourPlan.row(room)], _world.save.hour_lights.size()]
 
 
 func use(player: PlayerScreen) -> void:
+	if reading.visible:
+		return
 	if near_gate:
-		enter(false)
+		_enter_halls()
 	elif _at_exit:
 		leave()
 	elif not games.active:
@@ -253,6 +294,8 @@ func use(player: PlayerScreen) -> void:
 
 
 func tap(player: PlayerScreen, cursor: Vector2) -> bool:
+	if reading.visible:
+		return false
 	if not games.active and people.tap(_world.camera, cursor):
 		people.speak(player)
 		return true
@@ -316,7 +359,14 @@ func command(player: PlayerScreen, key: String, action: String) -> bool:
 	match action:
 		"map", "atlas", "journal", "journal_card", "schedule", "calendar", "hour-map":
 			_world.close_talk()
-			HourChart.new(player, room)
+			if reading.visible:
+				reading.directory(player.menu, _world.traveller.location)
+			else:
+				HourChart.new(player, room)
+		"reading-stair", "reading-room":
+			if reading.visible and player.menu.has_action(key):
+				player._close()
+				reading.guide(_world.traveller, key)
 		"hour-go":
 			if player.menu.has_action(key):
 				player._close()
@@ -328,7 +378,10 @@ func command(player: PlayerScreen, key: String, action: String) -> bool:
 			_world.traveller.jump()
 		"wind", "learn", "to", "school", "travel_day", "walk", "fly", "residence", "finale", "broom", "griffin":
 			player._close()
-			player.ui.toast("Вернись под лестницу через карту или меню паузы")
+			if reading.visible:
+				player.ui.toast("К винтовой лестнице ведёт южная дверь Зала карт")
+			else:
+				player.ui.toast("Вернись под лестницу через карту или меню паузы")
 		_:
 			return false
 	return true

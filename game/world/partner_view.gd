@@ -19,7 +19,10 @@ static func together(stage: Stage, other: Stage) -> bool:
 	if not stage.traveller.hero.visible or not other.traveller.hero.visible:
 		return false
 	if stage.hours.active or other.hours.active:
-		return stage.hours.active and other.hours.active
+		return (
+			stage.hours.active and other.hours.active
+			and stage.hours.reading.visible == other.hours.reading.visible
+		)
 	if stage.spire.towers.active or other.spire.towers.active:
 		return (
 			stage.spire.towers.active and other.spire.towers.active
@@ -63,6 +66,8 @@ static func _place(stage: Stage) -> String:
 		return ""
 	var walker: Traveller = stage.traveller
 	var zone: String = walker.paths.zone(walker.point, walker.secret_mask)
+	if zone in ["library_stair", "library_upper"]:
+		return "hall"
 	if zone in ["mill", "cottage", "bells", "stars", "hall"]:
 		return zone
 	if (

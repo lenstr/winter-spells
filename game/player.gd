@@ -807,7 +807,10 @@ func _pause() -> void:
 		else:
 			menu.add("updates", "Обновления", "switch", "Версия " + context.updates.current)
 	if world.spire.towers.active or world.hours.active:
-		if world.hours.active:
+		if world.hours.reading.visible:
+			menu.add("hour-map", "Верхняя библиотека", "map", world.traveller.location)
+			menu.add("hour-leave", "К винтовой лестнице", "ascend")
+		elif world.hours.active:
 			menu.add("hour-map", "Палаты времени", "map", world.hours.progress())
 			menu.add("hour-leave", "Под лестницу", "hourglass")
 		else:

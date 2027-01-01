@@ -54,13 +54,10 @@ static func stair(art: NorthArt) -> void:
 	var front := Vector3((LibraryLoft.EAST - LibraryLoft.INNER) / 2, 1.94, 0.03)
 	art._beam(front, Vector3(1.31, 3.31, 0.08), WOOD)
 	art._beam(front + Vector3.BACK * 0.05, Vector3(1.13, 3.19, 0.07), BLUE)
-	var medallion: Vector3 = front + Vector3.BACK * 0.1
-	art._ring(medallion, Basis.IDENTITY, 0.42, 0.015, GILT)
-	art._star(medallion, Basis.IDENTITY, 0.39, GILT)
-	for direction: int in [-1, 1]:
-		for i: int in range(3):
-			var leaf: Vector3 = medallion + Vector3.UP * direction * (0.68 + i * 0.29)
-			art._star(leaf, Basis.IDENTITY, 0.14 - 0.032 * i, GILT)
+	for i: int in range(3):
+		var panel := front + Vector3(0, i - 1, 0.1)
+		art._beam(panel, Vector3(0.94, 0.84, 0.04), OAK)
+		art._beam(panel + Vector3.BACK * 0.02, Vector3(0.81, 0.73, 0.06), WOOD)
 
 
 static func _rail(art: NorthArt, start: Vector3, end: Vector3, tall: bool) -> void:
@@ -120,18 +117,9 @@ static func gallery(art: NorthArt) -> void:
 	for i: int in range(5):
 		var edge: Vector3 = level + Vector3(LibraryLoft.EAST - i * 0.28, 0, 0)
 		_rail(art, edge, edge + Vector3.LEFT * 0.28, i == 0)
-	var panel: Vector3 = level + Vector3(LibraryLoft.PANEL.x, 0, LibraryLoft.PANEL.y)
-	# The tapestry hangs in front of two walnut panels in a continuous wall.
-	for side: int in [-1, 1]:
-		var width: float = 1.83 if side < 0 else 0.84
-		var x: float = side * (0.96 + width / 2)
-		var field: Vector3 = panel + Vector3(x, 1.61, -0.08)
-		art._beam(field, Vector3(width, 3.22, 0.16), OAK)
-		art._beam(field + Vector3.BACK * 0.09, Vector3(width - 0.16, 2.84, 0.08), WOOD)
-		art._star(field + Vector3.BACK * 0.15, Basis.IDENTITY, width * 0.27, GILT)
-		art._rod(panel + Vector3.RIGHT * side, panel + Vector3(side, 3.12, 0), 0.06, 0.06, GILT)
-	art._beam(panel + Vector3(-0.5, 3.22, 0), Vector3(4.72, 0.26, 0.38), WOOD)
-	art._beam(panel + Vector3(-0.5, 3.34, 0), Vector3(4.8, 0.054, 0.45), GILT)
+	var lintel: Vector3 = level + Vector3(centre, 1.87, LibraryLoft.DOOR.y - 0.13)
+	art._beam(lintel, Vector3(breadth, 3.74, 0.22), OAK)
+	art._beam(lintel + Vector3.UP * 1.88, Vector3(breadth + 0.06, 0.18, 0.46), WOOD)
 	_desk(art, level + Vector3(-3.34, 0, -2.04))
 
 
@@ -168,22 +156,38 @@ static func embers(art: NorthArt) -> void:
 	art._ball(candle, Vector3(0.057, 0.104, 0.057), GLOW)
 
 
-static func curtain(art: NorthArt) -> void:
-	for i: int in range(24):
-		var a := Vector3(-1 + i / 12.0, 0, 0.051 * sin(i * PI / 2))
-		var b := Vector3(-1 + (i + 1) / 12.0, 0, 0.051 * sin((i + 1) * PI / 2))
-		art._quad(a, b, b + Vector3.UP * 3.16, a + Vector3.UP * 3.16, BLUE)
-		art._rod(a + Vector3.UP * 0.16, b + Vector3.UP * 0.16, 0.021, 0.021, GILT, 5)
-	var crest := Vector3(0, 1.73, 0.074)
-	art._ring(crest, Basis.IDENTITY, 0.666, 0.018, GILT)
-	art._ring(crest, Basis.IDENTITY, 0.59, 0.012, GILT)
-	art._star(crest, Basis.IDENTITY, 0.51, GILT)
+## Matching oak doors mark the ordinary way between the landing and the atlas room.
+static func doors(art: NorthArt) -> void:
+	art._beam(Vector3(0, 1.84, 0), Vector3(3.44, 3.68, 0.14), OAK)
+	# A fanlight fills the space between the doors and the arch.
+	var centre := Vector3(0, 3.65, 0.06)
+	var last: Vector3 = centre + Vector3.RIGHT * 1.74
+	for i: int in range(1, 17):
+		var angle: float = i * PI / 16
+		var tip := centre + Vector3(1.74 * cos(angle), 1.4 * sin(angle), 0)
+		var glass: Color = Color("eda25d") if i % 2 else GLOW
+		art._face(centre, last, tip, glass)
+		art._rod(centre, tip, 0.032, 0.024, OAK, 4)
+		art._rod(last, tip, 0.088, 0.088, WOOD, 6)
+		last = tip
+	art._ball(centre, Vector3(0.27, 0.27, 0.12), GILT)
 	for side: int in [-1, 1]:
-		for i: int in range(7):
-			art._star(Vector3(side * 0.83, 0.42 + i * 0.396, 0.076), Basis.IDENTITY, 0.077, GILT)
-
-
-static func stardust(art: NorthArt) -> void:
-	for i: int in range(9):
-		var mote := Vector3(0.66 * sin(i * 3.47), 0.35 + i * 0.29, 0.13 + 0.056 * (i % 3))
-		art._star(mote, Basis.IDENTITY, 0.03 + (i % 3) * 0.017, GLOW)
+		var leaf := Vector3(side * 0.77, 1.73, 0.084)
+		art._beam(leaf, Vector3(1.47, 3.42, 0.07), WOOD)
+		for y: float in [0.62, 2.28]:
+			var frame := Vector3(leaf.x, y, 0.14)
+			var height: float = 1.89 if y > 1 else 0.87
+			art._beam(frame, Vector3(1.16, height, 0.05), GILT)
+			art._beam(frame + Vector3.BACK * 0.02, Vector3(1.1, height - 0.07, 0.05), OAK)
+		for row: int in range(3):
+			var diamond := Vector3(leaf.x, 1.75 + row * 0.53, 0.196)
+			var across := Vector3.RIGHT * 0.46
+			var up := Vector3.UP * 0.25
+			art._face(diamond - across, diamond + across, diamond - up, GILT)
+			art._face(diamond - across, diamond + up, diamond + across, GLOW)
+		var pin := Vector3(side * 0.25, 1.33, 0.24)
+		art._ball(pin, Vector3.ONE * 0.091, GILT)
+		art._ring(pin + Vector3(0, -0.1, 0.045), Basis.IDENTITY, 0.136, 0.024, GILT)
+		var post := Vector3(side * 1.63, 0, 0.13)
+		art._rod(post, post + Vector3.UP * 3.6, 0.111, 0.095, WOOD)
+	art._beam(Vector3(0, 3.51, 0.12), Vector3(3.46, 0.068, 0.13), GILT)

@@ -144,15 +144,51 @@ func _library(player: PlayerScreen) -> void:
 		if i == trail.size() - 2:
 			_expect(hero.floor_y > 7.6, "library gallery above the shelves")
 			await _capture("loft")
-	_expect(stage.hours.active and stage.hours.room == HourPlan.READING, "through the bookcase")
-	if not stage.hours.active:
+	var library: ReadingRooms = stage.hours.reading
+	_expect(
+		library.visible and hero.location == ReadingRooms.NAMES[ReadingRooms.ATLAS],
+		"the stair opens to the atlas room"
+	)
+	if not library.visible:
+		print("MISSED DOOR ", hero.point, " ", hero.location)
+		return
+	simulate(player, 0.6)
+	await _capture("atlas_room")
+	player.command("map")
+	_expect(player.menu.page == "reading-map", "library directory before discovering the secret")
+	await _capture("directory")
+	player.command("close")
+	if game.players.size() == 2:
+		await _second_reader(player)
+	await _shelves(player)
+	if not library.visible:
+		return
+	_step_to(player, ReadingRooms.centre(ReadingRooms.SECRET_ROOM) + Vector2.LEFT * 5.73)
+	_expect(
+		stage.hours.active and not library.visible and stage.hours.room == HourPlan.READING,
+		"through the cloth without pressing use"
+	)
+	if not stage.hours.active or library.visible:
 		print("MISSED WALL ", hero.point, " ", hero.location)
 		return
 	simulate(player, 0.6)
 	_expect(stage.sees(stage.camera.position), "view from the reading room door")
 	await _capture("reading")
 	_step_to(player, HourPlan.hall(HourPlan.READING).at + Vector2.UP * 8.44)
-	_expect(not stage.hours.active and hero.floor_y > 7.6, "return to the gallery")
+	_expect(
+		library.visible and hero.location == ReadingRooms.NAMES[ReadingRooms.SECRET_ROOM],
+		"back through the same hanging"
+	)
+	if not library.visible:
+		return
+	_expect(stage.sees(stage.camera.position), "clear view on the library side of the cloth")
+	await _capture("storybook")
+	player.command("map")
+	player.command("reading-stair")
+	_expect(follow(player), "find the return corridor")
+	await _capture("door")
+	_step_to(player, ReadingRooms.STAIR + Vector2.DOWN * 0.22)
+	_expect(not stage.hours.active and hero.floor_y > 7.6, "return to the landing")
 	if stage.hours.active:
 		return
 	_expect(stage.sees(stage.camera.position), "clear view in the loft")
@@ -161,13 +197,57 @@ func _library(player: PlayerScreen) -> void:
 	_expect(follow(player), "walk back down in the library")
 
 
+func _second_reader(player: PlayerScreen) -> void:
+	var second: PlayerScreen = pupil(1)
+	var other: Stage = second.world
+	other.traveller.place(second.context.paths.passage)
+	simulate(second, 0.25)
+	second.command("use")
+	_expect(not PartnerView.together(player.world, other), "different sides of the hidden wall")
+	second.command("map")
+	second.command("hour-room/%d" % HourPlan.READING)
+	second.command("hour-route")
+	_expect(follow(second, 90), "reach the reading room from under the stairs")
+	_step_to(second, HourPlan.hall(HourPlan.READING).at + Vector2.UP * 8.44)
+	_expect(PartnerView.together(player.world, other), "meet in the library via different doors")
+	second.command("pause")
+	second.command("hour-leave")
+	_expect(not other.hours.active and player.world.hours.reading.visible, "leave separately")
+
+
+func _shelves(player: PlayerScreen) -> void:
+	var library: ReadingRooms = player.world.hours.reading
+	var hero: Traveller = player.world.traveller
+	var sides: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+	for id: int in [4, 5, 2, 1, 0, 3]:
+		player.command("map")
+		player.command("reading-room/%d" % id)
+		_expect(follow(player), "walk to " + ReadingRooms.NAMES[id])
+		_expect(hero.location == ReadingRooms.NAMES[id], hero.location)
+		hero.yaw = PI / 4
+		simulate(player, 0.48)
+		await _capture("books%d" % id)
+		for i: int in range(sides.size()):
+			if ReadingRooms.DOORS[id] & (1 << i):
+				continue
+			if id == ReadingRooms.SECRET_ROOM and sides[i] == Vector2.LEFT:
+				continue
+			var centre: Vector2 = ReadingRooms.centre(id)
+			_step_to(player, centre + sides[i] * 5.76)
+			var reached_wall: bool = hero.point.distance_to(centre) > 4.8
+			_expect(library.visible and reached_wall, "solid wall %d/%d" % [id, i])
+			if not library.visible:
+				return
+			_step_to(player, centre)
+
+
 func _step_to(player: PlayerScreen, goal: Vector2) -> void:
 	var walker: Traveller = player.world.traveller
-	var inside: bool = player.world.hours.active
+	var origin: SchoolPaths = walker.paths
 	player.controls.keys[&"up"] = true
 	for frame: int in range(240):
 		var gap: Vector2 = goal - walker.point
-		if gap.length() < 0.16 or inside != player.world.hours.active:
+		if gap.length() < 0.16 or origin != walker.paths:
 			break
 		walker.yaw = atan2(-gap.x, -gap.y)
 		player.tick(1.0 / 60)

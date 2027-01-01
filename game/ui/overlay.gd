@@ -401,7 +401,8 @@ func _game() -> void:
 		if not stage.traveller.destination and (size.y > 420 or stage.hours.games.active):
 			var width: float = minf(261, size.x - 28)
 			var info := Rect2(14, 81 if size.y > 420 else 53, width, 39)
-			button("hour-map", info, stage.hours.progress(), false, "hourglass", 14)
+			var icon: String = "spellbook" if stage.hours.reading.visible else "hourglass"
+			button("hour-map", info, stage.hours.progress(), false, icon, 14)
 	elif stage.spire.towers.active:
 		if not stage.traveller.destination and size.y > 420:
 			var info := Rect2(14, 81, 183, 42)

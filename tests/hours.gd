@@ -24,6 +24,7 @@ func _initialize() -> void:
 		_expect(height >= previous and height - previous < 0.42, "step height %d" % i)
 		previous = height
 	_expect(school.zone(LibraryLoft.return_point()) == "library_upper", "return to shelves")
+	_reading_rooms()
 	var survey: SchoolPaths = HourPlan.survey()
 	var names: Array[String] = []
 	for i: int in range(HourPlan.NAMES.size()):
@@ -52,3 +53,35 @@ func _initialize() -> void:
 	_expect(Progress.decode(save.encode(), 1).hour_lights == [0, 19], "remember lights")
 	print("Time halls ", names.size(), " failures ", _failures)
 	quit(1 if _failures else 0)
+
+
+func _reading_rooms() -> void:
+	var library: SchoolPaths = ReadingRooms.survey()
+	var sides: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+	var passages: int = 0
+	for index: int in range(ReadingRooms.NAMES.size()):
+		var centre: Vector2 = ReadingRooms.centre(index)
+		var name: String = ReadingRooms.NAMES[index]
+		_expect(library.name_at(centre) == name, name)
+		_expect(not library.route(ReadingRooms.STAIR, centre).is_empty(), "enter " + name)
+		_expect(not library.route(centre, ReadingRooms.STAIR).is_empty(), "leave " + name)
+		for i: int in range(sides.size()):
+			var side: Vector2 = sides[i]
+			var edge: Vector2 = centre + side * 5.7
+			var label: String = "reading %d/%d" % [index, i]
+			if ReadingRooms.DOORS[index] & (1 << i):
+				if ReadingRooms.by_stairs(edge):
+					_expect(library.clear_segment(centre, edge), "stairs " + label)
+				else:
+					var next: Vector2 = centre + side * ReadingRooms.SPAN
+					_expect(library.clear_segment(centre, next), "arch " + label)
+			elif library.clear_segment(centre, edge):
+				_expect(ReadingRooms.behind_banner(edge), "secret " + label)
+				var start: Vector3 = library.ground(centre) + Vector3.UP
+				var end: Vector3 = library.ground(edge) + Vector3.UP
+				_expect(
+					library.layout.crosses(start, end, SceneLayout.LENS, 0),
+					"lens stays in front of hanging"
+				)
+				passages += 1
+	_expect(passages == 1, "one hidden passage in the library")
