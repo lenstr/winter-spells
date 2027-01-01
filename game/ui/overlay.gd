@@ -237,8 +237,10 @@ func _toolbar() -> void:
 		"pause"
 	]
 	var words_list: Array[String] = [School.date(save.day), "Уроки", "Инвентарь", "", "", "", ""]
-	if stage.clouds.active or stage.spire.towers.active:
+	if stage.clouds.active or stage.spire.towers.active or stage.hours.active:
 		var map_key: String = "cloud-map" if stage.clouds.active else "crown-map"
+		if stage.hours.active:
+			map_key = "hour-map"
 		options.assign([map_key, "spellbook", "inventory", "sound", "pause"])
 		symbols.assign(["map", "spellbook", "satchel", "muted" if save.muted else "sound", "pause"])
 		words_list.assign(["", "", "", "", ""])
@@ -395,7 +397,12 @@ func _game() -> void:
 		_actions()
 		return
 	var mobile: bool = size.x < 565
-	if stage.spire.towers.active:
+	if stage.hours.active:
+		if not stage.traveller.destination and (size.y > 420 or stage.hours.games.active):
+			var width: float = minf(261, size.x - 28)
+			var info := Rect2(14, 81 if size.y > 420 else 53, width, 39)
+			button("hour-map", info, stage.hours.progress(), false, "hourglass", 14)
+	elif stage.spire.towers.active:
 		if not stage.traveller.destination and size.y > 420:
 			var info := Rect2(14, 81, 183, 42)
 			button("map", info, stage.spire.towers.progress(), false, "star8", 15)
@@ -484,7 +491,8 @@ func _game() -> void:
 		hit("rail-card" if trip else ("cup-invite" if on_pitch else page), at)
 	if not stage.traveller.destination.is_empty():
 		_compass()
-	if not stage.depths.active and not stage.clouds.active and not stage.spire.towers.active:
+	var school: bool = not (stage.depths.active or stage.clouds.active or stage.spire.towers.active or stage.hours.active)
+	if school:
 		stage.friends.paint(self)
 	if action and not spells.open:
 		_interact(mobile)
@@ -495,7 +503,7 @@ func _game() -> void:
 	if not stage.rail.seated() and not stage.rail.visit.touring():
 		_actions()
 	spells.paint(self)
-	if not stage.depths.active and not stage.clouds.active and not stage.spire.towers.active:
+	if school:
 		_markers()
 	route_hud.paint(self)
 

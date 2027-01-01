@@ -24,10 +24,17 @@ func clear() -> void:
 
 func paint(page: GameOverlay) -> void:
 	var walker: Traveller = page.stage.traveller
-	if walker.destination.is_empty() or page.spells.open:
+	var game: HourGames = page.stage.hours.games
+	if (walker.destination.is_empty() and not game.active) or page.spells.open:
 		return
 	_popup = page.popup()
 	_radius = clampf(minf(page.size.x, page.size.y) * 0.029, 12.0, 18.0)
+	if game.active:
+		var gap: Vector2 = game.target() - walker.point
+		if gap.length() > 1.2:
+			_direction = _bearing(page.stage.camera, gap.normalized())
+			_pointer(page)
+		return
 	var first: Vector2 = _first_leg(walker)
 	if first.is_zero_approx():
 		return

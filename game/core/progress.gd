@@ -83,6 +83,7 @@ var grove_lights: Array[int] = []
 var grove_step: int = 0
 var spire_chimes: Array[int] = []
 var crown_lights: Array[int] = []
+var hour_lights: Array[int] = []
 var north_lights: Array[int] = []
 var river_crabs: Array[int] = []
 var river_distance: float = 0.0
@@ -251,6 +252,7 @@ static func decode(data: Variant, slot: int) -> Progress:
 		save.skills = ["broom", "griffin", "team"]
 	save.spire_chimes = _numbers(src.get("spireChimes"), range(SpirePlan.NAMES.size()))
 	save.crown_lights = _numbers(src.get("crownLights"), range(CrownPlan.COUNT * CrownPlan.STOREYS))
+	save.hour_lights = _numbers(src.get("hourLights"), range(HourPlan.NAMES.size()))
 	save.north_lights = _numbers(src.get("northLights"), range(NorthPlan.NAMES.size()))
 	save.thicket = _enum(
 		src.get("thicket"), ["canopy", "flight", "centaur", "gnome", "hat", "return", "done"]
@@ -396,6 +398,7 @@ func encode() -> Dictionary:
 		"groveStep": grove_step,
 		"spireChimes": spire_chimes,
 		"crownLights": crown_lights,
+		"hourLights": hour_lights,
 		"northLights": north_lights,
 		"riverDistance": river_distance,
 		"riverCheckpoint": river_checkpoint,

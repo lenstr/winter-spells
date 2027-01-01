@@ -8,6 +8,7 @@ const SCENARIOS: Dictionary[String, String] = {
 	"--fox": "fox",
 	"--spire": "spire",
 	"--north": "north",
+	"--hours": "hours",
 	"--grove": "grove",
 	"--practical": "practical",
 	"--lanes": "lanes",

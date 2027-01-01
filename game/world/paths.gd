@@ -27,6 +27,7 @@ var roofs: Rooflines
 var trails: TrailGuide = TrailGuide.new()
 ## Compass between the storeys of the tall halls, only on this map.
 var galleries: GalleryRoutes
+var passage: Vector2 = Vector2.INF
 var _network: AStarGrid2D
 var layout: SceneLayout = SceneLayout.new()
 var destinations: Dictionary[String, Dictionary] = {}
@@ -111,6 +112,9 @@ func _init(
 	SpirePlan.register(layout)
 	if layout.machine:
 		galleries = GalleryRoutes.new(self)
+		var west: Vector2 = flat(School.point(waypoints["passage_west"]))
+		var east: Vector2 = flat(School.point(waypoints["passage_east"]))
+		passage = (west + east) / 2
 	soil = GroundProfile.current()
 	if not landscape and source.resource_path == COURT:
 		_source = COURT
@@ -676,6 +680,8 @@ func awaited() -> StairEngine.Link:
 func route(start: Vector2, goal: Vector2, mask: int = 0) -> PackedVector2Array:
 	if galleries:
 		galleries.waiting = null
+		if goal.is_equal_approx(passage):
+			return _enter_passage(start, mask)
 		if mask & StairEngine.TRANSIENT:
 			var tile: SceneLayout.Shape = layout.floor_at(start, mask)
 			if (
@@ -708,6 +714,19 @@ func route(start: Vector2, goal: Vector2, mask: int = 0) -> PackedVector2Array:
 		if not turns.is_empty():
 			return _via(start, turns, goal, mask)
 	return _path(start, goal, mask)
+
+
+## The regular grid sees the landing on top of the secret passage. First
+## reach the nearer hall, then cross the tapestry at ground level.
+func _enter_passage(start: Vector2, mask: int) -> PackedVector2Array:
+	if mask & StairEngine.GROUND and clear_segment(start, passage, mask):
+		return PackedVector2Array([passage])
+	var key: String = "passage_west" if start.x < passage.x else "passage_east"
+	var mouth: Vector2 = flat(School.point(waypoints[key]))
+	var path: PackedVector2Array = route(start, mouth, mask)
+	if not path.is_empty() and not galleries.waiting:
+		path.append(passage)
+	return path
 
 
 ## The way under the grand stair lies below another walkable floor. Walk

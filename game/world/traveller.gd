@@ -188,6 +188,8 @@ func place(at: Vector2, angle: float = 0, storey: int = 0) -> void:
 	if wind:
 		wind.dispel()
 	secret_mask = secret_mask & ~StairEngine.TRANSIENT | StairEngine.LEVELS[storey]
+	if storey == 0 and paths.galleries and at.is_equal_approx(paths.passage):
+		secret_mask |= StairEngine.GROUND
 	_span = null
 	feet.reset()
 	point = at
@@ -315,7 +317,9 @@ func guidance(delta: float) -> bool:
 	if destination.is_empty():
 		return false
 	_replan -= delta
-	if point.distance_to(goal) < (0.13 if _automatic else 0.58):
+	# The landing immediately above the minute has the same plan coordinates.
+	var below: bool = destination != "hour-gate" or (secret_mask & StairEngine.GROUND) != 0
+	if below and point.distance_to(goal) < (0.13 if _automatic else 0.58):
 		var id: String = destination
 		if _automatic:
 			_turn_to(goal_angle, 10.0, delta)

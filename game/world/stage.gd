@@ -67,6 +67,7 @@ var thicket: ThicketQuest
 var fox: FoxStory
 var clouds: CloudRealm
 var spire: HighSpire = HighSpire.new()
+var hours := HourWing.new()
 var north: NorthCourt = NorthCourt.new()
 var friends: FriendshipStory
 var depths: LakeDive
@@ -267,6 +268,8 @@ func _setup_season() -> void:
 	north.setup(self)
 	add_child(spire)
 	spire.setup(self)
+	add_child(hours)
+	hours.setup(self)
 	var workshop_art: WorkshopDecor = WorkshopDecor.new()
 	add_child(workshop_art)
 	workshop_art.setup(self)
@@ -1123,9 +1126,16 @@ func advance(delta: float) -> void:
 	_weather(delta)
 	keep.turn(delta)
 	traveller.snow.advance(delta)
-	if spire.towers.active:
-		traveller.walk(delta)
-		spire.towers.advance()
+	if hours.active or spire.towers.active:
+		if in_dialogue():
+			_portrait(delta)
+		else:
+			traveller.walk(delta)
+			if hours.active:
+				_back_to_path(delta)
+				hours.advance(delta)
+			else:
+				spire.towers.advance()
 		contact.update(self)
 		effects.advance(delta, traveller.hero)
 		_light(delta)
@@ -1210,6 +1220,9 @@ func advance(delta: float) -> void:
 		friends.advance(delta)
 		lodging.advance(delta)
 		keep.advance(delta)
+		hours.approach()
+		if hours.active:
+			return
 		north.advance()
 		spire.advance()
 		_stream_school(delta)

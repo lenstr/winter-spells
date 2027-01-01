@@ -18,6 +18,8 @@ static func together(stage: Stage, other: Stage) -> bool:
 		return stage.assembly != null and other.assembly != null
 	if not stage.traveller.hero.visible or not other.traveller.hero.visible:
 		return false
+	if stage.hours.active or other.hours.active:
+		return stage.hours.active and other.hours.active
 	if stage.spire.towers.active or other.spire.towers.active:
 		return (
 			stage.spire.towers.active and other.spire.towers.active

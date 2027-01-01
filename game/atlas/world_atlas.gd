@@ -264,6 +264,7 @@ func _castle() -> void:
 	else:
 		_link("atlas/wings", "Крылья замка", "wing")
 	_link("atlas/upper", "Верхние этажи", "ascend")
+	_link("hour-gate", "Палаты времени", "hourglass")
 	_link("school/4", "Сад светлячков", "spark")
 	_link("schedule", "Уроки", "academy")
 
@@ -284,6 +285,7 @@ func _wings() -> void:
 				closest = gap
 	_link("atlas/castle", "Классы", "academy")
 	_link("atlas/north0", "Огни Севера", "star8")
+	_link("hour-gate", "Палаты времени", "hourglass")
 	_link("atlas/spire0", "Шпиль", "ascend")
 	if player.save.house:
 		_link("residence", "К своей гостиной", "house-" + player.save.house)
@@ -421,6 +423,10 @@ func choose(owner: PlayerScreen, key: String) -> bool:
 		return false
 	if key == "grove-guide":
 		owner.world.grove.guide(owner)
+		return true
+	if key == "hour-gate":
+		var gate: Vector2 = owner.context.paths.passage
+		owner.go_to("hour-gate", "Под лестницей", {"x": gate.x, "z": gate.y})
 		return true
 	for id: String in ACTIONS:
 		if key == ACTIONS[id]:

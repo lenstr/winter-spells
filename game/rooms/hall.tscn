@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://game/authoring/trigger.gd" id="trigger"]
 [ext_resource type="Script" path="res://game/pupils/pupil_venue.gd" id="pupil_venue"]
 [ext_resource type="Script" path="res://game/pupils/pupil_spot.gd" id="pupil_spot"]
+[ext_resource type="Script" path="res://game/castle/library_loft.gd" id="loft"]
 
 [sub_resource type="BoxShape3D" id="ReachGate"]
 size = Vector3(3.8, 4.1, 2.92)
@@ -122,6 +123,7 @@ sheen = 0.22
 reflection = 0.59
 
 [node name="Парящие свечи" type="Node3D" parent="."]
+position = Vector3(0, 1.7, 0)
 script = ExtResource("2")
 archive = "res://assets/art/hall.wsp"
 model = "candles"
@@ -132,6 +134,9 @@ archive = "res://assets/art/hall.wsp"
 model = "chandelier"
 
 [node name="Architecture" type="Node3D" parent="."]
+
+[node name="Верхняя галерея" type="Node3D" parent="Architecture"]
+script = ExtResource("loft")
 
 [node name="NorthExit" type="Node3D" parent="Architecture"]
 script = ExtResource("2")
@@ -696,10 +701,10 @@ script = ExtResource("pupil_spot")
 task = "read"
 
 [node name="Desk2" type="Marker3D" parent="Pupils"]
-position = Vector3(-6.761, 0, 3.912)
-rotation = Vector3(0, 2.09, 0)
+position = Vector3(-2.01, 0, -0.83)
+rotation = Vector3(0, 1.57, 0)
 script = ExtResource("pupil_spot")
-task = "write"
+task = "inspect"
 
 [node name="Desk3" type="Marker3D" parent="Pupils"]
 position = Vector3(3.908, 0, 6.763)
@@ -733,14 +738,14 @@ task = "lookout"
 line = "Самые интересные книги живут на верхней полке. Они любят, когда к ним залезают."
 
 [node name="Whisper1" type="Marker3D" parent="Pupils"]
-position = Vector3(-5.6, 0, -3.0)
+position = Vector3(-2.16, 0, -3.0)
 rotation = Vector3(0, -0.661, 0)
 script = ExtResource("pupil_spot")
 task = "chat"
 circle = 1
 
 [node name="Whisper2" type="Marker3D" parent="Pupils"]
-position = Vector3(-4.4, 0, -4.4)
+position = Vector3(-1.22, 0, -4.4)
 rotation = Vector3(0, 2.356, 0)
 script = ExtResource("pupil_spot")
 task = "listen"

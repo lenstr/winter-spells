@@ -447,6 +447,8 @@ func tick(delta: float) -> void:
 
 
 func hint() -> String:
+	if world.hours.active or world.hours.near_gate:
+		return world.hours.hint()
 	if world.spire.towers.active:
 		return world.spire.towers.hint()
 	if world.clouds.active or world.clouds.near_island():
@@ -545,6 +547,12 @@ func hint() -> String:
 
 
 func _spell(cursor: Vector2, assist: bool) -> void:
+	if world.hours.active:
+		if not assist and world.hours.tap(self, cursor):
+			return
+		if not world.traveller.form:
+			world.cast(cursor, assist)
+		return
 	if world.spire.towers.active:
 		if not assist and world.spire.towers.tap(self, cursor):
 			return
@@ -604,6 +612,9 @@ func _spell(cursor: Vector2, assist: bool) -> void:
 
 
 func _interact() -> void:
+	if world.hours.active or world.hours.near_gate:
+		world.hours.use(self)
+		return
 	if world.spire.towers.active:
 		world.spire.towers.use(self)
 		return
@@ -795,9 +806,13 @@ func _pause() -> void:
 			menu.add("updates", "Обновить игру", "switch", "Доступна версия " + version, true)
 		else:
 			menu.add("updates", "Обновления", "switch", "Версия " + context.updates.current)
-	if world.spire.towers.active:
-		menu.add("crown-map", "План башен", "map")
-		menu.add("crown-leave", "Вернуться во двор", "yard")
+	if world.spire.towers.active or world.hours.active:
+		if world.hours.active:
+			menu.add("hour-map", "Палаты времени", "map", world.hours.progress())
+			menu.add("hour-leave", "Под лестницу", "hourglass")
+		else:
+			menu.add("crown-map", "План башен", "map")
+			menu.add("crown-leave", "Вернуться во двор", "yard")
 		menu.add("photo", "Фоторежим", "camera")
 		menu.add("saves", "Сохранения", "journal")
 		menu.add("controls", "Управление", "keys")
@@ -1038,6 +1053,8 @@ func command(key: String) -> void:
 
 
 func _handle_context_action(key: String, action: String, value: String) -> bool:
+	if world.hours.active and world.hours.command(self, key, action):
+		return true
 	if world.spire.towers.active and world.spire.towers.command(self, action):
 		return true
 	if world.clouds.in_transit():
